@@ -133,6 +133,17 @@ Di mobile, menu pindah ke tombol menu, kedua tombol CTA bertumpuk di bawah mocku
 | HOME-14 | Footer | Tautan kecil "Ikuti tema sistem" untuk mengembalikan tema website ke setelan sistem | P2 |
 | HOME-15 | Tata letak | Home dibagi empat layar penuh: navbar + hero, Preview, Features, serta FAQ + footer. Navbar + hero mengisi satu layar (100svh); bagian lain setinggi minimal 100svh dikurangi tinggi navbar sticky dan memakai scroll-margin-top setinggi navbar, agar judulnya tidak tertutup saat dibuka lewat menu. Isi tiap bagian berada di tengah secara vertikal, dan boleh memanjang bila isinya lebih panjang, mis. saat jawaban FAQ terbuka | P0 |
 
+Kalimat kartu Features:
+
+| Kartu | Indonesia | English |
+| --- | --- | --- |
+| Private & Free | Semua dibuat di browser, tanpa akun dan tanpa biaya. | Everything is made in your browser, with no account and no cost. |
+| Customization | Atur ukuran, pola, dan parameternya sampai pas. | Adjust the size, pattern, and parameters until it fits. |
+| Light & Dark | Setiap desain punya pasangan terang dan gelap. | Every design comes as a light and dark pair. |
+| Pattern Library | Mulai dari Arcs, Hills, Waves, dan Gradient. | Start with Arcs, Hills, Waves, and Gradient. |
+| Custom Palettes | Pilih palet terkurasi atau acak yang harmonis. | Pick a curated palette or shuffle a harmonious one. |
+| PNG & SVG | Unduh PNG siap pakai, SVG, atau salin kodenya. | Download a ready-to-use PNG, an SVG, or copy the code. |
+
 Pertanyaan dan jawaban FAQ:
 
 1. Apakah Falette benar-benar gratis? Jawaban: Ya, sepenuhnya gratis. Tidak ada iklan, langganan, fitur berbayar, atau batas unduhan. Semua wallpaper dibuat langsung di browser-mu, sehingga Falette tidak membutuhkan server berbayar.
@@ -255,7 +266,7 @@ Semua file dibuat di browser dari string SVG yang sama dengan preview.
 
 ![panel Ekspor · MVP dan PNG terlalu besar](wireframes/panel-ekspor.png)
 
-Tombol Unduh mengunduh format dan varian yang dipilih di panel ini. Defaultnya PNG, dengan varian mengikuti tampilan preview; saat Berdampingan atau Bandingkan, varian awalnya Terang. Tombol Salin link (SHR-02) ada di kelompok Bagikan dalam bagian Ekspor. Bila PNG melebihi batas browser, panel menawarkan ukuran lebih kecil atau SVG (EXP-06), dan selama file dibuat tombol Unduh menampilkan indikator proses (EXP-07).
+Tombol Unduh mengunduh format dan varian yang dipilih di panel ini. Defaultnya PNG, dengan varian mengikuti tampilan preview; saat Berdampingan atau Bandingkan, varian awalnya Terang. Tombol Salin link (SHR-02) ada di kelompok Bagikan dalam bagian Ekspor. Bila PNG melebihi batas browser, panel menawarkan ukuran lebih kecil atau SVG (EXP-06), dan selama file dibuat tombol Unduh menampilkan indikator proses (EXP-07). Setelah ekspor gagal (EXP-07) tombol Unduh tetap aktif, karena mencoba lagi dengan ukuran yang sama masih mungkin berhasil.
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
@@ -264,7 +275,7 @@ Tombol Unduh mengunduh format dan varian yang dipilih di panel ini. Defaultnya P
 | EXP-03 | Panel kode SVG dengan tombol "Salin kode" (Copy code) serta pilihan Rapi atau Ringkas (minify); setelah menyalin, label tombol berganti menjadi Disalin (Copied) selama 2 detik, seperti Salin link (SHR-02) | P0 |
 | EXP-04 | Unduh varian Terang atau Gelap secara terpisah | P0 |
 | EXP-05 | Nama file `falette-{pola}-{mode}-{lebar}x{tinggi}-{seed}.{ext}` | P0 |
-| EXP-06 | Batas PNG mengikuti kemampuan browser (Safari iOS sekitar 16,7 MP); bila terlampaui, tawarkan skala lebih kecil atau SVG | P0 |
+| EXP-06 | Batas PNG mengikuti kemampuan browser (Safari iOS sekitar 16,7 MP); bila terlampaui, tawarkan skala lebih kecil atau SVG. Selama kotak PNG terlalu besar tampil, tombol Unduh nonaktif: tampil redup, tidak bisa ditekan, dan tetap terbaca oleh pembaca layar sebagai nonaktif. Tombol itu aktif lagi begitu format diganti ke SVG atau Kode SVG, atau ukuran diganti ke yang muat. "Unduh lebih kecil" dan "Unduh SVG" di dalam kotak langsung mengunduh | P0 |
 | EXP-07 | Ekspor menampilkan indikator proses dan tidak membekukan UI; bila gagal, muncul pesan yang jelas beserta saran ukuran lebih kecil atau SVG. Setiap kali gagal, ukuran yang ditawarkan adalah setengah luas sebelumnya (sisi × 0,71); bila sisi terpendeknya akan di bawah 320 px, hanya SVG yang ditawarkan | P0 |
 | EXP-08 | Tombol Simpan/Bagikan memakai Web Share API dengan file bila didukung, agar pengguna iPhone bisa menyimpan ke Foto; selain itu unduhan biasa | P1 |
 | EXP-09 | ZIP berisi pasangan Terang dan Gelap, atau set beberapa preset dari seed yang sama | P1 |
