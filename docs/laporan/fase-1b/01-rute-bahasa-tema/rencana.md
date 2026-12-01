@@ -23,7 +23,7 @@ Sesi 1 dari [rencana Fase 1b](../rencana.md).
 | P2 | Meta CSP adalah elemen pertama di `%sveltekit.head%`, disusul link CSS. Skrip inline setelah link CSS menunggu CSS selesai diunduh, jadi pengalih ikut tertunda. Ketiga skrip disisipkan tepat setelah meta CSP, tetap di bawahnya sehingga diatur CSP, dan sebelum link CSS. |
 | P3 | Pengalih mempertahankan query: path baru + `location.search` + `location.hash`. |
 | P4 | `hreflang` per halaman: Home (`/en/`, `/id/`, `x-default` `/`) dan Create (`/en/create/`, `/id/create/`, `x-default` `/create/`). Halaman pengalih `/` dan `/create/` memuat set yang sama dengan pasangannya. Keduanya diuji. |
-| P5 | Teks `meta.home.description` dan `meta.create.description` (ID) diganti, lihat [Teks ID/EN](#teks-iden). Teks Indonesia memakai ragam netral tanpa "kamu" atau "Anda", seperti teks di PRD; sesi berikutnya ikut aturan ini. |
+| P5 | Teks `meta.home.description` dan `meta.create.description` (ID) diganti, lihat [Teks ID/EN](#teks-iden). Teks Indonesia memakai ragam netral tanpa "kamu" atau "Anda", seperti teks di PRD; sesi berikutnya ikut aturan ini. **Koreksi (setelah PR #15):** aturan sapaan sekarang ada di NFR Bahasa: "kamu" bila kalimat butuh sapaan, tanpa "Anda". Teks Sesi 1 tidak perlu diubah. |
 | P6 | Listener tema membaca `falette:theme` setiap kali setelan sistem berubah, bukan sekali saat halaman dimuat, supaya pilihan dari toggle di Sesi 2 langsung menghentikannya. Uji `node:vm` menambah kasus: pilihan disimpan setelah halaman dimuat, lalu setelan sistem berubah, dan tema tidak ikut berubah. |
 
 ---
