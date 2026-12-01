@@ -7,6 +7,7 @@ Aturan kerja untuk asisten AI yang mengerjakan kode Falette. Baca file ini di aw
 - `docs/PRD.md` — apa yang dibangun. Setiap kebutuhan punya ID, mis. `ENG-02`, `PAT-04`, `HOME-03`.
 - `docs/falette-100-pattern.md` — Katalog Pola: ID, fase, kategori, parameter, dan catatan teknis tiap pola.
 - `docs/wireframes/` — gambar wireframe dan diagram yang dirujuk dari PRD. Buka gambar yang relevan sebelum membangun UI.
+- `docs/laporan/fase-1b/rencana.md` — catatan keputusan rinci Fase 1b. Bila bertentangan dengan PRD, PRD yang berlaku.
 - Bila file ini, PRD, dan katalog bertentangan, PRD yang berlaku. Sebutkan pertentangannya di laporan; jangan memilih sendiri diam-diam.
 
 ## Stack (Q2, sudah diputuskan)
@@ -20,7 +21,7 @@ Aturan kerja untuk asisten AI yang mengerjakan kode Falette. Baca file ini di aw
 
 ## Cara kerja per sesi
 
-1. Kerjakan satu kebutuhan PRD atau satu pola per sesi. Ikuti urutan rilis: Fase 1a (engine dan ekspor), lalu Fase 1b (preview dan Home). Jangan mengerjakan P1 atau P2 sebelum semua P0 selesai.
+1. Kerjakan satu kebutuhan PRD atau satu pola per sesi. Ikuti urutan rilis: Fase 1a (engine dan ekspor), lalu Fase 1b (preview dan Home). Jangan mengerjakan P1 atau P2 sebelum semua P0 selesai. Di Fase 1b, satu sesi boleh memuat beberapa ID sesuai rencana Fase 1b (`docs/laporan/fase-1b/rencana.md`); tiap sesi punya `rencana.md` yang disetujui dulu, lalu `laporan.md`.
 2. Sebelum menulis kode, tulis rencana singkat: ID kebutuhan, file yang akan dibuat atau diubah, dan cara mengujinya. Untuk perubahan struktur atau arsitektur, tunggu persetujuan.
 3. Bila PRD tidak mengatur sesuatu atau maknanya ambigu, berhenti dan tanyakan. Jangan menebak atau menambah perilaku baru.
 4. Buat perubahan sekecil mungkin yang memenuhi kebutuhan. Jangan merapikan atau menulis ulang kode lain yang tidak diminta.
@@ -68,10 +69,15 @@ Urutan awal Fase 1a:
 ## Kriteria selesai
 
 - `npm run check`, `npm run lint`, dan `npm test` lulus, dan `npm run build` berhasil.
+- CI di PR hijau (`verify` dan `e2e-chromium`), dan hasil job Firefox/WebKit disebut di laporan.
 - Uji snapshot engine lulus. Snapshot hanya berubah bila memang disengaja dan dijelaskan di laporan.
 - JavaScript awal ≤ 100 KB gzip di Home dan ≤ 200 KB gzip di Create (NFR Performa).
 - Pola baru lolos PAT-10: dicek di 6 preset perwakilan (`and-fhd20`, `ios-63`, `ipad-pro-13`, `mba-13`, `desk-uw`, `desk-5k`) dalam mode terang dan gelap, lalu diberi tanda ✅ di katalog.
 - Laporan akhir menyebut ID kebutuhan, hasil uji, dan apa yang belum diuji.
+
+## Aturan bukti
+
+- Hasil cek di link Preview hanya dicatat bila FaL menempelkan keluaran `curl` atau screenshot, dan dikutip apa adanya.
 
 ## Peta folder
 
@@ -103,6 +109,7 @@ tests/            tes unit, snapshot, dan browser
   harness/        halaman uji ekspor di browser untuk Playwright dan ponsel (tidak ikut ke situs)
   helpers/        pembantu Playwright, mis. pemeriksa pelanggaran CSP
 adapter.ts        adapter-static, ditambah aturan 404.html dengan status 404 di config Vercel
+LICENSE           lisensi MIT untuk kode (Q4)
 vercel.json       header untuk Vercel (frame-ancestors)
 docs/
   PRD.md

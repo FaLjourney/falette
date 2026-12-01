@@ -25,9 +25,9 @@ Pilihan a untuk semua pertanyaan, kecuali dan dengan catatan berikut.
 | 20 | (a). Bila Sesi 6 terlalu besar, color picker boleh menjadi PR sendiri. |
 | 29 | (a). Jam besar tidak menampilkan AM/PM, seperti lock screen asli. id-ID menulis jam dengan titik ("9.41"), dan ini ditampilkan di tangkapan layar laporan Sesi 9. |
 | 33 | (b): satu kalimat pendek per kartu sesuai HOME-09, karena PRD yang berlaku. Judul kartu tetap English. |
-| 34 | Footer EN: "© 2026 Falette. All rights reserved. Made by FaL." ID: "© 2026 Falette. Hak cipta dilindungi undang-undang. Dibuat oleh FaL." Tahun diambil saat build. Tanpa tautan repositori. |
+| 34 | Diganti U2: footer EN "© 2026 Falette. Made by FaL." dan ID "© 2026 Falette. Dibuat oleh FaL." (HOME-13). Tahun diambil saat build. Tanpa tautan repositori. |
 | 37 | (a), dibuat dengan Playwright yang sudah terpasang, tanpa dependensi baru. |
-| 38 | Dijawab FaL sebelum Sesi 13. |
+| 38 | Pixel 11 Pro (Chrome Android) dan PC Windows (Chrome, Edge, Firefox); Safari desktop dan iOS lewat WebKit di CI (U4). |
 
 ### Tambahan
 
@@ -39,12 +39,26 @@ Pilihan a untuk semua pertanyaan, kecuali dan dengan catatan berikut.
 | T4 | 4 | Selama Unduh berjalan, tampilkan indikator proses dan nonaktifkan tombolnya. Bila PNG terlalu besar atau gagal, tampilkan satu baris teks dari tabel teks ekspor PRD, tanpa tombol tawaran; kotak lengkap tetap di Sesi 10. Laporan Sesi 4 memuat langkah uji ekspor di iPhone untuk FaL: ukuran hasil deteksi, `d=desk-5k` (14,7 MP), `w=7680&h=4320` (33,2 MP, di atas batas Safari iOS), dan `p=gradient` untuk melihat banding (Q11). |
 | T5 | 1 | CI GitHub Actions untuk setiap PR: `npm run check`, `npm run lint`, tes unit, `npm run build`, dan e2e Chromium sebagai syarat lulus. E2e dengan `PW_BROWSERS=all` di Firefox dan WebKit berjalan sebagai job informasi yang boleh gagal sampai Sesi 13, dan hasilnya disebut di setiap laporan. `.github/` ditambahkan ke peta folder AGENTS.md. |
 
+### Pembaruan setelah audit PRD (PR #15)
+
+PR #15 mengganti `docs/PRD.md` (audit 2 Desember) dan mengurangi preset menjadi 14. Catatan berikut menggantikan bagian rencana yang disebut; teks pertanyaan di bagian 6 dibiarkan sebagai catatan asal.
+
+| No. | Yang berubah | Isi |
+| --- | --- | --- |
+| U1 | Jawaban 14 | Diganti aturan DEV-03 yang baru: Create memakai ukuran layar pengunjung (`screen` × `devicePixelRatio`, dibulatkan ke piksel; ponsel dan tablet dibaca potret). Bila tiap sisinya berselisih paling banyak 1% dari sebuah preset, preset itu yang dipilih; bila tidak, ukuran itu dipakai apa adanya sebagai pilihan "Layar ini" (This screen) dan ditulis ke link sebagai `w` dan `h`. Aturan rasio terdekat lalu jumlah piksel terdekat tidak dipakai lagi. |
+| U2 | Jawaban 34 | Diganti teks footer di HOME-13: "© 2026 Falette. Made by FaL." (EN) dan "© 2026 Falette. Dibuat oleh FaL." (ID), tanpa "All rights reserved". |
+| U3 | Jawaban 35 dan 36; Sesi 4, 7, dan 9 | Jawaban 35 memakai ke-14 preset. Jawaban 36 memakai `desk-fhd`, karena `desk-qhd` dihapus. Sesi 4, 7, dan 9 memakai 14 preset. |
+| U4 | Jawaban 38 | Device penguji adalah Pixel 11 Pro (Chrome Android) dan PC Windows (Chrome, Edge, Firefox). Safari desktop dan iOS diuji lewat WebKit di CI (Bagian 13 PRD). |
+| U5 | Sesi 9 | PRV-03 kini mengatur templat untuk "Layar ini". |
+| U6 | Sesi 2 | Bahasa halaman 404 kini: pilihan tersimpan, awalan alamat, bahasa browser, lalu English. `lang-404.js` diubah di Sesi 2 bersama dropdown bahasa. |
+
 ### Yang disesuaikan di rencana ini
 
 - Bagian 3: folder rencana dan laporan per sesi (jawaban 2), larangan atribut `style` (T2), dan CI (T5).
 - Sesi 1: konstanta URL produksi (jawaban 5), rute 404 dan bukti di link Preview (T1), serta CI (T5).
 - Sesi 3: susunan Berdampingan (jawaban 17) dan uji hash milik Create sendiri (T3). Sesi 4: Unduh (T4). Sesi 6: color picker boleh jadi PR sendiri (jawaban 20). Sesi 9: format jam (jawaban 29). Sesi 11: kartu Features dan footer (jawaban 33 dan 34). Sesi 13: gambar Open Graph (jawaban 37).
 - Bagian 5: butir 6 dan 8 selesai lewat pembaruan PRD; butir 4 dan 5 diputuskan lewat jawaban 3 dan 33.
+- Setelah PR #15: Sesi 2 (U6), Sesi 3 (U1), Sesi 4 dan 9 (U3, U5), dan Sesi 13 (U4).
 
 ---
 
@@ -145,7 +159,7 @@ Total 13 sesi. Urutan Pola, Warna, lalu Perangkat kupertahankan.
 
 **Wireframe:** `navbar.png`, bagian navbar di `home.png`.
 
-**File:** `src/lib/components/Navbar.svelte`, `LanguageMenu.svelte`, `ThemeToggle.svelte`, `Logo.svelte`, `Icon.svelte` (pertanyaan 10), `src/lib/components/theme.svelte.ts` (state tema dan penyimpanan dengan try/catch), `src/lib/assets/favicon.svg` diganti logo (pertanyaan 11), kamus, dan `[lang=lang]/+layout.svelte`.
+**File:** `src/lib/components/Navbar.svelte`, `LanguageMenu.svelte`, `ThemeToggle.svelte`, `Logo.svelte`, `Icon.svelte` (pertanyaan 10), `src/lib/components/theme.svelte.ts` (state tema dan penyimpanan dengan try/catch), `src/lib/assets/favicon.svg` diganti logo (pertanyaan 11), kamus, `[lang=lang]/+layout.svelte`, dan `src/lib/inline/lang-404.js` (urutan bahasa 404: pilihan tersimpan, awalan alamat, bahasa browser, lalu English; U6).
 
 **Uji otomatis (Playwright):**
 
@@ -169,7 +183,7 @@ Total 13 sesi. Urutan Pola, Warna, lalu Perangkat kupertahankan.
 | --- | --- |
 | `src/lib/patterns/index.ts` | Daftar pola ringan (ID, nama, kategori) dan pemuat modulnya; di MVP keempat modul ikut dimuat (ENG-03) |
 | `src/lib/palettes/curated.ts` | 12 palet terkurasi dengan ID permanen, HEX, dan latar bila ada (pertanyaan 12); nama di kamus |
-| `src/lib/presets/detect.ts` | `screen` × `devicePixelRatio` ke preset terdekat (pertanyaan 14) |
+| `src/lib/presets/detect.ts` | `screen` × `devicePixelRatio` ke preset yang tiap sisinya berselisih paling banyak 1%, atau "Layar ini" dengan `w` dan `h` (DEV-03, U1) |
 | `src/lib/components/create/design.svelte.ts` | State desain: dibaca dari hash dengan `readLink`, kunci yang hilang diisi nilai awal Lampiran B, ditulis kembali ke hash tanpa menambah riwayat, dan dimuat ulang saat hash berubah |
 | `src/lib/components/create/Preview.svelte` | Render kedua varian dari `render()`, maksimal satu render per frame |
 | `src/lib/components/create/LinkNotice.svelte` | Kotak pemberitahuan pola tak dikenal dan versi berbeda, dengan tombol Tutup |
@@ -198,7 +212,7 @@ Total 13 sesi. Urutan Pola, Warna, lalu Perangkat kupertahankan.
 
 **Wireframe:** `create-layout.png`, `create-mobile.png`.
 
-**File:** `ControlPanel.svelte` (akordeon desktop lima baris dengan `aria-expanded`), `SummaryBar.svelte` (lima kartu ponsel), `BottomSheet.svelte`, `ActionBar.svelte` (Acak dan Unduh), `Thumbnail.svelte` (render kecil dari engine, dipakai ulang di Sesi 5), di `src/lib/components/create/`; nama 28 preset di kamus.
+**File:** `ControlPanel.svelte` (akordeon desktop lima baris dengan `aria-expanded`), `SummaryBar.svelte` (lima kartu ponsel), `BottomSheet.svelte`, `ActionBar.svelte` (Acak dan Unduh), `Thumbnail.svelte` (render kecil dari engine, dipakai ulang di Sesi 5), di `src/lib/components/create/`; nama 14 preset di kamus (U3).
 
 Isi kelima bagian masih kosong sampai sesinya masing-masing, tetapi judul baris dan kartu sudah menampilkan pilihan aktif: nama preset, nama pola, nama palet atau Kustom, tampilan, dan "PNG, Terang".
 
@@ -286,11 +300,11 @@ Di wireframe ponsel, baris kategori hanya menampilkan Ponsel, Tablet, dan Laptop
 
 **Wireframe:** posisi "Jam" di `create-layout.png` dan `create-mobile.png`.
 
-**File:** `src/lib/presets/overlays.ts` (5 templat dalam persen, pertanyaan 26–28), `src/lib/presets/overlay.ts` (memilih templat untuk preset atau ukuran Custom), `LockScreen.svelte`, `src/lib/components/clock.svelte.ts` (berganti tepat di pergantian menit), file font (pertanyaan 6), kamus.
+**File:** `src/lib/presets/overlays.ts` (5 templat dalam persen, pertanyaan 26–28), `src/lib/presets/overlay.ts` (memilih templat untuk preset, ukuran Custom, atau "Layar ini"; PRV-03, U5), `LockScreen.svelte`, `src/lib/components/clock.svelte.ts` (berganti tepat di pergantian menit), file font (pertanyaan 6), kamus.
 
 **Uji otomatis:**
 
-- Unit: templat untuk ke-28 preset sesuai Lampiran A; ukuran Custom potret, mendekati persegi, dan lanskap mendapat templat yang benar; format jam en dan id dengan tanggal tetap, jam besar tanpa AM/PM, dan id-ID dengan titik ("9.41") (jawaban 29).
+- Unit: templat untuk ke-14 preset sesuai Lampiran A (U3); ukuran Custom potret, mendekati persegi, dan lanskap mendapat templat yang benar; format jam en dan id dengan tanggal tetap, jam besar tanpa AM/PM, dan id-ID dengan titik ("9.41") (jawaban 29).
 - Playwright: overlay ada di preview tetapi tidak ada di SVG dan PNG unduhan (PRV-01, prinsip 3); jam berganti tepat di pergantian menit dengan `page.clock`; font jam berasal dari file OFL; tangkapan layar overlay di 6 preset perwakilan, terang dan gelap, untuk laporan, termasuk jam id-ID seperti "9.41" (jawaban 29).
 
 **Yang bisa FaL cek:** bandingkan preview dengan lock screen ponsel dan laptop FaL sendiri; tunggu pergantian menit.
@@ -360,7 +374,7 @@ Kartu Features berisi judul English dan satu kalimat pendek yang diterjemahkan (
 **Uji:**
 
 - Otomatis: axe di semua halaman, kedua tema, dan kedua bahasa; tanpa scroll horizontal di 360–2560 px; anggaran JS; tidak ada cookie yang ditulis dan tidak ada permintaan ke domain lain.
-- FaL: Lighthouse lewat PageSpeed Insights pada link Preview Vercel; daftar periksa P0 di Safari iOS, Chrome Android, serta Chrome, Edge, Firefox, dan Safari desktop, sesuai device yang FaL sebutkan sebelum sesi ini (pertanyaan 38); job CI Firefox dan WebKit harus lulus mulai sesi ini (T5); SVG dibuka di Figma, Illustrator, dan Inkscape (G2); waktu dari membuka Create sampai unduhan pertama (G1).
+- FaL: Lighthouse lewat PageSpeed Insights pada link Preview Vercel; daftar periksa P0 di Safari iOS, Chrome Android, serta Chrome, Edge, Firefox, dan Safari desktop, sesuai device di jawaban 38 (U4): Pixel 11 Pro dan PC Windows, dengan Safari desktop dan iOS lewat WebKit di CI; job CI Firefox dan WebKit harus lulus mulai sesi ini (T5); SVG dibuka di Figma, Illustrator, dan Inkscape (G2); waktu dari membuka Create sampai unduhan pertama (G1).
 
 ---
 
