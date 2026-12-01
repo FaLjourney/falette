@@ -1,6 +1,6 @@
 # PRD — Falette: Generator Wallpaper Algoritmik
 
-Oct 5, 2026 · @FaL
+Dec 2, 2026 · @FaL
 
 ## 1. Ringkasan
 
@@ -20,7 +20,7 @@ Falette adalah website gratis yang membuat wallpaper minimalis dengan algoritma,
 
 Wallpaper minimalis yang pas untuk setiap device sulit didapat. Ukurannya sering tidak cocok, jarang tersedia berpasangan terang/gelap, dan sulit dibayangkan setelah tertutup jam lock screen.
 
-Referensi [WLLPR](https://bypedroneres.github.io/wllpr-website/) sudah membuktikan konsep generator wallpaper minimalis. Namun [generator web-nya](https://wallpapergenerator.web.app/create/index.html) hanya menyediakan dua ukuran: Desktop 3840 × 2160 dan iPhone 1290 × 2796. Falette mengisi celah itu dengan banyak preset device, ukuran custom, format vektor, dan preview lock screen yang realistis.
+Referensi [WLLPR](https://bypedroneres.github.io/wllpr-website/) sudah membuktikan konsep generator wallpaper minimalis. Namun [generator web-nya](https://wallpapergenerator.web.app/create/index.html) hanya menyediakan dua ukuran: Desktop 3840 × 2160 dan iPhone 1290 × 2796. Falette mengisi celah itu dengan ukuran yang otomatis mengikuti layar pengguna, preset device, ukuran custom, format vektor, dan preview lock screen yang realistis.
 
 ## 3. Tujuan dan non-tujuan
 
@@ -64,7 +64,7 @@ Lima prinsip ini menjadi penentu saat keputusan desain saling bertabrakan.
 | Istilah | Arti |
 | --- | --- |
 | Pola | Algoritma pembentuk wallpaper, mis. Arcs atau Hills |
-| Seed | Kata atau angka penentu hasil acak; seed sama, hasil sama. Di MVP seed berupa angka; kata yang mudah diingat menyusul di Fase 2 (PAT-05) |
+| Seed | Kata atau angka penentu hasil acak; seed sama, hasil sama. Di MVP seed berupa angka, dan seed acak diambil dari 1–99999; kata yang mudah diingat menyusul di Fase 2 (PAT-05) |
 | Palet | 1–5 warna yang dipakai pola. Palet 1 warna disebut monokrom, dan palet 2 warna disebut duotone |
 | Preset | Ukuran dan tata letak lock screen untuk satu kelompok device |
 | Mode wallpaper | Varian Terang atau Gelap dari satu desain |
@@ -84,7 +84,7 @@ Falette punya dua halaman, Home dan Create, dengan navbar yang sama: Logo Falett
 | `/en/`, `/id/` | Home | Hero, Preview (`#preview`), Features (`#features`), FAQ (`#faq`), Footer |
 | `/en/create/`, `/id/create/` | Create | Generator: panel kontrol, preview, aksi unduh |
 | `/`, `/create/` | Pengalih | Mengarahkan ke bahasa tersimpan atau bahasa browser dengan hash tetap utuh (NAV-11) |
-| `/404` | Tidak ditemukan | Pesan singkat dan tautan ke Home serta Create, dalam bahasa tersimpan dengan cadangan English |
+| Alamat yang tidak ada | Tidak ditemukan | Halaman 404 dengan pesan singkat dan tautan ke Home serta Create. Bahasanya mengikuti pilihan tersimpan, lalu awalan alamat seperti /id/, lalu bahasa browser, dengan cadangan English |
 
 Sejak MVP, setiap halaman punya versi per bahasa dengan awalan rute (NAV-11), misalnya `/en/` dan `/en/create/`.
 
@@ -113,11 +113,11 @@ Home menjelaskan Falette dalam satu scroll dan mengarahkan pengunjung ke Create.
 
 ![wireframe Home · desktop dan mobile](wireframes/home.png)
 
-Di mobile, menu pindah ke tombol menu, kedua tombol CTA bertumpuk di bawah mockup, dan kartu Features menjadi satu kolom. Navbar dan hero bersama-sama mengisi tepat satu layar ponsel (HOME-03). Garis biru di kanan tiap frame menandai empat bagian yang masing-masing mengisi satu layar penuh (HOME-15).
+Di mobile, menu pindah ke tombol menu, kedua tombol CTA bertumpuk di bawah mockup, dan kartu Features menjadi satu kolom. Navbar dan hero bersama-sama mengisi tepat satu layar ponsel (HOME-03). Garis biru di kanan tiap frame menandai empat bagian yang masing-masing mengisi satu layar penuh (HOME-15). Teks kartu Features dan footer di gambar hanya ilustrasi; isinya mengikuti HOME-09 dan HOME-13.
 
 | ID | Bagian | Kebutuhan | Prioritas |
 | --- | --- | --- | --- |
-| HOME-01 | Hero | Headline dan satu baris subjudul yang singkat, mis. "Wallpaper minimalis dari algoritma." dan "Gratis, tanpa akun." Tidak ada baris info tambahan | P0 |
+| HOME-01 | Hero | Headline dan satu baris subjudul yang singkat, yaitu "Wallpaper minimalis dari algoritma." (English: "Minimalist wallpapers from algorithms.") dan "Gratis, tanpa akun." (English: "Free, no account needed.") Tidak ada baris info tambahan | P0 |
 | HOME-02 | Hero | Tombol utama "Create" ke Create dengan awalan bahasa aktif (mis. `/id/create/`) dan tombol kedua "Preview" ke `#preview` | P0 |
 | HOME-03 | Hero | Di ponsel, navbar dan hero bersama-sama mengisi tepat satu layar penuh (tinggi 100svh agar tidak terpotong bilah browser). Judul, mockup, dan kedua tombol harus muat tanpa scroll; ukuran mockup menyesuaikan sisa tinggi layar | P0 |
 | HOME-04 | Hero | Satu mockup device berisi wallpaper dari engine dengan jam berjalan, mengikuti tema website. Setiap 2 detik ukuran device (dari preset) dan polanya berganti acak dari set pola pamer Home (4–8 pola yang ikut dimuat bersama halaman) di dalam kotak berukuran tetap, sehingga tinggi hero tidak berubah. Pergantian berhenti selama mockup disentuh, diarahkan kursor, atau mendapat fokus keyboard, dan berlanjut saat kursor atau fokus pergi atau mockup diketuk lagi. Pergantian juga berhenti saat tab tidak aktif atau prefers-reduced-motion aktif | P0 |
@@ -129,7 +129,7 @@ Di mobile, menu pindah ke tombol menu, kedua tombol CTA bertumpuk di bawah mocku
 | HOME-10 | Features | Grid 3 kolom di desktop, 2 di tablet, 1 di mobile | P0 |
 | HOME-11 | FAQ | Accordion yang aksesibel (`<details>`/`<summary>` atau setara) dengan jawaban 2–4 kalimat; tiap pertanyaan tampil tanpa kotak, hanya dipisah garis bawah | P0 |
 | HOME-12 | FAQ | Enam pertanyaan di bawah tabel ini | P0 |
-| HOME-13 | Footer | Satu baris teks kecil yang redup, tetapi tetap memenuhi kontras minimal 4,5:1 (THM-06), berisi ©, tahun, nama Falette, kredit pembuat, dan tautan repositori atau sosial (opsional); tanpa logo atau menu tambahan | P0 |
+| HOME-13 | Footer | Satu baris teks kecil yang redup, tetapi tetap memenuhi kontras minimal 4,5:1 (THM-06), berisi ©, tahun, nama Falette, dan kredit pembuat, tanpa tautan, logo, atau menu tambahan. Teksnya "© 2026 Falette. Dibuat oleh FaL." (English: "© 2026 Falette. Made by FaL."), dengan tahun diambil saat build | P0 |
 | HOME-14 | Footer | Tautan kecil "Ikuti tema sistem" untuk mengembalikan tema website ke setelan sistem | P2 |
 | HOME-15 | Tata letak | Home dibagi empat layar penuh: navbar + hero, Preview, Features, serta FAQ + footer. Navbar + hero mengisi satu layar (100svh); bagian lain setinggi minimal 100svh dikurangi tinggi navbar sticky dan memakai scroll-margin-top setinggi navbar, agar judulnya tidak tertutup saat dibuka lewat menu. Isi tiap bagian berada di tengah secara vertikal, dan boleh memanjang bila isinya lebih panjang, mis. saat jawaban FAQ terbuka | P0 |
 
@@ -138,9 +138,18 @@ Pertanyaan dan jawaban FAQ:
 1. Apakah Falette benar-benar gratis? Jawaban: Ya, sepenuhnya gratis. Tidak ada iklan, langganan, fitur berbayar, atau batas unduhan. Semua wallpaper dibuat langsung di browser-mu, sehingga Falette tidak membutuhkan server berbayar.
 2. Perlu daftar akun? Jawaban: Tidak. Buka halaman Create dan kamu bisa langsung membuat serta mengunduh wallpaper.
 3. Apa beda PNG, SVG, dan kode SVG? Jawaban: PNG adalah gambar siap pakai dengan resolusi persis sesuai device, cocok langsung dijadikan wallpaper. SVG adalah file vektor yang tetap tajam di ukuran apa pun dan bisa diedit di Figma, Illustrator, atau Inkscape. Kode SVG adalah isi file SVG yang bisa langsung disalin ke situs atau aplikasimu.
-4. Ukuran device saya tidak ada di daftar? Jawaban: Pilih Custom, lalu isi lebar dan tinggi layar dalam piksel, dari 320 sampai 7680 px per sisi. Komposisi wallpaper akan menyesuaikan rasio layarmu secara otomatis.
+4. Ukuran device saya tidak ada di daftar? Jawaban: Create otomatis memakai ukuran layar device-mu, jadi daftar preset hanya dipakai untuk device lain. Bila ukurannya tetap tidak ada, pilih Custom, lalu isi lebar dan tinggi layar dalam piksel, dari 320 sampai 7680 px per sisi. Komposisi wallpaper akan menyesuaikan rasio layarmu secara otomatis.
 5. Bolehkah hasilnya dipakai untuk keperluan komersial? Jawaban: Tentu. Wallpaper yang kamu buat di Falette bebas dipakai untuk keperluan pribadi maupun komersial.
 6. Bagaimana menyimpan wallpaper ke Foto di iPhone? Jawaban: PNG yang diunduh lewat Safari masuk ke app Files, di folder Unduhan. Buka file itu, ketuk tombol Bagikan, lalu pilih Simpan Gambar agar wallpaper masuk ke Foto.
+
+Versi English:
+
+1. Is Falette really free? Answer: Yes, completely free. There are no ads, subscriptions, paid features, or download limits. Every wallpaper is made right in your browser, so Falette doesn't need paid servers.
+2. Do I need an account? Answer: No. Open the Create page and you can make and download wallpapers right away.
+3. What's the difference between PNG, SVG, and SVG code? Answer: PNG is a ready-to-use image at your device's exact resolution, ideal for setting as a wallpaper right away. SVG is a vector file that stays sharp at any size and can be edited in Figma, Illustrator, or Inkscape. SVG code is the content of the SVG file, ready to copy into your site or app.
+4. My device size isn't on the list? Answer: Create automatically uses your device's screen size, so the preset list is only for other devices. If the size still isn't there, choose Custom and enter the screen width and height in pixels, from 320 to 7680 px per side. The wallpaper composition adjusts to your screen ratio automatically.
+5. Can I use the results commercially? Answer: Of course. Wallpapers you make with Falette are free to use for personal and commercial purposes.
+6. How do I save a wallpaper to Photos on iPhone? Answer: A PNG downloaded in Safari goes to the Files app, in the Downloads folder. Open the file, tap the Share button, then choose Save Image to add the wallpaper to Photos.
 
 ## 8. Halaman Create
 
@@ -152,7 +161,7 @@ Create adalah generator lengkap: pengguna memilih device, pola, dan warna, lalu 
 
 - Desktop (≥ 1024 px): preview besar di kiri tanpa bingkai; panel kontrol ±360 px di kanan berupa akordeon lima baris yang judulnya menampilkan pilihan aktif. Bagian Pola terbuka saat halaman pertama dibuka, dan membuka satu baris menutup baris lain. Tombol Acak dan Unduh menempel di bawah panel agar selalu terlihat.
 - Mobile: preview di atas tanpa bingkai, lalu bilah ringkasan berupa lima kartu kecil. Tiap kartu menampilkan nama bagian, pilihan aktif, dan visual kecilnya: ikon perangkat, thumbnail pola, warna palet, ikon mode, dan format ekspor. Mengetuk kartu membuka lembar dari bawah berisi pengaturan bagian itu, tanpa menutup preview. Tombol Acak dan Unduh ada di bawah, dalam jangkauan jempol. Tablet (768–1023 px) memakai susunan yang sama.
-- Di semua layar, bagian pengaturan berurutan sesuai alur kerja: Perangkat, Pola, Warna, Mode, Ekspor. Pilihan aktif tiap bagian selalu terlihat, hanya satu bagian yang terbuka pada satu waktu, dan Acak serta Unduh selalu terlihat. Ringkasan menampilkan nama palet terkurasi; palet acak atau yang diubah tampil sebagai Kustom, dan ukuran Custom tampil sebagai lebar × tinggi. Di Fase 2, undo/redo ada di samping Acak (PAT-06), ikon kunci ada di tiap slot warna untuk Acak palet (COL-04), dan favorit ada di bagian Ekspor (SHR-05). Di perangkat yang mendukung, tombol Unduh menjadi Simpan dan membuka menu Bagikan (EXP-08), sedangkan pilihan ZIP (EXP-09) dan salin sebagai CSS (EXP-10) masuk ke bagian Ekspor.
+- Di semua layar, bagian pengaturan berurutan sesuai alur kerja: Perangkat, Pola, Warna, Mode, Ekspor. Pilihan aktif tiap bagian selalu terlihat, hanya satu bagian yang terbuka pada satu waktu, dan Acak serta Unduh selalu terlihat. Ringkasan menampilkan nama palet terkurasi; palet acak atau yang diubah tampil sebagai Kustom, dan ukuran Custom atau Layar ini tampil sebagai lebar × tinggi. Di Fase 2, undo/redo ada di samping Acak (PAT-06), ikon kunci ada di tiap slot warna untuk Acak palet (COL-04), dan favorit ada di bagian Ekspor (SHR-05). Di perangkat yang mendukung, tombol Unduh menjadi Simpan dan membuka menu Bagikan (EXP-08), sedangkan pilihan ZIP (EXP-09) dan salin sebagai CSS (EXP-10) masuk ke bagian Ekspor.
 
 ![Create di ponsel · bagian tetap dan bagian yang digulir](wireframes/create-mobile.png)
 
@@ -162,13 +171,13 @@ Di ponsel, mengetuk kartu di bilah ringkasan membuka lembar dari bawah. Preview 
 
 ![panel Perangkat · kategori Ponsel dan Custom](wireframes/panel-perangkat.png)
 
-Panel dibuka di kategori hasil deteksi, dengan preset terdekat ditandai Terdeteksi dan daftar yang bisa digulir. Memilih Custom mengganti daftar preset dengan isian lebar dan tinggi, plus tombol tukar orientasi.
+Panel dibuka di kategori hasil deteksi, dengan ukuran layar pengunjung sudah terpilih dan ditandai Terdeteksi, disusul daftar pendek preset untuk device lain. Memilih Custom mengganti daftar preset dengan isian lebar dan tinggi, plus tombol tukar orientasi.
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
 | DEV-01 | Kategori: Ponsel, Tablet, Laptop, Desktop, dan Custom | P0 |
 | DEV-02 | Preset disimpan sebagai data JSON: ID, kategori, resolusi, contoh model, OS, templat overlay (PRV-03), dan tautan sumber spesifikasi (Lampiran A). Nama preset disimpan di file terjemahan dengan ID preset sebagai kunci, sedangkan contoh model tetap di JSON karena nama produk tidak diterjemahkan | P0 |
-| DEV-03 | Bila URL dan pengaturan terakhir (SHR-04, mulai Fase 2) sama-sama tidak membawa ukuran device (d, atau w dan h), Create menebak device dari `screen` × `devicePixelRatio`, memilih preset terdekat, dan memberi label "Terdeteksi" dengan keterangan "perkiraan" di tooltip | P0 |
+| DEV-03 | Bila URL dan pengaturan terakhir (SHR-04, mulai Fase 2) sama-sama tidak membawa ukuran device (d, atau w dan h), Create otomatis memakai ukuran layar pengunjung dari `screen` × `devicePixelRatio`, dibulatkan ke piksel; ponsel dan tablet dibaca potret. Bila tiap sisinya berselisih paling banyak 1% dari sebuah preset, preset itu yang dipilih. Bila tidak, ukuran itu dipakai apa adanya sebagai pilihan "Layar ini" (This screen) dan ditulis ke link sebagai w dan h. Pilihan hasil deteksi diberi label "Terdeteksi" dengan keterangan "perkiraan" di tooltip | P0 |
 | DEV-04 | Ukuran custom 320–7680 px per sisi, dengan tombol tukar orientasi | P0 |
 | DEV-05 | Komposisi menyesuaikan rasio layar, tidak direntangkan | P0 |
 | DEV-06 | Orientasi potret/lanskap untuk preset tablet; ukuran Custom memakai tombol tukar orientasi di DEV-04 | P1 |
@@ -219,7 +228,7 @@ Di desktop, tampilan default adalah Berdampingan. Di mobile, pilihan ketiga menj
 | --- | --- | --- |
 | MODE-01 | Varian Terang dan Gelap dihasilkan dari seed dan komposisi yang sama | P0 |
 | MODE-02 | Varian gelap diturunkan di OKLCH: lightness dan chroma disesuaikan untuk latar dan warna pola, hue dipertahankan, bukan inversi RGB. Jarak lightness antara latar dan warna pola dijaga sama seperti di varian terang, dengan batas minimal agar pola tetap terlihat di kedua mode, dan chroma sedikit diturunkan agar warna tidak terlalu menyala | P0 |
-| MODE-03 | Tampilan preview: Terang, Gelap, atau Berdampingan. Default desktop Berdampingan. Di mobile, Berdampingan diganti Bandingkan, yaitu slider pembanding seperti di section Preview di Home, dan Bandingkan menjadi tampilan awal | P0 |
+| MODE-03 | Tampilan preview: Terang, Gelap, atau Berdampingan. Default desktop Berdampingan, dengan susunan kiri-kanan atau atas-bawah, dipilih yang membuat kedua gambar lebih besar. Di layar di bawah 1024 px, yaitu susunan mobile dan tablet di 8.1, Berdampingan diganti Bandingkan, yaitu slider pembanding seperti di section Preview di Home, dan Bandingkan menjadi tampilan awal | P0 |
 | MODE-04 | Mode wallpaper diatur terpisah dari tema website | P0 |
 | MODE-05 | Penyesuaian manual warna varian gelap per slot | P2 |
 
@@ -230,9 +239,9 @@ Preview menampilkan wallpaper tanpa bingkai, dengan jam berjalan di atasnya, seh
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
 | PRV-01 | Overlay lock screen dibuat dengan HTML/CSS di atas wallpaper dan tidak ikut diunduh | P0 |
-| PRV-02 | Elemen per kategori: ponsel dan tablet menampilkan status bar, tanggal, jam besar, dan indikator bawah; laptop dan desktop menampilkan jam dan tanggal sesuai pola OS. Ukuran Custom memakai tata letak kategori terdekat menurut rasionya: potret memanjang seperti ponsel, mendekati persegi seperti tablet, dan lanskap seperti desktop | P0 |
-| PRV-03 | Posisi dan ukuran elemen diambil dari templat overlay per OS (iPhone, Android, iPad, Mac, desktop umum) dalam persen, bukan di-hardcode; tiap preset menunjuk satu templat (Lampiran A), dan ukuran Custom memakai templat kategori terdekat (PRV-02) | P0 |
-| PRV-04 | Jam berjalan dan berganti tepat di pergantian menit; format 12/24 jam serta nama hari dan bulan mengikuti locale lewat `Intl.DateTimeFormat` | P0 |
+| PRV-02 | Elemen per kategori: ponsel dan tablet menampilkan status bar, tanggal, jam besar, dan indikator bawah; laptop dan desktop menampilkan jam dan tanggal sesuai pola OS, dan templat desktop umum menaruh jam besar serta tanggal di kiri bawah. Ukuran Custom memakai tata letak kategori terdekat menurut rasionya: potret dengan tinggi minimal 1,8 kali lebar seperti ponsel Android, potret lain sampai persegi seperti tablet Android, dan lanskap seperti desktop umum | P0 |
+| PRV-03 | Posisi dan ukuran elemen diambil dari templat overlay per OS (iPhone, Android, iPad, Mac, desktop umum) dalam persen, bukan di-hardcode; tiap preset menunjuk satu templat (Lampiran A), ukuran Custom memakai templat kategori terdekat (PRV-02), dan pilihan "Layar ini" memakai templat menurut OS pengunjung, dengan desktop umum sebagai cadangan | P0 |
+| PRV-04 | Jam berjalan dan berganti tepat di pergantian menit, dan jam besar tampil tanpa AM/PM seperti lock screen asli; format 12/24 jam serta nama hari dan bulan mengikuti locale lewat `Intl.DateTimeFormat` | P0 |
 | PRV-05 | Bingkai device generik dari CSS (sudut membulat, potongan kamera generik), tanpa logo atau aset resmi produsen; dipakai untuk mockup di Home dan unduhan mockup (EXP-12), sedangkan preview Create tampil tanpa bingkai | P0 |
 | PRV-06 | Font jam berlisensi OFL (mis. Inter), bukan font sistem Apple atau Google; aksara Jepang, Mandarin, Korea, dan Thai memakai font bawaan perangkat sebagai cadangan | P0 |
 | PRV-07 | Warna jam otomatis kontras dengan area di belakangnya, dan bisa diganti manual | P1 |
@@ -279,7 +288,7 @@ Tanpa database, URL dan penyimpanan browser menjadi tempat menyimpan desain.
 
 | ID | Kebutuhan | Prioritas |
 | --- | --- | --- |
-| SHR-01 | Seluruh konfigurasi tersimpan di hash URL (`#…`) dan diperbarui dengan `replaceState`, tanpa menambah riwayat browser; hash tidak pernah terkirim ke server. Bila hash berubah saat Create terbuka, misalnya link lain ditempel di tab yang sama, desain dimuat ulang dari hash baru | P0 |
+| SHR-01 | Seluruh konfigurasi tersimpan di hash URL (`#…`) dan diperbarui dengan mengganti entri riwayat yang sama, tanpa menambah riwayat browser; hash tidak pernah terkirim ke server. Bila hash berubah saat Create terbuka, misalnya link lain ditempel di tab yang sama, desain dimuat ulang dari hash baru | P0 |
 | SHR-02 | Tombol "Salin link"; membuka link menghasilkan desain yang identik. Setelah menyalin, label tombol berganti menjadi Disalin (Copied) selama 2 detik. Bila akses clipboard ditolak, link tampil di kotak teks baca-saja di bawah tombol, langsung terpilih, dengan label "Salin link ini secara manual:" (Copy this link manually:). Link yang disalin tidak memakai awalan bahasa (/create/#…), sehingga penerima membuka desain yang sama dalam bahasanya sendiri | P0 |
 | SHR-03 | URL memuat versi engine (`v`). Perubahan algoritma yang mengubah hasil menaikkan versi; link lama tetap menghasilkan gambar yang sama atau menampilkan pemberitahuan | P0 |
 | SHR-04 | Pengaturan terakhir diingat di `localStorage`. Urutan muat: konfigurasi di URL, lalu pengaturan terakhir, lalu deteksi device. Urutan ini berlaku per kunci: nilai yang ada di URL dipakai, nilai lain diambil dari pengaturan terakhir, dan deteksi device hanya mengisi ukuran yang masih kosong | P1 |
@@ -331,14 +340,14 @@ Seluruh situs berupa file statis yang bisa di-host gratis, dengan target perform
 | Area | Kebutuhan |
 | --- | --- |
 | Arsitektur | 100% statis; tanpa server, database, atau API pihak ketiga yang wajib |
-| Hosting | Vercel paket Hobby (gratis untuk proyek pribadi non-komersial) menyajikan hasil build SvelteKit adapter-static, dengan trailingSlash 'always' agar rute berakhiran garis miring seperti di tabel rute (Q2). Situs tetap bisa dipindah ke Cloudflare Pages, GitHub Pages, atau Netlify; subdomain gratis kecuali dipilih domain sendiri (Q7) |
+| Hosting | Vercel paket Hobby (gratis untuk proyek pribadi non-komersial) menyajikan hasil build SvelteKit adapter-static, dengan trailingSlash 'always' agar rute berakhiran garis miring seperti di tabel rute (Q2). Situs tetap bisa dipindah ke Cloudflare Pages atau Netlify setelah header keamanan dan halaman 404 dikonfigurasi ulang di sana; GitHub Pages tidak bisa mengirim header kustom; subdomain gratis kecuali dipilih domain sendiri (Q7) |
 | Performa | Lighthouse ≥ 90 di semua kategori; JavaScript awal ≤ 100 KB gzip di Home dan ≤ 200 KB gzip di Create; LCP < 2,5 detik di jaringan 4G; frame pertama mockup hero dan section Preview disisipkan sebagai SVG statis di HTML agar LCP tidak menunggu JavaScript; untuk mockup hero, versi Terang dan Gelap sama-sama disisipkan dan CSS menampilkan yang sesuai tema agar tidak berkedip. Home hanya memuat set pola pamer, bukan seluruh pustaka pola |
 | Kompatibilitas | Dua versi mayor terakhir Chrome, Edge, Firefox, dan Safari; Safari iOS dan Chrome Android terbaru |
 | Responsif | Lebar layar 360–2560 px tanpa scroll horizontal |
 | Aksesibilitas | WCAG 2.2 AA; semua kontrol bisa dipakai dengan keyboard dan punya label; lembar dari bawah memindahkan fokus ke dalamnya saat dibuka, bisa ditutup dengan Esc atau digeser ke bawah, lalu mengembalikan fokus ke kartu asal; baris akordeon memakai aria-expanded; menghormati `prefers-reduced-motion` |
 | Privasi | Tanpa akun, cookie, atau pelacak pihak ketiga; analitik, bila dipakai, harus tanpa cookie (Q3) |
-| Keamanan | Content-Security-Policy ketat berbasis hash, tanpa `'unsafe-inline'`: SvelteKit (`kit.csp`, mode `hash`) menulis CSP sebagai meta tag di tiap halaman prerender dan meng-hash skrip bawaannya, sedangkan hash skrip tema (THM-04) dan pengalih bahasa (NAV-11) ditambahkan ke daftar `script-src`. Aturan yang tidak berlaku di meta tag, seperti `frame-ancestors`, dikirim sebagai header lewat `vercel.json`. Semua dependensi dibundel, tanpa skrip pihak ketiga saat runtime |
-| Bahasa | English dan Bahasa Indonesia di MVP, sembilan bahasa di Fase 2 (NAV-09, NAV-12); semua teks UI ada di file terjemahan per bahasa, tanpa teks yang ditulis langsung di kode. Tata letak diuji di kesembilan bahasa karena teks Jerman dan Rusia lebih panjang dan pemenggalan baris aksara Thai berbeda. 日本語, 中文, 한국어, dan ไทย memakai font sistem agar halaman tetap ringan, dan hanya file terjemahan bahasa yang aktif yang dimuat. Nama menu dan section, judul kartu Features, serta tombol Create dan Preview tetap berbahasa Inggris di semua bahasa; teks lainnya, termasuk label kontrol Create, diterjemahkan (mis. Device menjadi Perangkat di tampilan Indonesia). Seed tetap dipakai sebagai istilah teknis, sedangkan Lock screen, Home screen, dan Minify menjadi Layar kunci, Layar utama, dan Ringkas |
+| Keamanan | Content-Security-Policy ketat berbasis hash, tanpa `'unsafe-inline'`: SvelteKit (pengaturan `csp`, mode `hash`) menulis CSP sebagai meta tag di tiap halaman prerender dan meng-hash skrip bawaannya, sedangkan hash skrip tema (THM-04), pengalih bahasa (NAV-11), dan bahasa halaman 404 ditambahkan ke daftar `script-src`. Aturan yang tidak berlaku di meta tag, seperti `frame-ancestors`, dikirim sebagai header lewat `vercel.json`. Semua dependensi dibundel, tanpa skrip pihak ketiga saat runtime |
+| Bahasa | English dan Bahasa Indonesia di MVP, sembilan bahasa di Fase 2 (NAV-09, NAV-12); semua teks UI ada di file terjemahan per bahasa, tanpa teks yang ditulis langsung di kode. Tata letak diuji di kesembilan bahasa karena teks Jerman dan Rusia lebih panjang dan pemenggalan baris aksara Thai berbeda. 日本語, 中文, 한국어, dan ไทย memakai font sistem agar halaman tetap ringan, dan hanya file terjemahan bahasa yang aktif yang dimuat. Nama menu dan section, judul kartu Features, serta tombol Create dan Preview tetap berbahasa Inggris di semua bahasa; teks lainnya, termasuk label kontrol Create, diterjemahkan (mis. Device menjadi Perangkat di tampilan Indonesia). Seed tetap dipakai sebagai istilah teknis, sedangkan Lock screen, Home screen, dan Minify menjadi Layar kunci, Layar utama, dan Ringkas. Teks Indonesia menyapa pengguna dengan "kamu" bila kalimat butuh sapaan, seperti di FAQ, dan tidak memakai "Anda"; label dan judul ditulis tanpa sapaan |
 | SEO dan berbagi | Title dan meta description per halaman, gambar Open Graph statis, sitemap |
 | Offline | PWA dengan service worker agar bisa dipakai offline (Fase 3) |
 
@@ -358,7 +367,7 @@ MVP memuat semua kebutuhan P0; P1 dan P2 menyusul dalam dua fase setelah rilis p
 
 ![rencana rilis · 3 fase, 2 gerbang](wireframes/roadmap.png)
 
-Rilis publik menunggu semua P0 lolos uji di Safari iOS, Chrome Android, dan empat browser desktop. Fase 2 selesai bila semua P1 lolos tanpa mengubah hasil uji snapshot engine. Fase 1 bisa dipecah menjadi 1a (engine dan ekspor) lalu 1b (preview dan Home), agar engine teruji lebih dulu. Jumlah pola bertambah bertahap: total 4 di MVP, 24 di Fase 2, dan 81 di Fase 3, menuju 100, dengan syarat rilis yang sama untuk tiap pola (PAT-10).
+Rilis publik menunggu semua P0 lolos uji di Safari iOS, Chrome Android, dan empat browser desktop. Device penguji yang tersedia adalah Pixel 11 Pro (Chrome Android) dan PC Windows (Chrome, Edge, Firefox). Karena belum ada Mac atau iPhone, Safari desktop dan Safari iOS diuji lewat WebKit di CI. WebKit di CI tidak meniru batas canvas dan cara iPhone menyimpan file, jadi ekspor PNG di iPhone dicek sekali di iPhone pinjaman sebelum rilis, atau ditulis sebagai belum diuji di catatan rilis. Fase 2 selesai bila semua P1 lolos tanpa mengubah hasil uji snapshot engine. Fase 1 bisa dipecah menjadi 1a (engine dan ekspor) lalu 1b (preview dan Home), agar engine teruji lebih dulu. Jumlah pola bertambah bertahap: total 4 di MVP, 24 di Fase 2, dan 81 di Fase 3, menuju 100, dengan syarat rilis yang sama untuk tiap pola (PAT-10).
 
 ## 14. Metrik keberhasilan
 
@@ -383,13 +392,13 @@ Risiko terbesar ada di ekspor PNG pada iPhone dan konsistensi hasil saat algorit
 | Batas ukuran canvas di Safari iOS | Ekspor PNG besar gagal | Deteksi batas; kecilkan skala atau arahkan ke SVG (EXP-06) |
 | PNG di iPhone masuk ke Files, bukan Foto | Pengguna bingung mencari file | Web Share API (EXP-08) dan penjelasan di FAQ |
 | Algoritma berubah, link lama menghasilkan gambar berbeda | Kepercayaan pengguna turun | Versi engine di URL dan uji snapshot (SHR-03, ENG-08) |
-| Deteksi device meleset karena scaling OS atau setelan resolusi Android | Ukuran kurang pas | Label "perkiraan", cocokkan ke preset terdekat menurut rasio, pilihan manual selalu tersedia |
+| Deteksi ukuran layar meleset karena scaling OS, zoom browser, atau setelan resolusi | Ukuran kurang pas | Label "perkiraan", ukuran yang nyaris sama dengan preset dibulatkan ke preset itu, dan preset serta Custom selalu tersedia |
 | Mockup menyerupai produk bermerek | Masalah merek dan lisensi | Bingkai generik, font OFL, tanpa aset resmi (PRV-05, PRV-06) |
-| Banding pada gradien PNG | Wallpaper tampak bergaris | Hindari gradien lebar dengan selisih warna kecil; grain opsional (ENG-09). Chromium sudah memberi dithering; Safari dan Firefox diuji dulu lewat halaman uji ekspor, lalu dithering PNG diputuskan (Q11) |
+| Banding pada gradien PNG | Wallpaper tampak bergaris | Hindari gradien lebar dengan selisih warna kecil; grain opsional (ENG-09). Chromium sudah memberi dithering; Safari dan Firefox diuji dulu lewat link Preview, lalu dithering PNG diputuskan (Q11) |
 | Slider lambat di ponsel lama | Pengalaman terasa berat | Maksimal satu render per frame; kompleksitas pola dibatasi |
-| Kebijakan hosting gratis berubah atau kuotanya habis, mis. batas transfer data paket Hobby Vercel | Situs tidak tersedia | Situs statis portabel, bisa dipindah ke Cloudflare Pages, GitHub Pages, atau Netlify dengan cepat |
+| Kebijakan hosting gratis berubah atau kuotanya habis, mis. batas transfer data paket Hobby Vercel | Situs tidak tersedia | Situs statis portabel, bisa dipindah ke Cloudflare Pages atau Netlify; header keamanan dan halaman 404 perlu dikonfigurasi ulang |
 | Terjemahan sembilan bahasa | Teks salah atau tidak konsisten, rilis tertunda | Satu file sumber teks, penerjemah penutur asli, dan pemeriksaan tata letak per bahasa sebelum rilis |
-| Pustaka bertambah hingga 100 pola | Beban uji naik tajam karena tiap pola harus dicek di 28 preset dan dua mode; pola yang kurang rapi bisa lolos ke rilis | Syarat rilis per pola (PAT-10), uji snapshot (ENG-08), pemeriksaan visual di 6 preset perwakilan (Q8), dan uji otomatis di semua preset |
+| Pustaka bertambah hingga 100 pola | Beban uji naik tajam karena tiap pola harus dicek di 14 preset dan dua mode; pola yang kurang rapi bisa lolos ke rilis | Syarat rilis per pola (PAT-10), uji snapshot (ENG-08), pemeriksaan visual di 6 preset perwakilan (Q8), dan uji otomatis di semua preset |
 
 ## 16. Pertanyaan terbuka
 
@@ -399,52 +408,38 @@ Keputusan yang dibutuhkan sebelum Fase 1 sudah lengkap: Q2 (stack), Q7 (domain),
 | --- | --- | --- | --- |
 | Q1 | Preview berupa section di Home atau halaman sendiri? | Section `#preview` di Home, seperti di PRD ini | Diputuskan |
 | Q2 | Stack teknologi? | SvelteKit (Svelte, Vite, TypeScript) dengan adapter-static: semua halaman di-prerender menjadi file statis, lalu di-hosting di Vercel paket Hobby. Next.js tidak dipilih karena runtime-nya saja sekitar 100 KB gzip, dan tanpa server butuh 'unsafe-inline' di CSP | Diputuskan |
-| Q3 | Pakai analitik? | Tidak di MVP; bila perlu, analitik tanpa cookie | Terbuka |
-| Q4 | Lisensi hasil wallpaper dan kode? | Wallpaper CC0 (bebas dipakai, termasuk komersial); kode MIT bila dibuka sebagai open source | Diputuskan |
+| Q3 | Pakai analitik? | Tidak di MVP; bila perlu, analitik tanpa cookie. Diputuskan paling lambat sebelum pemeriksaan rilis (Sesi 13 Fase 1b) | Terbuka |
+| Q4 | Lisensi hasil wallpaper dan kode? | Wallpaper CC0 (bebas dipakai, termasuk komersial); kode berlisensi MIT, dengan file LICENSE di repositori | Diputuskan |
 | Q5 | Bahasa situs? | English dan Indonesia di MVP, tujuh bahasa lain di Fase 2 (NAV-09, NAV-12), dengan cadangan English | Diputuskan |
 | Q6 | Pakai efek lapisan (grain, scanlines, light leaks)? | Tidak di MVP; di Fase 3 menjadi lapisan opsional yang ikut tersimpan di link (kunci fx di Lampiran B) | Terbuka |
 | Q7 | Domain? | Subdomain Vercel falette.vercel.app dulu; domain sendiri bisa menyusul | Diputuskan |
-| Q8 | Daftar preset final? | 28 preset: 26 di Lampiran A ditambah tablet Android 16:10 dan laptop 16:10. Overlay jam memakai 5 templat menurut OS, pemeriksaan visual pola memakai 6 preset perwakilan, dan preset baru hanya dibuat untuk resolusi baru (Lampiran A) | Diputuskan |
+| Q8 | Daftar preset final? | 14 preset di Lampiran A, dikurangi dari 28 karena Create memakai ukuran layar pengunjung secara langsung (DEV-03). Overlay jam memakai 5 templat menurut OS, pemeriksaan visual pola memakai 6 preset perwakilan, dan preset baru hanya dibuat untuk kelas ukuran baru (Lampiran A) | Diputuskan |
 | Q9 | Create bergaya tombol aksen di navbar? | Ya, sebagai ajakan utama | Diputuskan |
 | Q10 | 16 pola Piksel dan Glyph di Katalog Pola dirilis khusus PNG, ditunda, atau dibuang? | Tunda sampai setelah Fase 3. Pola Glyph tetap bisa SVG bila hurufnya disimpan sebagai path; pola Piksel butuh jalur render canvas tersendiri karena engine dan ekspor PNG berbasis SVG (ENG-01, EXP-01) | Terbuka |
-| Q11 | Beri dithering pada PNG gradien? | Belum di MVP. Chromium sudah memberi dithering sendiri; putuskan setelah uji Safari dan Firefox di halaman uji ekspor (laporan ekspor di repositori) | Terbuka |
+| Q11 | Beri dithering pada PNG gradien? | Belum di MVP. Chromium sudah memberi dithering sendiri; putuskan sebelum panel Ekspor dibangun (Sesi 10 Fase 1b), setelah uji Safari dan Firefox lewat link Preview | Terbuka |
 
 ## Lampiran A. Preset device awal
 
-Preset awal mencakup 28 ukuran dalam empat kategori; resolusi model diambil dari halaman spesifikasi yang tertaut, data per Oct 5, 2026. Ponsel dan tablet ditulis potret (lebar × tinggi), laptop dan desktop lanskap.
+Preset awal mencakup 14 ukuran dalam empat kategori. Daftarnya sengaja pendek, karena device pengunjung sendiri sudah tertangani oleh deteksi (DEV-03) dan preset hanya dipakai untuk membuat wallpaper bagi device lain; resolusi model diambil dari halaman spesifikasi yang tertaut, data per Oct 5, 2026. Ponsel dan tablet ditulis potret (lebar × tinggi), laptop dan desktop lanskap.
 
 | ID | Kategori | Preset | Contoh model | Resolusi (px) |
 | --- | --- | --- | --- | --- |
-| `ios-69` | Ponsel | iPhone 6,9″ | [iPhone 18 Pro Max](https://www.apple.com/iphone-18-pro/specs/), [iPhone 17 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 16 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1320 × 2868 |
-| `ios-67` | Ponsel | iPhone 6,7″ | [iPhone 16 Plus](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 15 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 15 Plus](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 14 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1290 × 2796 |
-| `ios-65` | Ponsel | iPhone Air | [iPhone Air](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1260 × 2736 |
-| `ios-63` | Ponsel | iPhone 6,3″ | [iPhone 18 Pro](https://www.apple.com/iphone-18-pro/specs/), [iPhone 17](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 17 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 16 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1206 × 2622 |
-| `ios-61` | Ponsel | iPhone 6,1″ | [iPhone 16](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 15 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 15](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 14 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1179 × 2556 |
-| `ios-61b` | Ponsel | iPhone 6,1″ (seri lama) | [iPhone 17e](https://www.apple.com/iphone-17e/specs/), [iPhone 16e](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 14](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 13](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 12](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1170 × 2532 |
+| `ios-69` | Ponsel | iPhone Pro Max | [iPhone 18 Pro Max](https://www.apple.com/iphone-18-pro/specs/), [iPhone 17 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 16 Pro Max](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1320 × 2868 |
+| `ios-63` | Ponsel | iPhone | [iPhone 18 Pro](https://www.apple.com/iphone-18-pro/specs/), [iPhone 17](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 17 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/), [iPhone 16 Pro](https://useyourloaf.com/blog/iphone-17-screen-sizes/) | 1206 × 2622 |
 | `and-qhd` | Ponsel | Android QHD+ | [Galaxy S26 Ultra](https://www.gsmarena.com/samsung_galaxy_s26_ultra_5g-14320.php) | 1440 × 3120 |
-| `and-pixel` | Ponsel | Pixel Pro | [Pixel 11 Pro](https://nanoreview.net/en/phone/google-pixel-11-pro) | 1280 × 2856 |
-| `and-15k` | Ponsel | Android 1,5K | Kelas umum | 1220 × 2712 |
-| `and-fhd20` | Ponsel | Android FHD+ 20:9 | Kelas umum | 1080 × 2400 |
-| `and-fhd195` | Ponsel | Android FHD+ 19,5:9 | Kelas umum | 1080 × 2340 |
-| `ipad-pro-13` | Tablet | iPad Pro 13″ | [iPad Pro 13″ (M5)](https://www.apple.com/ipad/compare/) | 2064 × 2752 |
-| `ipad-air-13` | Tablet | iPad Air 13″ | [iPad Air 13″ (M4)](https://www.apple.com/ipad/compare/) | 2048 × 2732 |
-| `ipad-pro-11` | Tablet | iPad Pro 11″ | [iPad Pro 11″ (M5)](https://www.apple.com/ipad/compare/) | 1668 × 2420 |
+| `and-fhd20` | Ponsel | Android FHD+ | Kelas umum | 1080 × 2400 |
+| `ipad-pro-13` | Tablet | iPad 13″ | [iPad Pro 13″ (M5)](https://www.apple.com/ipad/compare/) | 2064 × 2752 |
 | `ipad-11` | Tablet | iPad 11″ | [iPad Air 11″ (M4)](https://www.apple.com/ipad/compare/), [iPad (A16)](https://www.apple.com/ipad/compare/) | 1640 × 2360 |
-| `ipad-mini` | Tablet | iPad mini | [iPad mini (A17 Pro)](https://www.apple.com/ipad/compare/) | 1488 × 2266 |
 | `tab-wqxga` | Tablet | Tablet Android 16:10 | Kelas umum | 1600 × 2560 |
 | `mbp-16` | Laptop | MacBook Pro 16″ | [MacBook Pro 16″ (seri M5)](https://www.apple.com/macbook-pro/specs/) | 3456 × 2234 |
-| `mbp-14` | Laptop | MacBook Pro 14″ | [MacBook Pro 14″ (seri M5)](https://www.apple.com/macbook-pro/specs/) | 3024 × 1964 |
-| `mba-15` | Laptop | MacBook Air 15″ | [MacBook Air 15″ (M5)](https://www.apple.com/macbook-air/specs/) | 2880 × 1864 |
 | `mba-13` | Laptop | MacBook Air 13″ | [MacBook Air 13″ (M5)](https://www.apple.com/macbook-air/specs/) | 2560 × 1664 |
-| `lap-wuxga` | Laptop | WUXGA 16:10 | Kelas umum | 1920 × 1200 |
-| `lap-wqxga` | Laptop | WQXGA 16:10 | Kelas umum | 2560 × 1600 |
+| `lap-wuxga` | Laptop | Laptop 16:10 | Kelas umum | 1920 × 1200 |
 | `desk-5k` | Desktop | 5K | Kelas umum | 5120 × 2880 |
 | `desk-4k` | Desktop | 4K UHD | Kelas umum | 3840 × 2160 |
 | `desk-uw` | Desktop | Ultrawide | Kelas umum | 3440 × 1440 |
-| `desk-qhd` | Desktop | QHD | Kelas umum | 2560 × 1440 |
 | `desk-fhd` | Desktop | Full HD | Kelas umum | 1920 × 1080 |
 
-Baris "Kelas umum" adalah resolusi standar yang lazim, bukan model tertentu; uji dengan device nyata sebelum rilis. Perangkat lipat seperti [iPhone Duo](https://www.apple.com/iphone-duo/specs/) punya layar luar 1398 × 2034 dan layar dalam 1878 × 2670, sehingga butuh dua preset (DEV-08). Preset baru hanya dibuat untuk resolusi baru; model baru dengan resolusi yang sama cukup ditambahkan ke kolom Contoh model di data JSON beserta tautan sumbernya (DEV-02). Daftar ditinjau tiap ada peluncuran perangkat besar, dan permintaan pengguna masuk lewat issue di repositori.
+Baris "Kelas umum" adalah resolusi standar yang lazim, bukan model tertentu; uji dengan device nyata sebelum rilis. Perangkat lipat seperti [iPhone Duo](https://www.apple.com/iphone-duo/specs/) punya layar luar 1398 × 2034 dan layar dalam 1878 × 2670, sehingga butuh dua preset (DEV-08). Preset baru hanya dibuat untuk kelas ukuran baru, bukan untuk tiap model; model baru dengan resolusi yang sama cukup ditambahkan ke kolom Contoh model di data JSON beserta tautan sumbernya (DEV-02). Model dengan rasio serupa, seperti iPhone 6,1″ atau iPad mini, memakai ukuran layarnya sendiri lewat deteksi, atau preset terdekat di kategorinya. Daftar ditinjau tiap ada peluncuran perangkat besar, dan permintaan pengguna masuk lewat issue di repositori.
 
 Overlay jam memakai 5 templat menurut OS: iPhone (`ios-*`), Android (`and-*` dan `tab-wqxga`), iPad (`ipad-*`), Mac (`mbp-*` dan `mba-*`), serta desktop umum (`lap-*` dan `desk-*`). Pemeriksaan visual tiap pola memakai 6 preset perwakilan: `and-fhd20` (20:9, termasuk yang paling tinggi), `ios-63` (paling umum), `ipad-pro-13` (paling mendekati persegi), `mba-13`, `desk-uw` (paling lebar), dan `desk-5k` (piksel terbanyak); uji otomatis tetap jalan di semua preset.
 
@@ -465,7 +460,7 @@ Seluruh desain bisa direkonstruksi dari hash URL; contoh berikut membuka pola Ar
 | `bg` | Latar: `auto`, atau HEX versi Terang tanpa `#`; versi Gelap diturunkan engine (COL-05) | `auto` |
 | `m` | Tampilan mode: `light`, `dark`, atau `pair`; di mobile, `pair` tampil sebagai Bandingkan (MODE-03) | `pair` |
 | `d` | ID preset device dari Lampiran A. ID preset permanen dan tidak pernah diganti atau dipakai ulang, seperti ID pola (PAT-09) | `ios-69` |
-| `w`, `h` | Ukuran custom dalam px, menggantikan `d` | `w=3000&h=2000` |
+| `w`, `h` | Ukuran Custom atau Layar ini dalam px, menggantikan `d` | `w=3000&h=2000` |
 | `o` | Orientasi preset tablet: `portrait`, `landscape`, atau `square` (DEV-06, DEV-07); tidak ditulis untuk preset lain | `landscape` |
 | `x` | Parameter pola, `nama:nilai` dipisah koma | `layers:5,curve:0.6,focus:0.5` |
 | `fx` | Efek lapisan (ENG-09), dipisah titik; tidak ditulis bila tanpa efek | `grain.scanlines` |
@@ -504,3 +499,5 @@ PRD ini juga disimpan di repositori sebagai Markdown supaya bisa dibaca asisten 
 | `AGENTS.md` | Aturan kerja asisten AI: cara kerja per sesi, aturan engine dan UI, larangan, kriteria selesai, dan peta folder |
 | `CLAUDE.md` | Satu baris yang merujuk ke `AGENTS.md`, agar Claude Code selalu membacanya |
 | `docs/wireframes/` | Gambar wireframe dan diagram dari PRD ini, dirujuk dari `docs/PRD.md` |
+| `docs/laporan/` | Rencana dan laporan tiap sesi. `docs/laporan/fase-1b/rencana.md` memuat keputusan rinci Fase 1b; bila bertentangan dengan PRD ini, PRD yang berlaku |
+| `LICENSE` | Lisensi MIT untuk kode (Q4); wallpaper buatan pengguna tetap CC0 |

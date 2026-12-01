@@ -25,9 +25,9 @@ function appendixA() {
 }
 
 describe('presets.json (DEV-02, PRD Appendix A)', () => {
-	it('holds the 28 presets of Appendix A in its order, with its categories and sizes', () => {
+	it('holds the 14 presets of Appendix A in its order, with its categories and sizes', () => {
 		const rows = appendixA();
-		expect(rows).toHaveLength(28);
+		expect(rows).toHaveLength(14);
 		expect(presets).toEqual(rows);
 	});
 
