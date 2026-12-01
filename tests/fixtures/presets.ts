@@ -24,5 +24,5 @@ export const landscapePresets: Record<string, Size> = sizes(
 	presets.filter(({ category }) => category === 'laptop' || category === 'desktop')
 );
 
-/** All 28 presets in PRD Appendix A. */
+/** All 14 presets in PRD Appendix A. */
 export const allPresets: Record<string, Size> = { ...portraitPresets, ...landscapePresets };
