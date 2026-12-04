@@ -1,0 +1,13 @@
+Bidang warna selebar halaman: satu section penuh berlatar satu warna tabrak. Home memakai empat: Preview di atas `color-blue`, Patterns di atas `color-pink`, How it works di atas `color-honey`, dan ajakan penutup di atas `color-coral`. Features dan FAQ, dua bagian yang paling banyak dibaca, tetap di atas latar halaman, supaya halaman punya bagian yang tenang.
+
+Bidang tidak bersudut membulat dan tidak bergradien. Di Home tidak ada garis di antara bidang: tepi bawah tiap bidang adalah dua lapisan gelombang dangkal berwarna rata, dan lapisan terdekat berwarna bidang berikutnya (lihat Tepi bidang di README). Di bawah isinya, bidang menyisakan ruang kosong 120 px untuk lapisan itu. Semua yang ada di atas bidang (teks, label, garis, tepi bingkai, bayangan, focus ring) memakai `color-on-field`, di tema terang maupun gelap; bidangnya sendiri tidak berubah warna di tema gelap. Bidang diberi `color-scheme: only light`, supaya kontrol bawaan browser di dalamnya (slider pembanding) ikut tampil terang.
+
+Isi bidang disusun bertumpuk, bukan dua kolom: baris judul, lalu isinya selebar halaman. Baris judul: judul `display-l`, lalu satu kalimat keterangan tepat di kanannya dengan jarak 24 px, sejajar garis dasar judul. Bila tidak muat, kalimat itu turun ke bawah judul dengan jarak 8 px. Di Preview isinya bingkai pembanding berasio 16:7, bertepi 4 px dengan bayangan 10 px berwarna `color-on-field` dan sela 2 px berwarna bidang; di bawahnya satu baris berisi label Terang, tombol pop Create di tengah, dan label Gelap.
+
+Pembanding digeser langsung di atas gambar: satu `<input type="range">` transparan menutupi seluruh gambar, jadi pegangan bulat, sentuhan, dan tombol panah semuanya bekerja. Tidak ada slider kedua di bawahnya.
+
+Hero Home memakai bidang yang berbeda sifatnya: `color-paper`, warna kertas wallpaper, yang ikut menjadi gelap di tema gelap. Teks di atasnya memakai `color-text` biasa, bukan `color-on-field`.
+
+Yang kamu sediakan: nomor dan judul section, satu kalimat keterangan, isi, dan satu aksi.
+
+Jangan menaruh teks berwarna selain `color-on-field` di atas bidang warna, termasuk warna redup. Jangan memakai `color-grape` atau `color-mint` sebagai bidang section: grape terlalu gelap untuk `color-on-field`, dan mint dipakai untuk pesan berhasil. Jangan menaruh tombol pop di atas bidang `color-honey`, karena honey adalah warna hover tombol itu. Jangan memakai satu warna untuk dua bidang. Dua bidang warna boleh berurutan (Preview lalu Patterns), tetapi jangan lebih dari dua, dan bidang terbalik Features boleh mengikuti langsung di bawahnya. Jangan menaruh teks atau tombol di ruang lapisan tepi.

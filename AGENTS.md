@@ -7,6 +7,7 @@ Aturan kerja untuk asisten AI yang mengerjakan kode Falette. Baca file ini di aw
 - `docs/PRD.md` — apa yang dibangun. Setiap kebutuhan punya ID, mis. `ENG-02`, `PAT-04`, `HOME-03`.
 - `docs/falette-100-pattern.md` — Katalog Pola: ID, fase, kategori, parameter, dan catatan teknis tiap pola.
 - `docs/wireframes/` — gambar wireframe dan diagram yang dirujuk dari PRD. Buka gambar yang relevan sebelum membangun UI.
+- `docs/design-system/` — salinan design system Falette: `README.md` (aturan tampilan), `implementation.md` (catatan implementasi), `tokens.json` (token), dan `components/` (catatan per komponen). Untuk tampilan, ini yang berlaku bila berbeda dari gambar wireframe (Bagian 7 dan 9 PRD).
 - `docs/laporan/fase-1b/rencana.md` — catatan keputusan rinci Fase 1b. Bila bertentangan dengan PRD, PRD yang berlaku.
 - Bila file ini, PRD, dan katalog bertentangan, PRD yang berlaku. Sebutkan pertentangannya di laporan; jangan memilih sendiri diam-diam.
 
@@ -49,10 +50,10 @@ Urutan awal Fase 1a:
 
 ## Aturan UI
 
-- Ikuti wireframe dan teks di PRD. Jangan mengarang copy; headline, FAQ, dan label sudah ada di PRD.
+- Ikuti teks di PRD dan tampilan di `docs/design-system/`; gambar wireframe hanya menunjukkan urutan dasar. Jangan mengarang copy; headline, FAQ, dan label sudah ada di PRD.
 - Semua teks UI lewat `src/lib/i18n/en.json` dan `id.json`, tidak ditulis langsung di komponen (NFR Bahasa). Nama menu dan section, judul kartu Features, serta tombol Create dan Preview tetap berbahasa Inggris di semua bahasa.
 - Warna, jarak, dan radius hanya dari token CSS custom properties (THM-01). Tidak ada warna hardcode di komponen.
-- Arah visual: UI netral abu-abu dengan satu warna aksen (Bagian 9). Antarmuka tanpa gradien dekoratif, bayangan tebal, atau emoji.
+- Arah visual: gabungan Swiss International dan Memphis (Bagian 9), mengikuti `docs/design-system/`: sudut siku, garis hitam, enam warna tabrak, dan bayangan keras tanpa blur hanya pada yang bisa ditekan. Antarmuka tanpa gradien dan tanpa emoji.
 - Semua kontrol bisa dipakai dengan keyboard dan punya label. Hormati `prefers-reduced-motion` (NFR Aksesibilitas).
 - Svelte memakai runes (`$state`, `$derived`, `$props`, `$effect`). Jangan memakai sintaks lama seperti `export let` atau `$:`.
 
@@ -115,6 +116,7 @@ docs/
   PRD.md
   falette-100-pattern.md
   wireframes/     gambar wireframe dan diagram dari PRD
+  design-system/  salinan design system: aturan, catatan implementasi, token, dan catatan komponen
 ```
 
 ## Konvensi

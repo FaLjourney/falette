@@ -1,6 +1,6 @@
 # PRD — Falette: Generator Wallpaper Algoritmik
 
-Dec 2, 2026 · @FaL
+Dec 4, 2026 · @FaL
 
 ## 1. Ringkasan
 
@@ -77,7 +77,7 @@ Lima prinsip ini menjadi penentu saat keputusan desain saling bertabrakan.
 
 ## 6. Struktur situs dan navbar
 
-Falette punya dua halaman, Home dan Create, dengan navbar yang sama: Logo Falette, Create, Preview, Features, FAQ, dropdown bahasa, dan tombol tema terang/gelap.
+Falette punya dua halaman, Home dan Create, dengan navbar yang sama: Logo Falette, Create, Preview, Patterns, Features, FAQ, dropdown bahasa, dan tombol tema terang/gelap.
 
 | Rute | Halaman | Isi |
 | --- | --- | --- |
@@ -90,77 +90,105 @@ Sejak MVP, setiap halaman punya versi per bahasa dengan awalan rute (NAV-11), mi
 
 ![navbar · desktop dan mobile](wireframes/navbar.png)
 
-Create tampil sebagai tombol aksen sesuai usulan Q9; Preview, Features, dan FAQ selalu menuju section di Home.
+Create tampil sebagai tombol aksen sesuai usulan Q9; Preview, Patterns, Features, dan FAQ selalu menuju section di Home.
 
 | ID | Kebutuhan navbar | Prioritas |
 | --- | --- | --- |
 | NAV-01 | Logo Falette (ikon dan wordmark) di kiri, menuju Home, terbaca di kedua tema | P0 |
-| NAV-02 | Menu berurutan Create, Preview, Features, FAQ. Semua tautan memakai awalan bahasa aktif: Create menuju `/id/create/` di tampilan Indonesia, dan tiga lainnya menuju section di Home seperti `/id/#preview`, juga saat diklik dari Create | P0 |
+| NAV-02 | Menu berurutan Create, Preview, Patterns, Features, FAQ. Semua tautan memakai awalan bahasa aktif: Create menuju `/id/create/` di tampilan Indonesia, dan empat lainnya menuju section di Home seperti `/id/#preview`, juga saat diklik dari Create | P0 |
 | NAV-03 | Toggle tema di ujung kanan dengan ikon matahari/bulan, selalu terlihat termasuk di mobile | P0 |
 | NAV-04 | Navbar sticky; latarnya solid atau blur saat halaman di-scroll agar menu tetap terbaca | P0 |
-| NAV-05 | Di bawah 768 px: Logo, toggle tema, dan tombol menu; menu membuka panel berisi Create, Preview, Features, FAQ, dan dropdown bahasa | P0 |
+| NAV-05 | Di bawah 900 px: logo, tombol Create ringkas (di Home hanya bila tampil menurut NAV-14), toggle tema, dan tombol menu; menu membuka panel berisi Preview, Patterns, Features, FAQ, dan dropdown bahasa, tanpa mengulang Create. Panel menimpa halaman di bawah navbar, tidak mendorongnya, dan menutup saat salah satu tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Esc ditekan. Di bawah 360 px nama Falette disembunyikan dan hanya tanda logonya yang tampil | P0 |
 | NAV-06 | Aksesibel: elemen `<nav>`, bisa dipakai dengan keyboard, fokus terlihat, panel menu tertutup dengan Esc | P0 |
-| NAV-07 | Status aktif: Create menyala di halaman Create (mis. `/id/create/`); di Home, menu section menyala sesuai section yang sedang terlihat | P1 |
+| NAV-07 | Status aktif: Create menyala di halaman Create (mis. `/id/create/`); di Home, menu section menyala sesuai section yang sedang terlihat, dan selama How it works terlihat tautan Features tetap menyala, karena How it works tidak punya tautan sendiri | P1 |
 | NAV-08 | Scroll halus ke section, dimatikan bila `prefers-reduced-motion` aktif | P1 |
 | NAV-09 | Dropdown bahasa di kiri toggle tema, yang di MVP berisi English dan Bahasa Indonesia. Nama bahasa ditulis dalam bahasanya sendiri, dan dropdown bisa dipakai dengan keyboard (panah, Enter, Esc). Mengganti bahasa pindah ke halaman yang sama dalam bahasa lain dengan hash tetap utuh, sehingga desain di Create tidak hilang | P0 |
 | NAV-10 | Tanpa pilihan tersimpan, bahasa mengikuti browser (mulai Fase 2, zh-CN dan zh-SG ke 简体中文, zh-TW dan zh-HK ke 繁體中文), dengan cadangan English. Pilihan disimpan di `localStorage`, mengubah atribut `lang` halaman, dan dipakai untuk nama hari serta bulan di preview jam | P0 |
 | NAV-11 | Rute statis per bahasa dengan tag `hreflang`, agar setiap bahasa terindeks mesin pencari: `/en/` dan `/id/` di MVP, lalu `/de/`, `/ja/`, `/zh-hans/`, `/zh-hant/`, `/ru/`, `/ko/`, dan `/th/` bersama NAV-12. Rute `/` dan `/create/` mengarahkan ke bahasa tersimpan atau bahasa browser (NAV-10), dengan hash URL tetap utuh agar link berbagi membuka desain yang sama. Pengalihnya berupa skrip kecil (file sendiri, atau inline dengan hash CSP seperti THM-04) yang memakai `location.replace`; halaman pengalih memuat tautan English dan Indonesia di `noscript`, dan `/` ditandai `hreflang="x-default"` | P0 |
 | NAV-12 | Tujuh bahasa tambahan di Fase 2, sehingga urutan lengkap dropdown menjadi English, Bahasa Indonesia, Deutsch, 日本語 (Jepang), 简体中文 (Mandarin Sederhana), 繁體中文 (Mandarin Tradisional), Русский (Rusia), 한국어 (Korea), dan ไทย (Thailand) | P1 |
 
+Aturan tombol Create di navbar yang ditambahkan desain akhir:
+
+| ID | Kebutuhan navbar | Prioritas |
+| --- | --- | --- |
+| NAV-13 | Tombol Create berada di kiri tautan section, bukan di ujung kanan, dan tempatnya tetap disediakan saat tersembunyi, sehingga tautan lain tidak bergeser dan ujung kanan navbar tidak berlubang | P0 |
+| NAV-14 | Di Home, tombol Create di navbar hanya tampil selama tombol Create di hero tidak terlihat penuh: setelah tombol itu lewat ke atas, atau bila di layar pendek tombol itu masih di bawah lipatan. Dengan begitu layar pertama selalu punya tepat satu tombol Create. Saat tersembunyi tombol keluar dari urutan fokus. Di halaman Create tombol ini selalu tampil (NAV-07) | P0 |
+
 ## 7. Halaman Home
 
-Home menjelaskan Falette dalam satu scroll dan mengarahkan pengunjung ke Create. Urutannya Hero, Preview, Features, FAQ, lalu Footer. Preview memperlihatkan engine bekerja langsung, sedangkan Create adalah alat lengkapnya.
+Home menjelaskan Falette dalam satu scroll dan mengarahkan pengunjung ke Create. Urutannya Hero, Preview, Patterns, Features, How it works, FAQ, ajakan penutup, lalu Footer. Preview memperlihatkan engine bekerja langsung, sedangkan Create adalah alat lengkapnya.
 
 ![wireframe Home · desktop dan mobile](wireframes/home.png)
 
-Di mobile, menu pindah ke tombol menu, kedua tombol CTA bertumpuk di bawah mockup, dan kartu Features menjadi satu kolom. Navbar dan hero bersama-sama mengisi tepat satu layar ponsel (HOME-03). Garis biru di kanan tiap frame menandai empat bagian yang masing-masing mengisi satu layar penuh (HOME-15). Teks kartu Features dan footer di gambar hanya ilustrasi; isinya mengikuti HOME-09 dan HOME-13.
+Gambar wireframe di atas dibuat sebelum desain akhir dan hanya menunjukkan urutan dasar hero, Preview, Features, dan FAQ. Tampilan yang berlaku adalah design system Falette (README dan implementation.md) beserta artboard Home di kanvas desain; bila berbeda dari gambar ini, design system yang dipakai. Di bawah 1024 px hero tersusun satu kolom dengan kedua tombol CTA berdampingan di bawah mockup (HOME-03). Di bawah 900 px tautan navbar pindah ke tombol menu (NAV-05), dan butir Features menjadi satu kolom di ponsel. Navbar dan hero bersama-sama mengisi tepat satu layar ponsel (HOME-03). Isi Features dan footer mengikuti HOME-09 dan HOME-13.
 
 | ID | Bagian | Kebutuhan | Prioritas |
 | --- | --- | --- | --- |
 | HOME-01 | Hero | Headline dan satu baris subjudul yang singkat, yaitu "Wallpaper minimalis dari algoritma." (English: "Minimalist wallpapers from algorithms.") dan "Gratis, tanpa akun." (English: "Free, no account needed.") Tidak ada baris info tambahan | P0 |
 | HOME-02 | Hero | Tombol utama "Create" ke Create dengan awalan bahasa aktif (mis. `/id/create/`) dan tombol kedua "Preview" ke `#preview` | P0 |
-| HOME-03 | Hero | Di ponsel, navbar dan hero bersama-sama mengisi tepat satu layar penuh (tinggi 100svh agar tidak terpotong bilah browser). Judul, mockup, dan kedua tombol harus muat tanpa scroll; ukuran mockup menyesuaikan sisa tinggi layar | P0 |
-| HOME-04 | Hero | Satu mockup device berisi wallpaper dari engine dengan jam berjalan, mengikuti tema website. Setiap 2 detik ukuran device (dari preset) dan polanya berganti acak dari set pola pamer Home (4–8 pola yang ikut dimuat bersama halaman) di dalam kotak berukuran tetap, sehingga tinggi hero tidak berubah. Pergantian berhenti selama mockup disentuh, diarahkan kursor, atau mendapat fokus keyboard, dan berlanjut saat kursor atau fokus pergi atau mockup diketuk lagi. Pergantian juga berhenti saat tab tidak aktif atau prefers-reduced-motion aktif | P0 |
+| HOME-03 | Hero | Di bawah 1024 px (ponsel dan tablet, tegak maupun mendatar) hero tersusun satu kolom dengan urutan judul, subjudul, mockup, lalu tombol Create dan Preview berdampingan di bawah mockup; mulai 1024 px hero dua kolom dengan kedua tombol di bawah subjudul. Di ponsel, navbar dan hero bersama-sama mengisi tepat satu layar penuh (tinggi 100svh agar tidak terpotong bilah browser): judul, mockup, dan kedua tombol harus muat tanpa scroll mulai layar 360 × 640. Untuk itu headline mengecil ke 2,75rem di bawah 380 px dan mockup mengecil di layar pendek (lebar 170 px di ponsel setinggi sampai 740 px, 220 px di ponsel mendatar). Bila tombol hero tetap tidak terlihat penuh, tombol Create di navbar yang tampil (NAV-14) | P0 |
+| HOME-04 | Hero | Satu mockup device berisi wallpaper dari engine dengan jam berjalan, mengikuti tema website. Setiap 2 detik ukuran device (dari preset) dan polanya berganti acak dari set pola pamer Home (4–8 pola yang ikut dimuat bersama halaman) di dalam kotak berukuran tetap, sehingga tinggi hero tidak berubah. Pergantian berhenti selama mockup diarahkan kursor atau mendapat fokus keyboard dan berlanjut saat keduanya pergi; sentuhan pada mockup menghentikannya seterusnya. Pergantian hanya dihitung selama mockup terlihat di layar dan berhenti sendiri setelah 6 kali (12 detik). Pergantian juga berhenti saat tab tidak aktif atau prefers-reduced-motion aktif | P0 |
 | HOME-05 | Preview | Preview live dari engine, bukan video: pola dari set pola pamer Home berganti tiap ±3 detik, lengkap dengan overlay lock screen dan jam | P0 |
-| HOME-06 | Preview | Satu preview layar desktop tanpa pilihan device (layar lebar paling jelas menunjukkan beda terang dan gelap), dengan slider pembanding yang membelah preview menjadi sisi terang dan gelap. Label Terang ada di kiri bawah dan Gelap di kanan bawah preview; slider bisa digeser dengan tombol panah dan memakai peran ARIA slider | P0 |
+| HOME-06 | Preview | Satu preview layar desktop tanpa pilihan device (layar lebar paling jelas menunjukkan beda terang dan gelap), dengan slider pembanding yang membelah preview menjadi sisi terang dan gelap. Label Terang ada di kiri bawah dan Gelap di kanan bawah preview; slider bisa digeser dengan tombol panah dan memakai peran ARIA slider, dan pegangannya tetap utuh di posisi 0% dan 100%. Di atas preview ada judul section dan satu kalimat "Geser untuk membandingkan terang dan gelap." (English: "Drag to compare light and dark."). Tinggi preview dibatasi tinggi layar, supaya judul, preview, dan tombol Create muat dalam satu layar mulai tinggi 720 px | P0 |
 | HOME-07 | Preview | Tombol "Create" di bawah preview membawa pola, seed, palet, latar, dan parameter yang sedang tampil lewat URL; ukuran device tidak ikut dibawa, sehingga Create tetap mendeteksi device pengunjung (DEV-03); mode tampilan juga tidak dibawa, jadi Create memakai tampilan awalnya (MODE-03) | P0 |
-| HOME-08 | Preview | Pergantian otomatis berhenti selama pengguna berinteraksi (sentuh, kursor, atau fokus keyboard pada preview) dan berlanjut saat kursor atau fokus pergi, atau saat preview diketuk lagi. Pergantian juga berhenti saat tab tidak aktif atau `prefers-reduced-motion` aktif | P0 |
-| HOME-09 | Features | Enam kartu berisi ikon, judul, dan satu kalimat, berurutan: Private & Free, Customization, Light & Dark, Pattern Library, Custom Palettes, dan PNG & SVG | P0 |
+| HOME-08 | Preview | Pergantian otomatis berhenti selama kursor atau fokus keyboard ada di preview dan berlanjut saat keduanya pergi; sentuhan pada preview menghentikannya seterusnya. Pergantian hanya dihitung selama preview terlihat di layar dan berhenti sendiri setelah 4 kali (12 detik). Pergantian juga berhenti saat tab tidak aktif atau `prefers-reduced-motion` aktif | P0 |
+| HOME-09 | Features | Tiga butir berisi gambar kecil, judul, dan satu kalimat, berurutan: Private & Free, Custom Palettes, dan PNG & SVG, yaitu tiga hal yang tidak ditunjukkan section lain. Gambarnya diambil dari produk, bukan ikon umum: jendela browser berisi wallpaper, strip empat warna satu palet, dan kurva vektor dengan dua titik jangkar. Butir tidak bisa diklik | P0 |
 | HOME-10 | Features | Grid 3 kolom di desktop, 2 di tablet, 1 di mobile | P0 |
 | HOME-11 | FAQ | Accordion yang aksesibel (`<details>`/`<summary>` atau setara) dengan jawaban 2–4 kalimat; tiap pertanyaan tampil tanpa kotak, hanya dipisah garis bawah | P0 |
 | HOME-12 | FAQ | Enam pertanyaan di bawah tabel ini | P0 |
 | HOME-13 | Footer | Satu baris teks kecil yang redup, tetapi tetap memenuhi kontras minimal 4,5:1 (THM-06), berisi ©, tahun, nama Falette, dan kredit pembuat, tanpa tautan, logo, atau menu tambahan. Teksnya "© 2026 Falette. Dibuat oleh FaL." (English: "© 2026 Falette. Made by FaL."), dengan tahun diambil saat build | P0 |
 | HOME-14 | Footer | Tautan kecil "Ikuti tema sistem" untuk mengembalikan tema website ke setelan sistem | P2 |
-| HOME-15 | Tata letak | Home dibagi empat layar penuh: navbar + hero, Preview, Features, serta FAQ + footer. Navbar + hero mengisi satu layar (100svh); bagian lain setinggi minimal 100svh dikurangi tinggi navbar sticky dan memakai scroll-margin-top setinggi navbar, agar judulnya tidak tertutup saat dibuka lewat menu. Isi tiap bagian berada di tengah secara vertikal, dan boleh memanjang bila isinya lebih panjang, mis. saat jawaban FAQ terbuka | P0 |
+| HOME-15 | Tata letak | Home tersusun dari bagian berurutan: navbar + hero, Preview, Patterns, Features, How it works, FAQ, ajakan penutup, lalu footer. Navbar + hero mengisi satu layar (100svh); Preview dan FAQ setinggi minimal 100svh dikurangi tinggi navbar sticky; Patterns, Features, How it works, dan ajakan penutup setinggi isinya. Bagian yang punya tautan di navbar memakai scroll-margin-top setinggi navbar, agar judulnya tidak tertutup saat dibuka lewat menu. Judul tiap bagian berdiri di atas isinya, tanpa nomor, dan isi boleh memanjang, mis. saat jawaban FAQ terbuka | P0 |
+
+Bagian dan aturan yang ditambahkan desain akhir:
+
+| ID | Bagian | Kebutuhan | Prioritas |
+| --- | --- | --- | --- |
+| HOME-16 | Patterns | Section di antara Preview dan Features: judul, satu kalimat, dan empat ubin pola MVP (Arcs, Hills, Waves, Gradient) dalam kisi 4 kolom, 2 kolom di ponsel. Tiap ubin berisi gambar dari engine dan nama pola, tanpa kategori | P0 |
+| HOME-17 | Patterns | Tiap ubin adalah tautan ke Create yang membawa pola dan palet ubin itu lewat URL (Lampiran B), sehingga yang terbuka sama dengan yang diketuk. Keempat ubin memakai palet terkurasi yang berbeda (COL-01), supaya terlihat bahwa hasilnya tidak hanya satu warna | P0 |
+| HOME-18 | How it works | Section di antara Features dan FAQ: daftar berurutan berisi tiga langkah (Pilih pola, Atur, Unduh), masing-masing dengan gambar hiasan dari engine, angka, judul, dan satu kalimat. Ketiga gambar berdiri di atas satu warna, dan kartunya tidak bisa diklik | P0 |
+| HOME-19 | Ajakan penutup | Bagian di antara FAQ dan footer berisi tumpukan tiga wallpaper dari engine dalam tiga palet berbeda, satu kalimat ajakan, dan tombol Create. Tumpukan berganti urutan tiap 3 detik, paling banyak 3 kali dan hanya selama terlihat di layar; berhenti selama diarahkan kursor dan berhenti seterusnya saat disentuh | P0 |
+| HOME-20 | Tata letak | Preview, Patterns, How it works, dan ajakan penutup berdiri di atas bidang warna; Features dan FAQ di atas latar halaman. Bagian yang berurutan dipisah lapisan gelombang berbentuk pola Waves, bukan garis: empat lapis dari hero ke Preview, dua lapis dangkal di batas lain. Lapisan hanya hiasan (aria-hidden) dan tidak menutupi teks atau tombol | P0 |
+| HOME-21 | Gerak | Saat digulir, lapisan gelombang, gambar hero dan ornamennya, serta tumpukan wallpaper bergeser mengikuti posisi gulir; isi Preview, isi Patterns, dan kalimat ajakan penutup naik saat bagiannya masuk layar. Ubin Patterns bergerak sebagai satu baris. Teks Features, How it works, dan FAQ tidak bergerak. Lima ornamen hero bergerak pelan dua putaran lalu diam. Tidak ada gerak yang berulang tanpa akhir, dan semua gerak mati saat prefers-reduced-motion aktif | P1 |
+| HOME-22 | Aksesibilitas | Tautan "Lewati ke isi" sebagai elemen pertama halaman, terlihat saat difokus, menuju isi utama di dalam elemen main | P0 |
 
 Kalimat kartu Features:
 
 | Kartu | Indonesia | English |
 | --- | --- | --- |
 | Private & Free | Semua dibuat di browser, tanpa akun dan tanpa biaya. | Everything is made in your browser, with no account and no cost. |
-| Customization | Atur ukuran, pola, dan parameternya sampai pas. | Adjust the size, pattern, and parameters until it fits. |
-| Light & Dark | Setiap desain punya pasangan terang dan gelap. | Every design comes as a light and dark pair. |
-| Pattern Library | Mulai dari Arcs, Hills, Waves, dan Gradient. | Start with Arcs, Hills, Waves, and Gradient. |
 | Custom Palettes | Pilih palet terkurasi atau acak yang harmonis. | Pick a curated palette or shuffle a harmonious one. |
 | PNG & SVG | Unduh PNG siap pakai, SVG, atau salin kodenya. | Download a ready-to-use PNG, an SVG, or copy the code. |
 
+Teks bagian lain di Home:
+
+| Tempat | Indonesia | English |
+| --- | --- | --- |
+| Preview, kalimat di samping judul | Geser untuk membandingkan terang dan gelap. | Drag to compare light and dark. |
+| Patterns, kalimat di samping judul | Pilih satu pola untuk mulai dari sana. | Pick a pattern to start from there. |
+| How it works, langkah 1 | Pilih pola. Ambil satu dari galeri sebagai titik awal. | Pick a pattern. Take one from the gallery as your starting point. |
+| How it works, langkah 2 | Atur. Ubah warna dan bentuknya, atau tekan Acak untuk variasi baru. | Adjust. Change its colors and shapes, or press Shuffle for a new variation. |
+| How it works, langkah 3 | Unduh. Simpan sesuai ukuran layarmu, lalu pasang sebagai wallpaper. | Download. Save it at your screen size, then set it as your wallpaper. |
+| Ajakan penutup | Siap membuat wallpapermu? | Ready to make your wallpaper? |
+| Tautan lewati (HOME-22) | Lewati ke isi | Skip to content |
+
 Pertanyaan dan jawaban FAQ:
 
-1. Apakah Falette benar-benar gratis? Jawaban: Ya, sepenuhnya gratis. Tidak ada iklan, langganan, fitur berbayar, atau batas unduhan. Semua wallpaper dibuat langsung di browser-mu, sehingga Falette tidak membutuhkan server berbayar.
-2. Perlu daftar akun? Jawaban: Tidak. Buka halaman Create dan kamu bisa langsung membuat serta mengunduh wallpaper.
-3. Apa beda PNG, SVG, dan kode SVG? Jawaban: PNG adalah gambar siap pakai dengan resolusi persis sesuai device, cocok langsung dijadikan wallpaper. SVG adalah file vektor yang tetap tajam di ukuran apa pun dan bisa diedit di Figma, Illustrator, atau Inkscape. Kode SVG adalah isi file SVG yang bisa langsung disalin ke situs atau aplikasimu.
-4. Ukuran device saya tidak ada di daftar? Jawaban: Create otomatis memakai ukuran layar device-mu, jadi daftar preset hanya dipakai untuk device lain. Bila ukurannya tetap tidak ada, pilih Custom, lalu isi lebar dan tinggi layar dalam piksel, dari 320 sampai 7680 px per sisi. Komposisi wallpaper akan menyesuaikan rasio layarmu secara otomatis.
-5. Bolehkah hasilnya dipakai untuk keperluan komersial? Jawaban: Tentu. Wallpaper yang kamu buat di Falette bebas dipakai untuk keperluan pribadi maupun komersial.
-6. Bagaimana menyimpan wallpaper ke Foto di iPhone? Jawaban: PNG yang diunduh lewat Safari masuk ke app Files, di folder Unduhan. Buka file itu, ketuk tombol Bagikan, lalu pilih Simpan Gambar agar wallpaper masuk ke Foto.
+1. Apakah Falette gratis dan tanpa akun? Jawaban: Ya, sepenuhnya gratis dan tanpa akun. Buka halaman Create dan kamu bisa langsung membuat serta mengunduh wallpaper. Tidak ada iklan, langganan, fitur berbayar, atau batas unduhan. Semua wallpaper dibuat langsung di browser-mu, sehingga Falette tidak membutuhkan server berbayar.
+2. Apa beda PNG, SVG, dan kode SVG? Jawaban: PNG adalah gambar siap pakai dengan resolusi persis sesuai device, cocok langsung dijadikan wallpaper. SVG adalah file vektor yang tetap tajam di ukuran apa pun dan bisa diedit di Figma, Illustrator, atau Inkscape. Kode SVG adalah isi file SVG yang bisa langsung disalin ke situs atau aplikasimu.
+3. Ukuran device saya tidak ada di daftar? Jawaban: Create otomatis memakai ukuran layar device-mu, jadi daftar preset hanya dipakai untuk device lain. Bila ukurannya tetap tidak ada, pilih Custom, lalu isi lebar dan tinggi layar dalam piksel, dari 320 sampai 7680 px per sisi. Komposisi wallpaper akan menyesuaikan rasio layarmu secara otomatis.
+4. Bolehkah hasilnya dipakai untuk keperluan komersial? Jawaban: Tentu. Wallpaper yang kamu buat di Falette bebas dipakai untuk keperluan pribadi maupun komersial.
+5. Bagaimana menyimpan wallpaper ke Foto di iPhone? Jawaban: PNG yang diunduh lewat Safari masuk ke app Files, di folder Unduhan. Buka file itu, ketuk tombol Bagikan, lalu pilih Simpan Gambar agar wallpaper masuk ke Foto.
+6. Bagaimana memasang wallpaper di Android? Jawaban: Tekan lama area kosong di layar utama, pilih menu Wallpaper, lalu ambil PNG yang tadi diunduh dari folder Download. Nama menunya sedikit berbeda di tiap merek ponsel.
 
 Versi English:
 
-1. Is Falette really free? Answer: Yes, completely free. There are no ads, subscriptions, paid features, or download limits. Every wallpaper is made right in your browser, so Falette doesn't need paid servers.
-2. Do I need an account? Answer: No. Open the Create page and you can make and download wallpapers right away.
-3. What's the difference between PNG, SVG, and SVG code? Answer: PNG is a ready-to-use image at your device's exact resolution, ideal for setting as a wallpaper right away. SVG is a vector file that stays sharp at any size and can be edited in Figma, Illustrator, or Inkscape. SVG code is the content of the SVG file, ready to copy into your site or app.
-4. My device size isn't on the list? Answer: Create automatically uses your device's screen size, so the preset list is only for other devices. If the size still isn't there, choose Custom and enter the screen width and height in pixels, from 320 to 7680 px per side. The wallpaper composition adjusts to your screen ratio automatically.
-5. Can I use the results commercially? Answer: Of course. Wallpapers you make with Falette are free to use for personal and commercial purposes.
-6. How do I save a wallpaper to Photos on iPhone? Answer: A PNG downloaded in Safari goes to the Files app, in the Downloads folder. Open the file, tap the Share button, then choose Save Image to add the wallpaper to Photos.
+1. Is Falette free, with no account? Answer: Yes, completely free and with no account. Open the Create page and you can make and download wallpapers right away. There are no ads, subscriptions, paid features, or download limits. Every wallpaper is made right in your browser, so Falette doesn't need paid servers.
+2. What's the difference between PNG, SVG, and SVG code? Answer: PNG is a ready-to-use image at your device's exact resolution, ideal for setting as a wallpaper right away. SVG is a vector file that stays sharp at any size and can be edited in Figma, Illustrator, or Inkscape. SVG code is the content of the SVG file, ready to copy into your site or app.
+3. My device size isn't on the list? Answer: Create automatically uses your device's screen size, so the preset list is only for other devices. If the size still isn't there, choose Custom and enter the screen width and height in pixels, from 320 to 7680 px per side. The wallpaper composition adjusts to your screen ratio automatically.
+4. Can I use the results commercially? Answer: Of course. Wallpapers you make with Falette are free to use for personal and commercial purposes.
+5. How do I save a wallpaper to Photos on iPhone? Answer: A PNG downloaded in Safari goes to the Files app, in the Downloads folder. Open the file, tap the Share button, then choose Save Image to add the wallpaper to Photos.
+6. How do I set the wallpaper on Android? Answer: Touch and hold an empty spot on your home screen, choose Wallpaper, then pick the PNG you downloaded from the Downloads folder. The menu name differs slightly between phone brands.
 
 ## 8. Halaman Create
 
@@ -320,7 +348,7 @@ Tema website mengikuti setelan sistem sampai pengguna menekan toggle; setelah it
 | THM-07 | `color-scheme` dan `<meta name="theme-color">` mengikuti tema, termasuk kontrol form dan bar browser mobile | P1 |
 | THM-08 | Transisi warna 150–200 ms, nonaktif bila `prefers-reduced-motion` aktif | P1 |
 
-Arah visual: UI netral (abu-abu dengan satu warna aksen) agar warna wallpaper menjadi fokus, tipografi sans-serif berlisensi OFL, dan sudut membulat yang konsisten.
+Arah visual: gabungan Swiss International dan Memphis. Swiss memberi struktur (kisi, rata kiri, garis hitam, satu keluarga huruf sans-serif berlisensi OFL, Inter); Memphis memberi permainan (enam warna tabrak, tepi tebal, bayangan keras tanpa blur, ornamen geometris). Semua komponen bersudut siku, tanpa gradien pada antarmuka. Di Create antarmukanya hitam-putih agar warna wallpaper menjadi fokus; di Home empat bagian berdiri di atas bidang warna (HOME-20). Token, komponen, dan aturannya ada di design system Falette (README dan implementation.md), yang berlaku bila berbeda dari gambar wireframe di PRD ini.
 
 ## 10. Mesin generator (engine)
 
