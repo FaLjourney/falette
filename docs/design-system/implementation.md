@@ -111,7 +111,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Gambar ubin adalah hasil `render(config)` berukuran kecil dengan palet dan seed awal halaman Create, dalam varian yang mengikuti tema website.
 - Tiap ubin adalah tautan ke Create dengan pola itu di hash URL, memakai format link berbagi (Lampiran B). Jangan membuat format parameter baru.
 - Di galeri Create, nama pola dan kategori ditulis sebagai dua elemen terpisah supaya pembaca layar memberi jeda di antaranya. Ubin di Home hanya memuat nama.
-- Bila tautan Kode sumber dan Lisensi MIT di footer dipakai, repositori harus publik dan berkas `LICENSE` harus ada di cabang utama.
+- Tautan Lisensi MIT di footer menuju berkas `LICENSE` di cabang utama repositori, jadi repositori harus publik dan berkas itu harus ada. Footer tidak punya tautan lain.
 
 ## Tumpukan wallpaper di ajakan penutup
 
