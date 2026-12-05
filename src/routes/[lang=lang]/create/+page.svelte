@@ -9,12 +9,21 @@
 	import { createDownload } from '#lib/components/create/download.svelte.ts';
 	import ExportMessage from '#lib/components/create/ExportMessage.svelte';
 	import LinkNotice from '#lib/components/create/LinkNotice.svelte';
+	import PatternPanel from '#lib/components/create/PatternPanel.svelte';
 	import Preview from '#lib/components/create/Preview.svelte';
 	import SummaryBar from '#lib/components/create/SummaryBar.svelte';
 	import { deviceSummary, paletteSummary, type Section } from '#lib/components/create/summary.ts';
+	import {
+		createQuietScheduler,
+		renderThumbnail,
+		TILE_SIZES
+	} from '#lib/components/create/thumbnails.ts';
 	import { renderVariant } from '#lib/components/create/variants.ts';
+	import { theme } from '#lib/components/theme.svelte.ts';
+	import type { ParamValue, PatternModule } from '#lib/engine/types.ts';
 	import { exportFileName } from '#lib/export/filename.ts';
 	import { deviceSize } from '#lib/presets/detect.ts';
+	import { normalizeParams } from '#lib/share/link.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -30,7 +39,8 @@
 	let sheetTakesFocus = $state(false);
 	/** Whether the desktop layout is the one on screen; the messages go only in that one. */
 	let wide = $state(false);
-	let light = $state<string | null>(null);
+	/** The picture on the Pattern card (answer 2 a). */
+	let card = $state<string | null>(null);
 
 	const design = $derived(designState.design);
 	const size = $derived(design === null ? null : deviceSize(design.device));
@@ -49,6 +59,27 @@
 			format: 'PNG',
 			variant: data.t('create.summary.variant.light')
 		})
+	});
+
+	// The card shows the selected pattern at 1:1 with its current params, rendered only while the
+	// cards are on screen, and after the preview, two quiet frames after the last change (ENG-07).
+	const cardScheduler = createQuietScheduler(() => {
+		const current = designState.design;
+		const pattern = designState.pattern;
+		if (current === null || pattern === null) return;
+		card = renderThumbnail({
+			design: current,
+			pattern,
+			params: current.params,
+			variant: theme.dark ? 'dark' : 'light',
+			size: TILE_SIZES['1:1']
+		});
+	});
+
+	$effect(() => {
+		void [design, designState.pattern, theme.dark];
+		if (!wide && sheet === null && design !== null) cardScheduler.schedule();
+		else cardScheduler.cancel();
 	});
 
 	const message = $derived(
@@ -84,16 +115,27 @@
 		const update = () => (wide = desktop.matches);
 		update();
 		desktop.addEventListener('change', update);
+		// A closed tab or a page left right after a drag keeps the last value (answer 3).
+		const flush = () => designState.flush({ now: true });
+		addEventListener('pagehide', flush);
 		return () => {
 			desktop.removeEventListener('change', update);
+			removeEventListener('pagehide', flush);
+			cardScheduler.cancel();
 			designState.destroy();
 		};
 	});
 
 	// Our own hash writes are shallow navigations and pass here too; only a navigation to another
-	// URL needs the writes held back until it has landed (SHR-01).
-	beforeNavigate(({ shallow, complete }) => {
+	// URL needs the writes held back until it has landed (SHR-01). A page that unloads ('leave', from
+	// beforeunload) gets the last design now instead: a hold would keep the pagehide write back, and
+	// would never be released when the page comes back from the back-forward cache (answer 3).
+	beforeNavigate(({ shallow, complete, type }) => {
 		if (shallow) return;
+		if (type === 'leave') {
+			designState.flush({ now: true });
+			return;
+		}
 		const release = designState.hold();
 		complete.then(release, release);
 	});
@@ -102,6 +144,20 @@
 	function closeNotices() {
 		designState.dismissNotices();
 		main.focus();
+	}
+
+	// A new pattern starts from its catalog defaults (PAT-02), in one write with the pattern.
+	function selectPattern(pattern: PatternModule) {
+		if (pattern.id === design?.pattern) return;
+		designState.update({ pattern: pattern.id, params: normalizeParams(pattern.params, {}) });
+	}
+
+	function setParam(key: string, value: ParamValue, live: boolean) {
+		const current = design;
+		const pattern = designState.pattern;
+		if (current === null || pattern === null) return;
+		const params = normalizeParams(pattern.params, { ...current.params, [key]: value });
+		designState.update({ params }, { live });
 	}
 
 	function toggleRow(section: Section) {
@@ -172,6 +228,20 @@
 <svelte:window {onkeydown} />
 <Alternates path="create/" />
 
+{#snippet patternContent()}
+	<PatternPanel
+		t={data.t}
+		lang={data.lang}
+		design={designState.design}
+		pattern={designState.pattern}
+		patterns={designState.patterns}
+		active={wide ? openRow === 'pattern' : sheet === 'pattern'}
+		dark={theme.dark}
+		onselect={selectPattern}
+		onparam={setParam}
+	/>
+{/snippet}
+
 {#snippet exportContent()}
 	<ExportMessage {message} t={data.t} id="png-too-large" />
 {/snippet}
@@ -182,12 +252,7 @@
 		{#if designState.notices.length > 0}
 			<LinkNotice kinds={designState.notices} t={data.t} onclose={closeNotices} />
 		{/if}
-		<Preview
-			design={designState.design}
-			pattern={designState.pattern}
-			t={data.t}
-			onrender={(src) => (light = src)}
-		/>
+		<Preview design={designState.design} pattern={designState.pattern} t={data.t} />
 	</div>
 	<aside aria-label={data.t('create.panel.label')}>
 		<div class="rows">
@@ -196,6 +261,7 @@
 				open={openRow}
 				{summaries}
 				ontoggle={toggleRow}
+				patternContent={wide ? patternContent : undefined}
 				exportContent={wide ? exportContent : undefined}
 			/>
 		</div>
@@ -204,7 +270,7 @@
 				<SummaryBar
 					t={data.t}
 					{summaries}
-					thumbnail={light}
+					thumbnail={card}
 					palette={design?.palette ?? []}
 					onopen={openSheet}
 				/>
@@ -214,6 +280,7 @@
 				section={sheet}
 				takeFocus={sheetTakesFocus}
 				onclose={closeSheet}
+				patternContent={wide ? undefined : patternContent}
 				exportContent={wide ? undefined : exportContent}
 			/>
 		</div>

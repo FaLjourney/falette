@@ -6,7 +6,7 @@
 	interface Props {
 		t: Translate;
 		summaries: Record<Section, string>;
-		/** The light preview image, shown small on the Pattern card; null while it renders. */
+		/** The selected pattern at 1:1 with the current params (answer 2 a); null until it renders. */
 		thumbnail: string | null;
 		/** Light-variant colors of the palette as HEX without `#`. */
 		palette: readonly string[];
