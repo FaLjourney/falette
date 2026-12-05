@@ -10,7 +10,7 @@ Tombol untuk satu aksi: tombol pop, tombol kecil, tombol ikon, dan tombol teks.
 - **Tombol ikon**: 44 × 44 px, tepi 2 px, wajib punya `aria-label`. Untuk tema, bahasa, menu, tukar orientasi.
 - **Tombol teks**: label gaya `label` bergaris bawah 2 px, tanpa tepi. Untuk "Selesai" di lembar bawah.
 
-Tinggi tombol pop 56 px di hero dan 52 px di bar aksi Create (dengan `shadow-pop-s`). Label tombol pop memakai gaya `label` berukuran 0.875rem, dibungkus `<span>` yang dipangkas ke tinggi huruf besar supaya tepat di tengah tombol.
+Tinggi tombol pop 56 px di hero, 52 px di bar aksi Create, dan 44 px di navbar (dua yang terakhir dengan `shadow-pop-s`). Label tombol pop memakai gaya `label` berukuran 0.875rem, kecuali tombol Create di navbar yang memakai 0.75rem. Label dibungkus `<span>` yang dipangkas ke tinggi huruf besar supaya tepat di tengah tombol.
 
 Yang kamu sediakan: label (kata kerja), ikon opsional di kiri, dan keadaan sibuk bila aksinya butuh waktu. Saat sibuk, label berganti (mis. "Menyiapkan…") dan tombol tidak bisa ditekan lagi.
 
