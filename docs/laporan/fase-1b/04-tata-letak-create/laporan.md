@@ -241,7 +241,16 @@ FaL membaca laporan, lalu menyetujui perubahan tes Sesi 3, jawaban 12 yang mengg
 
 ### CI setelah perbaikan
 
-Diisi setelah job di commit laporan ini selesai.
+Run [47555061310](https://github.com/FaLjourney/falette/actions/runs/47555061310) di commit `6c2b66f`, yang memuat perbaikan `03c0c36` dan pembaruan laporan:
+
+| Job | Hasil |
+| --- | --- |
+| `verify` | Lulus |
+| `e2e-chromium` | Lulus |
+| `e2e-firefox-webkit` | Lulus |
+| Vercel Preview Comments | Lulus |
+
+Dua pemeriksa independen (satu untuk CSS dan tata letak, satu untuk tes dan ikon) membaca `03c0c36` dan tidak menemukan cacat. Commit yang mengisi bagian ini hanya mengubah `laporan.md`.
 
 ---
 
