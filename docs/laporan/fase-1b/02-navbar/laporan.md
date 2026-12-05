@@ -27,6 +27,7 @@ Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 | `be96945` | `LanguageMenu.svelte` | Temuan tinjauan: Tab, `lang`, cincin fokus, pilihan yang sedang aktif tersimpan | NAV-09, NAV-10, NAV-06, THM-06 |
 | `324290e` | `Navbar.svelte`, `IconButton.svelte` | Temuan tinjauan: cincin panel, `aria-expanded` awal, Back dan Forward | NAV-05, NAV-06, THM-06 |
 | `6f95320` | `tests/navbar.e2e.ts`, `tests/language-menu.e2e.ts` | Tes untuk temuan itu, dan tiga tes yang diperkuat | NAV-05, NAV-06, NAV-09, NAV-10, THM-03, THM-06 |
+| `4f1a336` | `tests/navbar.e2e.ts` | Jarak 16 px di 900 sampai 959 px dibulatkan, karena Firefox menata teks dalam pecahan piksel | NAV-02, NAV-05 |
 | Commit laporan | `laporan.md`, `*.png` | Laporan ini dan tangkapan layar | |
 
 ---
@@ -144,11 +145,15 @@ Empat temuan gugur:
 
 ## CI
 
-Diisi setelah push terakhir; lihat tabel di bawah.
-
 | Run | Commit | `verify` (check, lint, unit, build) | `e2e-chromium` | `e2e-firefox-webkit` (informasi) |
 | --- | --- | --- | --- | --- |
-| (terakhir) | `6f95320` | Lulus | menunggu | menunggu |
+| 1 | `6f95320` | Lulus | Lulus | Gagal: 409 lulus, 1 gagal (Firefox), 2 dilewati (8,3 menit) |
+
+Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat.
+
+**Kegagalan Firefox (run 1).** Hanya satu tes, dan WebKit lulus semuanya: `tests/navbar.e2e.ts` › "the bar from 900 to 959 px › is tighter: 16 px between the links", di Home. Jarak antartautan yang seharusnya 16 px terbaca 15,999985 sampai 16,000031 px, karena Firefox menata teks dalam pecahan piksel. Itu bukan cacat tampilan; tesnya terlalu ketat. Tes jarak 1280 px sudah membulatkan ke dua desimal, dan tes ini sekarang melakukan hal yang sama (commit `4f1a336`, lulus lokal di Chromium; keduanya masih menegaskan 16 px persis setelah pembulatan, jadi jarak yang benar-benar salah tetap gagal). Dua tes yang dilewati adalah pemeriksaan pohon aksesibilitas lewat CDP, yang memang hanya jalan di Chromium.
+
+Hasil Firefox dan WebKit untuk commit perbaikan itu dicatat di bawah setelah run-nya selesai.
 
 ---
 
