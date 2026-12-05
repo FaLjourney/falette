@@ -3,9 +3,8 @@ import type { Page } from '@playwright/test';
 import type { CompleteDesign } from '../src/lib/components/create/complete';
 import {
 	renderThumbnail,
-	TILE_SIZES,
-	tileParams,
-	type TileAspect
+	THUMBNAIL_SIZE,
+	tileParams
 } from '../src/lib/components/create/thumbnails';
 import type { PatternModule, Variant } from '../src/lib/engine/types';
 import en from '../src/lib/i18n/en.json' with { type: 'json' };
@@ -118,17 +117,45 @@ const tileSources = (page: Page) =>
 		buttons.map((button) => button.querySelector('img')?.getAttribute('src') ?? null)
 	);
 
-/** What each tile should show: render() of that pattern at its defaults (answer 18 a). */
-const expectedTiles = (aspect: TileAspect, variant: Variant, design = DESIGN) =>
+/**
+ * What each tile should show: render() of that pattern at its defaults (answer 18 a), on the one
+ * 3:4 canvas of every tile shape.
+ */
+const expectedTiles = (variant: Variant, design = DESIGN) =>
 	PATTERNS.map((pattern) =>
-		renderThumbnail({
-			design,
-			pattern,
-			params: tileParams(pattern),
-			variant,
-			size: TILE_SIZES[aspect]
+		renderThumbnail({ design, pattern, params: tileParams(pattern), variant })
+	);
+
+/**
+ * Width over height of each tile picture as shown, and how the 3:4 picture fills it: cover, from
+ * the bottom (FaL, after the report).
+ */
+const tilePictures = (page: Page) =>
+	tiles(page).evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const img = button.querySelector('img')!;
+			const box = img.getBoundingClientRect();
+			const style = getComputedStyle(img);
+			return {
+				ratio: Math.round((box.width / box.height) * 100) / 100,
+				fit: style.objectFit,
+				position: style.objectPosition,
+				natural: `${img.getAttribute('width')}x${img.getAttribute('height')}`
+			};
 		})
 	);
+
+/** Checks the four tile pictures show the bottom of the 3:4 picture at the given shape. */
+async function expectTileShape(page: Page, ratio: number) {
+	const pictures = await tilePictures(page);
+	expect(pictures).toHaveLength(4);
+	for (const picture of pictures) {
+		expect(picture.ratio).toBeCloseTo(ratio, 1);
+		expect(picture.fit).toBe('cover');
+		expect(picture.position).toBe('50% 100%');
+		expect(picture.natural).toBe(`${THUMBNAIL_SIZE.width}x${THUMBNAIL_SIZE.height}`);
+	}
+}
 
 const slider = (page: Page, name: string) => page.getByRole('slider', { name });
 
@@ -147,9 +174,8 @@ test.describe('desktop panel 1440 × 900 (PAT-01 to PAT-03, answer 4)', () => {
 			await expect(tiles(page)).toHaveCount(4);
 			await expect(tiles(page)).toHaveText(['Arcs', 'Hills', 'Waves', 'Gradient']);
 			await expect(tiles(page).first()).toHaveAttribute('aria-checked', 'true');
-			await expect.poll(() => tileSources(page)).toEqual(expectedTiles('4:3', scheme));
-			const picture = await tiles(page).first().locator('img').boundingBox();
-			expect(picture!.width / picture!.height).toBeCloseTo(4 / 3, 1);
+			await expect.poll(() => tileSources(page)).toEqual(expectedTiles(scheme));
+			await expectTileShape(page, 4 / 3);
 		});
 	}
 
@@ -175,6 +201,39 @@ test.describe('desktop panel 1440 × 900 (PAT-01 to PAT-03, answer 4)', () => {
 		expect(styles).toEqual(['4px', '2px', '2px', '2px']);
 	});
 
+	test('the pattern names sit in the middle of their tiles, like the board', async ({ page }) => {
+		await openCreate(page);
+		const aligned = await tiles(page).evaluateAll((buttons) =>
+			buttons.map((button) => getComputedStyle(button.querySelector('.name')!).textAlign)
+		);
+		expect(aligned).toEqual(['center', 'center', 'center', 'center']);
+	});
+
+	test('the summaries next to the row titles are not bold', async ({ page }) => {
+		await openCreate(page);
+		const weights = await page
+			.locator('aside h2 button .summary')
+			.evaluateAll((spans) => spans.map((span) => getComputedStyle(span).fontWeight));
+		expect(weights).toEqual(['400', '400', '400', '400', '400']);
+	});
+
+	test('a new tile shape shows another part of the same pictures, without a render', async ({
+		page
+	}) => {
+		await installProbe(page);
+		await openCreate(page);
+		await expect.poll(() => tileSources(page)).toEqual(expectedTiles('light'));
+		await frames(page, 3);
+		const count = async () =>
+			(await probeOf(page)).measures.filter(({ name }) => name === 'falette:thumbnails').length;
+		const before = await count();
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await expect.poll(async () => (await tilePictures(page))[0].ratio).toBeCloseTo(2, 1);
+		await frames(page, 4);
+		expect(await count()).toBe(before);
+		expect(await tileSources(page)).toEqual(expectedTiles('light'));
+	});
+
 	test('the Pattern card picture is not rendered on desktop', async ({ page }) => {
 		await installProbe(page);
 		await openCreate(page);
@@ -190,7 +249,8 @@ test.describe('short desktop 1280 × 720 (B6, answer 6)', () => {
 		page
 	}) => {
 		await openCreate(page);
-		await expect.poll(() => tileSources(page)).toEqual(expectedTiles('2:1', 'light'));
+		await expect.poll(() => tileSources(page)).toEqual(expectedTiles('light'));
+		await expectTileShape(page, 2);
 		const curve = slider(page, en.patternPanel.params.arcs.curve);
 		const input = (await curve.boundingBox())!;
 		const label = (await page
@@ -296,7 +356,7 @@ test.describe('thumbnail timing (ENG-07, PAT-03)', () => {
 	test('a param change renders the preview but not the tiles', async ({ page }) => {
 		await installProbe(page);
 		await openCreate(page);
-		await expect.poll(() => tileSources(page)).toEqual(expectedTiles('4:3', 'light'));
+		await expect.poll(() => tileSources(page)).toEqual(expectedTiles('light'));
 		await frames(page, 3);
 		const count = (probe: Probe) =>
 			probe.measures.filter(({ name }) => name === 'falette:thumbnails').length;
@@ -328,7 +388,7 @@ test.describe('thumbnail timing (ENG-07, PAT-03)', () => {
 		// The change is in frame N, the preview in N + 1, the tiles in N + 2 (plan, ENG-07).
 		expect(thumbs[0].frame - render.frame).toBeGreaterThanOrEqual(1);
 		const seed = (await hashParams(page)).s;
-		expect(await tileSources(page)).toEqual(expectedTiles('4:3', 'light', { ...DESIGN, seed }));
+		expect(await tileSources(page)).toEqual(expectedTiles('light', { ...DESIGN, seed }));
 	});
 
 	test('a drag renders the preview at most once per frame', async ({ page }) => {
@@ -449,10 +509,10 @@ test.describe('hash writes while dragging (SHR-01, T3, answer 3)', () => {
 });
 
 test.describe('the sheet below 1024 px (PRD 8.1, answer 4)', () => {
-	for (const [width, height, aspect] of [
-		[390, 844, '1:1'],
-		[360, 640, '1:1'],
-		[800, 1024, '16:10']
+	for (const [width, height, aspect, ratio] of [
+		[390, 844, '1:1', 1],
+		[360, 640, '1:1', 1],
+		[800, 1024, '16:10', 1.6]
 	] as const) {
 		test(`${width} × ${height}: the Pattern card opens ${aspect} tiles, every control reachable inside the sheet`, async ({
 			page
@@ -462,7 +522,8 @@ test.describe('the sheet below 1024 px (PRD 8.1, answer 4)', () => {
 			await page.locator('[data-card="pattern"]').click();
 			const sheet = page.locator('dialog[aria-labelledby="sheet-title"]');
 			await expect(tiles(page)).toHaveCount(4);
-			await expect.poll(() => tileSources(page)).toEqual(expectedTiles(aspect, 'light'));
+			await expect.poll(() => tileSources(page)).toEqual(expectedTiles('light'));
+			await expectTileShape(page, ratio);
 			const content = (await sheet.locator('.content').boundingBox())!;
 			for (const control of await sheet.locator('[role="radio"], input[type="range"]').all()) {
 				await control.scrollIntoViewIfNeeded();
@@ -477,7 +538,7 @@ test.describe('the sheet below 1024 px (PRD 8.1, answer 4)', () => {
 		});
 	}
 
-	test('390 × 844: the card shows render() of the selected pattern at 1:1 with its params', async ({
+	test('390 × 844: the card shows the bottom of render() of the selected pattern with its params', async ({
 		page
 	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
@@ -489,11 +550,16 @@ test.describe('the sheet below 1024 px (PRD 8.1, answer 4)', () => {
 				design,
 				pattern,
 				params: design.params,
-				variant: 'light',
-				size: TILE_SIZES['1:1']
+				variant: 'light'
 			});
 		const design = { ...DESIGN, params: { layers: 5, curve: 0.9, focus: 0.5 } };
 		await expect(card).toHaveAttribute('src', expected(design, arcs));
+		expect(
+			await card.evaluate((img) => {
+				const style = getComputedStyle(img);
+				return `${style.objectFit} ${style.objectPosition}`;
+			})
+		).toBe('cover 50% 100%');
 		await page.locator('[data-card="pattern"]').click();
 		await tiles(page).nth(2).click();
 		await page.keyboard.press('Escape');
