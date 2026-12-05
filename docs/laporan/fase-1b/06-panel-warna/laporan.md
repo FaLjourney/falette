@@ -2,12 +2,12 @@
 
 Sesi 6 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban 1–16. Branch `claude/hopeful-feynman-vdp6io`, di PR [#27](https://github.com/FaLjourney/falette/pull/27) (draft).
 
-**Status:** kode, tes, dan tangkapan layar selesai. Main (Sesi 5, PR #26) sudah digabung ke branch ini, dan geseran picker memakai `update(patch, { live })` (jawaban 14). `check`, `lint`, dan tes unit lulus, `build` berhasil, dan seluruh tes Playwright Chromium lokal lulus (557 dari 557). CI hijau di ketiga job (`verify`, `e2e-chromium`, `e2e-firefox-webkit`) pada `789fd0a`; rinciannya di [bagian CI](#ci).
+**Status:** kode, tes, dan tangkapan layar selesai. Main (Sesi 5, PR #26) sudah digabung ke branch ini, dan geseran picker memakai `update(patch, { live })` (jawaban 14). `check`, `lint`, dan tes unit lulus, `build` berhasil, dan seluruh tes Playwright Chromium lokal lulus (566 dari 566). Keputusan dan perbaikan dari pembacaan laporan pertama sudah masuk ([Setelah laporan pertama](#setelah-laporan-pertama)). Hasil CI di [bagian CI](#ci).
 
 **Yang masih tersisa:**
 
 1. Uji di perangkat nyata: keyboard layar dan picker dengan jari di Pixel 11 Pro ([langkah cek](#cek-di-pixel-11-pro-untuk-fal)). Safari iOS belum diuji di perangkat.
-2. Dua hal yang perlu keputusanmu ([Perlu keputusan FaL](#perlu-keputusan-fal)): slot redup di tema gelap, dan isian tanggal/jam.
+2. Menandai PR siap setelah CI hijau.
 
 ---
 
@@ -22,11 +22,15 @@ Sesi 6 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 | `4997bf5` | `gambar/*.png` | Tangkapan layar | |
 | `bb05ca8` | merge main; halaman Create, `ControlPanel`, `BottomSheet`, `create-color.e2e.ts` | Gabung Sesi 5; picker memakai `live`; batas tulis hash di tes ENG-07 dikencangkan | COL-03, COL-05, ENG-07 |
 | `78c205b` | `gambar/*.png` | Tangkapan layar diambil ulang setelah merge | |
-| commit laporan | `tests/harmony.test.ts`, `laporan.md` | Sapuan harmoni dipecah per harmoni supaya tidak kehabisan waktu di CI ([CI](#ci)); laporan ini | COL-02 |
+| `789fd0a`, `314a00a` | `tests/harmony.test.ts`, `laporan.md` | Sapuan harmoni dipecah per harmoni supaya tidak kehabisan waktu di CI ([CI](#ci)); laporan ini | COL-02 |
+| `51b7a6b` | `ActionBar.svelte`, `tests/create-layout.e2e.ts` | Label Acak dan Unduh utuh di panel desktop (keputusan 5, commit tersendiri) | 8.1 |
+| `f922bed` | `ColorSlots.svelte`, `PaletteList.svelte`, `BackgroundPicker.svelte`, `en.json`, `id.json`, `create-color.e2e.ts` | Slot tak terpakai bertepi putus-putus dan satu kalimat; nama palet rata tengah; label picker Latar berbobot 400 (keputusan 1, 3, 4) | ENG-11, COL-01, COL-05 |
+| `2ba8e6c` | `gambar/*.png` | Tangkapan layar diambil ulang, ditambah slot redup di mode warna paksa | |
+| commit laporan | `laporan.md` | Laporan diperbarui | |
 
 Yang tidak disentuh: engine (termasuk `palette.ts` dan konstanta warna), modul pola, `curated.ts`, `summary.ts`, `SummaryBar.svelte`, `design.svelte.ts`, `Preview.svelte`, `src/lib/presets/`, isi panel Pola, komponen Home, `src/app.css`, `src/lib/share/`, snapshot ENG-08, PRD, katalog, dan AGENTS.md. Tidak ada dependensi baru dan tidak ada token baru. Versi engine tetap 1.
 
-Perubahan di file bersama: `ControlPanel` dan `BottomSheet` masing-masing satu prop snippet `colorContent` dan satu `{#if}`. Halaman Create mendapat snippet Warna, keadaan Harmoni, keadaan keyboard, atribut `data-typing` di `<main>`, dan satu pembungkus `div.actions` di sekitar `ActionBar` ([catatan 1](#penyimpangan-dan-catatan)). `Icon` mendapat ikon `plus` (jawaban 9). Di `tests/create-layout.e2e.ts` hanya baris 256 yang berubah: locator Shuffle diberi `exact: true` (jawaban 15).
+Perubahan di file bersama: `ControlPanel` dan `BottomSheet` masing-masing satu prop snippet `colorContent` dan satu `{#if}`. Halaman Create mendapat snippet Warna, keadaan Harmoni, keadaan keyboard, atribut `data-typing` di `<main>`, dan satu pembungkus `div.actions` di sekitar `ActionBar` ([catatan 1](#penyimpangan-dan-catatan)). `Icon` mendapat ikon `plus` (jawaban 9). Di `tests/create-layout.e2e.ts` baris 256 berubah (locator Shuffle diberi `exact: true`, jawaban 15) dan satu `describe` baru ditambah untuk bar aksi desktop (keputusan 5). `ActionBar.svelte` mendapat satu aturan CSS (keputusan 5).
 
 ---
 
@@ -78,7 +82,7 @@ Setiap slot setidaknya 0,134 lebih gelap dari latar terang (0,954). Jarak warna 
 | `npm run lint` | Prettier dan ESLint bersih |
 | `npx vitest run` | 41 file, 1207 tes lulus (setelah sapuan harmoni dipecah) |
 | `npm run build` | berhasil |
-| `npx playwright test --project=chromium --trace off` | 557 lulus (2,1 menit), setelah merge main |
+| `npx playwright test --project=chromium --trace off` | 566 lulus (2,3 menit), setelah `f922bed` |
 | `tests/create-color.e2e.ts` dijalankan dua kali (cek flaky) | 45 lulus, dua kali, sebelum merge |
 
 **Tes baru:**
@@ -87,11 +91,13 @@ Setiap slot setidaknya 0,134 lebih gelap dari latar terang (0,954). Jarak warna 
 - `tests/create/colors.test.ts`: belahan sama dengan `resolveColors` untuk 12 palet (Otomatis, latar simpanan, dan Manual); varian gelap tidak pernah memicu peringatan; jumlah slot terpakai untuk Arcs, Hills, Waves, dan Gradient; kasus mirip dan tidak mirip; pembacaan HEX; slot baru +30°; nilai awal Manual.
 - `tests/create/typing.test.ts` (14 tes, `visualViewport` tiruan): terbuka hanya dengan fokus di isian teks **dan** penyusutan ≥ 150 px; tertutup untuk range, color, checkbox, radio, tombol, opsi, `select`, dan area picker; tertutup tanpa `visualViewport`, tanpa penyusutan, pada penyusutan 56 px (bar alamat), dan saat zoom; kembali tertutup saat fokus pindah atau viewport membesar.
 - `tests/create/picker.test.ts`: konversi HSV dan HEX (semua warna slot 12 palet kembali persis), langkah panah, titik ke area, dan picker Latar (terang tetap 0,954, bolak-balik rona dan kepekatan).
-- `tests/create-color.e2e.ts` (45 tes, Chromium): semua butir "Browser" di rencana, disesuaikan dengan jawaban. Antara lain: urutan dan isi 12 kartu, panah, memilih Fajar/Malam/Kelopak memasang `bg`; HEX membuat Kustom; tambah sampai 5 dan hapus sampai 1; belahan slot sama dengan `resolveColors`; slot redup (Laut, `layers:3`); Manual mulai dari latar Otomatis; peringatan di Manual dan Otomatis (en dan id); Acak palet dan Harmoni dengan keyboard, harmoni tetap setelah baris dibuka lagi dan tidak masuk link; R di isian HEX mengetik, R di slot dan area mengacak; picker dengan panah dan mouse; ENG-07 (render ≤ frame + 1, dihitung sendiri dengan `PerformanceObserver`; tulis hash ≤ ⌊T / 500⌋ + 2); keyboard layar dengan `visualViewport` tiruan di 390 × 844 dan 800 × 1000; Esc di picker dan daftar Harmoni (B6); 1440 × 900 dan 1280 × 800; tanpa scroll mendatar di 360–2560 px; axe di tema terang dan gelap, en dan id, baris dan lembar terbuka; mode warna paksa; HTML prerender tanpa atribut `style` dan tanpa pelanggaran CSP.
+- `tests/create-color.e2e.ts` (50 tes, Chromium; 45 di laporan pertama): semua butir "Browser" di rencana, disesuaikan dengan jawaban. Antara lain: urutan dan isi 12 kartu, panah, memilih Fajar/Malam/Kelopak memasang `bg`; HEX membuat Kustom; tambah sampai 5 dan hapus sampai 1; belahan slot sama dengan `resolveColors`; slot redup (Laut, `layers:3`); Manual mulai dari latar Otomatis; peringatan di Manual dan Otomatis (en dan id); Acak palet dan Harmoni dengan keyboard, harmoni tetap setelah baris dibuka lagi dan tidak masuk link; R di isian HEX mengetik, R di slot dan area mengacak; picker dengan panah dan mouse; ENG-07 (render ≤ frame + 1, dihitung sendiri dengan `PerformanceObserver`; tulis hash ≤ ⌊T / 500⌋ + 2); keyboard layar dengan `visualViewport` tiruan di 390 × 844 dan 800 × 1000; Esc di picker dan daftar Harmoni (B6); 1440 × 900 dan 1280 × 800; tanpa scroll mendatar di 360–2560 px; axe di tema terang dan gelap, en dan id, baris dan lembar terbuka; mode warna paksa; HTML prerender tanpa atribut `style` dan tanpa pelanggaran CSP.
+- Tambahan setelah laporan pertama, di `tests/create-color.e2e.ts`: slot tak terpakai bertepi putus-putus 2 px dengan tinta yang sama dengan tepi slot lain, dan kalimatnya tampil dengan gaya yang sama dengan kalimat belahan, di tema terang, gelap, dan mode warna paksa; kalimat hanya muncul selama ada slot tak terpakai (en dan id); nama palet rata tengah; label picker Latar berbobot 400.
+- `tests/create-layout.e2e.ts`, `describe` baru "desktop action bar: whole labels" (4 tes): 1280 × 800 dan 1440 × 900, en dan id. Isi tombol tidak meluap, jarak tepi ≥ 2 px, dan jarak kiri sama dengan jarak kanan (selisih ≤ 1 px) di kedua tombol.
 
 ### Tes sesi sebelumnya yang berubah
 
-Hanya `tests/create-layout.e2e.ts:256`: `getByRole('button', { name: 'Shuffle' })` menjadi `{ name: 'Shuffle', exact: true }` (jawaban 15), karena lembar Warna yang terbuka sekarang punya tombol "Shuffle palette". Tidak ada tes lain yang diubah, dilewati, atau dihapus. Snapshot ENG-08 tidak berubah.
+Hanya `tests/create-layout.e2e.ts:256` yang diubah: `getByRole('button', { name: 'Shuffle' })` menjadi `{ name: 'Shuffle', exact: true }` (jawaban 15), karena lembar Warna yang terbuka sekarang punya tombol "Shuffle palette". Tes bar aksi desktop di file yang sama adalah tambahan. Tidak ada tes lain yang diubah, dilewati, atau dihapus. Snapshot ENG-08 tidak berubah.
 
 ---
 
@@ -151,7 +157,7 @@ Tiga temuan dibantah oleh pemeriksa kedua (bayangan fokus `shadow-field` pada ko
 
 ## Tangkapan layar
 
-Dibuat dengan Chromium dari `npm run build` dan `npm run preview`, `deviceScaleFactor` 2, Arcs, seed 42, preset `ios-63`, setelah merge main.
+Dibuat dengan Chromium dari `npm run build` dan `npm run preview`, `deviceScaleFactor` 2, Arcs, seed 42, preset `ios-63`, diambil ulang setelah `f922bed`.
 
 | Keadaan | Terang | Gelap |
 | --- | --- | --- |
@@ -159,11 +165,14 @@ Dibuat dengan Chromium dari `npm run build` dan `npm run preview`, `deviceScaleF
 | Desktop 1440 × 900, baris Warna terbuka | [desktop-1440-light](gambar/desktop-1440-light.png) | [desktop-1440-dark](gambar/desktop-1440-dark.png) |
 | 1440 × 900, slot 2 diketuk, picker terbuka | [desktop-1440-picker-light](gambar/desktop-1440-picker-light.png) | [desktop-1440-picker-dark](gambar/desktop-1440-picker-dark.png) |
 | 1440 × 900, Latar Manual, picker Rona latar, peringatan | [desktop-1440-latar-manual-light](gambar/desktop-1440-latar-manual-light.png) | [desktop-1440-latar-manual-dark](gambar/desktop-1440-latar-manual-dark.png) |
-| 1440 × 900, Laut dengan `layers:3`, slot 4 dan 5 redup | [desktop-1440-slot-redup-light](gambar/desktop-1440-slot-redup-light.png) | [desktop-1440-slot-redup-dark](gambar/desktop-1440-slot-redup-dark.png) |
+| 1440 × 900, Laut dengan `layers:3`, slot 4 dan 5 tak terpakai | [desktop-1440-slot-redup-light](gambar/desktop-1440-slot-redup-light.png) | [desktop-1440-slot-redup-dark](gambar/desktop-1440-slot-redup-dark.png) |
+| Sama, mode warna paksa (tema terang) | [desktop-1440-slot-redup-forced](gambar/desktop-1440-slot-redup-forced.png) | |
 | Ponsel 390 × 844, lembar Warna di slot | [ponsel-lembar-slot-light](gambar/ponsel-lembar-slot-light.png) | [ponsel-lembar-slot-dark](gambar/ponsel-lembar-slot-dark.png) |
 | Ponsel, picker slot terbuka | [ponsel-picker-light](gambar/ponsel-picker-light.png) | [ponsel-picker-dark](gambar/ponsel-picker-dark.png) |
 | Ponsel, HEX belum sah ("zz" lalu Enter) | [ponsel-hex-tidak-sah-light](gambar/ponsel-hex-tidak-sah-light.png) | [ponsel-hex-tidak-sah-dark](gambar/ponsel-hex-tidak-sah-dark.png) |
 | Ponsel, `/id/create/`, lembar Warna | [ponsel-lembar-id-light](gambar/ponsel-lembar-id-light.png) | [ponsel-lembar-id-dark](gambar/ponsel-lembar-id-dark.png) |
+
+![Desktop 1440 × 900, slot tak terpakai di tema gelap](gambar/desktop-1440-slot-redup-dark.png)
 
 ![Desktop 1440 × 900, picker slot terbuka](gambar/desktop-1440-picker-light.png)
 
@@ -194,17 +203,24 @@ Bila langkah 3 atau 6 tidak terjadi, tolong kirim screenshot; ambang 150 px mung
 
 1. **Pembungkus `div.actions`.** Rencana menyebut "satu atribut di `<main>` beserta CSS-nya". Kelas akar `ActionBar` (`.bar`) di-scope oleh Svelte, jadi `ActionBar` dibungkus satu `<div class="actions">` dengan `display: contents` (tidak mengubah tata letak) supaya CSS halaman bisa menyembunyikannya. Alternatifnya `:global(.bar)`, yang bergantung pada nama kelas di dalam komponen lain.
 2. **`untrack` untuk `state_unsafe_mutation`** di `typing.svelte.ts` (penangan fokus) dan `ColorSlots.svelte` (`onblur`), lihat [Review independen](#review-independen).
-3. **Tombol "DOWNLOAD PNG" terpotong di desktop berbahasa Inggris** (1280 dan 1440 px): ikon menempel di tepi kiri dan huruf G menyentuh tepi kanan. Ini dari bar aksi Sesi 4, bukan dari sesi ini; tangkapan layar Sesi 4 berbahasa Indonesia ("UNDUH PNG" muat), jadi baru terlihat sekarang. Tidak kuubah.
+3. **Tombol "DOWNLOAD PNG" terpotong di desktop berbahasa Inggris** (1280 dan 1440 px): ikon menempel di tepi kiri dan huruf G menyentuh tepi kanan. Ini dari bar aksi Sesi 4. Sudah diperbaiki di `51b7a6b` atas izin FaL ([Setelah laporan pertama](#setelah-laporan-pertama)).
 4. **Baris Warna lebih tinggi dari panel di desktop.** Di 1440 × 900 Latar dan peringatan perlu digulir di dalam panel, jadi peringatan bisa muncul di luar pandangan. Ini sesuai cara baris akordeon Sesi 4 (judul menempel, isi digulir).
 5. **Lembar ponsel saat keyboard terbuka** tetap 324 px (tingginya memakai `100dvh`, yang tidak mengikuti viewport visual), dan preview mendapat sisanya (164 px di tes dengan viewport 500 px).
 6. **Daftar kartu palet:** panah atas/bawah berpindah ke kartu sebelum/berikutnya (pola radio), bukan naik/turun satu baris kisi. Catatan Choice tidak mengatur gerak kisi.
 
 ---
 
-## Perlu keputusan FaL
+## Setelah laporan pertama
 
-1. **Slot redup di tema gelap.** Redup memakai `opacity: 0.4` pada isi slot (jawaban 8). Di tema terang slot tampak pudar ke putih dan jelas berbeda. Di tema gelap slot memudar ke hitam, sehingga slot gelap (mis. slot 4 dan 5 Laut) lebih terlihat seperti warna yang lebih gelap daripada slot yang tidak dipakai ([desktop-1440-slot-redup-dark](gambar/desktop-1440-slot-redup-dark.png)). Labelnya tetap menyebut "tidak dipakai pola ini". Pilihan: (a) biarkan; (b) tambah penanda lain yang tidak hanya warna, mis. garis tepi putus-putus pada slot redup; (c) usulanmu.
-2. **Isian tanggal dan jam.** `input` jenis `date`, `time`, `month`, dan sejenisnya sekarang dihitung sebagai isian teks (tidak ada di daftar pengecualian rencana). Di ponsel jenis ini biasanya membuka pemilih, bukan keyboard. Falette belum punya isian seperti itu, jadi tidak berpengaruh sekarang. Pilihan: (a) biarkan; (b) masukkan ke daftar pengecualian.
+Keputusan FaL setelah membaca laporan pertama:
+
+1. **Slot tak terpakai: (b), ditambah satu kalimat** (`f922bed`). Tepi slot yang tidak dipakai sekarang putus-putus, 2 px, `--color-border-strong` (lebar dan warna sama dengan tepi slot lain, hanya `border-style` yang berubah); isinya tetap `opacity: 0.4`. Selama ada slot tak terpakai, di bawah kalimat belahan muncul "Slot bergaris putus-putus tidak dipakai pola ini." / "Slots with a dashed border are not used by this pattern." dengan kelas yang sama (`.hint`). Dicek di tema terang, gelap, dan mode warna paksa, lewat tes dan tangkapan layar. Di mode warna paksa tepi menjadi `CanvasText` dan tetap putus-putus.
+2. **Isian tanggal dan jam: (a) biarkan.** Tidak ada perubahan kode.
+3. **Nama palet rata tengah** (`f922bed`): `text-align: center` pada nama kartu.
+4. **Label Rona dan Kepekatan berbobot 400** (`f922bed`), sama dengan label penggeser panel Pola.
+5. **"DOWNLOAD PNG" terpotong** (`51b7a6b`, commit tersendiri). Cukup satu aturan CSS kecil di `ActionBar.svelte`: mulai 1024 px, kedua tombol pop memakai `flex: 1 1 auto`. Tiap tombol mulai dari lebar isinya, lalu sisa ruang dibagi rata, sehingga jarak tepi di dalam tombol Acak dan Unduh sama. Petunjuk R tetap tampil. Ukuran di panel 380 px (ruang dalam bar 308 px): en, isi Acak 132,5 px dan Unduh 157 px, jarak tepi sekitar 4,6 px di kedua tombol; id sekitar 20 px. Jarak en sempit tetapi sama di kedua tombol dan label utuh. Bila ingin lebih lega di en, salah satu caranya menyembunyikan petunjuk R di desktop; itu hanya usulan dan tidak kukerjakan.
+
+Catatan 1, 2, 4, 5, dan 6 di [Penyimpangan dan catatan](#penyimpangan-dan-catatan) diterima FaL. Catatan 3 sudah diperbaiki (butir 5 di atas).
 
 ---
 
