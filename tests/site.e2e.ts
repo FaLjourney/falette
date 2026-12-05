@@ -34,7 +34,9 @@ test.describe('language redirect (NAV-10, NAV-11)', () => {
 
 		test('/create/ keeps the query and hash', async ({ page }) => {
 			await page.goto('/create/?a=1#v=1&p=waves');
-			await expect(page).toHaveURL('/id/create/?a=1#v=1&p=waves');
+			// Create completes the hash with the rest of the design once it has loaded (SHR-01), so
+			// the URL is checked up to the hash the visitor came with.
+			await expect(page).toHaveURL(/\/id\/create\/\?a=1#v=1&p=waves(&|$)/);
 		});
 	});
 
@@ -43,7 +45,8 @@ test.describe('language redirect (NAV-10, NAV-11)', () => {
 
 		test('falls back to English', async ({ page }) => {
 			await page.goto('/create/#v=1');
-			await expect(page).toHaveURL('/en/create/#v=1');
+			// Same as above: Create adds the design after `v=1` once it has loaded (SHR-01).
+			await expect(page).toHaveURL(/\/en\/create\/#v=1(&|$)/);
 		});
 	});
 

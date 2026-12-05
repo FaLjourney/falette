@@ -13,7 +13,33 @@
 		"heading": "Wallpaper minimalis dari algoritma."
 	},
 	"create": {
-		"heading": "Create"
+		"heading": "Create",
+		"notice": {
+			"unknownPattern": "Pola di link ini tidak tersedia, jadi Arcs yang ditampilkan.",
+			"version": "Link ini dibuat dengan versi Falette lain, jadi hasilnya bisa sedikit berbeda.",
+			"close": "Tutup"
+		},
+		"preview": {
+			"label": "Preview",
+			"light": "Terang",
+			"dark": "Gelap",
+			"altLight": "Wallpaper {pattern} versi terang",
+			"altDark": "Wallpaper {pattern} versi gelap"
+		}
+	},
+	"palettes": {
+		"senja": "Senja",
+		"fajar": "Fajar",
+		"laut": "Laut",
+		"hutan": "Hutan",
+		"pasir": "Pasir",
+		"kabut": "Kabut",
+		"malam": "Malam",
+		"kelopak": "Kelopak",
+		"kopi": "Kopi",
+		"lumut": "Lumut",
+		"batu": "Batu",
+		"teduh": "Teduh"
 	},
 	"notFound": {
 		"title": "Halaman tidak ditemukan · Falette",
