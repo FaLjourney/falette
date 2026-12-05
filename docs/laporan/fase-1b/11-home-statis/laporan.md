@@ -2,7 +2,7 @@
 
 Sesi 11 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban atas delapan pertanyaan. Branch `claude/funny-wozniak-fntq4h`, dari main `9a8c82f` (sudah memuat Sesi 2), di PR #24 (draf).
 
-**Status:** kode dan tes selesai. Lokal (Chromium) semuanya lulus: `check`, `lint`, 1.091 tes unit, `build`, dan 428 tes Playwright. Hasil CI ada di [bagian CI](#ci).
+**Status:** kode dan tes selesai. Lokal (Chromium) semuanya lulus: `check`, `lint`, 1.092 tes unit, `build`, dan 432 tes Playwright. Hasil CI ada di [bagian CI](#ci).
 
 **Cakupan:** HOME-01, HOME-02, HOME-03, HOME-04 (frame pertama, diam), HOME-09 sampai HOME-13, HOME-15 (bagian yang sudah ada), HOME-22 (sisa), PRV-05, NAV-14 (sisi Home), NFR Performa.
 
@@ -87,7 +87,7 @@ Temuan yang dibantah: ukuran mockup ponsel mendatar ≤ 640 px (mengikuti implem
 - `6c7dbd6`: `verify` dan `e2e-chromium` hijau; `e2e-firefox-webkit` dibatalkan oleh push berikutnya.
 - `70b3cc6`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes Sesi 2 "Back and Forward close it" (`navbar.e2e.ts`). Tes itu mencari tautan "Create" di Home tanpa batasan; di WebKit tombol Create navbar belum disembunyikan pengamat saat tes mencarinya, jadi ada dua tautan dan *strict mode* gagal. Diperbaiki di commit berikutnya dengan mencari Create di hero. Semua tes Home baru lulus di Firefox dan WebKit.
 - `799e06f`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes urutan Tab bar desktop: Tab pertama sampai ke Create navbar karena pengamat hero belum berjalan. Ini jendela waktu yang ditutup penanda `data-js` ([NAV-14](#nav-14-tombol-create-navbar-saat-dimuat)).
-- Hasil run untuk `04e4121` dan sesudahnya dicatat di PR.
+- `dced445` (run terakhir): `verify` dan `e2e-chromium` hijau, dan `e2e-firefox-webkit` lulus dengan 862 tes.
 
 ---
 
