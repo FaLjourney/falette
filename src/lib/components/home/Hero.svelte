@@ -78,6 +78,10 @@
 		justify-content: center;
 		min-height: calc(100svh - var(--navbar-height));
 		overflow: clip;
+		/* The hero is one screen tall and centres its content, so a shorter headline in the other
+		   language moves its insides but not the sections below. The browser keeps the scroll position
+		   on a section below instead of shifting it to follow the hero's insides. */
+		overflow-anchor: none;
 		background: var(--color-paper);
 		color: var(--color-text);
 	}

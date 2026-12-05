@@ -95,6 +95,17 @@ const makeTall = (page: Page) =>
 		document.querySelector<HTMLElement>('[data-page]')!.style.minHeight = '3000px';
 	});
 
+/**
+ * Scrolls Home until the hero buttons are out of view, so the navbar shows its Create button: on the
+ * first screen the hero holds the only Create (NAV-14).
+ */
+async function showCreate(page: Page) {
+	await page.evaluate(() =>
+		document.getElementById('features')!.scrollIntoView({ behavior: 'instant' })
+	);
+	await expect(page.locator('nav a.create')).toBeVisible();
+}
+
 const css = (page: Page, selector: string, property: string) =>
 	page
 		.locator(selector)
@@ -108,22 +119,20 @@ test.describe('desktop bar', () => {
 		page
 	}) => {
 		await open(page, '/en/');
-		const order: string[] = [];
-		for (let i = 0; i < 9; i++) {
-			await page.keyboard.press('Tab');
-			order.push(await focusedName(page));
-		}
-		expect(order).toEqual([
-			'Skip to content',
-			'Falette',
-			'Create',
-			'Preview',
-			'Patterns',
-			'Features',
-			'FAQ',
-			'Language: English',
-			'Dark mode'
-		]);
+		const tabOrder = async (count: number) => {
+			const order: string[] = [];
+			for (let i = 0; i < count; i++) {
+				await page.keyboard.press('Tab');
+				order.push(await focusedName(page));
+			}
+			return order;
+		};
+		const links = ['Preview', 'Patterns', 'Features', 'FAQ', 'Language: English', 'Dark mode'];
+		// On the first screen the hidden Create is skipped, and Tab goes on to the hero (NAV-14).
+		expect(await tabOrder(9)).toEqual(['Skip to content', 'Falette', ...links, 'Create']);
+		await page.reload();
+		await showCreate(page);
+		expect(await tabOrder(9)).toEqual(['Skip to content', 'Falette', 'Create', ...links]);
 	});
 
 	test('the menu button is not in the Tab order from 900 px', async ({ page }) => {
@@ -218,6 +227,7 @@ test.describe('desktop bar', () => {
 	test('the spacing between the controls, on Home and on Create (NAV-13)', async ({ page }) => {
 		for (const path of ['/en/', '/en/create/']) {
 			await open(page, path);
+			if (path === '/en/') await showCreate(page);
 			const gaps = async () => {
 				const state = await barState(page);
 				const sorted = [...state.items].sort((a, b) => a.left - b.left);
@@ -241,6 +251,7 @@ test.describe('the bar from 900 to 959 px', () => {
 	test('is tighter: 16 px between the links', async ({ page }) => {
 		for (const path of ['/en/', '/en/create/']) {
 			await open(page, path);
+			if (path === '/en/') await showCreate(page);
 			const state = await barState(page);
 			const sorted = [...state.items].sort((a, b) => a.left - b.left).slice(1);
 			// Rounded like the 1280 px test: Firefox lays text out in fractions of a pixel, so a 16 px gap
@@ -258,8 +269,8 @@ test.describe('Create in the bar (NAV-13, NAV-14)', () => {
 	test('on Home it is a pop button to the left of Preview', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await open(page, '/en/');
+		await showCreate(page);
 		const create = page.locator('nav a.create');
-		await expect(create).toBeVisible();
 		await expect(create).not.toHaveAttribute('aria-current', /.*/);
 		expect(await css(page, 'nav a.create', 'box-shadow')).toContain('4px 4px 0px');
 		const state = await barState(page);
@@ -292,10 +303,12 @@ test.describe('Create in the bar (NAV-13, NAV-14)', () => {
 	}
 
 	test('hidden, the button keeps its place and leaves the Tab order (NAV-13)', async ({ page }) => {
-		// Home sets this attribute from the hero (session 11); here it is set by hand.
+		// Home sets this attribute from the hero (NAV-14); here it is set by hand, below the hero, where
+		// the hero leaves the button shown.
 		for (const width of [1280, 390]) {
 			await page.setViewportSize({ width, height: 800 });
 			await open(page, '/en/');
+			await showCreate(page);
 			const before = await barState(page);
 			await page.evaluate(() =>
 				document.querySelector('.create')!.setAttribute('data-create-hidden', '')
@@ -330,6 +343,11 @@ test.describe('widths', () => {
 	for (const lang of ['en', 'id']) {
 		test(`the Home bar fits on one row at every width (${lang})`, async ({ page }) => {
 			await open(page, `/${lang}/`);
+			// At the end of the page, where the hero buttons are out of view at every width (NAV-14).
+			await page.evaluate(() =>
+				window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })
+			);
+			await expect(page.locator('nav a.create')).toBeVisible();
 			for (const width of HOME_WIDTHS) {
 				await page.setViewportSize({ width, height: 800 });
 				const state = await barState(page);
@@ -368,9 +386,9 @@ test.describe('widths', () => {
 	test('the mark stays and the name goes under 360 px (NAV-05)', async ({ page }) => {
 		await open(page, '/en/');
 		await page.setViewportSize({ width: 360, height: 800 });
-		await expect(page.locator('.name')).toBeVisible();
+		await expect(page.locator('nav .name')).toBeVisible();
 		await page.setViewportSize({ width: 359, height: 800 });
-		await expect(page.locator('.name')).toBeHidden();
+		await expect(page.locator('nav .name')).toBeHidden();
 		await expect(page.getByRole('link', { name: 'Falette' })).toBeVisible();
 		await expect(page.locator('.logo svg')).toBeVisible();
 	});
@@ -380,10 +398,10 @@ test.describe('widths', () => {
 			await open(page, path);
 			await page.setViewportSize({ width: 899, height: 800 });
 			await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
-			await expect(page.getByRole('link', { name: 'Preview' })).toBeHidden();
+			await expect(page.locator('nav').getByRole('link', { name: 'Preview' })).toBeHidden();
 			await page.setViewportSize({ width: 900, height: 800 });
 			await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
-			await expect(page.getByRole('link', { name: 'Preview' })).toBeVisible();
+			await expect(page.locator('nav').getByRole('link', { name: 'Preview' })).toBeVisible();
 		}
 	});
 });
@@ -614,7 +632,7 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		await page.keyboard.press('Enter');
 		await expect(panel(page)).toBeVisible();
 		await page.keyboard.press('Tab');
-		await expect(page.getByRole('link', { name: 'Preview' })).toBeFocused();
+		await expect(page.locator('nav').getByRole('link', { name: 'Preview' })).toBeFocused();
 		await page.keyboard.press('Escape');
 		await expect(panel(page)).toBeHidden();
 		await expect(menuButton(page)).toBeFocused();
@@ -630,7 +648,7 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 	test('following a link to another page closes it', async ({ page }) => {
 		await open(page, '/en/create/');
 		await menuButton(page).click();
-		await page.getByRole('link', { name: 'Preview' }).click();
+		await page.locator('nav').getByRole('link', { name: 'Preview' }).click();
 		await page.waitForURL(/\/en\/#preview$/);
 		await expect(panel(page)).toBeHidden();
 	});
@@ -639,7 +657,7 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		await open(page, '/en/');
 		for (let i = 0; i < 2; i++) {
 			await menuButton(page).click();
-			await page.getByRole('link', { name: 'Preview' }).click();
+			await page.locator('nav').getByRole('link', { name: 'Preview' }).click();
 			await expect(page).toHaveURL(/\/en\/#preview$/);
 			await expect(panel(page)).toBeHidden();
 		}
@@ -651,7 +669,7 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		await expect(panel(page)).toBeVisible();
 		await page.setViewportSize({ width: 1000, height: 800 });
 		await expect(page.locator('#nav-panel:popover-open')).toHaveCount(0);
-		await expect(page.getByRole('link', { name: 'Preview' })).toBeVisible();
+		await expect(page.locator('nav').getByRole('link', { name: 'Preview' })).toBeVisible();
 		await expect(menuButton(page)).toBeHidden();
 		expectFits(await barState(page), 1000);
 	});
@@ -763,7 +781,7 @@ test.describe('without JavaScript', () => {
 		await expect(page.locator('#nav-panel')).toBeHidden();
 		await page.getByRole('button', { name: 'Menu' }).click();
 		await expect(page.locator('#nav-panel')).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Preview' })).toBeVisible();
+		await expect(page.locator('nav').getByRole('link', { name: 'Preview' })).toBeVisible();
 	});
 });
 
@@ -860,6 +878,7 @@ test.describe('focus (NAV-06)', () => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.emulateMedia({ colorScheme: 'light' });
 		await open(page, '/en/');
+		await showCreate(page);
 		for (let i = 0; i < 9; i++) {
 			await page.keyboard.press('Tab');
 			const ring = await page.evaluate(() => {
@@ -885,6 +904,7 @@ test.describe('focus (NAV-06)', () => {
 	}) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await open(page, '/en/');
+		await showCreate(page);
 		await tabTo(page, 'Create');
 		expect(await css(page, 'nav a.create', 'outline-offset')).toBe('8px');
 		await tabTo(page, 'Dark mode');
