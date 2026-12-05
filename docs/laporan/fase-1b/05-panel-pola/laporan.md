@@ -2,7 +2,7 @@
 
 Sesi 5 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban 1–6 dan catatan jarak papan. Branch `claude/keen-mccarthy-r3do53`, di PR [#26](https://github.com/FaLjourney/falette/pull/26) (draft).
 
-**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus (1150 tes). `build` berhasil. Tes Playwright Chromium lokal lulus (509 dari 509). Hasil CI ada di [bagian CI](#ci).
+**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus (1150 tes). `build` berhasil. Tes Playwright Chromium lokal lulus (509 dari 509). Di CI, `verify`, `e2e-chromium`, dan `e2e-firefox-webkit` lulus ([bagian CI](#ci)).
 
 **Yang perlu FaL ketahui lebih dulu:** jawaban 3 meminta `flush()` saat `pagehide` "supaya muat ulang atau menutup tab tepat setelah menggeser tidak kehilangan nilai terakhir". Bagian menutup tab dan meninggalkan halaman terpenuhi. Bagian **muat ulang tidak bisa dipenuhi dari halaman**: Chromium memuat ulang URL yang dimiliki entri saat muat ulang diminta. URL itu ditetapkan sebelum `pagehide`, `beforeunload`, dan `visibilitychange` berjalan. Rinciannya ada di [catatan 1](#penyimpangan-dan-catatan).
 
@@ -188,4 +188,13 @@ Semua di `/id/create/`, contoh desain Arcs seed 42 palet Senja, skala 2.
 
 ## CI
 
-Diisi setelah CI di commit terakhir selesai.
+Di commit `39ee3aa` (commit kode dan tes terakhir, ditambah laporan ini sebelum bagian CI diisi), PR [#26](https://github.com/FaLjourney/falette/pull/26):
+
+| Job | Hasil |
+| --- | --- |
+| `verify` (check, lint, tes unit, build) | Lulus |
+| `e2e-chromium` | Lulus |
+| `e2e-firefox-webkit` | Lulus |
+| Vercel Preview Comments | Lulus |
+
+Commit sesudahnya hanya mengisi bagian ini (dokumen saja).
