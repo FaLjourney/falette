@@ -8,6 +8,9 @@ import { CURATED_PALETTES } from '../src/lib/palettes/curated';
 import { harmonyPalette } from '../src/lib/palettes/harmony';
 import { expect, test } from './helpers/site';
 
+/** LIVE_WRITE_INTERVAL of design.svelte.ts, which this node test cannot import ($app/navigation). */
+const LIVE_WRITE_INTERVAL = 500;
+
 // Browser tests of the Color panel (COL-01 to COL-05, ENG-07, ENG-11, MODE-02, PAT-04, PRD 8.1,
 // NFR Aksesibilitas), written from docs/laporan/fase-1b/06-panel-warna/rencana.md ("Cara menguji",
 // Browser) and FaL's answers at the top of that plan.
@@ -788,7 +791,8 @@ test.describe('desktop 1280 × 800: R and the picker (PAT-04, COL-03, ENG-07)', 
 				renders: window.__renders,
 				frames: window.__frames,
 				moves: window.__moves,
-				hashWrites: window.__hashWrites
+				hashWrites: window.__hashWrites,
+				time: performance.now()
 			}));
 		const pal = (await hashParams(page)).pal;
 		const before = await counters();
@@ -838,10 +842,11 @@ test.describe('desktop 1280 × 800: R and the picker (PAT-04, COL-03, ENG-07)', 
 		expect(moves).toBeGreaterThan(elapsed * 2);
 		expect(renders).toBeGreaterThan(1);
 		expect(renders).toBeLessThanOrEqual(elapsed + 1);
-		// Answer 14 (a): the hash is written at most once a frame, not on every move. The 500 ms
-		// pause of update(patch, { live: true }) arrives with PR #26 and is not in this branch yet.
+		// Answer 14: while dragging the hash is written at most every LIVE_WRITE_INTERVAL, and letting
+		// go writes the last value at once.
+		const duration = after.time - before.time;
 		expect(hashWrites).toBeGreaterThan(0);
-		expect(hashWrites).toBeLessThanOrEqual(elapsed + 1);
+		expect(hashWrites).toBeLessThanOrEqual(Math.floor(duration / LIVE_WRITE_INTERVAL) + 2);
 	});
 });
 

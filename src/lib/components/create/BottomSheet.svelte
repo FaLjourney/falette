@@ -10,13 +10,16 @@
 		/** Whether opening moves focus into the sheet: yes when a card opened it, not when it opened itself. */
 		takeFocus: boolean;
 		onclose: () => void;
+		/** What the Pattern part holds: the tiles and the params (PAT-01 to PAT-03). */
+		patternContent?: Snippet;
 		/** What the Export part holds in this session: the PNG messages (EXP-06, EXP-07). */
 		exportContent?: Snippet;
 		/** What the Color part holds (COL-01 to COL-05); rendered only while that part is open. */
 		colorContent?: Snippet;
 	}
 
-	let { t, section, takeFocus, onclose, exportContent, colorContent }: Props = $props();
+	let { t, section, takeFocus, onclose, patternContent, exportContent, colorContent }: Props =
+		$props();
 
 	/** How far down the head must be dragged to close the sheet (plan, answer 8). */
 	const CLOSE_DISTANCE = 64;
@@ -102,6 +105,11 @@
 		>
 	</div>
 	<div class="content">
+		{#if patternContent}
+			<div class="part" hidden={section !== 'pattern'}>
+				{@render patternContent()}
+			</div>
+		{/if}
 		{#if colorContent && section === 'color'}
 			<div class="part">
 				{@render colorContent()}

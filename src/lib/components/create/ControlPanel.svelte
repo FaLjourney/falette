@@ -10,13 +10,16 @@
 		open: Section | null;
 		summaries: Record<Section, string>;
 		ontoggle: (section: Section) => void;
+		/** What the Pattern row holds: the tiles and the params (PAT-01 to PAT-03). */
+		patternContent?: Snippet;
 		/** What the Export row holds in this session: the PNG messages (EXP-06, EXP-07). */
 		exportContent?: Snippet;
 		/** What the Color row holds (COL-01 to COL-05); rendered only while the row is open. */
 		colorContent?: Snippet;
 	}
 
-	let { t, open, summaries, ontoggle, exportContent, colorContent }: Props = $props();
+	let { t, open, summaries, ontoggle, patternContent, exportContent, colorContent }: Props =
+		$props();
 
 	let scroll: HTMLElement;
 
@@ -47,6 +50,11 @@
 					<span class="summary">{summaries[section]}</span>
 				</button>
 			</h2>
+			{#if section === 'pattern' && patternContent}
+				<div class="body" hidden={open !== 'pattern'}>
+					{@render patternContent()}
+				</div>
+			{/if}
 			{#if section === 'color' && colorContent && open === 'color'}
 				<div class="body">
 					{@render colorContent()}
@@ -168,10 +176,11 @@
 		margin-inline-start: auto;
 		color: var(--color-text-muted);
 		font-size: 0.875rem;
+		font-weight: 400;
 		text-align: end;
 	}
 
-	/* Holds only the PNG messages in this session; the rows get their contents in sessions 5 to 10. */
+	/* Holds the Pattern panel and the PNG messages; the other rows get their contents in sessions 6 to 10. */
 	.body {
 		padding: var(--space-1) var(--space-4) var(--space-5);
 	}

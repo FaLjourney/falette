@@ -206,5 +206,37 @@
 	"languages": {
 		"en": "English",
 		"id": "Bahasa Indonesia"
+	},
+	"patternPanel": {
+		"params": {
+			"arcs": {
+				"layers": "Layers",
+				"curve": "Curve",
+				"focus": "Focus point"
+			},
+			"hills": {
+				"layers": "Layers",
+				"height": "Height",
+				"softness": "Softness"
+			},
+			"waves": {
+				"layers": "Layers",
+				"amplitude": "Amplitude",
+				"frequency": "Frequency"
+			},
+			"gradient": {
+				"type": "Type",
+				"angle": "Angle",
+				"spread": "Spread"
+			}
+		},
+		"options": {
+			"gradient": {
+				"type": {
+					"linear": "Linear",
+					"radial": "Radial"
+				}
+			}
+		}
 	}
 }
