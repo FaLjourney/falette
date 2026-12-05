@@ -9,15 +9,11 @@ import { svgDataUri } from './variants';
 export type TileAspect = '4:3' | '2:1' | '1:1' | '16:10';
 
 /**
- * Canvas each aspect is rendered at. The engine composes for the ratio it is given (DEV-05), so a
- * tile gets its own composition instead of a crop of a larger image.
+ * The one canvas every small picture is rendered at: a 3:4 portrait, like a phone wallpaper. Each
+ * tile shape and the Pattern card show its bottom with `object-fit: cover` (FaL, after the report),
+ * so a change of tile shape needs no new render.
  */
-export const TILE_SIZES: Record<TileAspect, Size> = {
-	'4:3': { width: 320, height: 240 },
-	'2:1': { width: 320, height: 160 },
-	'1:1': { width: 320, height: 320 },
-	'16:10': { width: 320, height: 200 }
-};
+export const THUMBNAIL_SIZE: Size = { width: 240, height: 320 };
 
 /** Media queries of the tile shapes; the CSS of the pattern panel uses the same widths and height. */
 export const TILE_MEDIA = {
@@ -47,7 +43,6 @@ export interface ThumbnailInput {
 	params: Params;
 	/** Follows the website theme (answer 18 a). */
 	variant: Variant;
-	size: Size;
 }
 
 /** Render config of a small picture: the palette, background, and seed of the design. */
@@ -55,8 +50,7 @@ export function thumbnailConfig({
 	design,
 	pattern,
 	params,
-	variant,
-	size
+	variant
 }: ThumbnailInput): RenderConfig {
 	return {
 		version: ENGINE_VERSION,
@@ -64,7 +58,7 @@ export function thumbnailConfig({
 		seed: design.seed,
 		palette: design.palette,
 		background: design.background,
-		size,
+		size: THUMBNAIL_SIZE,
 		params: normalizeParams(pattern.params, params),
 		variant
 	};

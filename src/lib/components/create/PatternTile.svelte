@@ -1,19 +1,17 @@
 <script lang="ts">
-	import type { Size } from '#lib/engine/types.ts';
 	import { radioKeydown } from './radio-group';
-	import type { TileAspect } from './thumbnails';
+	import { THUMBNAIL_SIZE, type TileAspect } from './thumbnails';
 
 	interface Props {
 		name: string;
 		selected: boolean;
 		aspect: TileAspect;
-		size: Size;
 		/** The picture as a `data:` URI, or `null` until its first render. */
 		src: string | null;
 		onselect: () => void;
 	}
 
-	let { name, selected, aspect, size, src, onselect }: Props = $props();
+	let { name, selected, aspect, src, onselect }: Props = $props();
 </script>
 
 <!-- One pattern to pick (docs/design-system/components/PatternTile): its picture and its name. -->
@@ -29,7 +27,7 @@
 >
 	<span class="picture">
 		{#if src !== null}
-			<img {src} alt="" width={size.width} height={size.height} />
+			<img {src} alt="" width={THUMBNAIL_SIZE.width} height={THUMBNAIL_SIZE.height} />
 		{/if}
 	</span>
 	<span class="name type-control">{name}</span>
@@ -72,6 +70,7 @@
 	}
 
 	.picture {
+		position: relative;
 		display: block;
 		aspect-ratio: 4 / 3;
 		background: var(--color-surface-sunken);
@@ -91,14 +90,20 @@
 		aspect-ratio: 16 / 10;
 	}
 
+	/* The bottom of the portrait picture, where the patterns have their shapes (THUMBNAIL_SIZE). */
 	img {
+		position: absolute;
+		inset: 0;
 		display: block;
 		inline-size: 100%;
 		block-size: 100%;
+		object-fit: cover;
+		object-position: bottom;
 	}
 
 	.name {
 		overflow: hidden;
+		text-align: center;
 		font-size: 0.8125rem;
 		text-overflow: ellipsis;
 		white-space: nowrap;

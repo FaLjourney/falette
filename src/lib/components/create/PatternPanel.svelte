@@ -10,7 +10,6 @@
 		createQuietScheduler,
 		renderThumbnail,
 		TILE_MEDIA,
-		TILE_SIZES,
 		tileAspect,
 		tileParams,
 		type TileAspect
@@ -36,7 +35,8 @@
 	/** The picture of each tile by pattern ID. */
 	let tiles = $state<Record<string, string>>({});
 
-	// Only what a tile shows: a change of params leaves the tiles as they are (PAT-03).
+	// Only what a tile shows: a change of params or of tile shape leaves the pictures as they are
+	// (PAT-03); the shape only shows another part of the same picture.
 	const tileKey = $derived(
 		design === null ? null : `${design.seed} ${design.palette.join('.')} ${design.background}`
 	);
@@ -45,15 +45,13 @@
 	const scheduler = createQuietScheduler(() => {
 		if (design === null) return;
 		const variant = dark ? 'dark' : 'light';
-		const size = TILE_SIZES[aspect];
 		const next: Record<string, string> = {};
 		for (const tile of patterns) {
 			next[tile.id] = renderThumbnail({
 				design,
 				pattern: tile,
 				params: tileParams(tile),
-				variant,
-				size
+				variant
 			});
 		}
 		tiles = next;
@@ -61,7 +59,7 @@
 
 	$effect(() => {
 		// Every value the tiles depend on, so a change of any of them renders them again.
-		void [tileKey, aspect, dark, patterns];
+		void [tileKey, dark, patterns];
 		if (active && tileKey !== null) scheduler.schedule();
 		else scheduler.cancel();
 	});
@@ -97,7 +95,6 @@
 					name={tile.name}
 					selected={tile.id === pattern.id}
 					{aspect}
-					size={TILE_SIZES[aspect]}
 					src={tiles[tile.id] ?? null}
 					onselect={() => onselect(tile)}
 				/>

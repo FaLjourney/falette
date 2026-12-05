@@ -13,11 +13,7 @@
 	import Preview from '#lib/components/create/Preview.svelte';
 	import SummaryBar from '#lib/components/create/SummaryBar.svelte';
 	import { deviceSummary, paletteSummary, type Section } from '#lib/components/create/summary.ts';
-	import {
-		createQuietScheduler,
-		renderThumbnail,
-		TILE_SIZES
-	} from '#lib/components/create/thumbnails.ts';
+	import { createQuietScheduler, renderThumbnail } from '#lib/components/create/thumbnails.ts';
 	import { renderVariant } from '#lib/components/create/variants.ts';
 	import { theme } from '#lib/components/theme.svelte.ts';
 	import type { ParamValue, PatternModule } from '#lib/engine/types.ts';
@@ -61,7 +57,7 @@
 		})
 	});
 
-	// The card shows the selected pattern at 1:1 with its current params, rendered only while the
+	// The card shows the bottom of the selected pattern's picture with its current params, rendered only while the
 	// cards are on screen, and after the preview, two quiet frames after the last change (ENG-07).
 	const cardScheduler = createQuietScheduler(() => {
 		const current = designState.design;
@@ -71,8 +67,7 @@
 			design: current,
 			pattern,
 			params: current.params,
-			variant: theme.dark ? 'dark' : 'light',
-			size: TILE_SIZES['1:1']
+			variant: theme.dark ? 'dark' : 'light'
 		});
 	});
 

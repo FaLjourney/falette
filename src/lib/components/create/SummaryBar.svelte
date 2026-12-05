@@ -6,7 +6,7 @@
 	interface Props {
 		t: Translate;
 		summaries: Record<Section, string>;
-		/** The selected pattern at 1:1 with the current params (answer 2 a); null until it renders. */
+		/** The selected pattern with its params (answer 2 a), shown by its bottom; null until ready. */
 		thumbnail: string | null;
 		/** Light-variant colors of the palette as HEX without `#`. */
 		palette: readonly string[];
@@ -124,6 +124,7 @@
 		inline-size: 100%;
 		block-size: 100%;
 		object-fit: cover;
+		object-position: bottom;
 	}
 
 	.name {

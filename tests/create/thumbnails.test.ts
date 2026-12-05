@@ -5,8 +5,8 @@ import {
 	createQuietScheduler,
 	renderThumbnail,
 	THUMBNAIL_MEASURE,
+	THUMBNAIL_SIZE,
 	thumbnailConfig,
-	TILE_SIZES,
 	tileAspect,
 	tileParams
 } from '../../src/lib/components/create/thumbnails';
@@ -44,24 +44,18 @@ describe('tileAspect (PatternTile, answer 4, B6)', () => {
 		expect(tileAspect({ desktop: false, short: false, tablet: false })).toBe('1:1');
 	});
 
-	it('renders each aspect at its own ratio', () => {
-		const ratio = (aspect: keyof typeof TILE_SIZES) =>
-			TILE_SIZES[aspect].width / TILE_SIZES[aspect].height;
-		expect(ratio('4:3')).toBeCloseTo(4 / 3);
-		expect(ratio('2:1')).toBe(2);
-		expect(ratio('1:1')).toBe(1);
-		expect(ratio('16:10')).toBe(1.6);
+	it('every tile shape shows the same 3:4 portrait picture, so a new shape needs no render', () => {
+		expect(THUMBNAIL_SIZE.width / THUMBNAIL_SIZE.height).toBe(3 / 4);
 	});
 });
 
 describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
-	it('takes the palette, background, and seed of the design, at the size given', () => {
+	it('takes the palette, background, and seed of the design, on the 3:4 canvas', () => {
 		const config = thumbnailConfig({
 			design,
 			pattern: arcs,
 			params: tileParams(arcs),
-			variant: 'light',
-			size: TILE_SIZES['4:3']
+			variant: 'light'
 		});
 		expect(config).toEqual({
 			version: ENGINE_VERSION,
@@ -69,7 +63,7 @@ describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
 			seed: '4242',
 			palette: ['264653', '2a9d8f', 'e9c46a'],
 			background: 'f4efe6',
-			size: { width: 320, height: 240 },
+			size: { width: 240, height: 320 },
 			params: normalizeParams(arcs.params, {}),
 			variant: 'light'
 		});
@@ -80,8 +74,7 @@ describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
 			design,
 			pattern: hills,
 			params: tileParams(hills),
-			variant: 'light',
-			size: TILE_SIZES['1:1']
+			variant: 'light'
 		});
 		expect(config.params).toEqual({ layers: 5, height: 0.5, softness: 0.6 });
 	});
@@ -91,8 +84,7 @@ describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
 			design,
 			pattern: hills,
 			params: design.params,
-			variant: 'dark',
-			size: TILE_SIZES['1:1']
+			variant: 'dark'
 		});
 		expect(config.params).toEqual(design.params);
 		expect(config.variant).toBe('dark');
@@ -105,8 +97,7 @@ describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
 					design,
 					pattern,
 					params: tileParams(pattern),
-					variant,
-					size: TILE_SIZES['16:10']
+					variant
 				};
 				expect(renderThumbnail(input)).toBe(svgDataUri(render(thumbnailConfig(input), pattern)));
 			});
@@ -114,7 +105,7 @@ describe('thumbnailConfig and renderThumbnail (PAT-03, answer 18 a)', () => {
 	}
 
 	it('the dark tile differs from the light one only in its colors', () => {
-		const input = { design, pattern: arcs, params: tileParams(arcs), size: TILE_SIZES['4:3'] };
+		const input = { design, pattern: arcs, params: tileParams(arcs) };
 		const light = render(thumbnailConfig({ ...input, variant: 'light' }), arcs);
 		const dark = render(thumbnailConfig({ ...input, variant: 'dark' }), arcs);
 		const shape = (svg: string) => svg.replace(/#[0-9a-f]{6}/gi, '#');
