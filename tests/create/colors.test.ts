@@ -8,16 +8,25 @@ import {
 	slotHalves,
 	usedSlots
 } from '../../src/lib/components/create/colors';
+import { tintToHex } from '../../src/lib/components/create/picker';
 import { hexToOklch, inGamut, oklchToHex, oklchToOklab } from '../../src/lib/engine/color';
 import { resolveColors } from '../../src/lib/engine/palette';
+import type { Params, PatternModule } from '../../src/lib/engine/types';
 import { CURATED_PALETTES } from '../../src/lib/palettes/curated';
 import arcs from '../../src/lib/patterns/arcs';
 import gradient from '../../src/lib/patterns/gradient';
+import hills from '../../src/lib/patterns/hills';
+import waves from '../../src/lib/patterns/waves';
 
 const HEX = /^[0-9a-f]{6}$/;
 const MANUAL = 'c5e2fd';
 /** Largest color count any pattern requests (Arcs and Waves at layers 12). */
 const MAX_COLOR_COUNT = 12;
+
+/** Every parameter of a pattern at its default. */
+function defaults(pattern: PatternModule): Params {
+	return Object.fromEntries(Object.entries(pattern.params).map(([key, def]) => [key, def.default]));
+}
 
 function hueDistance(a: number, b: number): number {
 	const d = Math.abs(a - b) % 360;
@@ -49,6 +58,23 @@ describe('backgroundTooSimilar (COL-05)', () => {
 		}
 	});
 
+	it('never fires for the dark variant of a Manual background (answer 3)', () => {
+		for (let count = 1; count <= MAX_COLOR_COUNT; count++) {
+			expect(resolveColors([MANUAL], MANUAL, 'dark', count).tooSimilar).toBe(false);
+		}
+		const slotColors = [...new Set(CURATED_PALETTES.flatMap(({ colors }) => colors))];
+		for (let hue = 0; hue < 360; hue += 30) {
+			for (const saturation of [0, 0.5, 1]) {
+				const bg = tintToHex({ hue, saturation });
+				for (const color of slotColors) {
+					for (let count = 1; count <= MAX_COLOR_COUNT; count++) {
+						expect(resolveColors([color], bg, 'dark', count).tooSimilar).toBe(false);
+					}
+				}
+			}
+		}
+	});
+
 	it('fires when the background matches the only color', () => {
 		expect(backgroundTooSimilar(['f4efe6'], 'f4efe6', 1)).toBe(true);
 	});
@@ -72,6 +98,18 @@ describe('usedSlots', () => {
 		const laut = CURATED_PALETTES.find(({ id }) => id === 'laut')?.colors ?? [];
 		expect(laut).toHaveLength(5);
 		expect(usedSlots(laut.length, arcs.colorCount({ layers: 3, curve: 0.6, focus: 0.5 }))).toBe(3);
+	});
+
+	it('dims by layers for Hills and Waves, at default, min and max', () => {
+		const at = (pattern: PatternModule, layers: number) =>
+			usedSlots(MAX_SLOTS, pattern.colorCount({ ...defaults(pattern), layers }));
+		expect(at(hills, Number(hills.params.layers.default))).toBe(5);
+		expect(at(hills, 3)).toBe(3);
+		expect(at(hills, 10)).toBe(5);
+		expect(at(waves, Number(waves.params.layers.default))).toBe(5);
+		expect(at(waves, 3)).toBe(3);
+		expect(at(waves, 12)).toBe(5);
+		expect(usedSlots(2, waves.colorCount({ ...defaults(waves), layers: 3 }))).toBe(2);
 	});
 
 	it('never dims a Gradient slot', () => {
