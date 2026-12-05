@@ -127,7 +127,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Pewaktu berhenti setelah 3 pergeseran, saat urutan kartu kembali seperti semula, dan berhenti seterusnya begitu tumpukan disentuh.
 - Ada tiga posisi tetap (atas, tengah, belakang), masing-masing dengan `translate`, `rotate`, dan `z-index` sendiri. Pewaktu hanya menggeser kartu ke posisi berikutnya; yang dianimasikan hanya `translate` dan `rotate`, selama 500 ms dengan `ease-out`, kurva yang sama dengan transisi lain.
 - Pewaktu dilewati saat kursor ada di atas tumpukan, saat `document.hidden`, dan saat `prefers-reduced-motion`; transisinya juga hanya dipasang di dalam `prefers-reduced-motion: no-preference`.
-- Gambar kartu adalah hasil `render(config)` kecil dari tiga pola dan tiga palet berbeda (palet awal halaman Create, Senja, dan Laut). Jangan memakai satu palet untuk ketiganya.
+- Gambar kartu adalah hasil `render(config)` kecil dari tiga pola dan tiga palet berbeda. Di desain: palet contoh Home (warna tabrak di atas `color-paper`), Senja, dan palet biru contoh; dua yang terakhir disebut di catatan ListRow. Jangan memakai satu palet untuk ketiganya.
 
 ## Tepi bidang dan gerak saat menggulir
 
@@ -219,8 +219,28 @@ Hal-hal berikut ada di artboard Create sejak kritik 5 Desember 2026 dan menunggu
 ## Panggung preview Create
 
 - Di desktop halaman Create setinggi `100dvh` tanpa scroll halaman: panggung dan panel mengisi sisa tinggi, dan hanya isi panel yang bergulir.
-- Panggung diberi `container-type: size`. Lebar tiap ubin dihitung dari sisa lebar dan tinggi panggung dengan `min()`: dua ubin lanskap bertumpuk memakai `min(100cqw, (100cqh - ruang keterangan) / 2 * rasio)`, dua ubin potret berdampingan memakai `min((100cqw - celah) / 2, (100cqh - ruang keterangan) * rasio)`.
+- Panggung diberi `container-type: size`. Lebar tiap ubin dihitung dari sisa lebar dan tinggi panggung dengan `min()`: susunan bertumpuk memakai `min(100cqw, (100cqh - ruang keterangan) / 2 * rasio)`, susunan berdampingan memakai `min((100cqw - celah) / 2, (100cqh - ruang keterangan) * rasio)`.
+- Angka di artboard: ruang keterangan 132 px (bertumpuk, dua baris keterangan) dan 56 px (berdampingan, satu baris), celah antarubin 48 px, ruang bayangan 8 px yang dikurangkan dari lebar ubin, dan padding panggung 28 px.
+- Susunan dipilih menurut PRD (MODE-03): yang membuat kedua gambar lebih besar. PRD tidak mengatur bila keduanya persis sama besar; saran desain: ikuti orientasi, gambar lanskap bertumpuk dan gambar potret berdampingan.
+- Artboard memakai jalan pintas: gambar lanskap selalu bertumpuk dan gambar potret selalu berdampingan. Dengan panggung artboard, hasilnya sama dengan aturan PRD untuk ponsel, tablet, dan wallpaper 16:9 di jendela selebar 1440 px ke atas. Yang berbeda: 16:9 di 1366 × 768 dan 1280 × 720 lebih besar bila berdampingan (selisih lebar ubin sekitar 17 px), dan 16:10 di 1440 × 900 nyaris seri (424 lawan 422 px). Di kasus itu aturan PRD yang berlaku, bukan gambar artboard.
 - Jangan memberi panggung tinggi minimal tetap; di laptop 1366 × 768 itu membuat ubin Gelap terpotong.
+
+## Palet terkurasi
+
+- Artboard Create memakai 12 palet terkurasi (COL-01) dari rencana Sesi 3, HEX versi terang: Senja `81b29a f2cc8f e07a5f 3d405b`; Fajar `cc742c a62b4f 3a5796 033c69` dengan latar Manual `c5e2fd`; Laut `009b97 006978 005890 054182 19315e`; Hutan `1aa951 2e7e6b 005546 004031`; Pasir `b28d00 8e2900 4f2300`; Kabut `78b2cb`; Malam `282b79 e98a35` dengan latar Manual `ddd9fe`; Kelopak `d95f81 b30f70 710c59 511447` dengan latar Manual `f7d3df`; Kopi `b2765b 854e3a 6a4129 572f29 382823`; Lumut `869300 305d00 0e3603`; Batu `9d988c`; Teduh `977db9 704aab 36317f 2b235a`. Palet tanpa latar Manual memakai Latar Otomatis.
+- Senja memakai empat warna yang sejak awal tergambar di artboard (keputusan FaL, 5 Desember 2026); sebelas lainnya usulan agen Sesi 3. Setelah Sesi 3 digabung, sumber nilainya adalah daftar palet di kode; bila berbeda dari catatan ini, kode yang berlaku dan catatan ini diperbarui.
+- Jumlah warna tiap palet 1 sampai 5. Kartu palet membagi strip warnanya rata menurut jumlah slot, jadi palet satu warna tampil sebagai satu bidang.
+- Di artboard, memilih palet terkurasi ikut memasang latarnya: Otomatis, atau Manual dengan nilai tersimpan untuk Fajar, Malam, dan Kelopak. Begitu artboard membaca COL-01; PRD tidak menyebut apa yang terjadi pada latar Manual buatan pengguna saat palet terkurasi dipilih.
+- Wallpaper di artboard Create memakai aturan warna engine: tingkat terang latar dikunci per varian (COL-05), warna varian gelap menjaga jarak terangnya ke latar (MODE-02), dan palet yang warnanya lebih sedikit daripada lapisan diisi gradasi OKLCH (ENG-11). Bentuk polanya tetap gambar tiruan, bukan keluaran engine.
+- Palet contoh lama di artboard tidak dipakai lagi: di engine, tujuh dari dua belas ditandai terlalu mirip latar di varian terang.
+
+## Pemberitahuan link
+
+- Bila link membawa pola yang tidak dikenal atau versi engine lain (Lampiran B PRD), satu pesan peringatan tampil di atas preview, di dalam alur halaman: panggung menyusut dan preview tidak tertutup.
+- Gayanya Notice peringatan: bidang `color-honey` bertepi 4 px, ikon peringatan, kalimat dari PRD, dan tombol Tutup di kanan. Tanpa judul, karena PRD tidak memberinya. Lihat catatan Notice.
+- Bila kedua pemberitahuan berlaku, keduanya masuk satu pesan sebagai dua kalimat dengan satu tombol Tutup.
+- Setelah Tutup, fokus pindah ke `<main>`, karena tombol yang sedang difokus menghilang.
+- Pemberitahuan ini belum digambar di artboard Create; contohnya ada di pratinjau Notice.
 
 ## Tombol Unduh nonaktif
 
