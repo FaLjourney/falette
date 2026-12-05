@@ -1591,6 +1591,7 @@ test.describe('layout of the preview (DEV-05, MODE-03)', () => {
 				const style = getComputedStyle(frame);
 				return {
 					canvasText,
+					adjustKnown: CSS.supports('forced-color-adjust', 'none'),
 					adjust: style.forcedColorAdjust,
 					colors: [
 						style.borderTopColor,
@@ -1602,7 +1603,18 @@ test.describe('layout of the preview (DEV-05, MODE-03)', () => {
 				};
 			});
 		expect(result).not.toBeNull();
-		expect(result!.adjust).toBe('none');
+		// Safari does not support `forced-color-adjust` yet: the WebKit build in CI has no such
+		// property, so the page cannot opt the frame out and there is nothing to check about it. The
+		// browser is asked about the property, not named, so this statement applies by itself as soon
+		// as WebKit supports it. The other three statements apply in every browser.
+		if (result!.adjustKnown) {
+			expect(result!.adjust).toBe('none');
+		} else {
+			test.info().annotations.push({
+				type: 'note',
+				description: "this browser does not support forced-color-adjust, so 'none' was not checked"
+			});
+		}
 		expect(result!.colors).toEqual(Array(4).fill(result!.canvasText));
 		expect(result!.loaded).toBe(true);
 	});
