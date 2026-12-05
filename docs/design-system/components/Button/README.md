@@ -6,7 +6,7 @@ Tombol untuk satu aksi: tombol pop, tombol kecil, tombol ikon, dan tombol teks.
 - **Fokus**: focus ring tombol pop berjarak 8 px, supaya tidak menimpa bayangannya.
 - **Hover, tekan, fokus**: tiga keadaan yang tetap terbaca saat bertumpuk. Hover mengganti isi menjadi `color-honey` dan bayangan menjadi `shadow-pop-l`; tekan menghilangkan bayangan dan menggeser tombol 6 px ke kanan bawah; fokus memberi focus ring. Semua 150 ms. Dengan `prefers-reduced-motion`, tekan hanya menghilangkan bayangan tanpa bergeser.
 - **Di atas bidang warna**: tepi dan bayangan memakai `color-on-field`, dan hover memakai `color-honey`. Karena itu bidang `color-honey` (How it works) tidak memuat tombol pop. Tombol di atas bidang `color-coral` berisi putih, supaya tidak sewarna dengan bidangnya.
-- **Tombol kecil**: tinggi 44 px, tepi 2 px `color-border-strong`, tanpa bayangan, label gaya `control`. Hover memberi latar `color-surface-sunken`; tekan menggesernya 2 px. Untuk Salin link, Acak palet, Salin kode.
+- **Tombol kecil**: tinggi 44 px, tepi 2 px `color-border-strong`, tanpa bayangan, label gaya `control`. Hover memberi latar `color-surface-sunken`; tekan menggesernya 2 px. Untuk Salin link, Acak palet, Hapus slot, dan Urungkan di samping Acak. Saat nonaktif (`aria-disabled="true"`) label dan tepinya redup dan tombol tidak bereaksi.
 - **Tombol ikon**: 44 × 44 px, tepi 2 px, wajib punya `aria-label`. Untuk tema, bahasa, menu, tukar orientasi.
 - **Tombol teks**: label gaya `label` bergaris bawah 2 px, tanpa tepi. Untuk "Selesai" di lembar bawah.
 

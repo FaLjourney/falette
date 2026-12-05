@@ -16,6 +16,7 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - Latar `color-bg` putih, teks dan garis `color-border-strong` hitam. Di tema gelap keduanya bertukar: latar hitam, teks dan garis putih.
 - `color-surface-sunken` untuk panggung preview di Create, kotak nama file dan kode, dan latar baris saat hover.
 - Teks sekunder `color-text-muted`. Garis tipis yang tidak membentuk struktur `color-border`.
+- Paragraf isi di Home yang tidak redup memakai `color-text-body`: abu sangat gelap (#1a1a1a) di tema terang dan putih yang sedikit diredam (#e6e6e6) di tema gelap, supaya kalimat tidak sekeras judul. Judul, label, tombol, dan garis tetap `color-text`; kalimat kartu Features dan jawaban FAQ tetap `color-text-muted`. Hanya Home yang memakainya.
 - Tidak ada kartu berwarna abu-abu dan tidak ada tingkatan permukaan; struktur dibentuk oleh garis.
 
 ### Warna tabrak
@@ -25,27 +26,28 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - `color-honey` adalah warna hover tombol pop, pesan peringatan, dan latar pilihan terpilih di tema terang (`color-selected`).
 - Empat warna menjadi bidang section di Home: `color-blue` (Preview), `color-pink` (Patterns), `color-honey` (How it works), dan `color-coral` (ajakan penutup). `color-mint` untuk pesan berhasil; `color-grape` untuk lapisan gelombang, ornamen, dan wallpaper contoh.
 - `color-paper` adalah warna kertas wallpaper contoh dan latar hero Home; krem di tema terang, biru malam di tema gelap.
-- Teks di atas coral, honey, blue, pink, dan mint selalu `color-on-field` (hitam). Teks di atas grape `color-on-grape` (putih). Jangan menaruh teks putih di atas coral.
+- Teks di atas coral, honey, blue, pink, dan mint selalu `color-on-field` (hitam); paragraf isinya `color-on-field-body` (#1a1a1a), sama di kedua tema. Teks di atas grape `color-on-grape` (putih). Jangan menaruh teks putih di atas coral.
 - Warna tabrak dipakai sebagai bidang penuh atau bentuk, tidak sebagai warna teks.
 - Gradien hanya milik wallpaper. Jangan memberi gradien pada antarmuka.
 
 ### Pilihan dan aksi
 
 - Segmen dan chip terpilih berisi `color-accent` (hitam di tema terang, putih di tema gelap) dengan teks `color-on-accent`.
-- Kartu pilihan terpilih (thumbnail pola, palet, preset) berlatar `color-selected` dengan tepi 4 px `color-border-strong`; yang tidak terpilih bertepi 1 px `color-border-control`.
+- Kartu pilihan terpilih (thumbnail pola, palet, preset) berlatar `color-selected` dengan tepi 4 px `color-border-strong`; yang tidak terpilih bertepi 2 px `color-border-strong`.
 - Tautan di dalam teks `color-link` dengan garis bawah.
 - Focus ring 3 px `color-focus` dengan jarak 2 px; di atas bidang warna memakai `color-on-field`.
 
 ### Di mana warna muncul
 
-- Home tersusun dari bidang berurutan: hero di atas `color-paper` dengan tujuh ornamen di sekitar mockup perangkat; Preview di atas `color-blue`; Patterns di atas `color-pink`; Features di atas latar halaman berupa tiga butir bergaris atas dengan gambar kecil dari produk; How it works di atas `color-honey` dengan tiga kartu bergambar; FAQ di atas latar halaman dengan garis tebal; ajakan penutup di atas `color-coral`; footer di atas bidang terbalik.
+- Home tersusun dari bidang berurutan: hero di atas `color-paper` dengan tujuh ornamen di sekitar mockup perangkat dan pola Arcs di pojok kiri atas; Preview di atas `color-blue`; Patterns di atas `color-pink`; Features di atas latar halaman berupa tiga butir bergaris atas dengan gambar kecil dari produk; How it works di atas `color-honey` dengan tiga kartu bergambar; FAQ di atas latar halaman dengan garis tebal; ajakan penutup di atas `color-coral`; footer di atas bidang terbalik.
+- Selain tujuh ornamen hero, Home punya ornamen di belakang dua benda. Di belakang bingkai pembanding Preview ada tiga: lingkaran `color-honey` di pojok kanan atas, segitiga `color-coral` di sisi kiri, dan zigzag `color-pink` di tepi atas. Di belakang kartu How it works ada empat: lingkaran `color-grape` di sisi kiri, lingkaran `color-pink` di pojok kanan atas, segitiga `color-coral` di pojok kanan bawah, dan gelombang `color-mint` di tepi bawah. Bentuk dan gaya garisnya sama dengan ornamen hero, dengan garis tepi `color-on-field`. Ornamen ini hanya mengintip dari balik benda di depannya, tidak menyentuh teks, diam, dan `aria-hidden`.
 - Create: antarmukanya hitam-putih. Warna hanya muncul di tombol Unduh (`color-coral`), pilihan terpilih (`color-selected`), pesan status, dan wallpaper itu sendiri.
 - Home memakai empat bidang warna, dua bagian di atas latar halaman (Features dan FAQ), dan satu bidang terbalik (footer). Bidang warna dan bagian netral berselang-seling sesudah Patterns; halaman lain tidak memakai bidang warna. Peralihan antarbidang berupa lapisan gelombang berwarna (lihat Tepi bidang), bukan garis. Bidang terbalik memakai `color-text` sebagai latar dan `color-bg` sebagai teks, jadi ikut berbalik saat tema berganti.
 
 ### Mode gelap
 
 - Setiap token punya nilai gelap; jangan menulis warna langsung di komponen.
-- Bidang warna dan ornamen tidak berubah di tema gelap, dan teks di atasnya tetap `color-on-field`.
+- Bidang warna dan ornamen tidak berubah di tema gelap, dan teks di atasnya tetap `color-on-field` dan `color-on-field-body`.
 - Tepi tebal dan bayangan keras menjadi putih di tema gelap.
 - Tema website terpisah dari mode wallpaper: mengganti tema tidak mengubah varian Terang atau Gelap di preview.
 
@@ -55,6 +57,7 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - `display-xl` untuk headline hero, `display-l` untuk judul section, `display-m` untuk pertanyaan FAQ, `display-s` untuk judul kartu Features dan nama Falette di navbar (tebal 900).
 - `text-l` untuk kalimat pembuka, `text-m` untuk isi, `text-s` untuk keterangan, `text-xs` untuk keterangan terkecil, `control` untuk label pilihan di panel.
 - `label` selalu huruf besar dengan jarak huruf 0.08em: tombol pop, tautan navbar, judul bagian panel, label kelompok, keterangan Terang dan Gelap.
+- Halaman Create memakai satu ukuran antara, 0.8125rem (13 px), untuk empat peran: judul baris akordeon dan judul lembar ponsel (gaya `label`), nama pola dan nama palet di kartu pilihan (gaya `control`), label di atas isian, dan baris keterangan atau bantuan seperti penanda "Yang diunduh", penjelasan seed, keterangan ukuran, bantuan Format, dan pesan salah HEX (gaya `text-s`). Tebal dan jarak hurufnya mengikuti gaya asalnya. Label slider, ringkasan pilihan, segmen, chip, dan pesan Notice tetap 0.875rem.
 - Semua teks rata kiri. Tidak ada judul atau paragraf yang ditengahkan.
 - Nama file dan kode SVG memakai `code`.
 - Angka yang berjajar (ukuran layar, seed, nilai slider) memakai `font-variant-numeric: tabular-nums`.
@@ -71,7 +74,7 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - Semua jarak dari `space-1` sampai `space-9`. Section diberi jarak atas-bawah `space-9`.
 - Semua komponen bersudut siku (`radius-none`). `radius-round` hanya untuk ornamen lingkaran dan pegangan pembanding. Bingkai ponsel di hero membulat karena menggambarkan perangkat.
 - Tiga tebal garis: 1 px untuk garis struktur dan pemisah, 2 px untuk tepi kontrol dan panel, 4 px untuk tepi tombol pop, bingkai preview, bidang warna, pesan, pilihan terpilih, dan garis pemisah FAQ.
-- Bayangan selalu keras, tanpa blur, bergeser ke kanan bawah: `shadow-pop-s`, `shadow-pop`, `shadow-pop-l`. Hanya tombol pop dan bingkai preview yang berbayangan. Sisakan ruang selebar bayangan di kanan dan bawahnya.
+- Bayangan selalu keras, tanpa blur, bergeser ke kanan bawah: `shadow-pop-s`, `shadow-pop`, `shadow-pop-l`. Yang berbayangan: yang bisa ditekan atau digeser (tombol pop, ubin Patterns di Home, bingkai pembanding) dan bingkai preview wallpaper di Create di semua tampilan (Terang, Gelap, Berdampingan, Bandingkan), dengan `shadow-pop` seperti tombol (keputusan FaL, 5 Desember 2026). Sisakan ruang selebar bayangan di kanan dan bawahnya.
 - Setiap sasaran sentuh minimal 44 × 44 px.
 
 ## Tepi bidang
@@ -88,7 +91,7 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - Setiap kontrol punya tiga keadaan yang berbeda dan tetap terbaca saat bertumpuk: hover, tekan, dan fokus.
 - Tombol pop: hover mengganti warna dan memperbesar bayangan; tekan menghilangkan bayangan dan menggeser tombol 6 px ke kanan bawah.
 - Tombol kecil dan tombol ikon: hover memberi latar `color-surface-sunken`; tekan menggeser 2 px.
-- Pilihan (segmen, chip, kartu): hover menggarisbawahi label; tekan menggeser 2 px.
+- Pilihan (segmen, chip, kartu, ubin pola, kartu palet): hover memberi latar `color-surface-sunken` pada yang belum terpilih, tanpa garis bawah; tekan menggeser 2 px.
 - Gaya hover hanya berlaku di perangkat yang punya kursor, supaya tombol tidak tertinggal dalam keadaan hover setelah diketuk di layar sentuh.
 - Hero: panggung 3D miring mengikuti kursor dan tiap ornamen ikut berputar; mockup berganti perangkat dan pola tiap 2 detik. Di Preview, pola berganti tiap 3 detik dan berhenti selama kursor atau fokus ada di pembanding. Di ajakan penutup, tumpukan tiga wallpaper berganti urutan tiap 3 detik, seirama dengan Preview, dan berhenti selama kursor ada di atasnya. Ketiganya berhenti sendiri: mockup setelah 6 pergantian (12 detik), Preview setelah 4 (12 detik), tumpukan setelah 3 (9 detik). Hitungan hanya berjalan selama gambarnya terlihat di layar, jadi Preview dan tumpukan baru mulai berganti saat pengunjung sampai di sana. Sentuhan pada gambarnya menghentikan pergantian itu seterusnya.
 - Lima ornamen hero bergerak pelan dua putaran lalu diam di posisi desainnya: lingkaran kecil naik-turun, dua segitiga berayun 4°, zigzag dan gelombang bergeser ke samping. Satu putaran 7,6 sampai 13,6 detik dengan `ease-in-out`, jadi semuanya diam dalam kira-kira 27 detik.
@@ -102,8 +105,8 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 
 - Ikon digambar sebagai SVG inline bergaris: tebal garis 2 px, ujung persegi dan sambungan runcing, warna mengikuti teks (`currentColor`). Tidak ada pustaka ikon dan tidak ada emoji.
 - Tebal 2 px itu tebal di layar, bukan di `viewBox`: ikon yang ditampilkan lebih besar atau lebih kecil dari ukuran gambarnya diberi `vector-effect: non-scaling-stroke`. Satu pengecualian: panah pertanyaan FAQ 3 px, supaya seimbang dengan huruf tebal 900 di sebelahnya.
-- Logo terdiri dari tanda dan nama. Tanda: bujur sangkar 24 px bertepi 3 px warna teks, berisi tiga busur seperempat lingkaran dari sudut kanan bawah (`color-blue`, `color-coral`, `color-honey`), yaitu pola Arcs yang diperkecil. Nama: "Falette" dengan `display-s` tebal 900, berjarak 10 px dari tanda.
-- Tanda dipakai di navbar dan boleh dipakai sebagai favicon. Jangan memutar, memiringkan, atau mengganti warnanya, dan jangan memakainya tanpa tepi.
+- Logo terdiri dari tanda dan nama. Tanda: ubin persegi 28 px berwarna teks (`currentColor`), tanpa tepi dan tanpa bayangan, berisi huruf F dari tiga persegi panjang berwarna `color-bg` dan satu titik persegi `color-coral` di kanan bawahnya. Di kisi 28 px: batang 5 × 16 di (6, 6), bilah atas 9 × 4 di (11, 6), bilah tengah 6 × 4 di (11, 12), titik 5 × 5 di (18, 17). Nama: "Falette" dengan `display-s` tebal 900, berjarak 10 px dari tanda, diakhiri titik persegi `color-coral` selebar 0,2em yang berjarak 0,06em dari huruf terakhir.
+- Tanda dipakai di navbar dan boleh dipakai sebagai favicon. Jangan memutar, memiringkan, atau mengganti warnanya. Di tema gelap ubinnya putih dan huruf F-nya hitam; titiknya tetap `color-coral` di kedua tema. Di bawah 360 px hanya tanda yang tampil, tanpa nama dan titiknya.
 
 ## Navbar
 
@@ -114,10 +117,12 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - Di bawah 900 px, keempat tautan dan pemilih bahasa pindah ke menu yang dibuka dengan tombol ikon. Panel menu menimpa halaman di bawah navbar, tidak mendorongnya, dan menutup saat salah satu tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Escape ditekan. Tombol pop Create tampil di bar dalam ukuran ringkas (padding 12 px) dengan aturan yang sama seperti di desktop; bar berisi logo, Create, tombol tema, dan tombol menu, dan menu tidak mengulang Create. Di bawah 360 px nama Falette disembunyikan dan hanya tanda logonya yang tampil.
 - Pemilih bahasa adalah dropdown berisi nama bahasa dalam bahasanya sendiri: English, Bahasa Indonesia. Bukan tombol yang langsung mengganti bahasa.
 - Tautan section yang sedang terlihat diberi garis bawah 2 px `color-text`; di menu, garis bawah teks. Saat halaman masih di hero, tidak ada yang bergaris bawah.
-- Tautan section minimal 44 × 44 px.
+- Tautan section setinggi 44 px dan selebar labelnya ditambah padding 4 px di kiri dan kanan, tanpa lebar minimum, supaya jarak antarlabel sama: 32 px. Tautan terpendek, FAQ, selebar 35 px.
 - Navbar memuat Preview, Patterns, Features, dan FAQ. How it works tidak punya tautan; selama ia terlihat, Features tetap bergaris bawah, jadi selalu ada satu tautan yang menandai posisi.
 
 ## Footer
 
-- Footer adalah bidang terbalik tanpa garis atas; gelombang terdekat di dasar ajakan penutup memakai warna yang sama, jadi keduanya menyatu. Kiri: baris hak cipta. Kanan: satu tautan, Lisensi MIT, ke berkas `LICENSE` di repositori; `text-s` dengan garis bawah yang menebal saat hover, setinggi 44 px. Baris hak cipta memakai ukuran yang sama, `text-s`.
+- Footer adalah bidang terbalik tanpa garis atas dan tanpa hiasan; gelombang terdekat di dasar ajakan penutup memakai warna yang sama, jadi keduanya menyatu. Isinya satu baris: baris hak cipta di kiri dan satu tautan di kanan, dengan padding atas 28 px dan bawah 32 px.
+- Baris hak cipta memakai 1rem. Nama Falette ditulis seperti di navbar (`display-s`, tebal 900) dan nama pembuat tebal 700; "© 2026" dan "Dibuat oleh" diredupkan menjadi 70% `color-bg` dicampur `color-text` (`color-mix`), yang kontrasnya masih di atas 4,5:1 di kedua tema. Angka tahun memakai `tabular-nums`.
+- Tautan Lisensi MIT memakai gaya `label` (huruf besar, sama dengan tautan navbar) dengan garis bawah 2 px yang menebal menjadi 4 px saat hover, diikuti panah kecil ke kanan atas (ikon garis 2 px) sebagai tanda tautan keluar. Sasaran sentuhnya setinggi 44 px, dan tujuannya berkas `LICENSE` di repositori.
 - Di layar sempit tautan turun ke bawah baris hak cipta, rata kiri.
