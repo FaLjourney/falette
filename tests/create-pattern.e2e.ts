@@ -411,10 +411,14 @@ test.describe('hash writes while dragging (SHR-01, T3, answer 3)', () => {
 		await expect(curve).toHaveAttribute('aria-valuetext', '65%');
 		await page.waitForTimeout(INTERVAL + 100);
 		expect((await hashParams(page)).x).toBe('layers:5,curve:0.6,focus:0.5');
+		// The bar it could not change still counts as Create's: a hashchange keeps the design.
+		await page.evaluate(() => dispatchEvent(new HashChangeEvent('hashchange')));
+		await frames(page, 2);
+		await expect(curve).toHaveAttribute('aria-valuetext', '65%');
+		// The next live step carries the latest design.
 		await page.evaluate(() => (window.__pattern.refuse = false));
-		await page.getByRole('button', { name: /shuffle/i }).click();
-		await expect.poll(async () => (await hashParams(page)).x).toBe('layers:5,curve:0.65,focus:0.5');
-		expect((await hashParams(page)).s).not.toBe('42');
+		await page.keyboard.press('ArrowRight');
+		await expect.poll(async () => (await hashParams(page)).x).toBe('layers:5,curve:0.7,focus:0.5');
 		expect(errors).toEqual([]);
 	});
 
@@ -424,6 +428,7 @@ test.describe('hash writes while dragging (SHR-01, T3, answer 3)', () => {
 		page
 	}) => {
 		await openCreate(page);
+		await page.waitForTimeout(INTERVAL);
 		const curve = slider(page, en.patternPanel.params.arcs.curve);
 		await curve.focus();
 		await page.keyboard.press('ArrowRight');
@@ -433,6 +438,8 @@ test.describe('hash writes while dragging (SHR-01, T3, answer 3)', () => {
 		expect((await hashParams(page)).x).not.toContain('curve:0.75');
 		await page.goto('/404.html');
 		await page.goBack();
+		// The URL itself, so a page restored from the back-forward cache cannot pass by its memory.
+		expect((await hashParams(page)).x).toBe('layers:5,curve:0.75,focus:0.5');
 		await expect(page.locator(`${PREVIEW} figure img`)).toHaveCount(2);
 		await expect(slider(page, en.patternPanel.params.arcs.curve)).toHaveAttribute(
 			'aria-valuetext',

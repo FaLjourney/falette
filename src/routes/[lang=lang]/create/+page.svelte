@@ -127,12 +127,12 @@
 	});
 
 	// Our own hash writes are shallow navigations and pass here too; only a navigation to another
-	// URL needs the writes held back until it has landed (SHR-01). A page that unloads ('leave', from
-	// beforeunload) gets the last design now instead: a hold would keep the pagehide write back, and
+	// URL needs the writes held back until it has landed (SHR-01). A navigation that unloads the page
+	// (beforeunload, or a link outside the app) gets the last design now instead: a hold would keep the pagehide write back, and
 	// would never be released when the page comes back from the back-forward cache (answer 3).
-	beforeNavigate(({ shallow, complete, type }) => {
+	beforeNavigate(({ shallow, complete, willUnload }) => {
 		if (shallow) return;
-		if (type === 'leave') {
+		if (willUnload) {
 			designState.flush({ now: true });
 			return;
 		}
