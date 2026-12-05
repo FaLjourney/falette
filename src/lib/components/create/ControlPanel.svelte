@@ -12,9 +12,11 @@
 		ontoggle: (section: Section) => void;
 		/** What the Export row holds in this session: the PNG messages (EXP-06, EXP-07). */
 		exportContent?: Snippet;
+		/** What the Color row holds (COL-01 to COL-05); rendered only while the row is open. */
+		colorContent?: Snippet;
 	}
 
-	let { t, open, summaries, ontoggle, exportContent }: Props = $props();
+	let { t, open, summaries, ontoggle, exportContent, colorContent }: Props = $props();
 
 	let scroll: HTMLElement;
 
@@ -45,6 +47,11 @@
 					<span class="summary">{summaries[section]}</span>
 				</button>
 			</h2>
+			{#if section === 'color' && colorContent && open === 'color'}
+				<div class="body">
+					{@render colorContent()}
+				</div>
+			{/if}
 			{#if section === 'export' && exportContent}
 				<div class="body" hidden={open !== 'export'}>
 					{@render exportContent()}

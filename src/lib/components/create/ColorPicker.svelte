@@ -23,6 +23,7 @@
 	let area: HTMLElement;
 	let dragging: number | null = null;
 	let frame = 0;
+	let held = false;
 
 	// A color from outside (another palette, the HEX field) moves the picker. Grays keep the hue the
 	// picker had, so the strip does not jump to red.
@@ -106,7 +107,15 @@
 		if (next === null) return;
 		event.preventDefault();
 		hsv = next;
+		held ||= event.repeat;
 		emit(event.repeat);
+	}
+
+	// A held arrow key sends live changes; letting go sends the last one as final.
+	function onareakeyup() {
+		if (!held) return;
+		held = false;
+		emit(false);
 	}
 
 	function onhueinput(event: Event) {
@@ -145,6 +154,7 @@
 			v: Math.round(hsv.v * 100)
 		})}
 		onkeydown={onareakeydown}
+		onkeyup={onareakeyup}
 		{onpointerdown}
 		{onpointermove}
 		{onpointerup}
@@ -285,6 +295,12 @@
 		.area,
 		.strip {
 			border-color: CanvasText;
+		}
+
+		/* The colours are left alone here, so the focus ring is set to the system colour by hand. */
+		.area:focus-visible,
+		input:focus-visible {
+			outline-color: Highlight;
 		}
 	}
 </style>

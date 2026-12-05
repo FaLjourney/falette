@@ -253,7 +253,7 @@ test.describe('below 1024 px: summary cards and the sheet (PRD 8.1)', () => {
 			// Non-modal: the rest of the page is still there for the keyboard and the pointer.
 			expect(await sheet.evaluate((dialog) => dialog.matches(':modal'))).toBe(false);
 			const before = (await hashParams(page)).s;
-			await page.getByRole('button', { name: 'Shuffle' }).click();
+			await page.getByRole('button', { name: 'Shuffle', exact: true }).click();
 			await expect.poll(async () => (await hashParams(page)).s).not.toBe(before);
 			await expect(sheet).toBeVisible();
 			expect(await pageScrolls(page)).toEqual({ x: false, y: false });
