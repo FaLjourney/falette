@@ -29,3 +29,8 @@ export function paletteSummary(palette: readonly string[], t: Translate): string
 	const id = curatedPaletteId(palette);
 	return id === null ? t('create.summary.custom') : t(`palettes.${id}`);
 }
+
+/** The five parts of the Create panel, in the order of PRD 8.1. */
+export const SECTIONS = ['device', 'pattern', 'color', 'mode', 'export'] as const;
+
+export type Section = (typeof SECTIONS)[number];

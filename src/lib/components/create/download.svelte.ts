@@ -67,6 +67,6 @@ export function createDownload(env: DownloadEnvironment = browserDownloads) {
 			} finally {
 				busy = false;
 			}
-		},
+		}
 	};
 }

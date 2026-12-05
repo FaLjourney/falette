@@ -13,9 +13,11 @@
 		design: CompleteDesign | null;
 		pattern: PatternModule | null;
 		t: Translate;
+		/** Gets the light image as a `data:` URI after each render, for the Pattern summary card. */
+		onrender?: (light: string) => void;
 	}
 
-	let { design, pattern, t }: Props = $props();
+	let { design, pattern, t, onrender }: Props = $props();
 
 	const VARIANTS = ['light', 'dark'] as const;
 
@@ -35,6 +37,7 @@
 		if (design === null || pattern === null) return;
 		const rendered = renderVariants(design, pattern);
 		sources = { light: svgDataUri(rendered.light), dark: svgDataUri(rendered.dark) };
+		onrender?.(sources.light);
 	});
 
 	$effect(() => {
@@ -63,7 +66,7 @@
 	});
 </script>
 
-<section aria-label={t('create.preview.label')} aria-busy={sources === null}>
+<section class="preview" aria-label={t('create.preview.label')} aria-busy={sources === null}>
 	<div class="stage" bind:this={stage} data-arrangement={arrangement}>
 		{#if sources !== null && size !== null && pattern !== null}
 			<div class="tiles">
@@ -84,7 +87,7 @@
 								/>
 							</div>
 						</div>
-						<figcaption>
+						<figcaption class="type-label">
 							{t(variant === 'light' ? 'create.preview.light' : 'create.preview.dark')}
 						</figcaption>
 					</figure>
@@ -95,18 +98,38 @@
 </section>
 
 <style>
+	/* Takes the height the page leaves it; the page has no scroll of its own (PRD 8.1). */
+	.preview {
+		flex: 1 1 0;
+		min-block-size: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
 	.stage {
 		--gap: var(--space-7);
-		/* The 2 px between a wallpaper and its line; the sunken surface token replaces it (session 4). */
-		--frame-gap-color: var(--color-bg);
+		/* The 2 px between a wallpaper and its line takes the colour behind the frame. */
+		--frame-gap-color: var(--color-surface-sunken);
 		container-type: size;
 		box-sizing: border-box;
-		/* Interim height until the page has its navbar and panel (session 4). */
-		block-size: 70dvh;
-		padding: var(--space-5);
+		flex: 1 1 0;
+		min-block-size: 0;
+		/* 28 px on the artboard (plan, answer 7). */
+		padding: calc(var(--space-5) + var(--space-1));
 		display: grid;
 		place-items: center;
-		background: var(--color-surface);
+		border: 1px solid var(--color-border-strong);
+		background: var(--color-surface-sunken);
+	}
+
+	/* Below 1024 px the preview sits on the page itself, between the navbar and the cards. */
+	@media (max-width: 1023px) {
+		.stage {
+			--frame-gap-color: var(--color-bg);
+			padding: var(--space-2) calc(var(--space-4) + var(--space-1));
+			border: 0;
+			background: transparent;
+		}
 	}
 
 	/*
@@ -144,9 +167,11 @@
 		align-items: flex-start;
 	}
 
+	/* The rows are 32 px apart; the stacked caption room in layout.ts already holds that space. */
 	.stage[data-arrangement='stacked'] .tiles {
 		flex-direction: column;
 		align-items: center;
+		gap: var(--space-6);
 	}
 
 	.tile {
@@ -159,6 +184,7 @@
 		border: 4px solid var(--color-border-strong);
 		padding: 2px;
 		background: var(--frame-gap-color);
+		box-shadow: var(--shadow-pop);
 	}
 
 	/* Becomes the container of the clock on the wallpaper (session 9). */
@@ -174,10 +200,6 @@
 
 	figcaption {
 		margin-block-start: var(--space-3);
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 	}
 
 	@media (forced-colors: active) {
