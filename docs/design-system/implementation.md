@@ -73,6 +73,14 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Di ponsel (sampai 640 px) kedua tombol hero tampil di bawah mockup tanpa menggandakan markup: pembungkus teks diberi `display: contents`, lalu mockup diberi `order: 1` dan baris tombol `order: 2`. Urutan di DOM tetap judul, kalimat, tombol, mockup, jadi urutan fokus dan pembaca layar tidak berubah.
 - Baris tombol itu selebar isi dengan batas 340 px dan berada di tengah; kedua tombol berbagi lebar sama rata dan tidak turun baris, juga di lebar 320 px.
 
+## Pola Arcs di pojok hero
+
+- Empat lingkaran sepusat berwarna rata, berpusat 64 px di luar pojok kiri atas hero (ke kiri dan ke atas), seperti pusat pola Arcs yang berada di luar kanvasnya, sehingga yang terlihat busur di pojok dan judul tidak tertimpa. Jari-jari terluar 33% tinggi layar (`33svh` di kode, 297 px di kanvas desain), tetapi tidak lebih dari `max(224px, 224px + (100vw - 1264px) * 0.42)`, supaya busurnya selalu berhenti sebelum judul. Jari-jari tiap cincin mengikuti pola Arcs: 100%, 78%, 56%, dan 34%.
+- Warnanya empat warna wallpaper yang mengikuti tema website, dari luar ke dalam: biru, pink, coral, grape. Tanpa garis tepi dan tanpa bayangan.
+- Hiasan saja: `aria-hidden`, tidak bisa diklik, dan berada di belakang teks, gambar hero, dan tombol.
+- Tampil mulai lebar 1024 px dan mengecil bersama lebar layar: 224 px sampai lebar 1264 px, lalu membesar sampai 297 px di 1440 px. Di bawah 1024 px judul hero menempati pojok kiri atas, jadi pola disembunyikan.
+- Saat halaman digulir, pola turun 30 px selama hero keluar layar. Yang digambar lingkaran penuh, bukan seperempat, supaya tepi atasnya tetap tertutup saat bergeser.
+
 ## Mockup hero
 
 - Ukuran dan posisi semua bentuk memakai satuan `cqw` dari area gambar yang diberi `container-type: inline-size`, supaya susunan mengecil tanpa `transform: scale()`.
@@ -85,7 +93,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Section berdiri di atas `color-bg`, tanpa kartu. Tiap butir adalah `<div>` bergaris atas 4 px; gambar kecil dan judul berada dalam satu baris (`display: flex; align-items: center; gap: 12px`), kalimatnya di bawah.
 - Gambar kecil setinggi 52 px bertepi 4 px `color-border-strong`, berlatar `color-paper`, dan `aria-hidden`. Private & Free: jendela browser (bilah atas 9 dari 36 satuan berwarna `color-border-strong` dengan dua kotak kecil) berisi tiga lapis gelombang. Custom Palettes: strip empat warna satu palet terkurasi. PNG & SVG: satu bidang berkurva dengan garis tepi 2 px dan dua titik jangkar persegi, tanda bahwa hasilnya vektor.
 - Warna di dalamnya mengikuti tema website seperti wallpaper contoh lain; garis dan titik jangkar memakai `color-text`.
-- Butir tidak bisa diklik, tidak punya gaya hover, dan tidak berbayangan. Bayangan keras hanya untuk yang bisa ditekan: tombol pop, ubin Patterns, dan bingkai pembanding.
+- Butir tidak bisa diklik, tidak punya gaya hover, dan tidak berbayangan. Bayangan keras hanya untuk yang didaftar di README (Kisi, jarak, dan bentuk).
 
 ## Pembanding di Home
 
@@ -139,7 +147,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 
 ## Kartu langkah How it works
 
-- Susunan kartu memakai kisi dua kolom (`2fr 3fr`); kartu pertama diberi `grid-row: span 2`, dan kartu kedua serta ketiga memakai `flex-direction: row`. Urutan di DOM tetap 1, 2, 3.
+- Susunan kartu memakai kisi dua kolom (`2fr 3fr`); kartu pertama diberi `grid-row: span 2`, dan kartu kedua serta ketiga memakai `flex-direction: row`. Kedua baris kisi sama tinggi (`grid-auto-rows: 1fr`) selama susunannya dua kolom. Urutan di DOM tetap 1, 2, 3.
 - Gambar di tiap kartu disusun dari elemen HTML dengan flex dan grid yang berada di tengah bidang gambarnya, bukan satu berkas gambar, supaya tepi 4 px dan bayangan 6 px tidak ikut mengecil dan susunannya tetap pas saat bidang gambar berubah bentuk (tegak, melebar, atau 16:10 di ponsel).
 - Wallpaper kecil di dalamnya adalah hasil `render(config)` dalam varian yang mengikuti tema website; empat gambar di langkah 1 memakai palet yang sama dengan ubin Patterns, dan strip palet di langkah 2 memakai empat warna gambar di atasnya.
 - Di ponsel bidang gambarnya sempit dan tinggi: langkah 1 menampilkan dua gambar bertumpuk, langkah 2 gambar dan strip paletnya, langkah 3 ponsel kecilnya saja.
@@ -156,6 +164,13 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Elemen pertama yang bisa difokus adalah tautan "Lewati ke isi" ke `<main id="main" tabindex="-1">`. Tautan itu berada di luar layar sampai difokus, lalu tampil di kiri atas di atas navbar: tinggi 44 px, tepi 4 px, latar `color-bg`.
 - `<main>` membungkus semua section dari hero sampai ajakan penutup; navbar dan footer berada di luarnya.
 - Teksnya ("Lewati ke isi", EN "Skip to content") harus masuk PRD dan file terjemahan sebelum dipakai.
+
+## Ornamen di belakang Preview dan How it works
+
+- Pembungkus bingkai pembanding dan pembungkus daftar langkah diberi `position: relative`. Ornamen adalah SVG berposisi `absolute` dengan `z-index: 0` dan `pointer-events: none`; isi di depannya diberi `z-index: 1`.
+- Ukuran dan letak di desktop. Preview: lingkaran 132 px (atas -52 px, kanan -40 px), segitiga 124 px diputar -14° (kiri -76 px, 54% dari atas), zigzag 170 px (atas -33 px, 17% dari kanan). How it works: lingkaran ungu 120 px (kiri -52 px, 20% dari atas), lingkaran pink 128 px (atas -48 px, kanan -44 px), segitiga 116 px diputar 14° (kanan -46 px, bawah -36 px), gelombang 150 px (9% dari kiri, bawah -31 px).
+- Di ponsel (sampai 640 px) semuanya mengecil kira-kira dua pertiga dan mengintip lebih sedikit, karena jarak sisi halaman hanya 32 px.
+- Section memakai `overflow: clip`, jadi ornamen yang keluar dari sisi layar terpotong dan tidak menimbulkan gulir mendatar.
 
 ## Layar pendek
 
@@ -174,10 +189,31 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 
 - Panel menu ponsel berposisi `absolute` di bawah bar (`top: 100%`) dengan latar `color-bg` dan garis bawah 4 px, supaya membuka menu tidak menggeser isi halaman dan tautan jangkar mendarat di tempat yang benar. Tutup menu sesudah navigasi berjalan, bukan sebelum, supaya tautannya tidak hilang saat sedang diikuti.
 - Tombol tema berada di luar kelompok tautan, supaya tetap terlihat saat kelompok itu disembunyikan di bawah 768 px.
-- Pemilih bahasa memakai `<select>` bawaan dengan `aria-label`; saat nilainya berubah, pindah ke rute bahasa itu. `<select>` sudah bisa dipakai dengan keyboard dan tampil sebagai pemilih asli di ponsel.
+- Pemilih bahasa dan semua dropdown di Create memakai tombol dengan daftar pilihannya sendiri (lihat Isian), bukan tampilan `<select>` bawaan (keputusan FaL, 5 Desember 2026). Saat bahasa berganti, pindah ke rute bahasa itu.
+- Perilaku dropdown: klik, Enter, Spasi, atau panah atas/bawah pada tombol membuka daftar dan memindahkan fokus ke pilihan aktif; panah, Home, dan End berpindah di dalam daftar; Enter atau Spasi memilih dan mengembalikan fokus ke tombol; Esc, Tab, atau klik di luar menutup tanpa mengubah nilai. Selama fokus di daftar, pintasan halaman seperti R tidak berlaku. Tombol memakai `aria-haspopup="listbox"` dan `aria-expanded`; daftar `role="listbox"` berisi `role="option"` dengan `aria-selected`.
+- Di kode, yang penting adalah tampilan dan perilaku di atas. `<select>` asli boleh dipertahankan bila daftar pilihannya bisa digaya seperti ini di browser sasaran; bila tidak, pakai tombol dan listbox. Catatan: dengan listbox buatan sendiri, ponsel tidak lagi menampilkan pemilih bawaan sistem.
+- Home memakai dropdown yang sama untuk pemilih bahasa, di navbar dan di menu ponsel, sehingga navbar Home dan Create tetap sama.
 - Tautan section aktif diberi `aria-current="true"`, dan garis bawahnya digambar dari atribut itu. Section aktif adalah yang terakhir melewati 40% tinggi layar; di kode boleh memakai `IntersectionObserver`. How it works ikut dihitung sebagai section, supaya tautan Features tidak tetap bergaris bawah saat pengunjung sudah melewatinya.
 - Di lebar 768 sampai 899 px, padding sisi bar dan jarak antartautan dirapatkan supaya semua muat dalam satu baris.
-- Navbar halaman Create belum memakai tanda logo dan pemilih bahasa ini. Samakan keduanya saat membangun, sesudah desain Create diperbarui.
+- Navbar halaman Create sama dengan Home: logo, Create, Preview, Patterns, Features, FAQ, dropdown bahasa, dan tombol tema, dengan garis bawah 4 px. Di Create, Create tampil sebagai tautan halaman aktif bergaris bawah (`aria-current="page"`), bukan tombol pop, supaya Unduh tetap satu-satunya tombol pop utama di layar. Ini keputusan FaL (5 Desember 2026) dan sudah tertulis di PRD (NAV-14; NAV-05 untuk layar sempit). Di bawah 900 px (NAV-05, sama dengan Home) bar memuat logo, tombol tema, dan tombol menu; panel menu menimpa halaman dan memuat Create sebagai tautan halaman aktif, keempat tautan, dan dropdown bahasa. Panel menutup saat tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Esc ditekan, dan di bawah 360 px nama Falette disembunyikan. Create adalah satu halaman: di bawah lebar 1024 px artboard Create desktop memuat desain ponsel dan tablet (artboard Create ponsel sebagai komponen anak), jadi tidak ada susunan ketiga untuk layar kecil. Tata letak berganti di 1024 px dan navbar di 900 px: di rentang 900 sampai 1023 px bar memuat tautan lengkap di atas tata letak lembar bawah. Ponsel mendatar memakai tata letak lembar bawah yang sama; susunan dua kolom untuk bingkai mendatar pernah digambar dan dibatalkan (keputusan FaL, 5 Desember 2026).
+- Create juga punya tautan "Lewati ke isi" dan satu `<h1>` tersembunyi berisi "Create".
+
+## Create: yang digambar di artboard tetapi belum ada di PRD
+
+Hal-hal berikut ada di artboard Create sejak kritik 5 Desember 2026 dan menunggu keputusan PRD. Sebelum disetujui, PRD yang berlaku.
+
+- Tombol Urungkan di samping Acak mengembalikan hasil Acak dan semua perubahan warna: memilih palet, Acak palet, menambah atau menghapus slot, dan mengganti warna slot (satu langkah per rangkaian geseran color picker). Sampai 20 langkah, juga lewat Ctrl/Cmd+Z, dan tombolnya menyebut pintasan itu di `title`. Sesudah Urungkan, tautan "Ulangi" tampil di baris status di bawah preview sampai ada perubahan baru; pintasannya Ctrl/Cmd+Shift+Z atau Ctrl+Y. PRD menaruh undo/redo di Fase 2, di samping Acak (PAT-06); di sini Ulangi tidak berada di bar aksi karena bar tidak cukup lebar untuk empat tombol. Keputusan FaL di kritik keempat (5 Desember 2026), belum digambar: Urungkan dan Ulangi akan pindah berdua menjadi sepasang tombol ikon di bawah preview, dan bar aksi tinggal Acak dan Unduh.
+- Varian Ekspor punya pilihan ketiga, Keduanya, yang mengunduh versi terang dan gelap sekaligus; nama kedua berkas tampil di bawahnya. PRD menaruh pasangan terang-gelap di ZIP (EXP-09, P1).
+- Saat formatnya Kode SVG, tombol utama menjadi "Salin kode" dan panel kode tidak punya tombol salin sendiri. PRD (EXP-03) menaruh tombol Salin kode di panel kode.
+- Di tampilan Berdampingan, preview yang akan diunduh diberi keterangan "Yang diunduh" berikon unduh (atau "Yang disalin" berikon salin saat formatnya Kode SVG) di samping labelnya.
+- Di bawah pilihan Format ada satu kalimat tentang format terpilih, diambil dari jawaban FAQ nomor 2.
+- Setelah unduhan dimulai, baris di bawah preview menampilkan "Unduhan dimulai." dan tautan "Cara memasang wallpaper" ke FAQ; keterangan itu hilang begitu pengaturan berubah.
+- Ukuran Custom di luar 320–7680 px menampilkan kotak peringatan honey "Ukuran di luar batas" di bawah isian, dan preview memakai nilai batas terdekat. Di bawah isian yang sah tampil "320 sampai 7680 px per sisi.".
+- Lembar bawah di ponsel lebih pendek untuk Pola dan Warna (324 px) dan untuk Mode (132 px), supaya preview lebih besar; Perangkat dan Ekspor tetap 404 px.
+- Isian HEX yang belum sah menampilkan baris "Tulis 6 digit HEX, mis. #81b29a." di bawah penyunting slot. COL-03 belum menyebut pesan salah untuk isian ini.
+- Kata "seed N" pada keterangan di bawah preview adalah tombol bergaris bawah titik-titik. Diklik, diketuk, atau ditekan Enter, ia membuka keterangan kecil berisi arti seed dari glosarium PRD: "Angka penentu hasil acak. Seed yang sama memberi hasil yang sama."; keterangan menutup dengan Esc, klik kedua, atau saat fokus pindah. Berlaku di desktop, tablet, dan ponsel.
+- Panel desktop dirapatkan di layar yang lebih pendek dari 880 px (lihat Panel pengaturan). PRD hanya mengatur lebar layar (8.1), bukan tingginya.
+- Di bawah lebar 372 px kelima kartu ringkasan ponsel tersusun dua baris (tiga dan dua) supaya labelnya tidak terpotong, dan di layar yang sangat pendek lembar bawah dipendekkan supaya preview tetap terlihat.
 
 ## Panggung preview Create
 
@@ -194,7 +230,9 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 ## Pintasan keyboard
 
 - R mengacak seed, hanya bila fokus tidak berada di isian teks (PAT-04). Slider dan slot warna bukan isian teks.
-- Esc menutup menu navbar dan lembar bawah.
+- Esc menutup menu navbar, lembar bawah, dan keterangan seed.
+- Ctrl/Cmd+Z mengurungkan; Ctrl/Cmd+Shift+Z atau Ctrl+Y mengulangi (menunggu keputusan PRD, PAT-06).
+- Di dalam kelompok pilihan, tombol panah, Home, dan End memindahkan fokus dan langsung memilih (pola radio); Tab berpindah antarkelompok.
 
 ## Hover, tekan, dan fokus
 
@@ -215,6 +253,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 
 - Bidang warna section (`color-blue`, `color-pink`, `color-honey`, `color-coral`) dan Notice tidak berubah warna di kedua tema. Beri keduanya `color-scheme: only light`, supaya kontrol bawaan browser di dalamnya (slider pembanding) ikut terang. Keduanya punya latar sendiri; jangan memberi `color-scheme` pada elemen tanpa latar.
 - Tulis ulang `color` di elemen itu (`color-on-field`); jangan mengandalkan warna turunan dari halaman.
+- Paragraf isi Home diwarnai lewat dua aturan, bukan per elemen: `main p { color: var(--color-text-body) }` dan `.on-field p { color: var(--color-on-field-body) }`. Aturan kedua lebih spesifik, sehingga paragraf di atas bidang warna dan di kartu How it works tetap gelap di tema gelap. Aturan untuk paragraf redup (kalimat kartu Features dan jawaban FAQ, `color-text-muted`) harus lebih spesifik dari `main p`.
 
 ## Pembungkusan teks
 

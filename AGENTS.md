@@ -53,7 +53,7 @@ Urutan awal Fase 1a:
 - Ikuti teks di PRD dan tampilan di `docs/design-system/`; gambar wireframe hanya menunjukkan urutan dasar. Jangan mengarang copy; headline, FAQ, dan label sudah ada di PRD.
 - Semua teks UI lewat `src/lib/i18n/en.json` dan `id.json`, tidak ditulis langsung di komponen (NFR Bahasa). Nama menu dan section, judul kartu Features, serta tombol Create dan Preview tetap berbahasa Inggris di semua bahasa.
 - Warna, jarak, dan radius hanya dari token CSS custom properties (THM-01). Tidak ada warna hardcode di komponen.
-- Arah visual: gabungan Swiss International dan Memphis (Bagian 9), mengikuti `docs/design-system/`: sudut siku, garis hitam, enam warna tabrak, dan bayangan keras tanpa blur hanya pada yang bisa ditekan. Antarmuka tanpa gradien dan tanpa emoji.
+- Arah visual: gabungan Swiss International dan Memphis (Bagian 9), mengikuti `docs/design-system/`: sudut siku, garis hitam, enam warna tabrak, dan bayangan keras tanpa blur hanya pada yang didaftar di `docs/design-system/README.md` (Kisi, jarak, dan bentuk), mis. tombol pop dan bingkai preview wallpaper; pilihan, panel, dan kartu tidak berbayangan. Antarmuka tanpa gradien dan tanpa emoji.
 - Semua kontrol bisa dipakai dengan keyboard dan punya label. Hormati `prefers-reduced-motion` (NFR Aksesibilitas).
 - Svelte memakai runes (`$state`, `$derived`, `$props`, `$effect`). Jangan memakai sintaks lama seperti `export let` atau `$:`.
 

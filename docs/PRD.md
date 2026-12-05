@@ -98,7 +98,7 @@ Create tampil sebagai tombol aksen sesuai usulan Q9; Preview, Patterns, Features
 | NAV-02 | Menu berurutan Create, Preview, Patterns, Features, FAQ. Semua tautan memakai awalan bahasa aktif: Create menuju `/id/create/` di tampilan Indonesia, dan empat lainnya menuju section di Home seperti `/id/#preview`, juga saat diklik dari Create | P0 |
 | NAV-03 | Toggle tema di ujung kanan dengan ikon matahari/bulan, selalu terlihat termasuk di mobile | P0 |
 | NAV-04 | Navbar sticky; latarnya solid atau blur saat halaman di-scroll agar menu tetap terbaca | P0 |
-| NAV-05 | Di bawah 900 px: logo, tombol Create ringkas (di Home hanya bila tampil menurut NAV-14), toggle tema, dan tombol menu; menu membuka panel berisi Preview, Patterns, Features, FAQ, dan dropdown bahasa, tanpa mengulang Create. Panel menimpa halaman di bawah navbar, tidak mendorongnya, dan menutup saat salah satu tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Esc ditekan. Di bawah 360 px nama Falette disembunyikan dan hanya tanda logonya yang tampil | P0 |
+| NAV-05 | Di bawah 900 px: logo, tombol Create ringkas (di Home hanya bila tampil menurut NAV-14), toggle tema, dan tombol menu; menu membuka panel berisi Preview, Patterns, Features, FAQ, dan dropdown bahasa, tanpa mengulang Create. Panel menimpa halaman di bawah navbar, tidak mendorongnya, dan menutup saat salah satu tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Esc ditekan. Di bawah 360 px nama Falette disembunyikan dan hanya tanda logonya yang tampil. Di halaman Create bar tidak memuat tombol Create; Create tampil di dalam panel menu sebagai tautan halaman aktif | P0 |
 | NAV-06 | Aksesibel: elemen `<nav>`, bisa dipakai dengan keyboard, fokus terlihat, panel menu tertutup dengan Esc | P0 |
 | NAV-07 | Status aktif: Create menyala di halaman Create (mis. `/id/create/`); di Home, menu section menyala sesuai section yang sedang terlihat, dan selama How it works terlihat tautan Features tetap menyala, karena How it works tidak punya tautan sendiri | P1 |
 | NAV-08 | Scroll halus ke section, dimatikan bila `prefers-reduced-motion` aktif | P1 |
@@ -112,7 +112,7 @@ Aturan tombol Create di navbar yang ditambahkan desain akhir:
 | ID | Kebutuhan navbar | Prioritas |
 | --- | --- | --- |
 | NAV-13 | Tombol Create berada di kiri tautan section, bukan di ujung kanan, dan tempatnya tetap disediakan saat tersembunyi, sehingga tautan lain tidak bergeser dan ujung kanan navbar tidak berlubang | P0 |
-| NAV-14 | Di Home, tombol Create di navbar hanya tampil selama tombol Create di hero tidak terlihat penuh: setelah tombol itu lewat ke atas, atau bila di layar pendek tombol itu masih di bawah lipatan. Dengan begitu layar pertama selalu punya tepat satu tombol Create. Saat tersembunyi tombol keluar dari urutan fokus. Di halaman Create tombol ini selalu tampil (NAV-07) | P0 |
+| NAV-14 | Di Home, tombol Create di navbar hanya tampil selama tombol Create di hero tidak terlihat penuh: setelah tombol itu lewat ke atas, atau bila di layar pendek tombol itu masih di bawah lipatan. Dengan begitu layar pertama selalu punya tepat satu tombol Create. Saat tersembunyi tombol keluar dari urutan fokus. Di halaman Create, Create tampil sebagai tautan halaman aktif bergaris bawah, bukan tombol, supaya Unduh menjadi satu-satunya tombol utama di layar (NAV-07) | P0 |
 
 ## 7. Halaman Home
 
