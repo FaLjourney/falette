@@ -2,7 +2,7 @@
 
 Sesi 3 dari [rencana Fase 1b](../rencana.md).
 
-**Status:** menunggu persetujuan FaL. Belum ada kode; PR draft ini hanya memuat rencana dan gambar palet.
+**Status:** disetujui FaL dengan jawaban di [Perlu persetujuan](#perlu-persetujuan). Kode dikerjakan di branch ini; PR tetap draft sampai laporan selesai.
 
 **Pengecekan awal:**
 
@@ -93,7 +93,7 @@ Keputusan FaL untuk HOME-22: Sesi 2 menulis tautan "Lewati ke isi" di layout (ku
 | `src/lib/components/create/seed.ts` | `randomSeed(previous?, random = Math.random)`: bilangan bulat 1–99999 sebagai teks, tidak sama dengan seed sebelumnya (jawaban 13). Folder ini di luar `src/lib/engine` dan `src/lib/patterns`, jadi larangan `Math.random()` tidak berlaku; fungsi acaknya tetap disuntikkan supaya bisa diuji. |
 | `src/lib/components/create/variants.ts` | Murni: `renderVariants(design, pattern)` memanggil `render()` untuk `light` dan `dark` dari seed dan komposisi yang sama (MODE-01), dan `svgDataUri(svg)`. Konfigurasinya sama dengan `designConfig()` di `tests/fixtures/design-config.ts` (yang sudah ada), dan tes membandingkan keduanya. |
 | `src/lib/components/create/frame-scheduler.ts` | `createFrameScheduler(run)`: banyak `schedule()` dalam satu frame menjadi satu `run()` lewat `requestAnimationFrame` (ENG-07). Tiap `run()` dicatat dengan `performance.measure('falette:render')`; entri dibersihkan dengan `performance.clearMeasures` bila sudah lebih dari 200, supaya geser slider di sesi berikutnya tidak menumpuk entri tanpa batas. |
-| `src/lib/components/create/layout.ts` | Murni: konstanta ukuran (lihat Preview) dan `chooseArrangement(stage, ratio)` yang memilih kiri-kanan atau atas-bawah, yang membuat kedua gambar lebih besar (MODE-03, jawaban 17) |
+| `src/lib/components/create/layout.ts` | Murni: konstanta ukuran (lihat Preview) dan `chooseArrangement(stage, ratio)` yang memilih kiri-kanan atau atas-bawah, yang membuat kedua gambar lebih besar (MODE-03, jawaban 17). Bila persis sama besar: lanskap bertumpuk, potret berdampingan (jawaban FaL butir 5). Persegi dihitung potret. |
 | `src/lib/components/create/design.svelte.ts` | `createDesignState({ navigate, … })`: state dengan runes yang dibuat per kunjungan halaman, bukan singleton modul (kembali ke Create dari halaman lain tidak membawa sisa desain, dan `navigate` bisa diganti di tes). Isinya `design`, `notices` (daftar jenis `'unknown-pattern'` atau `'version'`, bukan teks), `detected`, `init()`, `update(patch)`, dan `dismissNotices()`; tidak memanggil `t()`. `init()` hanya dipanggil dari `onMount`. Membaca hash dengan `readLink` setelah keempat modul pola dimuat, mengisi kunci yang hilang, menulis hash lewat `goto`, dan memuat ulang saat `hashchange`. Satu-satunya `goto` di kode ini diberi `// eslint-disable-next-line svelte/no-navigation-without-resolve` dengan alasannya (usulan 10). |
 | `src/lib/components/create/Preview.svelte` | Panggung `container-type: size`, dua ubin `<figure>` berbingkai, keterangan Terang dan Gelap |
 | `src/lib/components/create/LinkNotice.svelte` | Kotak pemberitahuan dengan tombol Tutup |
@@ -179,11 +179,11 @@ Teks Indonesia memakai ragam netral, tanpa "Anda" (NFR Bahasa). Kunci ditaruh se
 
 ## 12 palet terkurasi (jawaban 12)
 
-Senja memakai warna dari contoh Lampiran B (`e07a5f.3d405b.81b29a`), bukan empat warna di wireframe. Sembilan palet memakai Latar Otomatis; Fajar, Malam, dan Kelopak menyimpan latar Manual (COL-01 mengizinkannya), supaya varian gelap ketiganya tidak sama-sama abu hangat. Kabut dan Batu monokrom, Malam duotone. HEX palet dan HEX latar adalah versi terang; versi gelap diturunkan engine. Aku merancangnya di OKLCH dengan fungsi warna engine, lalu dua penilai terpisah (visual dan angka) memeriksanya dan perbaikannya sudah masuk. Tes `resolveColors` untuk jumlah warna pola 1 sampai 12 dan kedua varian tidak boleh menandai satu pun palet sebagai terlalu mirip.
+Senja memakai empat warna dari desain, `81b29a f2cc8f e07a5f 3d405b` (keputusan FaL, butir 6 pilihan B); contoh link di Lampiran B hanya contoh format, bukan definisi Senja. Sembilan palet memakai Latar Otomatis; Fajar, Malam, dan Kelopak menyimpan latar Manual (COL-01 mengizinkannya), supaya varian gelap ketiganya tidak sama-sama abu hangat. Kabut dan Batu monokrom, Malam duotone. HEX palet dan HEX latar adalah versi terang; versi gelap diturunkan engine. Aku merancangnya di OKLCH dengan fungsi warna engine, lalu dua penilai terpisah (visual dan angka) memeriksanya dan perbaikannya sudah masuk. Tes `resolveColors` untuk jumlah warna pola 1 sampai 12 dan kedua varian tidak boleh menandai satu pun palet sebagai terlalu mirip.
 
 | ID | Indonesia | English | Warna | Latar | Slot (HEX versi terang) |
 | --- | --- | --- | --- | --- | --- |
-| `senja` | Senja | Dusk | 3 | Otomatis | `e07a5f` `3d405b` `81b29a` |
+| `senja` | Senja | Dusk | 4 | Otomatis | `81b29a` `f2cc8f` `e07a5f` `3d405b` |
 | `fajar` | Fajar | Dawn | 4 | Manual `c5e2fd` | `cc742c` `a62b4f` `3a5796` `033c69` |
 | `laut` | Laut | Sea | 5 | Otomatis | `009b97` `006978` `005890` `054182` `19315e` |
 | `hutan` | Hutan | Forest | 4 | Otomatis | `1aa951` `2e7e6b` `005546` `004031` |
@@ -196,7 +196,7 @@ Senja memakai warna dari contoh Lampiran B (`e07a5f.3d405b.81b29a`), bukan empat
 | `batu` | Batu | Stone | 1 (monokrom) | Otomatis | `9d988c` |
 | `teduh` | Teduh | Calm | 4 | Otomatis | `977db9` `704aab` `36317f` `2b235a` |
 
-Gambar contoh di keempat pola (seed 42, preset `and-fhd20`, parameter bawaan; tiap palet menampilkan terang di kiri dan gelap di kanan):
+Gambar contoh di keempat pola (seed 42, preset `and-fhd20`, parameter bawaan; tiap palet menampilkan terang di kiri dan gelap di kanan; sudah diperbarui dengan Senja empat warna):
 
 - Arcs: ![Palet di Arcs](palet-arcs.png)
 - Hills: ![Palet di Hills](palet-hills.png)
@@ -212,7 +212,7 @@ ID palet permanen dan tidak dipakai ulang, seperti ID pola (PAT-09). Nama di kam
 **Unit (Vitest):**
 
 - `tests/detect.test.ts`: setiap dari 14 preset dikenali dari ukurannya sendiri (potret untuk ponsel dan tablet, lanskap untuk sisanya); contoh di tabel atas; perangkat sentuh yang diputar tetap potret; batas 1% dengan bilangan bulat (`1090 × 2424` cocok, `1091 × 2424` tidak); pemotongan ke 320–7680 dan pembulatan; hasilnya selalu diterima `writeLink` untuk seluruh kisi ukuran uji.
-- `tests/palettes.test.ts`: ada 12 palet dengan ID unik yang sama dengan nama di COL-01 (huruf kecil, urutan sama); tiap palet 1–5 HEX sah huruf kecil enam digit dan latar `'auto'` atau HEX sah; ada yang monokrom dan duotone; Senja sama dengan contoh Lampiran B; kedua kamus punya nama untuk setiap ID dan tidak punya nama tanpa palet; `resolveColors` untuk jumlah warna 1 sampai 12 (nilai `layers` pola 3–12 dan 5 untuk Gradient) dan kedua varian tidak menandai terlalu mirip.
+- `tests/palettes.test.ts`: ada 12 palet dengan ID unik yang sama dengan nama di COL-01 (huruf kecil, urutan sama); tiap palet 1–5 HEX sah huruf kecil enam digit dan latar `'auto'` atau HEX sah; ada yang monokrom dan duotone; Senja sama dengan `81b29a` `f2cc8f` `e07a5f` `3d405b` dengan Latar Otomatis (butir 6); kedua kamus punya nama untuk setiap ID dan tidak punya nama tanpa palet; `resolveColors` untuk jumlah warna 1 sampai 12 (nilai `layers` pola 3–12 dan 5 untuk Gradient) dan kedua varian tidak menandai terlalu mirip.
 - `tests/patterns/list.test.ts`: `PATTERN_LIST` sama dengan `id`, nama, dan kategori keempat modul.
 - `tests/create/complete.test.ts`: `completeDesign` mengisi semua kunci yang hilang; kunci dari link tidak ditimpa; `hasDesignKeys` benar untuk `#p=arcs`, `#v=1`, `#v=2`, dan `#s=42`, dan salah untuk hash kosong, `#main`, dan `#faq`.
 - `tests/create/seed.test.ts`: bilangan bulat 1–99999 sebagai teks, tidak sama dengan seed sebelumnya (fungsi acak palsu yang mengembalikan nilai sebelumnya dipaksa mengulang), kedua ujung rentang tercapai.
@@ -261,7 +261,7 @@ ID palet permanen dan tidak dipakai ulang, seperti ID pola (PAT-09). Nama di kam
 | 10 | `goto` dan ESLint | Rencana induk memakai `goto` shallow. `npm run lint` wajib hijau (AGENTS.md), tetapi `svelte/no-navigation-without-resolve` menolak `goto` dengan hash | Satu `eslint-disable-next-line` beralasan di satu tempat, dicatat di laporan (usulan 10) |
 | 11 | ENG-03 dan ENG-10 | PRD menaruh daftar pola ringan dan pemuatan modul terpisah di ENG-10 (P1). Rencana induk bagian 7: daftar ringan tetap dibuat di Sesi 3 karena ENG-03 dan AGENTS.md memintanya | Daftar ringan dan satu pemuat berbasis `import()` yang memuat keempat modul setelah mount; pemuatan malas per pola atau thumbnail tetap Fase 2. Dampak pada JS awal dicatat. |
 | 12 | Peta folder AGENTS.md | AGENTS.md melarang mengubah file itu tanpa diminta dan belum memuat `src/lib/palettes/` dan `src/lib/components/create/`. Rencana induk bagian 5 butir 4 dan jawaban 3 mengizinkan | Dua baris peta folder di commit terakhir |
-| 13 | Isi Senja, dan palet ubin Patterns | Wireframe: Senja biru, oranye, hijau, navy. Lampiran B: `e07a5f.3d405b.81b29a`. Design system punya palet contoh untuk ubin Patterns yang "menunggu COL-01" | Senja dari Lampiran B (PRD yang berlaku). Palet contoh ubin bukan bagian dari 12 palet; Sesi 11 atau 12 memilih dari daftar ini. |
+| 13 | Isi Senja, dan palet ubin Patterns | Wireframe: Senja biru, oranye, hijau, navy. Lampiran B: `e07a5f.3d405b.81b29a`. Design system punya palet contoh untuk ubin Patterns yang "menunggu COL-01" | Senja empat warna dari desain (keputusan FaL, butir 6); Lampiran B hanya contoh format. Palet contoh ubin bukan bagian dari 12 palet; Sesi 11 atau 12 memilih dari daftar ini. |
 | 14 | Hal di kanvas yang belum di PRD | `implementation.md`: Urungkan dan Ulangi, keterangan "seed N", "Yang diunduh", baris status, dan lainnya | Tidak dibangun di Sesi 3. Keterangan di bawah ubin hanya Terang dan Gelap. |
 | 15 | HOME-22, `<main>`, dan `<h1>` | Rencana induk bagian 7: HOME-22 belum masuk sesi mana pun. `implementation.md`: `<main id="main" tabindex="-1">` dan satu `<h1>` tersembunyi di Create. PRD HOME-22 hanya membahas tautannya | Diputuskan FaL (usulan 8): Sesi 2 menulis tautan di layout dan `id="main"` di Home. Sesi 3 memiliki `create/+page.svelte` seluruhnya: `<main id="main" tabindex="-1">` dan `<h1>` tersembunyi dari `create.heading`. |
 | 16 | ENG-07 | PRD: ≤ 50 ms di laptop kelas menengah dan ≤ 100 ms di ponsel kelas menengah | Diukur di Chromium container terhadap 50 ms, dan dengan CPU 4× sebagai perkiraan untuk 100 ms; ponsel asli belum diuji. |
@@ -271,7 +271,24 @@ ID palet permanen dan tidak dipakai ulang, seperti ID pola (PAT-09). Nama di kam
 
 ## Perlu persetujuan
 
-Butir 8 dan 12 sudah dijawab FaL lewat catatan Sesi 2; sepuluh butir lain menunggu.
+**Rencana disetujui.** Jawaban FaL per butir (8 dan 12 dijawab lebih dulu lewat catatan Sesi 2):
+
+| No. | Jawaban FaL | Tindak lanjut |
+| --- | --- | --- |
+| 1 | Setuju | Laporan mencatat bahwa `(pointer: coarse)` belum diuji di perangkat nyata |
+| 2 | Setuju sebagai tampilan sementara | Laporan mencatat bahwa gayanya menyusul saat komponen Notice dibangun |
+| 3 | Setuju; entri riwayat sisa dari tautan lewati diterima untuk sekarang | Dicatat di laporan |
+| 4 | Setuju | |
+| 5 | Setuju: aturan PRD (MODE-03). Bila kedua susunan persis sama besar, pakai aturan orientasi kanvas: lanskap bertumpuk, potret berdampingan | Pemutus seri di `chooseArrangement`, diuji di `layout.test.ts` |
+| 6 | Pilihan B: Senja empat warna `81b29a f2cc8f e07a5f 3d405b`, Latar Otomatis; sebelas palet lain dan semua nama English tetap. Contoh Lampiran B hanya contoh format | Tabel palet, tes `palettes.test.ts`, dan empat gambar palet sudah diperbarui; `resolveColors` tidak menandai Senja terlalu mirip (1 sampai 12 warna, kedua varian) |
+| 7 | Setuju | |
+| 8 | Sudah diputuskan (HOME-22) | |
+| 9 | Setuju: "tanpa bingkai" di PRD berarti tanpa bodi device; bingkai 4 px dan sela 2 px dipasang, bayangan menyusul setelah token Sesi 2 | |
+| 10 | Setuju | Dicatat di laporan |
+| 11 | Setuju untuk Sesi 3: kerangka tanpa pesan | Laporan mencatatnya sebagai hal terbuka yang butuh teks dari PRD |
+| 12 | Sudah dijawab (kontrak Sesi 2) | |
+
+Butir di tabel di bawah ini adalah usulan awalnya, dipertahankan sebagai riwayat.
 
 | No. | Hal | Usulanku | Alternatif |
 | --- | --- | --- | --- |
