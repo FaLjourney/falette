@@ -52,6 +52,14 @@ PR #15 mengganti `docs/PRD.md` (audit 2 Desember) dan mengurangi preset menjadi 
 | U5 | Sesi 9 | PRV-03 kini mengatur templat untuk "Layar ini". |
 | U6 | Sesi 2 | Bahasa halaman 404 kini: pilihan tersimpan, awalan alamat, bahasa browser, lalu English. `lang-404.js` diubah di Sesi 2 bersama dropdown bahasa. |
 
+### Pembaruan setelah design system (PR #20)
+
+PR #20 menyalin ulang `docs/design-system/` dari design system Falette per 5 Desember 2026. Catatan berikut menambah isi sesi yang disebut.
+
+| No. | Yang berubah | Isi |
+| --- | --- | --- |
+| D1 | Sesi 2 | Sesi 2 dimulai dengan menyamakan token di `src/app.css` dengan `docs/design-system/tokens.json` (THM-01), sebelum komponen navbar dibuat. `src/app.css` masih berisi token sementara dari Sesi 1: dari 39 token warna, jarak, radius, dan bayangan di design system, 7 token jarak sudah sama, 8 bernama sama dengan nilai lain, dan 24 belum ada; `--color-accent-soft` dan keempat `--radius-*` yang lama tidak ada di design system. Pasangan kontras di `tests/tokens.test.ts` (THM-06) disesuaikan dengan token baru. Keputusan FaL, 5 Desember 2026: pekerjaan ini dikerjakan agen pembuat kode di awal Sesi 2, bukan di PR dokumen. |
+
 ### Yang disesuaikan di rencana ini
 
 - Bagian 3: folder rencana dan laporan per sesi (jawaban 2), larangan atribut `style` (T2), dan CI (T5).
@@ -59,6 +67,7 @@ PR #15 mengganti `docs/PRD.md` (audit 2 Desember) dan mengurangi preset menjadi 
 - Sesi 3: susunan Berdampingan (jawaban 17) dan uji hash milik Create sendiri (T3). Sesi 4: Unduh (T4). Sesi 6: color picker boleh jadi PR sendiri (jawaban 20). Sesi 9: format jam (jawaban 29). Sesi 11: kartu Features dan footer (jawaban 33 dan 34). Sesi 13: gambar Open Graph (jawaban 37).
 - Bagian 5: butir 6 dan 8 selesai lewat pembaruan PRD; butir 4 dan 5 diputuskan lewat jawaban 3 dan 33.
 - Setelah PR #15: Sesi 2 (U6), Sesi 3 (U1), Sesi 4 dan 9 (U3, U5), dan Sesi 13 (U4).
+- Setelah PR #20: Sesi 2 (D1).
 
 ---
 
