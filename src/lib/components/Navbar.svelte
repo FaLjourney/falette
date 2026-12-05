@@ -28,8 +28,10 @@
 	// The attribute is left out of the prerendered HTML and set once the page is running.
 	let menuOpen = $state<boolean>();
 
+	// The button can already have opened the panel before the page was running (it works without
+	// JavaScript), and that `toggle` event is gone. The attribute starts from the real state.
 	onMount(() => {
-		menuOpen = false;
+		menuOpen = panel?.matches(':popover-open') ?? false;
 	});
 
 	// From 900 px the panel is part of the bar. One left open when the window widens would still sit on
@@ -44,10 +46,13 @@
 	});
 
 	// A popover does not close when a link inside it is followed. It is closed after the navigation, not
-	// before, so the link is not lost while it is being followed (NAV-05). Shallow navigations are
-	// Create writing its hash.
+	// before, so the link is not lost while it is being followed (NAV-05). Back and Forward leave the
+	// panel behind on the next page too. Shallow navigations are Create writing its hash, and `goto` is
+	// the language menu: neither closes it.
 	afterNavigate((navigation) => {
-		if (navigation.type === 'link' && !navigation.shallow) panel?.hidePopover();
+		if ((navigation.type === 'link' || navigation.type === 'popstate') && !navigation.shallow) {
+			panel?.hidePopover();
+		}
 	});
 
 	// afterNavigate does not run for a link that only changes the hash of the current page.
@@ -109,6 +114,8 @@
 	.nav {
 		--focus-offset: 2px;
 
+		/* The bar is a stacking context above the page, and the language list hangs out of it over the
+		   content: that is what keeps the list on top. */
 		position: sticky;
 		top: 0;
 		z-index: 5;
@@ -206,6 +213,9 @@
 	/* Under 900 px the links are a panel that opens over the page, under the bar (NAV-05). The browser's
 	   own popover styles (centred, bordered, padded, scrolling) are all reset here. */
 	.panel {
+		/* The panel scrolls, so the ring of its first link (3 px) must fit in the 4 px above the link. */
+		--focus-offset: 1px;
+
 		position: fixed;
 		inset: var(--navbar-height) 0 auto;
 		display: none;
@@ -214,7 +224,7 @@
 		height: auto;
 		max-height: calc(100svh - var(--navbar-height));
 		margin: 0;
-		padding: 4px var(--navbar-pad) 16px;
+		padding: var(--space-1) var(--navbar-pad) var(--space-4);
 		overflow-y: auto;
 		border: 0;
 		border-top: 1px solid var(--color-border-strong);
@@ -246,6 +256,10 @@
 
 	/* From 900 px the panel is the row of links inside the bar and the menu button is gone. */
 	@media (min-width: 900px) {
+		.panel {
+			--focus-offset: inherit;
+		}
+
 		.bar {
 			gap: var(--space-4);
 		}
@@ -276,7 +290,7 @@
 		.link {
 			justify-content: center;
 			min-height: 44px;
-			padding: 0 4px;
+			padding: 0 var(--space-1);
 			font-size: 0.75rem;
 			line-height: 1.3;
 			letter-spacing: 0.08em;

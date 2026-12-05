@@ -40,10 +40,16 @@
 		}
 	}
 
+	/* Forced colours drop the fill, so a pressed button is marked by an outline inside its edge. The focus
+	   ring sits outside the edge (the offset the bar gives it), so the two stay apart. */
 	@media (forced-colors: active) {
 		button[aria-pressed='true'] {
 			outline: 3px solid Highlight;
 			outline-offset: -3px;
+		}
+
+		button[aria-pressed='true']:focus-visible {
+			outline-offset: var(--focus-offset, 2px);
 		}
 	}
 </style>
