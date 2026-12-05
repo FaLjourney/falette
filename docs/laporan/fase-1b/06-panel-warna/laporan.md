@@ -2,7 +2,7 @@
 
 Sesi 6 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban 1–16. Branch `claude/hopeful-feynman-vdp6io`, di PR [#27](https://github.com/FaLjourney/falette/pull/27) (draft).
 
-**Status:** kode, tes, dan tangkapan layar selesai. Main (Sesi 5, PR #26) sudah digabung ke branch ini, dan geseran picker memakai `update(patch, { live })` (jawaban 14). `check`, `lint`, dan tes unit lulus, `build` berhasil, dan seluruh tes Playwright Chromium lokal lulus (557 dari 557). Hasil CI ada di [bagian CI](#ci).
+**Status:** kode, tes, dan tangkapan layar selesai. Main (Sesi 5, PR #26) sudah digabung ke branch ini, dan geseran picker memakai `update(patch, { live })` (jawaban 14). `check`, `lint`, dan tes unit lulus, `build` berhasil, dan seluruh tes Playwright Chromium lokal lulus (557 dari 557). CI hijau di ketiga job (`verify`, `e2e-chromium`, `e2e-firefox-webkit`) pada `789fd0a`; rinciannya di [bagian CI](#ci).
 
 **Yang masih tersisa:**
 
@@ -134,7 +134,7 @@ Tiga temuan dibantah oleh pemeriksa kedua (bayangan fokus `shadow-field` pada ko
 | `00e8c1d` (panel) | lulus | lulus | lulus |
 | `bb05ca8` (merge main, `live`) | dibatalkan (push berikutnya) | dibatalkan | dibatalkan |
 | `78c205b` (tangkapan layar setelah merge) | **gagal**: satu tes unit kehabisan waktu | lulus | lulus |
-| commit laporan ini | lihat PR | | |
+| `789fd0a` (perbaikan tes harmoni dan laporan) | lulus | lulus | lulus |
 
 **Kegagalan `verify` di `78c205b`:** tes `tests/harmony.test.ts` "never makes the Auto background too similar…" berjalan 7,3 detik di mesin CI dan melewati batas 5 detik Vitest (lokal sekitar 2,6 detik). Bukan kegagalan isi: tidak ada palet yang terlalu mirip. Tes itu dipecah menjadi satu tes per harmoni, dan kegagalan dikumpulkan lalu diperiksa sekali di akhir, alih-alih satu `expect` dengan teks pesan untuk setiap kasus. Cakupannya sama (500 urutan, 1–5 slot, semua jumlah warna pola, terang dan gelap); lokal sekarang sekitar 0,9 detik per harmoni.
 
@@ -212,5 +212,5 @@ Bila langkah 3 atau 6 tidak terjadi, tolong kirim screenshot; ambang 150 px mung
 
 - Keyboard layar sungguhan dan picker dengan jari: belum diuji di perangkat ([Cek di Pixel 11 Pro](#cek-di-pixel-11-pro-untuk-fal)).
 - Safari iOS: belum diuji di perangkat.
-- Firefox dan WebKit: hanya lewat CI (`e2e-firefox-webkit`), tidak dijalankan lokal.
+- Firefox dan WebKit: hanya lewat CI (`e2e-firefox-webkit`, lulus), tidak dijalankan lokal.
 - Picker slot di Firefox: strip rona tegak memakai `writing-mode: vertical-lr` pada `<input type="range">`; CI Firefox lulus, tetapi tampilannya belum kulihat sendiri.
