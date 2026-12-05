@@ -2,7 +2,30 @@
 
 Sesi 6 dari [rencana Fase 1b](../rencana.md), gelombang 3 (D2).
 
-**Status:** menunggu persetujuan FaL. Belum ada kode. Jawaban untuk [Perlu keputusan FaL](#perlu-keputusan-fal) akan dicatat di sini sebelum kode ditulis.
+**Status:** disetujui FaL dengan jawaban di bawah. Kode dikerjakan di branch ini; PR tetap draft sampai laporan selesai. Bila jawaban berbeda dari isi rencana di bawahnya, jawaban yang berlaku.
+
+**Jawaban FaL** (untuk [Perlu keputusan FaL](#perlu-keputusan-fal)):
+
+| No. | Jawaban |
+| --- | --- |
+| 1 | (a) Memilih palet terkurasi ikut memasang latarnya: Otomatis, atau Manual tersimpan untuk Fajar, Malam, dan Kelopak. Latar Manual buatan pengguna ikut diganti. |
+| 2 | (a) Peringatan tampil di Otomatis dan Manual, dihitung dari warna yang digambar pola. Tambahan: Acak palet tidak boleh menghasilkan palet yang memicu peringatan pada Latar Otomatis; diuji untuk ketiga harmoni dan 1 sampai 5 slot. |
+| 3 | Judul "Latar terlalu mirip" / "Background too similar". Kalimat "Di versi terang, pola bisa sulit terlihat. Ganti warna slot atau latar." / "In the light version, the pattern may be hard to see. Change a slot color or the background." Tes unit bahwa varian gelap tidak pernah memicunya dipertahankan, supaya kalimat ini tetap benar. |
+| 4 | (b) Teks Field sekarang: "Tulis 6 digit HEX, mis. #81b29a." / "Enter 6 HEX digits, e.g. #81b29a." Baris biasa berikon peringatan tepat di bawah isian (`role="alert"`, `color-text`), bukan kotak Notice, jadi boleh tampil bersama peringatan latar. Muncul saat isian ditinggalkan atau Enter ditekan dengan nilai belum sah, dan hilang begitu nilainya sah. Ketikan tidak dibuang; slot tidak berubah sampai nilainya sah. |
+| 5 | (a) untuk slot dan (c) untuk Latar. Slot: HSV, terbuka di dalam alur di bawah penyunting, HEX di baris penyunting, area sebagai satu `role="slider"` dua dimensi (pengecualian catatan Slider, hanya untuk area ini), strip rona `input range`. Latar Manual: kotak Rona latar membuka picker berisi dua `input range` berlabel, Rona dan Kepekatan, tanpa area dua dimensi dan tanpa HEX. Gradien hanya di area dan strip rona picker, digambar di `svg` dengan `stop-color` dari JavaScript. `forced-color-adjust: none` diizinkan untuk kotak picker, area, dan strip rona. Penunjuk area persegi 16 px. Picker tertutup saat panel dibuka. Teks Indonesia memakai "Kepekatan": "Kepekatan dan kecerahan", "Kepekatan {s}%, kecerahan {v}%", dan label penggeser Latar "Kepekatan" / "Saturation". |
+| 6 | (a) Satu PR, picker di commit tersendiri; push setelah commit picker dan kabari FaL. |
+| 7 | (a), dengan dua syarat: keyboard dianggap terbuka bila fokus di isian teks dan `visualViewport.height` memang mengecil (ambang disebut di laporan); bila `visualViewport` tidak ada atau tidak mengecil, halaman berperilaku seperti sekarang. Diuji dengan `visualViewport` tiruan; langkah cek di Pixel 11 Pro di laporan; Safari iOS dicatat belum diuji di perangkat. |
+| 8 | (a) Slot redup dengan label "Warna slot N, tidak dipakai pola ini". Yang diredupkan isi warnanya, bukan tepi atau focus ring. |
+| 9 | (a) Ikon `plus` diizinkan. |
+| 10 | (a) Nilai awal Manual sama dengan Latar Otomatis yang sedang tampil. |
+| 11 | Jarak 6 px ditulis `calc(var(--space-1) * 1.5)` seperti Sesi 4 dan 5. Slot membagi lebar rata seperti papan. |
+| 12 | (b) Harmoni diingat selama kunjungan dan tidak masuk link; tidak kembali ke Analog hanya karena baris Warna ditutup. |
+| 13 | (b) Kalimat bantuan belahan slot ditampilkan, dengan teks di tabel. |
+| 14 | (a) `design.svelte.ts` tidak diubah. Sesi 5 (PR #26) menambah `update(patch, { live: true })` dan `flush()` dengan jeda 500 ms. Setelah PR #26 digabung, main digabung ke branch ini dan `live` dipakai untuk geseran area, strip rona, dan penggeser Latar. Bila PR #26 belum digabung saat sesi ini selesai, FaL dikabari. |
+| 15 | (a) Label "Shuffle palette"; locator di `create-layout.e2e.ts:256` diberi `exact: true`. Hanya itu yang berubah di tes itu. |
+| 16 | (a) Mengetuk slot memilihnya dan membuka picker; kotak picker menutup dan membukanya lagi. |
+
+**Lainnya (FaL):** tabel teks ID dan EN disetujui dengan perubahan di nomor 3 dan 5. B6 disetujui; B1 dan B5 tidak dibangun. Tangkapan layar dan tes desktop ditambah di 1440 × 900; 1280 × 800 termasuk desktop pendek (di bawah 880 px).
 
 **Pengecekan awal:**
 
