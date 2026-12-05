@@ -401,7 +401,9 @@ test.describe('height and padding of the bar', () => {
 		return { ...state, wrapper };
 	};
 
-	test('Home: 72 px at every width, padding 16 px under 380 px', async ({ page }) => {
+	test('Home: 72 px at every width, padding 16 px under 380 px and 24 px from 900 to 959 px', async ({
+		page
+	}) => {
 		await open(page, '/en/');
 		const expected: [number, number][] = [
 			[320, 16],
@@ -409,7 +411,9 @@ test.describe('height and padding of the bar', () => {
 			[379, 16],
 			[380, 32],
 			[767, 32],
-			[768, 24],
+			[768, 32],
+			[899, 32],
+			[900, 24],
 			[959, 24],
 			[960, 32],
 			[1280, 32],
@@ -570,6 +574,8 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 			expect(await css(page, '#nav-panel', 'color'), scheme).toBe(text);
 			expect(await css(page, '#nav-panel', 'background-color'), scheme).toBe(background);
 			expect(await css(page, '#nav-panel', 'border-left-width'), scheme).toBe('0px');
+			// The line between the bar and the panel is the 4 px of the bar and nothing more.
+			expect(await css(page, '#nav-panel', 'border-top-width'), scheme).toBe('0px');
 			expect(await css(page, '#nav-panel', 'padding-left'), scheme).toBe('32px');
 			expect(await css(page, '#nav-panel', 'border-bottom-width'), scheme).toBe('4px');
 			await page.keyboard.press('Escape');
