@@ -1,7 +1,16 @@
 <script lang="ts">
 	interface Props {
 		name:
-			'sun' | 'moon' | 'menu' | 'chevron' | 'shuffle' | 'download' | 'phone' | 'mode' | 'warning';
+			| 'sun'
+			| 'moon'
+			| 'menu'
+			| 'chevron'
+			| 'external'
+			| 'shuffle'
+			| 'download'
+			| 'phone'
+			| 'mode'
+			| 'warning';
 	}
 
 	let { name }: Props = $props();
@@ -50,9 +59,13 @@
 		<path d="M9 2.5l7 12.5H2Z" />
 		<path d="M9 7.5v3.5M9 13v.2" />
 	</svg>
-{:else}
+{:else if name === 'chevron'}
 	<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
 		<path d="M3 5l4 4 4-4" />
+	</svg>
+{:else}
+	<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+		<path d="M3 9L9 3M4.5 3H9V7.5" />
 	</svg>
 {/if}
 

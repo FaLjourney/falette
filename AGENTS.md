@@ -99,7 +99,8 @@ src/
     inline/       skrip inline kecil (tema, pengalih bahasa, bahasa 404) yang hash-nya diizinkan di CSP
     components/   komponen Svelte
       create/     halaman Create: state desain, penjadwal render, susunan preview, dan komponennya
-    site.ts       SITE_URL, URL produksi (Q7)
+      home/       halaman Home: hero, mockup, Features, FAQ, footer, dan warna gambar contoh
+    site.ts       SITE_URL, URL produksi (Q7), dan LICENSE_URL (Q4)
   params/
     lang.ts       pencocok parameter bahasa: en, id
   routes/

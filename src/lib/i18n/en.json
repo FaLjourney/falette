@@ -10,7 +10,64 @@
 		}
 	},
 	"home": {
-		"heading": "Minimalist wallpapers from algorithms."
+		"heading": "Minimalist wallpapers from algorithms.",
+		"hero": {
+			"subtitle": "Free, no account needed.",
+			"create": "Create",
+			"preview": "Preview",
+			"art": "A three-dimensional arrangement: colored circles, triangles, a zigzag, and a wave float around a device showing a wallpaper made with Falette"
+		},
+		"features": {
+			"title": "Features",
+			"private": {
+				"title": "Private & Free",
+				"text": "Everything is made in your browser, with no account and no cost."
+			},
+			"palettes": {
+				"title": "Custom Palettes",
+				"text": "Pick a curated palette or shuffle a harmonious one."
+			},
+			"export": {
+				"title": "PNG & SVG",
+				"text": "Download a ready-to-use PNG, an SVG, or copy the code."
+			}
+		},
+		"faq": {
+			"title": "FAQ",
+			"items": {
+				"1": {
+					"q": "Is Falette free, with no account?",
+					"a": "Yes, completely free and with no account. Open the Create page and you can make and download wallpapers right away. There are no ads, subscriptions, paid features, or download limits. Every wallpaper is made right in your browser, so Falette doesn't need paid servers."
+				},
+				"2": {
+					"q": "What's the difference between PNG, SVG, and SVG code?",
+					"a": "PNG is a ready-to-use image at your device's exact resolution, ideal for setting as a wallpaper right away. SVG is a vector file that stays sharp at any size and can be edited in Figma, Illustrator, or Inkscape. SVG code is the content of the SVG file, ready to copy into your site or app."
+				},
+				"3": {
+					"q": "My device size isn't on the list?",
+					"a": "Create automatically uses your device's screen size, so the preset list is only for other devices. If the size still isn't there, choose Custom and enter the screen width and height in pixels, from 320 to 7680 px per side. The wallpaper composition adjusts to your screen ratio automatically."
+				},
+				"4": {
+					"q": "Can I use the results commercially?",
+					"a": "Of course. Wallpapers you make with Falette are free to use for personal and commercial purposes."
+				},
+				"5": {
+					"q": "How do I save a wallpaper to Photos on iPhone?",
+					"a": "A PNG downloaded in Safari goes to the Files app, in the Downloads folder. Open the file, tap the Share button, then choose Save Image to add the wallpaper to Photos."
+				},
+				"6": {
+					"q": "How do I set the wallpaper on Android?",
+					"a": "Touch and hold an empty spot on your home screen, choose Wallpaper, then pick the PNG you downloaded from the Downloads folder. The menu name differs slightly between phone brands."
+				}
+			}
+		},
+		"footer": {
+			"copyright": "© {year}",
+			"name": "Falette.",
+			"madeBy": "Made by",
+			"author": "FaL.",
+			"license": "MIT License"
+		}
 	},
 	"create": {
 		"heading": "Create",
