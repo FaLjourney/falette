@@ -151,13 +151,13 @@ Empat temuan gugur:
 | --- | --- | --- | --- | --- |
 | 1 | `6f95320` | Lulus | Lulus | Gagal: 409 lulus, 1 gagal (Firefox), 2 dilewati (8,3 menit) |
 | 2 | `3782235` (kode sama dengan `4f1a336`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (9,5 menit)** |
-| 3 | `10c70f2` | menunggu | menunggu | menunggu |
+| 3 | `3aad910` (kode sama dengan `10c70f2`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (8,3 menit)** |
 
 Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat. Commit laporan yang menulis tabel ini sendiri akan menjalankan run baru tanpa perubahan kode, dan hasilnya tidak kucatat.
 
 **Kegagalan Firefox (run 1).** Hanya satu tes, dan WebKit lulus semuanya: `tests/navbar.e2e.ts` › "the bar from 900 to 959 px › is tighter: 16 px between the links", di Home. Jarak antartautan yang seharusnya 16 px terbaca 15,999985 sampai 16,000031 px, karena Firefox menata teks dalam pecahan piksel. Itu bukan cacat tampilan; tesnya terlalu ketat. Tes jarak 1280 px sudah membulatkan ke dua desimal, dan tes ini sekarang melakukan hal yang sama (commit `4f1a336`, lulus lokal di Chromium; keduanya masih menegaskan 16 px persis setelah pembulatan, jadi jarak yang benar-benar salah tetap gagal). Dua tes yang dilewati adalah pemeriksaan pohon aksesibilitas lewat CDP, yang memang hanya jalan di Chromium.
 
-Run 2 menjalankan perbaikan itu: ketiga job hijau, termasuk Firefox dan WebKit (410 tes lulus, dua yang dilewati tetap pemeriksaan CDP).
+Run 2 menjalankan perbaikan itu: ketiga job hijau, termasuk Firefox dan WebKit (410 tes lulus, dua yang dilewati tetap pemeriksaan CDP). Run 3 menjalankan perubahan setelah tinjauan desain ([Perubahan setelah rencana](#perubahan-setelah-rencana)) dan hasilnya sama.
 
 ---
 
