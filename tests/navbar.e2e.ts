@@ -166,6 +166,30 @@ test.describe('desktop bar', () => {
 		expect(await css(page, '.dot', 'fill')).toBe('rgb(255, 107, 107)');
 	});
 
+	test('in forced colours the logo mark uses the system text and background colours', async ({
+		page
+	}) => {
+		await page.emulateMedia({ forcedColors: 'active' });
+		await open(page, '/en/');
+		const [tile, letter] = await Promise.all([
+			css(page, '.tile', 'fill'),
+			css(page, '.letter', 'fill')
+		]);
+		const [text, canvas] = await page.evaluate(() => {
+			const probe = (value: string) => {
+				const el = document.createElement('span');
+				el.style.color = value;
+				document.body.append(el);
+				const color = getComputedStyle(el).color;
+				el.remove();
+				return color;
+			};
+			return [probe('CanvasText'), probe('Canvas')];
+		});
+		expect(tile).toBe(text);
+		expect(letter).toBe(canvas);
+	});
+
 	test('the bar has a solid background and a 4 px line, and the labels use the design system type', async ({
 		page
 	}) => {

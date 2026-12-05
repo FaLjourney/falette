@@ -74,7 +74,16 @@
 		}
 	}
 
+	/* In forced colours the tile follows the page text, not the link colour, and the F the page background. */
 	@media (forced-colors: active) {
+		.tile {
+			fill: CanvasText;
+		}
+
+		.letter {
+			fill: Canvas;
+		}
+
 		.period {
 			forced-color-adjust: none;
 		}
