@@ -25,6 +25,41 @@
 			"dark": "Gelap",
 			"altLight": "Wallpaper {pattern} versi terang",
 			"altDark": "Wallpaper {pattern} versi gelap"
+		},
+		"panel": {
+			"label": "Pengaturan"
+		},
+		"section": {
+			"device": "Perangkat",
+			"pattern": "Pola",
+			"color": "Warna",
+			"mode": "Mode",
+			"export": "Ekspor"
+		},
+		"summary": {
+			"size": "{width} × {height}",
+			"custom": "Kustom",
+			"view": {
+				"pair": "Berdampingan"
+			},
+			"export": "{format}, {variant}",
+			"variant": {
+				"light": "Terang"
+			}
+		},
+		"actions": {
+			"shuffle": "Acak",
+			"download": "Unduh {format}",
+			"preparing": "Menyiapkan…"
+		},
+		"sheet": {
+			"done": "Selesai"
+		},
+		"export": {
+			"tooLargeTitle": "PNG {width} × {height} px terlalu besar",
+			"tooLargeBody": "Melebihi batas PNG di browser ini",
+			"failedTitle": "PNG gagal dibuat",
+			"failedBody": "Browser kehabisan memori atau menolak ukuran ini. Coba ukuran lebih kecil atau unduh SVG."
 		}
 	},
 	"palettes": {
@@ -40,6 +75,22 @@
 		"lumut": "Lumut",
 		"batu": "Batu",
 		"teduh": "Teduh"
+	},
+	"presets": {
+		"ios-69": "iPhone Pro Max",
+		"ios-63": "iPhone",
+		"and-qhd": "Android QHD+",
+		"and-fhd20": "Android FHD+",
+		"ipad-pro-13": "iPad 13″",
+		"ipad-11": "iPad 11″",
+		"tab-wqxga": "Tablet Android 16:10",
+		"mbp-16": "MacBook Pro 16″",
+		"mba-13": "MacBook Air 13″",
+		"lap-wuxga": "Laptop 16:10",
+		"desk-5k": "5K",
+		"desk-4k": "4K UHD",
+		"desk-uw": "Ultrawide",
+		"desk-fhd": "Full HD"
 	},
 	"notFound": {
 		"title": "Halaman tidak ditemukan · Falette",

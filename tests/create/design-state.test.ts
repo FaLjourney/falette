@@ -1043,3 +1043,41 @@ describe('createDesignState: a navigation to another URL is on its way (SHR-01)'
 		expect(fake.writes).toHaveLength(written);
 	});
 });
+
+describe('createDesignState: shuffle() (PAT-04)', () => {
+	it('changes only the seed and writes one hash', async () => {
+		const { state, fake } = await readyState({ hash: `#${APPENDIX_B}` });
+		const before = { ...state.design };
+		const writes = fake.writes.length;
+		fake.setRandom(0.1);
+		state.shuffle();
+		expect(state.design).toEqual({ ...before, seed: '10000' });
+		expect(fake.writes).toHaveLength(writes + 1);
+		const link = lastWrite(fake.writes);
+		expect(link).toEqual({ ...parse(APPENDIX_B), s: '10000' });
+	});
+
+	it('never gives the seed it already has', async () => {
+		// init() draws a default seed it does not use, since the link has one.
+		const draws = [0.5, 0.00041, 0.2];
+		let call = 0;
+		const fake = fakeEnvironment({ hash: `#${APPENDIX_B}` });
+		fake.env.random = () => draws[Math.min(call++, draws.length - 1)];
+		const state = createDesignState(fake.env);
+		await state.init();
+		expect(state.design?.seed).toBe('42');
+		// 0.00041 draws seed 42, the seed of the link, so the next draw is used.
+		state.shuffle();
+		expect(state.design?.seed).toBe('20000');
+		expect(call).toBe(3);
+	});
+
+	it('does nothing once the state is destroyed', async () => {
+		const { state, fake } = await readyState();
+		const writes = fake.writes.length;
+		state.destroy();
+		fake.setRandom(0.3);
+		state.shuffle();
+		expect(fake.writes).toHaveLength(writes);
+	});
+});
