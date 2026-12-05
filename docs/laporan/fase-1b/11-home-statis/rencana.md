@@ -1,6 +1,21 @@
 # Rencana Sesi 11: Home statis (hero, Features, FAQ, footer)
 
-Gelombang 2 (D2). Berjalan bersamaan dengan Sesi 4 (tata letak Create) di branch lain. Belum ada kode; rencana ini menunggu persetujuan FaL.
+Gelombang 2 (D2). Berjalan bersamaan dengan Sesi 4 (tata letak Create) di branch lain.
+
+**Disetujui:** FaL menyetujui rencana ini (5 Desember 2026) dengan jawaban di [Keputusan FaL](#keputusan-fal). Bila jawaban itu berbeda dari isi rencana di bawahnya, jawaban yang berlaku.
+
+## Keputusan FaL
+
+| No. | Jawaban |
+| --- | --- |
+| 1 | (a) Ikuti papan: palet contoh Home `48dbfb ff9ff3 ff6b6b 5f27cd` dengan latar Manual `fdf6e3`, Arcs, `ios-63`, tetapi **seed 7 dan `layers` 4**, bukan seed 42: di ukuran ini seed 42 menggambar garis tipis di dasar layar, tidak seperti pita tebal di papan. Varian Gelap dihitung engine. Hasilnya ditampilkan di tangkapan layar laporan |
+| 2 | (a) Ikuti PRD: titik bulat kecil `color-border-strong` di tengah atas layar |
+| 3 | (a) Mockup tanpa jam dan tanggal; Sesi 12 menambahkannya. Dicatat di laporan sebagai hal terbuka untuk Sesi 12 |
+| 4 | (a) Panggung tidak mengikuti kursor; diam di posisi miringnya |
+| 5 | (a) Pertanyaan FAQ pertama terbuka |
+| 6 | (a) Teks `home.hero.art` di tabel disetujui |
+| 7 | (a) Tautan Lisensi MIT dipasang sekarang; repositori sudah publik |
+| 8 | Setuju a, b, c, dan d. Untuk d: ukur berapa lama tombol Create navbar terlihat sebelum disembunyikan di layar lebar, lalu usulkan cara menyembunyikannya sejak cat pertama bila JavaScript aktif. Usulan itu tidak dikerjakan tanpa persetujuan FaL |
 
 **Pengecekan awal:** main di `9a8c82f` (PR #22) sudah memuat hasil Sesi 2: `docs/laporan/fase-1b/02-navbar/laporan.md`, token design system di `src/app.css` (mis. `--color-coral: #ff6b6b`), dan `src/lib/components/Navbar.svelte`. Branch `claude/funny-wozniak-fntq4h` dimulai dari main itu.
 
