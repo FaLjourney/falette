@@ -222,6 +222,40 @@ test.describe('the navbar Create button follows the hero buttons (NAV-14)', () =
 	});
 });
 
+test.describe('the navbar Create button before the page runs (NAV-14)', () => {
+	test('the prerendered HTML shows it; only the inline script and the hero change that', async ({
+		request
+	}) => {
+		const html = await (await request.get('/en/')).text();
+		expect(html).not.toMatch(/data-js|data-create-shown/);
+	});
+
+	for (const [width, height] of [
+		[1280, 800],
+		[320, 568]
+	] as const) {
+		test(`with scripts it is hidden from the first paint until the hero has looked, at ${width} × ${height}`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height });
+			// Only the inline scripts run: the app modules never arrive, so the hero never looks.
+			await page.route('**/_app/immutable/**/*.js', (route) => route.abort());
+			await page.goto('/en/');
+			await expect(page.locator('html')).toHaveAttribute('data-js', '');
+			await expect(page.locator('nav a.create')).toHaveCSS('visibility', 'hidden');
+		});
+	}
+
+	test('at 320 × 568 the hero then shows it, since its own buttons are below the screen', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 320, height: 568 });
+		await open(page, '/en/');
+		await expect(page.locator('nav a.create')).toHaveAttribute('data-create-shown', '');
+		await expect(page.locator('nav a.create')).toBeVisible();
+	});
+});
+
 test.describe('without JavaScript', () => {
 	test.use({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
 

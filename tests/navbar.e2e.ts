@@ -304,15 +304,15 @@ test.describe('Create in the bar (NAV-13, NAV-14)', () => {
 	}
 
 	test('hidden, the button keeps its place and leaves the Tab order (NAV-13)', async ({ page }) => {
-		// Home sets this attribute from the hero (NAV-14); here it is set by hand, below the hero, where
-		// the hero leaves the button shown.
+		// Home sets this attribute from the hero (NAV-14); here it is removed by hand, below the hero,
+		// where the hero shows the button.
 		for (const width of [1280, 390]) {
 			await page.setViewportSize({ width, height: 800 });
 			await open(page, '/en/');
 			await showCreate(page);
 			const before = await barState(page);
 			await page.evaluate(() =>
-				document.querySelector('.create')!.setAttribute('data-create-hidden', '')
+				document.querySelector('.create')!.removeAttribute('data-create-shown')
 			);
 			await expect(page.locator('nav a.create')).toHaveCSS('visibility', 'hidden');
 			const after = await barState(page);
@@ -335,7 +335,8 @@ test.describe('Create in the bar (NAV-13, NAV-14)', () => {
 	test('on Create the link is never hidden', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await open(page, '/en/create/');
-		await expect(page.locator('[data-create-hidden]')).toHaveCount(0);
+		// Scripts run here too (data-js), and the Create link of the panel is still shown.
+		await expect(page.locator('html')).toHaveAttribute('data-js', '');
 		await expect(page.getByRole('link', { name: 'Create' })).toBeVisible();
 	});
 });

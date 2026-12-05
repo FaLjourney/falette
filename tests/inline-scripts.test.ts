@@ -41,6 +41,7 @@ describe('theme.js (THM-02, THM-04)', () => {
 		runInNewContext(source('theme'), context);
 		return {
 			theme: () => dataset.theme,
+			js: () => dataset.js,
 			setSystem(dark: boolean) {
 				system.matches = dark;
 				for (const listener of listeners) listener();
@@ -56,6 +57,11 @@ describe('theme.js (THM-02, THM-04)', () => {
 	it('follows the system setting when nothing is stored', () => {
 		expect(load({}, false).theme()).toBe('light');
 		expect(load({}, true).theme()).toBe('dark');
+	});
+
+	it('marks the page as running scripts, for the Home navbar (NAV-14)', () => {
+		expect(load({}, false).js()).toBe('');
+		expect(load(null, true).js()).toBe('');
 	});
 
 	it('uses the stored choice over the system setting', () => {

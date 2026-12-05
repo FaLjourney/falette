@@ -27,14 +27,14 @@
 		const barHeight = parseFloat(getComputedStyle(actions).getPropertyValue('--navbar-height'));
 		const observer = new IntersectionObserver(
 			([entry]) => {
-				navbar.createHidden = entry.isIntersecting && entry.intersectionRatio >= 1;
+				navbar.createShown = !(entry.isIntersecting && entry.intersectionRatio >= 1);
 			},
 			{ rootMargin: `-${barHeight}px 0px 0px 0px`, threshold: [0, 1] }
 		);
 		observer.observe(actions);
 		return () => {
 			observer.disconnect();
-			navbar.createHidden = false;
+			navbar.createShown = false;
 		};
 	});
 </script>
