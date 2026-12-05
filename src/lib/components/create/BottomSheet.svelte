@@ -33,7 +33,11 @@
 		const before = document.activeElement;
 		dialog.show();
 		if (takeFocus) dialog.focus();
-		else if (before instanceof HTMLElement) before.focus({ preventScroll: true });
+		else if (before instanceof HTMLElement && before !== document.body) {
+			before.focus({ preventScroll: true });
+		} else if (document.activeElement instanceof HTMLElement) {
+			document.activeElement.blur();
+		}
 	});
 
 	// A non-modal dialog does not close itself on Esc (docs/design-system/implementation.md).

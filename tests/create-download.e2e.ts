@@ -173,7 +173,9 @@ test.describe('a size this browser cannot make (EXP-06)', () => {
 			} else {
 				await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible();
 				// It opened itself, so focus did not move into it.
-				await expect(page.getByRole('dialog')).not.toBeFocused();
+				expect(
+					await page.evaluate(() => document.activeElement?.closest('dialog') ?? null)
+				).toBeNull();
 			}
 			const button = download(page);
 			await expect(button).toHaveAttribute('aria-disabled', 'true');
