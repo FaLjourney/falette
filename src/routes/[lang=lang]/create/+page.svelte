@@ -4,6 +4,7 @@
 	import Alternates from '#lib/components/Alternates.svelte';
 	import ActionBar from '#lib/components/create/ActionBar.svelte';
 	import BottomSheet from '#lib/components/create/BottomSheet.svelte';
+	import ColorPanel from '#lib/components/create/ColorPanel.svelte';
 	import ControlPanel from '#lib/components/create/ControlPanel.svelte';
 	import { browserEnvironment, createDesignState } from '#lib/components/create/design.svelte.ts';
 	import { createDownload } from '#lib/components/create/download.svelte.ts';
@@ -13,11 +14,13 @@
 	import Preview from '#lib/components/create/Preview.svelte';
 	import SummaryBar from '#lib/components/create/SummaryBar.svelte';
 	import { deviceSummary, paletteSummary, type Section } from '#lib/components/create/summary.ts';
+	import { createTyping, type Typing } from '#lib/components/create/typing.svelte.ts';
 	import { createQuietScheduler, renderThumbnail } from '#lib/components/create/thumbnails.ts';
 	import { renderVariant } from '#lib/components/create/variants.ts';
 	import { theme } from '#lib/components/theme.svelte.ts';
 	import type { ParamValue, PatternModule } from '#lib/engine/types.ts';
 	import { exportFileName } from '#lib/export/filename.ts';
+	import type { Harmony } from '#lib/palettes/harmony.ts';
 	import { deviceSize } from '#lib/presets/detect.ts';
 	import { normalizeParams } from '#lib/share/link.ts';
 	import type { PageProps } from './$types';
@@ -35,6 +38,11 @@
 	let sheetTakesFocus = $state(false);
 	/** Whether the desktop layout is the one on screen; the messages go only in that one. */
 	let wide = $state(false);
+	/** The harmony of Shuffle palette, kept for the visit and not in the link (plan, answer 12). */
+	let harmony = $state<Harmony>('analog');
+	/** Whether the on-screen keyboard is open (PRD 8.1); made in the browser only. */
+	let typing = $state<Typing | null>(null);
+	const typingOpen = $derived(!wide && typing?.open === true);
 	/** The picture on the Pattern card (answer 2 a). */
 	let card = $state<string | null>(null);
 
@@ -104,8 +112,18 @@
 		});
 	});
 
+	// While typing below 1024 px the page is as tall as the visible part above the keyboard, so the
+	// preview shrinks and the sheet stays in view (PRD 8.1, plan answer 7). Set from script: the
+	// page may not carry style attributes (CSP).
+	$effect(() => {
+		const height = typingOpen ? typing?.viewportHeight : null;
+		if (height == null) main.style.removeProperty('--viewport-height');
+		else main.style.setProperty('--viewport-height', `${height}px`);
+	});
+
 	onMount(() => {
 		void designState.init();
+		typing = createTyping();
 		const desktop = matchMedia('(min-width: 1024px)');
 		const update = () => (wide = desktop.matches);
 		update();
@@ -115,6 +133,7 @@
 		addEventListener('pagehide', flush);
 		return () => {
 			desktop.removeEventListener('change', update);
+			typing?.destroy();
 			removeEventListener('pagehide', flush);
 			cardScheduler.cancel();
 			designState.destroy();
@@ -241,7 +260,24 @@
 	<ExportMessage {message} t={data.t} id="png-too-large" />
 {/snippet}
 
-<main id="main" tabindex="-1" bind:this={main}>
+{#snippet colorContent()}
+	{#if design !== null && designState.pattern !== null}
+		<!-- Drags of the pickers are live: the hash is written at most every LIVE_WRITE_INTERVAL
+		     (plan, answer 14). -->
+		<ColorPanel
+			t={data.t}
+			palette={design.palette}
+			background={design.background}
+			colorCount={designState.pattern.colorCount(design.params)}
+			{harmony}
+			onharmony={(next) => (harmony = next)}
+			random={Math.random}
+			onchange={(patch, live) => designState.update(patch, { live })}
+		/>
+	{/if}
+{/snippet}
+
+<main id="main" tabindex="-1" bind:this={main} data-typing={typingOpen ? '' : undefined}>
 	<h1>{data.t('create.heading')}</h1>
 	<div class="view">
 		{#if designState.notices.length > 0}
@@ -256,6 +292,7 @@
 				open={openRow}
 				{summaries}
 				ontoggle={toggleRow}
+				colorContent={wide ? colorContent : undefined}
 				patternContent={wide ? patternContent : undefined}
 				exportContent={wide ? exportContent : undefined}
 			/>
@@ -275,18 +312,21 @@
 				section={sheet}
 				takeFocus={sheetTakesFocus}
 				onclose={closeSheet}
+				colorContent={wide ? undefined : colorContent}
 				patternContent={wide ? undefined : patternContent}
 				exportContent={wide ? undefined : exportContent}
 			/>
 		</div>
-		<ActionBar
-			t={data.t}
-			onshuffle={() => designState.shuffle()}
-			ondownload={startDownload}
-			busy={download.busy}
-			tooLarge={download.tooLarge !== null}
-			describedby="png-too-large"
-		/>
+		<div class="actions">
+			<ActionBar
+				t={data.t}
+				onshuffle={() => designState.shuffle()}
+				ondownload={startDownload}
+				busy={download.busy}
+				tooLarge={download.tooLarge !== null}
+				describedby="png-too-large"
+			/>
+		</div>
 	</aside>
 </main>
 
@@ -298,6 +338,22 @@
 		min-block-size: calc(100dvh - var(--navbar-height));
 		display: flex;
 		flex-direction: column;
+	}
+
+	/* The on-screen keyboard is open (PRD 8.1): the page fits the part above it, the action bar steps
+	   aside until typing is done, and the preview takes the smaller room left. */
+	main[data-typing] {
+		min-block-size: auto;
+		block-size: calc(var(--viewport-height) - var(--navbar-height));
+	}
+
+	/* Takes no box of its own, so the action bar lays out as it did before. */
+	.actions {
+		display: contents;
+	}
+
+	main[data-typing] .actions {
+		display: none;
 	}
 
 	/* The ring of the full-width page sits inside it, or three of its sides fall off the screen. */

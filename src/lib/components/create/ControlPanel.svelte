@@ -14,9 +14,12 @@
 		patternContent?: Snippet;
 		/** What the Export row holds in this session: the PNG messages (EXP-06, EXP-07). */
 		exportContent?: Snippet;
+		/** What the Color row holds (COL-01 to COL-05); rendered only while the row is open. */
+		colorContent?: Snippet;
 	}
 
-	let { t, open, summaries, ontoggle, patternContent, exportContent }: Props = $props();
+	let { t, open, summaries, ontoggle, patternContent, exportContent, colorContent }: Props =
+		$props();
 
 	let scroll: HTMLElement;
 
@@ -50,6 +53,11 @@
 			{#if section === 'pattern' && patternContent}
 				<div class="body" hidden={open !== 'pattern'}>
 					{@render patternContent()}
+				</div>
+			{/if}
+			{#if section === 'color' && colorContent && open === 'color'}
+				<div class="body">
+					{@render colorContent()}
 				</div>
 			{/if}
 			{#if section === 'export' && exportContent}
