@@ -74,7 +74,7 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 - Semua jarak dari `space-1` sampai `space-9`. Section diberi jarak atas-bawah `space-9`.
 - Semua komponen bersudut siku (`radius-none`). `radius-round` hanya untuk ornamen lingkaran dan pegangan pembanding. Bingkai ponsel di hero membulat karena menggambarkan perangkat.
 - Tiga tebal garis: 1 px untuk garis struktur dan pemisah, 2 px untuk tepi kontrol dan panel, 4 px untuk tepi tombol pop, bingkai preview, bidang warna, pesan, pilihan terpilih, dan garis pemisah FAQ.
-- Bayangan selalu keras, tanpa blur, bergeser ke kanan bawah: `shadow-pop-s`, `shadow-pop`, `shadow-pop-l`. Yang berbayangan: yang bisa ditekan atau digeser (tombol pop, ubin Patterns di Home, bingkai pembanding) dan bingkai preview wallpaper di Create di semua tampilan (Terang, Gelap, Berdampingan, Bandingkan), dengan `shadow-pop` seperti tombol (keputusan FaL, 5 Desember 2026). Sisakan ruang selebar bayangan di kanan dan bawahnya.
+- Bayangan selalu keras, tanpa blur, bergeser ke kanan bawah: `shadow-pop-s`, `shadow-pop`, `shadow-pop-l`. Yang berbayangan hanya ini: tombol pop; ubin Patterns di Home; bingkai pembanding; bingkai preview wallpaper di Create di semua tampilan (Terang, Gelap, Berdampingan, Bandingkan), dengan `shadow-pop` seperti tombol (keputusan FaL, 5 Desember 2026); bingkai ponsel di hero; tumpukan wallpaper di ajakan penutup; dan elemen yang terangkat di dalam gambar kartu How it works. Isian teks dan tombol dropdown mendapat `shadow-field` hanya saat fokus. Pilihan, panel, kartu Features dan How it works, dan pesan tidak berbayangan. Sisakan ruang selebar bayangan di kanan dan bawahnya.
 - Setiap sasaran sentuh minimal 44 × 44 px.
 
 ## Tepi bidang

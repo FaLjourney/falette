@@ -14,4 +14,4 @@ Bar aksi menempel di bawah panel, dipisah garis 2 px `color-border-strong`: Urun
 
 Yang kamu sediakan: judul, teks ringkasan (nama preset atau "lebar × tinggi", nama pola, nama palet atau "Kustom", tampilan, format dan varian), dan isi baris.
 
-Kepala baris memakai `aria-expanded`. Ringkasan selalu terlihat, juga saat baris tertutup. Jangan menaruh tombol Acak atau Unduh di dalam baris, dan jangan memberi panel bayangan keras; bayangan hanya untuk tombol pop, ubin Patterns di Home, bingkai pembanding, dan bingkai preview wallpaper.
+Kepala baris memakai `aria-expanded`. Ringkasan selalu terlihat, juga saat baris tertutup. Jangan menaruh tombol Acak atau Unduh di dalam baris, dan jangan memberi panel bayangan keras; bayangan hanya untuk yang didaftar di README (Kisi, jarak, dan bentuk).

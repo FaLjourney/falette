@@ -93,7 +93,7 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 - Section berdiri di atas `color-bg`, tanpa kartu. Tiap butir adalah `<div>` bergaris atas 4 px; gambar kecil dan judul berada dalam satu baris (`display: flex; align-items: center; gap: 12px`), kalimatnya di bawah.
 - Gambar kecil setinggi 52 px bertepi 4 px `color-border-strong`, berlatar `color-paper`, dan `aria-hidden`. Private & Free: jendela browser (bilah atas 9 dari 36 satuan berwarna `color-border-strong` dengan dua kotak kecil) berisi tiga lapis gelombang. Custom Palettes: strip empat warna satu palet terkurasi. PNG & SVG: satu bidang berkurva dengan garis tepi 2 px dan dua titik jangkar persegi, tanda bahwa hasilnya vektor.
 - Warna di dalamnya mengikuti tema website seperti wallpaper contoh lain; garis dan titik jangkar memakai `color-text`.
-- Butir tidak bisa diklik, tidak punya gaya hover, dan tidak berbayangan. Bayangan keras hanya untuk tombol pop, ubin Patterns, bingkai pembanding, dan bingkai preview wallpaper di Create.
+- Butir tidak bisa diklik, tidak punya gaya hover, dan tidak berbayangan. Bayangan keras hanya untuk yang didaftar di README (Kisi, jarak, dan bentuk).
 
 ## Pembanding di Home
 

@@ -12,4 +12,4 @@ Tiap kelompok pilihan tunggal adalah `role="radiogroup"` bernama, lewat `aria-la
 
 Yang kamu sediakan: daftar pilihan, pilihan aktif, dan untuk baris daftar keterangan di kanan (mis. "1320 × 2868") berukuran 0.8125rem dengan `tabular-nums`.
 
-Pakai segmen hanya bila semua label muat dalam satu baris di lebar 320 px; selebihnya pakai chip atau baris daftar. Jangan membedakan pilihan aktif dengan warna teks saja, dan jangan memberi bayangan keras pada pilihan; bayangan hanya milik tombol pop, ubin Patterns di Home, bingkai pembanding, dan bingkai preview wallpaper.
+Pakai segmen hanya bila semua label muat dalam satu baris di lebar 320 px; selebihnya pakai chip atau baris daftar. Jangan membedakan pilihan aktif dengan warna teks saja, dan jangan memberi bayangan keras pada pilihan; bayangan hanya milik yang didaftar di README (Kisi, jarak, dan bentuk).
