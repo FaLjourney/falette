@@ -717,7 +717,8 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		// Create writes the design into the hash, so its address ends in one after a moment (SHR-01).
 		const create = /\/en\/create\/(#.*)?$/;
 		await open(page, '/en/');
-		await page.getByRole('link', { name: 'Create' }).click();
+		// The hero's Create: the navbar one is hidden while the hero buttons are in view (NAV-14).
+		await page.locator('.hero').getByRole('link', { name: 'Create' }).click();
 		await expect(page).toHaveURL(create);
 		await menuButton(page).click();
 		await expect(panel(page)).toBeVisible();

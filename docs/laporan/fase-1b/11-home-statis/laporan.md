@@ -61,6 +61,7 @@ Penyebab utamanya: tombol Create navbar kini tersembunyi di layar pertama Home, 
 | --- | --- |
 | Urutan Tab di bar desktop | Kini memeriksa dua keadaan: di layar pertama Create navbar dilewati dan Tab lanjut ke Create hero, lalu setelah digulir urutannya kembali seperti semula (kunjungan baru, bukan `reload`, karena `reload` memulihkan posisi gulir dan membuat tes tidak stabil) |
 | Jarak antarkontrol 1280 px dan 930 px, tombol pop di kiri Preview, cincin fokus 9 kontrol, *offset* cincin Create | Menggulir melewati hero dulu (`showCreate`). Tes 930 px dan cincin 9 kontrol sebelumnya tetap lulus, tetapi tanpa Create; kini Create ikut diperiksa lagi |
+| Back dan Forward menutup panel | Mengklik Create di hero, bukan tautan Create mana saja (temuan CI WebKit) |
 | Tombol yang disembunyikan manual | Menggulir dulu, supaya keadaan "sebelum" memang memuat Create |
 | Bar Home muat di semua lebar | Digulir ke akhir halaman dulu, tempat tombol hero tidak terlihat di semua lebar |
 | `.name` dan `getByRole('link', { name: 'Preview' })` | Dibatasi ke `nav` |
@@ -81,7 +82,10 @@ Temuan yang dibantah: ukuran mockup ponsel mendatar ≤ 640 px (mengikuti implem
 
 ## CI
 
-Run untuk `81c298d`: `verify` hijau; `e2e-chromium` dan `e2e-firefox-webkit` dibatalkan karena push berikutnya. Hasil run terakhir ditambahkan di PR setelah selesai.
+- `81c298d`: `verify` hijau; kedua job e2e dibatalkan oleh push berikutnya.
+- `6c7dbd6`: `verify` dan `e2e-chromium` hijau; `e2e-firefox-webkit` dibatalkan oleh push berikutnya.
+- `70b3cc6`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes Sesi 2 "Back and Forward close it" (`navbar.e2e.ts`). Tes itu mencari tautan "Create" di Home tanpa batasan; di WebKit tombol Create navbar belum disembunyikan pengamat saat tes mencarinya, jadi ada dua tautan dan *strict mode* gagal. Diperbaiki di commit berikutnya dengan mencari Create di hero. Semua tes Home baru lulus di Firefox dan WebKit.
+- Hasil run untuk perbaikan itu dicatat di PR.
 
 ---
 
