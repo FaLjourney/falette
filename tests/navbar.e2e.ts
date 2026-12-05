@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { expect, open, test } from './helpers/site';
 
 // The navbar (NAV-01 to NAV-06, NAV-13, NAV-14, THM-03, THM-05, HOME-22). The language menu has its
@@ -169,7 +169,10 @@ test.describe('desktop bar', () => {
 	test('in forced colours the logo mark uses the system text and background colours', async ({
 		page
 	}) => {
-		await page.emulateMedia({ forcedColors: 'active' });
+		// A light site theme on a dark system scheme (Windows high contrast black): without the forced
+		// colours rule the F keeps the site's white, on a tile that is now white too.
+		await page.addInitScript(() => localStorage.setItem('falette:theme', 'light'));
+		await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
 		await open(page, '/en/');
 		const [tile, letter] = await Promise.all([
 			css(page, '.tile', 'fill'),
@@ -186,6 +189,7 @@ test.describe('desktop bar', () => {
 			};
 			return [probe('CanvasText'), probe('Canvas')];
 		});
+		expect(text).not.toBe(canvas);
 		expect(tile).toBe(text);
 		expect(letter).toBe(canvas);
 	});
@@ -631,6 +635,69 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
 	});
 
+	test('aria-expanded starts from the real state when the button was used before the page ran', async ({
+		page
+	}) => {
+		// The panel opens without JavaScript, and its toggle event is gone by the time the page runs.
+		let released = false;
+		const held: Route[] = [];
+		await page.route(/\/_app\/.*\.js$/, (route) => {
+			if (released) void route.continue();
+			else held.push(route);
+		});
+		await page.goto('/en/', { waitUntil: 'domcontentloaded' });
+		await menuButton(page).click();
+		await expect(panel(page)).toBeVisible();
+		await expect(menuButton(page)).not.toHaveAttribute('aria-expanded', /.*/);
+		released = true;
+		await Promise.all(held.map((route) => route.continue()));
+		await expect(page.locator('nav button[aria-pressed]')).toHaveCount(1);
+		await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+		await expect(panel(page)).toBeVisible();
+	});
+
+	test('Back and Forward close it, so it does not stay on top of the other page', async ({
+		page
+	}) => {
+		await open(page, '/en/');
+		await page.getByRole('link', { name: 'Create' }).click();
+		await expect(page).toHaveURL(/\/en\/create\/$/);
+		await menuButton(page).click();
+		await expect(panel(page)).toBeVisible();
+		await page.goBack();
+		await expect(page).toHaveURL(/\/en\/$/);
+		await expect(panel(page)).toBeHidden();
+		await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+		await page.goForward();
+		await expect(page).toHaveURL(/\/en\/create\/$/);
+		await expect(panel(page)).toBeHidden();
+	});
+
+	test('the ring of the first link fits in the panel, which scrolls and would cut it', async ({
+		page
+	}) => {
+		for (const path of ['/en/', '/en/create/']) {
+			await open(page, path);
+			await menuButton(page).focus();
+			await page.keyboard.press('Enter');
+			await page.keyboard.press('Tab');
+			const room = await page.evaluate(() => {
+				const link = document.activeElement as HTMLElement;
+				const host = document.getElementById('nav-panel')!;
+				const ring = getComputedStyle(link);
+				return {
+					inside: host.contains(link),
+					above:
+						link.getBoundingClientRect().top - host.getBoundingClientRect().top - host.clientTop,
+					ring: parseFloat(ring.outlineOffset) + parseFloat(ring.outlineWidth)
+				};
+			});
+			expect(room.inside, path).toBe(true);
+			expect(room.above, path).toBeGreaterThanOrEqual(room.ring);
+			await page.keyboard.press('Escape');
+		}
+	});
+
 	test('the accessibility tree reports the panel as expanded', async ({ page, browserName }) => {
 		test.skip(
 			browserName !== 'chromium',
@@ -704,6 +771,10 @@ test.describe('theme toggle (NAV-03, THM-03, THM-05)', () => {
 	test('still switches the theme when the browser refuses to store the choice (THM-03)', async ({
 		page
 	}) => {
+		// The theme flips before it is stored, so the page changing is not proof of the try/catch: an
+		// uncaught SecurityError in the click handler is.
+		const errors: string[] = [];
+		page.on('pageerror', (error) => errors.push(error.message));
 		await page.addInitScript(() => {
 			Storage.prototype.setItem = () => {
 				throw new DOMException('blocked', 'SecurityError');
@@ -718,6 +789,7 @@ test.describe('theme toggle (NAV-03, THM-03, THM-05)', () => {
 		await toggle.click();
 		await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 		await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+		expect(errors).toEqual([]);
 	});
 
 	test('follows the system until a choice is made', async ({ page }) => {
@@ -814,6 +886,30 @@ test.describe('focus (NAV-06)', () => {
 		expect(await css(page, 'nav button[aria-pressed]', 'outline-width')).toBe('3px');
 		expect(await css(page, 'nav button[aria-pressed]', 'outline-offset')).toBe('-3px');
 	});
+});
+
+test.describe('focus in forced colours (NAV-06, THM-06)', () => {
+	// A pressed toggle is marked by an outline inside its edge; its focus ring has to differ from it.
+	for (const [path, width, offset] of [
+		['/en/', 1280, '2px'],
+		['/en/create/', 390, '1px']
+	] as const) {
+		test(`the pressed theme toggle has its focus ring off the mark at ${width} px on ${path}`, async ({
+			page
+		}) => {
+			await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
+			await page.setViewportSize({ width, height: 800 });
+			await open(page, path);
+			await expect(page.getByRole('button', { name: 'Dark mode' })).toHaveAttribute(
+				'aria-pressed',
+				'true'
+			);
+			await tabTo(page, 'Dark mode');
+			expect(await css(page, 'nav button[aria-pressed]', 'outline-style')).toBe('solid');
+			expect(await css(page, 'nav button[aria-pressed]', 'outline-width')).toBe('3px');
+			expect(await css(page, 'nav button[aria-pressed]', 'outline-offset')).toBe(offset);
+		});
+	}
 });
 
 test.describe('prerendered HTML', () => {

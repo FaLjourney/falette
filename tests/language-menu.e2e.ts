@@ -127,6 +127,49 @@ for (const { name, viewport } of SIZES) {
 			await expect(page).toHaveURL(/\/en\/$/);
 		});
 
+		test('Tab and Shift+Tab from an open option go where they go from the closed button', async ({
+			page
+		}) => {
+			await open(page, '/en/');
+			await reveal(page);
+			const button = languageButton(page, 'Language: English');
+			const focused = () =>
+				page.evaluate(() => {
+					const el = document.activeElement as HTMLElement;
+					return el.getAttribute('aria-label') ?? el.textContent!.trim();
+				});
+			// The list is opened with the keyboard, and the option is removed before Tab moves on: the focus
+			// has to be on the button by then, or it continues from where the list was.
+			const from = async (key: string, listOpen: boolean) => {
+				await button.focus();
+				if (listOpen) {
+					await page.keyboard.press('ArrowDown');
+					await expect(page.getByRole('option', { name: 'English' })).toBeFocused();
+				}
+				await page.keyboard.press(key);
+				await expect(page.getByRole('listbox')).toHaveCount(0);
+				return focused();
+			};
+			const back = await from('Shift+Tab', false);
+			expect(back).toBe('FAQ');
+			expect(await from('Shift+Tab', true)).toBe(back);
+			const forward = await from('Tab', false);
+			expect(await from('Tab', true)).toBe(forward);
+		});
+
+		test('every name is marked with its own language (WCAG 3.1.2)', async ({ page }) => {
+			await open(page, '/id/');
+			await reveal(page);
+			const button = languageButton(page, 'Bahasa: Bahasa Indonesia');
+			await expect(button.locator('.current')).toHaveAttribute('lang', 'id');
+			await button.click();
+			await expect(page.getByRole('option', { name: 'English' })).toHaveAttribute('lang', 'en');
+			await expect(page.getByRole('option', { name: 'Bahasa Indonesia' })).toHaveAttribute(
+				'lang',
+				'id'
+			);
+		});
+
 		test('a click on an option switches the language', async ({ page }) => {
 			await open(page, '/en/');
 			await reveal(page);
@@ -137,7 +180,9 @@ for (const { name, viewport } of SIZES) {
 			await expect(languageButton(page, 'Bahasa: Bahasa Indonesia')).toBeFocused();
 		});
 
-		test('picking the current language changes nothing', async ({ page }) => {
+		test('picking the current language keeps the page and stores the choice (NAV-10)', async ({
+			page
+		}) => {
 			await open(page, '/en/');
 			await reveal(page);
 			await page.evaluate(() => localStorage.removeItem('falette:lang'));
@@ -145,7 +190,9 @@ for (const { name, viewport } of SIZES) {
 			await page.getByRole('option', { name: 'English' }).click();
 			await expect(page.getByRole('listbox')).toHaveCount(0);
 			await expect(page).toHaveURL(/\/en\/$/);
-			expect(await page.evaluate(() => localStorage.getItem('falette:lang'))).toBeNull();
+			await expect(languageButton(page, 'Language: English')).toBeFocused();
+			// An explicit choice, even of the language already shown, ends following the browser.
+			expect(await page.evaluate(() => localStorage.getItem('falette:lang'))).toBe('en');
 		});
 
 		test('switching the language keeps the query, the hash, and the page, and does not reload', async ({
@@ -227,16 +274,82 @@ test.describe('in the bar, the list lies over the page', () => {
 		await open(page, '/en/');
 		await languageButton(page, 'Language: English').click();
 		const option = (await page.getByRole('option', { name: 'Bahasa Indonesia' }).boundingBox())!;
-		const hit = await page.evaluate(
-			({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('role'),
-			{ x: option.x + option.width / 2, y: option.y + option.height / 2 }
-		);
+		// Content of the page that is positioned and stacked, as Create's stage and Home's sections will
+		// be, laid over the option: the list has to win through the stacking of the bar. Set from script,
+		// since the CSP blocks style attributes.
+		const hit = await page.evaluate(({ x, y, width, height }) => {
+			const cover = document.createElement('div');
+			cover.dataset.testCover = '';
+			Object.assign(cover.style, {
+				position: 'absolute',
+				zIndex: '1',
+				left: `${x + scrollX}px`,
+				top: `${y + scrollY}px`,
+				width: `${width}px`,
+				height: `${height}px`
+			});
+			document.body.append(cover);
+			const top = document.elementFromPoint(x + width / 2, y + height / 2);
+			return top?.getAttribute('role') ?? top?.tagName;
+		}, option);
 		expect(hit).toBe('option');
 		// The list hangs from the button, right-aligned and at least as wide (NAV-09).
 		const list = (await page.getByRole('listbox').boundingBox())!;
 		const button = (await languageButton(page, 'Language: English').boundingBox())!;
 		expect(list.x + list.width).toBeCloseTo(button.x + button.width, 0);
 		expect(list.width).toBeGreaterThanOrEqual(button.width - 0.5);
+	});
+});
+
+test.describe('focus ring on the selected option (NAV-06, THM-06)', () => {
+	test.use({ viewport: { width: 1280, height: 800 } });
+
+	for (const scheme of ['light', 'dark'] as const) {
+		test(`stands out from the fill of the selected option in the ${scheme} theme`, async ({
+			page
+		}) => {
+			await page.emulateMedia({ colorScheme: scheme });
+			await open(page, '/en/');
+			await page.keyboard.press('Tab');
+			await languageButton(page, 'Language: English').focus();
+			await page.keyboard.press('Enter');
+			const selected = page.getByRole('option', { name: 'English' });
+			await expect(selected).toBeFocused();
+			const { ring, fill } = await selected.evaluate((el) => {
+				const style = getComputedStyle(el);
+				return { ring: style.outlineColor, fill: style.backgroundColor };
+			});
+			const luminance = (color: string) => {
+				const [r, g, b] = color
+					.match(/\d+(\.\d+)?/g)!
+					.slice(0, 3)
+					.map(Number);
+				const [lr, lg, lb] = [r, g, b].map((v) => {
+					const c = v / 255;
+					return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+				});
+				return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+			};
+			const [high, low] = [luminance(ring), luminance(fill)].sort((a, b) => b - a);
+			// WCAG 1.4.11: a focus ring is a component edge and needs 3:1 against what it sits on.
+			expect((high + 0.05) / (low + 0.05), `${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
+		});
+	}
+
+	test('in forced colours it sits outside the outline that marks the selected option', async ({
+		page
+	}) => {
+		await page.emulateMedia({ forcedColors: 'active' });
+		await open(page, '/en/');
+		await languageButton(page, 'Language: English').focus();
+		await page.keyboard.press('Enter');
+		const selected = page.getByRole('option', { name: 'English' });
+		await expect(selected).toBeFocused();
+		expect(await selected.evaluate((el) => getComputedStyle(el).outlineOffset)).toBe('0px');
+		// Without focus the same option is marked by the outline inside its edge.
+		await page.keyboard.press('ArrowDown');
+		await expect(page.getByRole('option', { name: 'Bahasa Indonesia' })).toBeFocused();
+		expect(await selected.evaluate((el) => getComputedStyle(el).outlineOffset)).toBe('-3px');
 	});
 });
 
