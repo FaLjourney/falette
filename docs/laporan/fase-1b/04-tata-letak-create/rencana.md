@@ -2,7 +2,24 @@
 
 Sesi 4 dari [rencana Fase 1b](../rencana.md).
 
-**Status:** menunggu persetujuan FaL. Belum ada kode. Pertanyaan yang perlu dijawab ada di [Perlu keputusan FaL](#perlu-keputusan-fal).
+**Status:** disetujui FaL dengan jawaban di bawah. Kode dikerjakan di branch ini; PR tetap draft sampai laporan selesai.
+
+**Jawaban FaL** (untuk [Perlu keputusan FaL](#perlu-keputusan-fal)):
+
+| No. | Jawaban |
+| --- | --- |
+| 1 | (a) `<button aria-expanded>` di dalam `<h2>` |
+| 2 | (a) Sesi 4: pesan PNG terlalu besar dan Unduh nonaktif dengan `aria-describedby`; kotak lengkap di Sesi 10 |
+| 3 | (a) Pesan di bagian Ekspor, dan bagian itu terbuka sendiri saat pesan muncul |
+| 4 | B1–B6 ditunda. B7–B10 dibangun di Sesi 4. B11 ikut jawaban 3. B12 dibangun dengan teks "Pengaturan" (EN "Settings"). B13 disetujui keduanya: mengetuk baris yang terbuka menutupnya, dan R diabaikan bila Ctrl, Cmd, atau Alt ditekan atau tombol ditahan. |
+| 5 | (a) Lembar menggantikan bilah ringkasan |
+| 6 | (a) Mengikuti tampilan yang terlihat: Berdampingan dan varian Terang |
+| 7 | (a) Jumlah dua token untuk 28 dan 20 px; celah 2 px sebagai tebal garis |
+| 8 | (a) 64 px |
+| 9 | (a) Tes T3 untuk Acak ditambah |
+| 10 | (a) 404 px, dengan B9 dan B10: Pola dan Warna 324 px, Mode 132 px |
+| 11 | (a) 380 px |
+| 12 | (a) Dialog non-modal tanpa perangkap fokus. Ini menggantikan jawaban 16 (a) di rencana induk, dan dicatat di laporan. |
 
 **Pengecekan awal:**
 
