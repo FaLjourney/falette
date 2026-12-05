@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	createDesignState,
+	LIVE_WRITE_INTERVAL,
 	type DesignEnvironment
 } from '../../src/lib/components/create/design.svelte';
 import type { PatternModule } from '../../src/lib/engine/types';
@@ -83,6 +84,10 @@ function fakeEnvironment(options: FakeOptions = {}) {
 			writes.push(written);
 			if (options.landLater) waiting.push(written);
 			else hash = `#${written}`;
+		},
+		writeNow(written) {
+			writes.push(written);
+			hash = `#${written}`;
 		},
 		onHashChange,
 		loadPatterns: options.loadPatterns ?? (() => loadPatterns()),
@@ -1079,5 +1084,209 @@ describe('createDesignState: shuffle() (PAT-04)', () => {
 		fake.setRandom(0.3);
 		state.shuffle();
 		expect(fake.writes).toHaveLength(writes);
+	});
+});
+
+describe('createDesignState: live writes while a control is dragged (SHR-01, answer 3)', () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	/** A ready state whose last write is long past, so the next live write may go at once. */
+	async function idleState(options: FakeOptions = {}) {
+		const ready = await readyState(options);
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		return ready;
+	}
+
+	const curve = (value: number) => ({ params: { layers: 5, curve: value, focus: 0.5 } });
+
+	it('writes the first live step at once', async () => {
+		const { fake, state } = await idleState();
+		const written = fake.writes.length;
+		state.update(curve(0.65), { live: true });
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(lastWrite(fake.writes).x).toBe('layers:5,curve:0.65,focus:0.5');
+	});
+
+	it('changes the design at once but writes a burst of steps once, with the last value, 500 ms after the write before', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		const written = fake.writes.length;
+		for (const value of [0.7, 0.75, 0.8]) state.update(curve(value), { live: true });
+		expect(state.design?.params.curve).toBe(0.8);
+		expect(fake.writes).toHaveLength(written);
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL - 1);
+		expect(fake.writes).toHaveLength(written);
+		vi.advanceTimersByTime(1);
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(lastWrite(fake.writes).x).toBe('layers:5,curve:0.8,focus:0.5');
+	});
+
+	it('writes at most ⌊T / 500⌋ + 1 times during a drag of T ms, and the last value always', async () => {
+		const { fake, state } = await idleState();
+		const written = fake.writes.length;
+		const drag = 2000;
+		// A step every 16 ms, as a pointer drag or a held arrow key gives.
+		for (let at = 0; at < drag; at += 16) {
+			state.update(curve(Math.round((at / drag) * 100) / 100), { live: true });
+			vi.advanceTimersByTime(16);
+		}
+		state.update(curve(1), { live: true });
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		const writes = fake.writes.length - written;
+		expect(writes).toBeGreaterThan(1);
+		expect(writes).toBeLessThanOrEqual(Math.floor((drag + LIVE_WRITE_INTERVAL) / 500) + 1);
+		expect(parse(fake.hash()).x).toBe('layers:5,curve:1,focus:0.5');
+	});
+
+	it('flush() writes a held-back step now, and nothing when nothing is held back', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		const written = fake.writes.length;
+		state.flush();
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(parse(fake.hash()).x).toBe('layers:5,curve:0.9,focus:0.5');
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		state.flush();
+		expect(fake.writes).toHaveLength(written + 1);
+	});
+
+	it('flush({ now: true }) writes before it returns, even while writes land later (pagehide)', async () => {
+		const { fake, state } = await idleState({ landLater: true });
+		fake.land();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		state.flush({ now: true });
+		expect(parse(fake.hash()).x).toBe('layers:5,curve:0.9,focus:0.5');
+	});
+
+	it('a change that is not live writes at once and drops the held-back step', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		const written = fake.writes.length;
+		state.update({ seed: '777' });
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(lastWrite(fake.writes)).toMatchObject({ s: '777', x: 'layers:5,curve:0.9,focus:0.5' });
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		expect(fake.writes).toHaveLength(written + 1);
+	});
+
+	it('a link pasted while a step is held back is loaded, and the step is dropped', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		const written = fake.writes.length;
+		fake.setHash(`#${APPENDIX_B}`);
+		fake.fire();
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		expect(state.design?.seed).toBe('42');
+		expect(state.design?.params.curve).toBe(0.6);
+		expect(fake.writes).toHaveLength(written);
+		expect(fake.hash()).toBe(`#${APPENDIX_B}`);
+	});
+
+	it('a held-back step that comes due during a navigation is written when the navigation lands', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		const release = state.hold();
+		const written = fake.writes.length;
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		expect(fake.writes).toHaveLength(written);
+		release();
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(parse(fake.hash()).x).toBe('layers:5,curve:0.9,focus:0.5');
+	});
+
+	it('destroy() drops a held-back step', async () => {
+		const { fake, state } = await idleState();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		const written = fake.writes.length;
+		state.destroy();
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		state.flush();
+		expect(fake.writes).toHaveLength(written);
+	});
+});
+
+describe('createDesignState: the browser refuses a write (SHR-01, answer 3)', () => {
+	beforeEach(() => {
+		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+	});
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	/**
+	 * A ready state whose writes fail while `refuse` is set: thrown, as `replaceState` throws past
+	 * Safari's limit, or rejected, as `goto` passes that on.
+	 */
+	async function refusingState(how: 'throw' | 'reject') {
+		const { fake, state } = await readyState();
+		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
+		const write = fake.env.write;
+		const control = { refuse: true, attempts: [] as string[] };
+		fake.env.write = (hash) => {
+			if (!control.refuse) return write(hash);
+			control.attempts.push(hash);
+			const error = new DOMException('Too many calls', 'SecurityError');
+			if (how === 'throw') throw error;
+			return Promise.reject(error);
+		};
+		return { fake, state, control };
+	}
+
+	for (const how of ['throw', 'reject'] as const) {
+		it(`${how}: keeps the design, raises nothing, and the next write carries the latest design`, async () => {
+			const { fake, state, control } = await refusingState(how);
+			const before = fake.hash();
+			expect(() => state.update({ seed: '501' })).not.toThrow();
+			await Promise.resolve();
+			expect(control.attempts).toHaveLength(1);
+			expect(state.design?.seed).toBe('501');
+			expect(fake.hash()).toBe(before);
+			control.refuse = false;
+			state.update({ mode: 'dark' });
+			expect(parse(fake.hash())).toMatchObject({ s: '501', m: 'dark' });
+		});
+
+		it(`${how}: the bar it could not change still counts as ours, so a hashchange keeps the design`, async () => {
+			const { fake, state } = await refusingState(how);
+			state.update({ seed: '502' });
+			await Promise.resolve();
+			fake.fire();
+			expect(state.design?.seed).toBe('502');
+		});
+
+		it(`${how}: flush() tries the latest design again`, async () => {
+			const { fake, state, control } = await refusingState(how);
+			state.update({ seed: '503' });
+			await Promise.resolve();
+			control.refuse = false;
+			state.flush();
+			expect(parse(fake.hash()).s).toBe('503');
+			const written = fake.writes.length;
+			state.flush();
+			expect(fake.writes).toHaveLength(written);
+		});
+	}
+
+	it('a refusal that arrives after a newer write leaves that write alone', async () => {
+		const { fake, state, control } = await refusingState('reject');
+		state.update({ seed: '504' });
+		control.refuse = false;
+		state.update({ seed: '505' });
+		await Promise.resolve();
+		const written = fake.writes.length;
+		state.flush();
+		expect(fake.writes).toHaveLength(written);
+		expect(parse(fake.hash()).s).toBe('505');
 	});
 });
