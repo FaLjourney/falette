@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeNavigate } from '$app/navigation';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import Alternates from '#lib/components/Alternates.svelte';
 	import ActionBar from '#lib/components/create/ActionBar.svelte';
 	import BottomSheet from '#lib/components/create/BottomSheet.svelte';
@@ -34,6 +34,9 @@
 
 	const design = $derived(designState.design);
 	const size = $derived(design === null ? null : deviceSize(design.device));
+	// Plain numbers, so a new seed (a new size object of the same size) does not check again.
+	const width = $derived(size?.width ?? null);
+	const height = $derived(size?.height ?? null);
 
 	// Until sessions 8 and 10 the view is always side by side, and the export the light variant
 	// (PRD 8.7, EXP-04).
@@ -58,17 +61,21 @@
 
 	// Checked on every change of size; only sizes above 4096 × 4096 probe the canvas (EXP-06).
 	$effect(() => {
-		if (size !== null) download.check(size);
+		if (width !== null && height !== null) download.check({ width, height });
 	});
 
-	// A message opens the Export part by itself, so it is seen (plan, answer 3). Focus stays put.
+	// A message opens the Export part by itself when it appears, so it is seen (plan, answer 3).
+	// Focus stays put. Only the message is tracked: the rows and the sheet can be closed or switched
+	// while it shows, and must not open again on their own.
 	$effect(() => {
 		if (message === null) return;
-		openRow = 'export';
-		if (!wide && sheet !== 'export') {
-			sheetTakesFocus = false;
-			sheet = 'export';
-		}
+		untrack(() => {
+			openRow = 'export';
+			if (!wide && sheet !== 'export') {
+				sheetTakesFocus = false;
+				sheet = 'export';
+			}
+		});
 	});
 
 	onMount(() => {
@@ -110,7 +117,7 @@
 	// come back in place of the sheet, so they exist only after the next update.
 	async function closeSheet() {
 		const closed = sheet;
-		const inside = document.activeElement?.closest('dialog') !== null;
+		const inside = document.activeElement?.closest('dialog[aria-labelledby="sheet-title"]') != null;
 		sheet = null;
 		if (closed === null || !(inside || document.activeElement === document.body)) return;
 		await tick();
@@ -166,13 +173,7 @@
 <Alternates path="create/" />
 
 {#snippet exportContent()}
-	{#if message !== null}
-		<ExportMessage
-			{message}
-			t={data.t}
-			id={message.kind === 'tooLarge' ? 'png-too-large' : undefined}
-		/>
-	{/if}
+	<ExportMessage {message} t={data.t} id="png-too-large" />
 {/snippet}
 
 <main id="main" tabindex="-1" bind:this={main}>

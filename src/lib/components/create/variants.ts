@@ -9,7 +9,7 @@ export interface Variants {
 }
 
 /** Render config of one variant of a design, as Create shows it and the export writes it. */
-export function variantConfig(design: CompleteDesign, variant: Variant): RenderConfig {
+function variantConfig(design: CompleteDesign, variant: Variant): RenderConfig {
 	return {
 		version: ENGINE_VERSION,
 		pattern: design.pattern,

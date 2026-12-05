@@ -202,7 +202,40 @@ test.describe('a size this browser cannot make (EXP-06)', () => {
 				location.hash = location.hash.replace('w=7680&h=4320', 'd=ios-63');
 			});
 			await expect(button).not.toHaveAttribute('aria-disabled');
-			await expect(page.getByRole('status')).toHaveCount(0);
+			await expect(page.locator('#png-too-large')).toBeEmpty();
+		});
+	}
+
+	for (const [width, height, layout] of [
+		[1280, 800, 'desktop'],
+		[390, 844, 'sheet']
+	] as const) {
+		test(`${layout}: while the message shows, Export can be closed and another part opened, and it stays so`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height });
+			await safariCanvasLimit(page);
+			await openCreate(page, '/en/create/', `p=arcs&s=42&w=7680&h=4320&${PARAMS}`);
+			await expect(page.getByRole('status')).toContainText('is too large');
+			if (layout === 'desktop') {
+				const rows = page.getByRole('heading', { level: 2 }).getByRole('button');
+				await rows.filter({ hasText: 'Export' }).click();
+				await expect(rows.filter({ hasText: 'Export' })).toHaveAttribute('aria-expanded', 'false');
+				await rows.filter({ hasText: 'Color' }).click();
+				await page.waitForTimeout(200);
+				await expect(rows.filter({ hasText: 'Color' })).toHaveAttribute('aria-expanded', 'true');
+				await expect(rows.filter({ hasText: 'Export' })).toHaveAttribute('aria-expanded', 'false');
+			} else {
+				await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+				await page.waitForTimeout(200);
+				await expect(page.getByRole('dialog')).toBeHidden();
+				await page.locator('[data-card="device"]').click();
+				await page.waitForTimeout(200);
+				await expect(page.getByRole('dialog', { name: 'Device' })).toBeVisible();
+			}
+			// Download stays off and keeps its description meanwhile.
+			await expect(download(page)).toHaveAttribute('aria-disabled', 'true');
+			await expect(download(page)).toHaveAccessibleDescription(/is too large/);
 		});
 	}
 
@@ -211,6 +244,6 @@ test.describe('a size this browser cannot make (EXP-06)', () => {
 		await safariCanvasLimit(page);
 		await openCreate(page, '/en/create/', `p=arcs&s=42&d=desk-5k&${PARAMS}`);
 		await expect(download(page)).not.toHaveAttribute('aria-disabled');
-		await expect(page.getByRole('status')).toHaveCount(0);
+		await expect(page.locator('#png-too-large')).toBeEmpty();
 	});
 });

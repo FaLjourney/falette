@@ -159,7 +159,7 @@
 
 	.handle {
 		position: absolute;
-		inset-block-start: 6px;
+		inset-block-start: calc(var(--space-1) * 1.5);
 		inset-inline-start: 50%;
 		inline-size: 36px;
 		block-size: 4px;

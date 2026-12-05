@@ -164,15 +164,18 @@
 		text-align: end;
 	}
 
+	/* Holds only the PNG messages in this session; the rows get their contents in sessions 5 to 10. */
 	.body {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-3);
 		padding: var(--space-1) var(--space-4) var(--space-5);
 	}
 
 	.body[hidden] {
 		display: none;
+	}
+
+	/* The live regions stay in the page while empty (ExportMessage); they take no room then. */
+	.body:not(:has([role] > *)) {
+		padding: 0;
 	}
 
 	/* Short desktop screens: tighter rows so all five titles stay in view (AccordionRow). */

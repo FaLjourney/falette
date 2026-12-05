@@ -72,7 +72,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 10px;
+		gap: var(--space-2);
 		padding: 0;
 		border: 4px solid var(--color-border-strong);
 		box-shadow: var(--shadow-pop-s);
@@ -107,7 +107,8 @@
 	}
 
 	.key {
-		padding: 2px 7px;
+		/* 2 px and 8 px: a keycap inside the 52 px button. */
+		padding: calc(var(--space-1) / 2) var(--space-2);
 		border: 2px solid currentColor;
 		font-size: 0.75rem;
 		letter-spacing: 0;
