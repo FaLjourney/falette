@@ -51,9 +51,3 @@ export function heroWallpaper(variant: Variant): string {
 		arcs
 	);
 }
-
-/** Width / height of the hero frame's screen. */
-export function heroRatio(): number {
-	const { width, height } = deviceSize(HERO_FRAME.device);
-	return width / height;
-}
