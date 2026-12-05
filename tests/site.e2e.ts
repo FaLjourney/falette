@@ -138,7 +138,7 @@ test.describe('theme (THM-01, THM-02, THM-04)', () => {
 		});
 		await page.goto('/en/');
 		await expect(page.locator('html')).toHaveAttribute('data-theme-at-body', 'dark');
-		await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(19, 19, 19)');
+		await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)');
 	});
 
 	test('follows the system setting while nothing is stored', async ({ page }) => {
