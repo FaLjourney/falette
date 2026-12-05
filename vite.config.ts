@@ -14,16 +14,13 @@ const inlineScriptHashes = ['theme', 'lang-redirect', 'lang-404'].map(
 
 /**
  * Ids that prerendered links point to before the element exists, by the page they point into
- * (`prerender.handleMissingId`). The navbar links to the Home sections that later sessions build, and
- * the skip link points to the <main> of Create, which gets its id from the Create page.
+ * (`prerender.handleMissingId`). The navbar links to the Home sections that later sessions build.
  * A session that adds one of these elements removes its id here, so that a link to a missing id
  * fails the build again. Any other missing id fails the build.
  */
 const pendingIds: Record<string, readonly string[]> = {
 	'/en/': ['preview', 'patterns', 'features', 'faq'],
-	'/id/': ['preview', 'patterns', 'features', 'faq'],
-	'/en/create/': ['main'],
-	'/id/create/': ['main']
+	'/id/': ['preview', 'patterns', 'features', 'faq']
 };
 
 export default defineConfig({
