@@ -1,8 +1,26 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Alternates from '#lib/components/Alternates.svelte';
+	import { browserEnvironment, createDesignState } from '#lib/components/create/design.svelte.ts';
+	import LinkNotice from '#lib/components/create/LinkNotice.svelte';
+	import Preview from '#lib/components/create/Preview.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	const designState = createDesignState(browserEnvironment());
+	let main: HTMLElement;
+
+	onMount(() => {
+		void designState.init();
+		return () => designState.destroy();
+	});
+
+	// The close button disappears with the box, so focus goes to the page instead of the top.
+	function closeNotices() {
+		designState.dismissNotices();
+		main.focus();
+	}
 </script>
 
 <svelte:head>
@@ -11,12 +29,26 @@
 </svelte:head>
 <Alternates path="create/" />
 
-<main>
+<main id="main" tabindex="-1" bind:this={main}>
 	<h1>{data.t('create.heading')}</h1>
+	{#if designState.notices.length > 0}
+		<LinkNotice kinds={designState.notices} t={data.t} onclose={closeNotices} />
+	{/if}
+	<Preview design={designState.design} pattern={designState.pattern} t={data.t} />
 </main>
 
 <style>
 	main {
 		padding: var(--space-5);
+	}
+
+	/* Hidden but still the page's heading for screen readers. */
+	h1 {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 </style>
