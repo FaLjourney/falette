@@ -8,7 +8,8 @@ export interface Variants {
 	dark: string;
 }
 
-function config(design: CompleteDesign, variant: Variant): RenderConfig {
+/** Render config of one variant of a design, as Create shows it and the export writes it. */
+function variantConfig(design: CompleteDesign, variant: Variant): RenderConfig {
 	return {
 		version: ENGINE_VERSION,
 		pattern: design.pattern,
@@ -21,14 +22,23 @@ function config(design: CompleteDesign, variant: Variant): RenderConfig {
 	};
 }
 
+/** One variant of a design as SVG, e.g. the one Download exports (EXP-04). */
+export function renderVariant(
+	design: CompleteDesign,
+	pattern: PatternModule,
+	variant: Variant
+): string {
+	return render(variantConfig(design, variant), pattern);
+}
+
 /**
  * Both variants of a design from the same seed and composition, only the colors differ (MODE-01).
  * The SVG is the exact string the export writes.
  */
 export function renderVariants(design: CompleteDesign, pattern: PatternModule): Variants {
 	return {
-		light: render(config(design, 'light'), pattern),
-		dark: render(config(design, 'dark'), pattern)
+		light: renderVariant(design, pattern, 'light'),
+		dark: renderVariant(design, pattern, 'dark')
 	};
 }
 

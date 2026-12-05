@@ -232,12 +232,34 @@ const stageBox = (page: Page) =>
 		.evaluate((stage) => {
 			const style = getComputedStyle(stage);
 			const box = stage.getBoundingClientRect();
+			const sides = (a: string, b: string) =>
+				parseFloat(style.getPropertyValue(`padding-${a}`)) +
+				parseFloat(style.getPropertyValue(`padding-${b}`)) +
+				parseFloat(style.getPropertyValue(`border-${a}-width`)) +
+				parseFloat(style.getPropertyValue(`border-${b}-width`));
 			return {
-				width: box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-				height: box.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+				width: box.width - sides('left', 'right'),
+				height: box.height - sides('top', 'bottom'),
 				outerHeight: box.height
 			};
 		});
+
+/**
+ * Height the stage should have: all the page leaves it, with no page scroll (PRD 8.1). On desktop
+ * that is the screen under the navbar less the 24 px and 32 px padding of <main>; below 1024 px it
+ * is the room between the navbar and the cards. Also reports whether the page scrolls.
+ */
+const remainingHeight = (page: Page) =>
+	page.evaluate(() => {
+		const navbar = document.querySelector('nav')!.getBoundingClientRect();
+		const aside = document.querySelector('main aside')!.getBoundingClientRect();
+		const root = document.scrollingElement!;
+		return {
+			expected:
+				innerWidth >= 1024 ? innerHeight - navbar.bottom - 24 - 32 : aside.top - navbar.bottom,
+			scrolls: root.scrollHeight > root.clientHeight
+		};
+	});
 
 type Arrangement = 'side' | 'stacked';
 
@@ -533,7 +555,9 @@ test.describe('page skeleton (plan, Alur muat 1, T2)', () => {
 					.locator(`${PREVIEW} > *`)
 					.first()
 					.evaluate((stage) => stage.getBoundingClientRect().height);
-				expect(Math.abs(height - 0.7 * 720)).toBeLessThanOrEqual(1);
+				const room = await remainingHeight(page);
+				expect(Math.abs(height - room.expected)).toBeLessThanOrEqual(1);
+				expect(room.scrolls).toBe(false);
 				expect(await (await request.get(`/${lang}/create/`)).text()).not.toMatch(/\sstyle=/);
 			});
 		}
@@ -542,7 +566,9 @@ test.describe('page skeleton (plan, Alur muat 1, T2)', () => {
 	test('the loaded page keeps the height of the skeleton', async ({ page }) => {
 		await openCreate(page, '/en/create/', EXAMPLE_HASH);
 		const { outerHeight } = await stageBox(page);
-		expect(Math.abs(outerHeight - 0.7 * 720)).toBeLessThanOrEqual(1);
+		const room = await remainingHeight(page);
+		expect(Math.abs(outerHeight - room.expected)).toBeLessThanOrEqual(1);
+		expect(room.scrolls).toBe(false);
 	});
 
 	test('the heading is hidden but stays the first level heading of the page', async ({ page }) => {
@@ -932,6 +958,51 @@ test.describe('T3: Create writes its hash without side effects', () => {
 		await expect.poll(async () => isWritten(await hashParams(page))).toBe(true);
 		await frames(page, 3);
 		expect(await page.evaluate(() => history.length)).toBe(before + 1);
+	});
+
+	test('Shuffle: one write with only a new seed, one render, no reload, focus and scroll untouched (PAT-04)', async ({
+		page
+	}) => {
+		await installProbe(page);
+		// Counted here: the falette:render entries are cleared every 200 renders (frame-scheduler.ts).
+		await page.addInitScript(() => {
+			(window as unknown as { __renders: number }).__renders = 0;
+			new PerformanceObserver((list) => {
+				const count = list.getEntriesByName('falette:render').length;
+				(window as unknown as { __renders: number }).__renders += count;
+			}).observe({ type: 'measure' });
+		});
+		const renders = () =>
+			page.evaluate(() => (window as unknown as { __renders: number }).__renders);
+		await openCreate(page, '/en/create/', EXAMPLE_HASH);
+		await makeScrollable(page);
+		await page.getByRole('button', { name: 'Shuffle' }).evaluate((button) => {
+			button.setAttribute('data-probe', 'shuffle');
+			button.focus();
+		});
+		await page.evaluate(() => window.scrollTo(0, 150));
+		await frames(page, 2);
+		const callsBefore = (await probeOf(page)).replaceCalls.length;
+		const rendersBefore = await renders();
+		const hashchangesBefore = (await probeOf(page)).hashchanges;
+		const paramsBefore = await hashParams(page);
+		await page.keyboard.press('Enter');
+		await expect.poll(async () => (await hashParams(page)).s).not.toBe(paramsBefore.s);
+		await frames(page, 3);
+		const probe = await probeOf(page);
+		const writes = createWrites(probe.replaceCalls.slice(callsBefore));
+		expect(writes).toHaveLength(1);
+		const [{ before, after, later }] = writes;
+		expect(before.scrollY).toBe(150);
+		expect(before.active).toBe('shuffle');
+		for (const snapshot of [after!, later!]) {
+			expect(snapshot.length).toBe(before.length);
+			expect(snapshot.scrollY).toBe(before.scrollY);
+			expect(snapshot.active).toBe(before.active);
+		}
+		expect(probe.hashchanges).toBe(hashchangesBefore);
+		expect(await renders()).toBe(rendersBefore + 1);
+		expect({ ...(await hashParams(page)), s: paramsBefore.s }).toEqual(paramsBefore);
 	});
 });
 
@@ -1491,9 +1562,10 @@ test.describe('layout of the preview (DEV-05, MODE-03)', () => {
 		// The three of the plan, at 1024 × 900.
 		{ viewport: [1024, 900], hash: 'd=ios-63', size: size('ios-63'), arrangement: 'side' },
 		{ viewport: [1024, 900], hash: 'd=desk-uw', size: size('desk-uw'), arrangement: 'stacked' },
-		{ viewport: [1024, 900], hash: 'w=1200&h=1000', size: [1200, 1000], arrangement: 'side' },
-		// The documented difference with the canvas: a wide desktop image next to each other.
-		{ viewport: [1440, 900], hash: 'd=desk-fhd', size: size('desk-fhd'), arrangement: 'side' },
+		// Session 4: next to the 380 px panel the stage is narrower, and the formula stacks these two
+		// (they went side by side on the full-width interim stage of session 3).
+		{ viewport: [1024, 900], hash: 'w=1200&h=1000', size: [1200, 1000], arrangement: 'stacked' },
+		{ viewport: [1440, 900], hash: 'd=desk-fhd', size: size('desk-fhd'), arrangement: 'stacked' },
 		{ viewport: [600, 1200], hash: 'd=desk-uw', size: size('desk-uw'), arrangement: 'stacked' }
 	];
 
@@ -1528,8 +1600,10 @@ test.describe('layout of the preview (DEV-05, MODE-03)', () => {
 			expect(Math.abs(rects[0].width - rects[1].width)).toBeLessThanOrEqual(1);
 
 			const box = await stageBox(page);
-			// The stage is 70dvh high for now (plan, usulan 4).
-			expect(Math.abs(box.outerHeight - 0.7 * viewport[1])).toBeLessThanOrEqual(1);
+			// The stage takes the height the page leaves it, and the page does not scroll (PRD 8.1).
+			const room = await remainingHeight(page);
+			expect(Math.abs(box.outerHeight - room.expected)).toBeLessThanOrEqual(1);
+			expect(room.scrolls).toBe(false);
 			const actual = arrangementOf(rects);
 			const chosen = choose(box, ratio);
 			if (chosen !== 'tie') expect(actual).toBe(chosen);

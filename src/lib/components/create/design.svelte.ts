@@ -120,6 +120,20 @@ export function createDesignState(env: DesignEnvironment) {
 		write();
 	}
 
+	/**
+	 * Changes the design and writes the new hash. A new `pattern` needs its `params` too.
+	 * Throws, and changes nothing, when the result cannot be written as a link.
+	 */
+	function update(patch: Partial<CompleteDesign>) {
+		if (design === null || destroyed) return;
+		const next = { ...design, ...patch };
+		const nextPattern = patterns.find(({ id }) => id === next.pattern);
+		if (nextPattern === undefined) throw new RangeError(`Unknown pattern: ${next.pattern}`);
+		const hash = writeLink(next, nextPattern);
+		design = next;
+		publish(hash);
+	}
+
 	return {
 		get status() {
 			return status;
@@ -153,18 +167,12 @@ export function createDesignState(env: DesignEnvironment) {
 			stopListening = env.onHashChange(sync);
 		},
 
-		/**
-		 * Changes the design and writes the new hash. A new `pattern` needs its `params` too.
-		 * Throws, and changes nothing, when the result cannot be written as a link.
-		 */
-		update(patch: Partial<CompleteDesign>) {
+		update,
+
+		/** A new seed for the same design, never the current one (PAT-04); nothing else changes. */
+		shuffle() {
 			if (design === null || destroyed) return;
-			const next = { ...design, ...patch };
-			const nextPattern = patterns.find(({ id }) => id === next.pattern);
-			if (nextPattern === undefined) throw new RangeError(`Unknown pattern: ${next.pattern}`);
-			const hash = writeLink(next, nextPattern);
-			design = next;
-			publish(hash);
+			update({ seed: randomSeed(design.seed, env.random) });
 		},
 
 		/**
