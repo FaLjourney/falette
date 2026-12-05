@@ -51,12 +51,14 @@
 
 	async function choose(code: Language) {
 		closeList();
-		if (code === lang) return;
+		// Picking the language already shown is still a choice: it is stored so that `/` and `/create/`
+		// stop following the browser's language (NAV-10).
 		try {
 			localStorage.setItem('falette:lang', code);
 		} catch {
 			// Storage is blocked: the page still changes language, it is just not remembered.
 		}
+		if (code === lang) return;
 		// The query and hash are read here, not from `page.url`, which does not follow a hash that
 		// Create wrote with `history.replaceState`. `reset: false` keeps the scroll position and focus.
 		const path = `${pathInLanguage(location.pathname, code)}${location.search}${location.hash}`;
@@ -71,7 +73,9 @@
 			event.preventDefault();
 			closeList();
 		} else if (event.key === 'Tab') {
-			open = false;
+			// The focused option is removed before Tab moves on. Focus goes back to the button first, so
+			// Tab and Shift+Tab continue from it and not from where the option used to be.
+			if (open) closeList();
 		} else if (index < 0) {
 			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 				event.preventDefault();
@@ -105,7 +109,7 @@
 		onclick={() => (open ? closeList() : openList())}
 	>
 		<span class="label">
-			<span class="current">{current}</span>
+			<span class="current" {lang}>{current}</span>
 			<!-- Every name is laid under the current one, so the button keeps one width in both languages. -->
 			{#each languages as code (code)}
 				<span class="sizer" aria-hidden="true">{t(`languages.${code}`)}</span>
@@ -120,6 +124,7 @@
 					type="button"
 					class="option type-control"
 					role="option"
+					lang={code}
 					aria-selected={code === lang}
 					tabindex="-1"
 					onclick={() => choose(code)}
@@ -142,10 +147,10 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 12px;
+		gap: var(--space-3);
 		width: 100%;
 		height: 44px;
-		padding: 0 12px;
+		padding: 0 var(--space-3);
 		border: 2px solid var(--color-border-strong);
 		background: var(--color-surface);
 		color: var(--color-text);
@@ -195,14 +200,14 @@
 	.list {
 		display: flex;
 		flex-direction: column;
-		margin-top: 4px;
+		margin-top: var(--space-1);
 		border: 2px solid var(--color-border-strong);
 		background: var(--color-surface);
 	}
 
 	.option {
 		min-height: 44px;
-		padding: 0 12px;
+		padding: 0 var(--space-3);
 		border: 0;
 		background: var(--color-surface);
 		color: var(--color-text);
@@ -222,6 +227,12 @@
 		outline-offset: -3px;
 	}
 
+	/* On the accent fill the focus colour is too faint in the dark theme (1.6:1), so the ring takes the
+	   text colour of the fill (THM-06). */
+	.option[aria-selected='true']:focus-visible {
+		outline-color: var(--color-on-accent);
+	}
+
 	@media (hover: hover) {
 		.button:hover {
 			background: var(--color-surface-sunken);
@@ -238,10 +249,17 @@
 		}
 	}
 
+	/* Forced colours drop the fill, so the selected option is marked by an outline inside its edge. The
+	   focus ring sits outside the edge, so the two stay apart. */
 	@media (forced-colors: active) {
 		.option[aria-selected='true'] {
 			outline: 3px solid Highlight;
 			outline-offset: -3px;
+		}
+
+		.option[aria-selected='true']:focus-visible {
+			outline-color: Highlight;
+			outline-offset: 0;
 		}
 	}
 
@@ -258,8 +276,7 @@
 
 		.list {
 			position: absolute;
-			z-index: 6;
-			top: calc(100% + 4px);
+			top: calc(100% + var(--space-1));
 			right: 0;
 			min-width: 100%;
 			margin-top: 0;
