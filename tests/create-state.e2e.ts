@@ -600,6 +600,69 @@ test.describe('link notices (SHR-03, Appendix B)', () => {
 		await expect(page.locator('main#main')).toBeFocused();
 	});
 
+	for (const lang of ['en', 'id'] as const) {
+		test(`/${lang}/: the unknown pattern comes first, then the version, whatever order the link had`, async ({
+			page
+		}) => {
+			await openCreate(page, `/${lang}/create/`, 'v=2&p=tidak-ada&s=42&d=ios-63');
+			const paragraphs = await page.getByRole('alert').locator('p').allTextContents();
+			expect(paragraphs).toEqual([NOTICE_TEXT[lang].unknownPattern, NOTICE_TEXT[lang].version]);
+		});
+
+		test(`/${lang}/: with text at 200% on a 320 px screen the box holds its button and the page does not scroll sideways`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width: 320, height: 568 });
+			await openCreate(page, `/${lang}/create/`, 'v=2&p=tidak-ada&s=42&d=ios-63');
+			await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%'));
+			await frames(page, 3);
+			const fit = await page.evaluate(() => {
+				const notice = document.querySelector('[role="alert"]')!.getBoundingClientRect();
+				const button = document.querySelector('[role="alert"] button')!.getBoundingClientRect();
+				const root = document.scrollingElement!;
+				return {
+					noticeRight: notice.right,
+					noticeBottom: notice.bottom,
+					buttonRight: button.right,
+					buttonBottom: button.bottom,
+					scrollWidth: root.scrollWidth,
+					clientWidth: root.clientWidth
+				};
+			});
+			expect(fit.buttonRight).toBeLessThanOrEqual(fit.noticeRight + 0.5);
+			expect(fit.buttonBottom).toBeLessThanOrEqual(fit.noticeBottom + 0.5);
+			expect(fit.scrollWidth).toBeLessThanOrEqual(fit.clientWidth);
+		});
+	}
+
+	test('at the normal text size the button stays beside the text on a phone', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await openCreate(page, '/en/create/', 'v=2&p=tidak-ada&s=42&d=ios-63');
+		const paragraph = await page.getByRole('alert').locator('p').first().boundingBox();
+		const button = await page.getByRole('alert').getByRole('button').boundingBox();
+		expect(button!.x).toBeGreaterThanOrEqual(paragraph!.x + paragraph!.width - 1);
+	});
+
+	test('after closing from the keyboard the focus ring of <main> sits inside the page', async ({
+		page
+	}) => {
+		await openCreate(page, '/en/create/', 'p=tidak-ada');
+		const close = page.getByRole('button', { name: NOTICE_TEXT.en.close });
+		await close.focus();
+		await page.keyboard.press('Enter');
+		const main = page.locator('main#main');
+		await expect(main).toBeFocused();
+		const ring = await main.evaluate((element) => {
+			const style = getComputedStyle(element);
+			return {
+				visible: element.matches(':focus-visible'),
+				offset: style.outlineOffset,
+				style: style.outlineStyle
+			};
+		});
+		expect(ring).toEqual({ visible: true, offset: '-2px', style: 'solid' });
+	});
+
 	test('the box sits above the preview and does not cover it', async ({ page }) => {
 		await openCreate(page, '/en/create/', 'p=tidak-ada');
 		const notice = await page.getByRole('alert').boundingBox();
@@ -984,6 +1047,97 @@ test.describe('client-side navigation (catalog notes of session 2)', () => {
 		await expect(page).toHaveURL('/en/');
 		await expect(page.locator('html')).toHaveAttribute('data-test-same-document', '');
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.home.heading);
+	});
+});
+
+/**
+ * Whether a built chunk is the module of one pattern: it has a `generate` and describes exactly one
+ * pattern, unlike the page's own code, which lists all four. Chunk names are hashes.
+ */
+function isPatternModule(body: string) {
+	return (
+		body.includes('generate') &&
+		/id:\s*["'`](arcs|hills|waves|gradient)["'`]/.test(body) &&
+		(body.match(/category:/g) ?? []).length === 1
+	);
+}
+
+test.describe('navigation to another URL while Create is open (SHR-01)', () => {
+	test('a link to this page without a hash: the design hash comes back, same document, no render', async ({
+		page
+	}) => {
+		await installProbe(page);
+		await openCreate(page, '/en/create/', EXAMPLE_HASH);
+		await page.evaluate(() => document.documentElement.setAttribute('data-test-same-document', ''));
+		const before = await shown(page);
+		const renders = await renderCount(page);
+		const entries = await page.evaluate(() => history.length);
+
+		await clickInsertedLink(page, '/en/create/');
+		// The navigation has landed once its history entry is there; only then is the hash worth reading.
+		await expect.poll(() => page.evaluate(() => history.length)).toBe(entries + 1);
+		await expect.poll(async () => page.evaluate(() => location.hash)).toBe(`#${EXAMPLE_HASH}`);
+		await frames(page, 3);
+
+		await expect(page.locator('html')).toHaveAttribute('data-test-same-document', '');
+		expect((await shown(page)).map(({ src }) => src)).toEqual(before.map(({ src }) => src));
+		expect(await renderCount(page)).toBe(renders);
+		for (const call of (await probeOf(page)).replaceCalls) expect(call.firstArgIsNull).toBe(false);
+	});
+
+	test('a link to this page without a hash, after the design was changed by a pasted link', async ({
+		page
+	}) => {
+		await openCreate(page, '/en/create/', EXAMPLE_HASH);
+		const other = EXAMPLE_HASH.replace('s=42', 's=77');
+		await page.evaluate((hash) => (location.hash = hash), other);
+		await expect.poll(async () => (await hashParams(page)).s).toBe('77');
+		await frames(page, 3);
+		const entries = await page.evaluate(() => history.length);
+
+		await clickInsertedLink(page, '/en/create/');
+		await expect.poll(() => page.evaluate(() => history.length)).toBe(entries + 1);
+		await expect.poll(async () => page.evaluate(() => location.hash)).toBe(`#${other}`);
+	});
+
+	test('a click while the pattern modules are still loading stays a client-side navigation', async ({
+		page
+	}) => {
+		// The first hash write used to take the place of a navigation on its way, so the click was
+		// lost and the visitor stayed on Create. The pattern chunks are told apart
+		// by what they hold; they and the pages loaded after the click are slowed down so the click
+		// lands in the window.
+		let clicked = false;
+		let patternRequested!: () => void;
+		const seenPatternChunk = new Promise<void>((resolve) => (patternRequested = resolve));
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			const response = await route.fetch();
+			const body = await response.text();
+			const isPattern = isPatternModule(body);
+			if (isPattern) {
+				patternRequested();
+				await new Promise((resolve) => setTimeout(resolve, 700));
+			} else if (clicked) {
+				await new Promise((resolve) => setTimeout(resolve, 1800));
+			}
+			await route.fulfill({ response, body });
+		});
+		const documents: string[] = [];
+		page.on('request', (request) => {
+			if (clicked && request.isNavigationRequest()) documents.push(request.url());
+		});
+
+		// No hash: the first write has something to complete, which is what could replace the click.
+		await page.goto('/en/create/', { waitUntil: 'commit' });
+		await seenPatternChunk;
+		await page.evaluate(() => document.documentElement.setAttribute('data-test-same-document', ''));
+		clicked = true;
+		await clickInsertedLink(page, '/en/');
+
+		await expect(page).toHaveURL('/en/', { timeout: 15_000 });
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(en.home.heading);
+		await expect(page.locator('html')).toHaveAttribute('data-test-same-document', '');
+		expect(documents).toEqual([]);
 	});
 });
 

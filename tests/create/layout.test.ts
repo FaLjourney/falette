@@ -311,6 +311,16 @@ describe('stageProperties', () => {
 		expect(px(properties)).toEqual([8, 12, 56, 132]);
 	});
 
+	it('gives each custom property its own value, which the stage CSS reads by name', () => {
+		expect(stageProperties(0.5)).toEqual({
+			'--ratio': '0.5',
+			'--frame': '12px',
+			'--shadow': '8px',
+			'--caption-stacked': '132px',
+			'--caption-side': '56px'
+		});
+	});
+
 	it('writes the ratio as a plain number that reads back to the ratio', () => {
 		for (const ratio of [PHONE, WIDESCREEN, ULTRAWIDE, 1, 0.5]) {
 			const properties = stageProperties(ratio);

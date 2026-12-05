@@ -265,13 +265,27 @@ describe('createFrameScheduler (ENG-07)', () => {
 			}
 			// Nothing is cleared early: after n runs there are n entries, up to the limit.
 			for (let n = 1; n <= 199; n++) expect(counts[n - 1], `after run ${n}`).toBe(n);
-			// They are cleared at 200 or just after, so the count never passes 201 and falls back.
-			expect(Math.max(...counts)).toBeGreaterThanOrEqual(200);
-			expect(Math.max(...counts)).toBeLessThanOrEqual(201);
+			// The run that finds 200 entries clears them first, so the count never passes 200.
+			expect(Math.max(...counts)).toBe(200);
 			expect(counts[counts.length - 1]).toBeLessThan(650);
 			expect(counts.some((count, i) => i > 0 && count < counts[i - 1])).toBe(true);
 			// The run that just finished always leaves its measure.
 			expect(Math.min(...counts)).toBeGreaterThanOrEqual(1);
+		});
+
+		it('clears only its own entries when the limit is reached', () => {
+			performance.measure('falette:other');
+			try {
+				const frames = fakeFrames();
+				const scheduler = createFrameScheduler(() => {}, frames.environment);
+				for (let i = 0; i < 230; i++) {
+					scheduler.schedule();
+					frames.flush();
+				}
+				expect(performance.getEntriesByName('falette:other', 'measure')).toHaveLength(1);
+			} finally {
+				performance.clearMeasures('falette:other');
+			}
 		});
 
 		it('keeps adding entries after the clear', () => {

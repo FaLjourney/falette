@@ -51,6 +51,19 @@ const withoutColorsAndIds = (svg: string) =>
 		.replace(/ id="[^"]*"/g, ' id="ID"')
 		.replace(/url\(#[^)]*\)/g, 'url(#ID)');
 
+describe('renderVariants for every mode (MODE-01, until session 8)', () => {
+	for (const pattern of patterns) {
+		for (const mode of ['pair', 'light', 'dark'] as const) {
+			it(`renders both variants of ${pattern.id} when m=${mode}`, () => {
+				const complete = design(pattern, devices.preset, { mode });
+				const { light, dark } = renderVariants(complete, pattern);
+				expect(light).toBe(render(designConfig(complete, 'light'), pattern));
+				expect(dark).toBe(render(designConfig(complete, 'dark'), pattern));
+			});
+		}
+	}
+});
+
 describe('renderVariants (MODE-01)', () => {
 	for (const pattern of patterns) {
 		for (const [name, device] of Object.entries(devices)) {

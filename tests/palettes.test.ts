@@ -82,6 +82,27 @@ describe('curated palettes (COL-01)', () => {
 		});
 	});
 
+	it('has the approved colors in the approved slot order and the approved backgrounds (answer 6)', () => {
+		// The table FaL approved; the first color tints the Auto background, so the order matters.
+		const approved: [string, string[], string][] = [
+			['senja', ['81b29a', 'f2cc8f', 'e07a5f', '3d405b'], 'auto'],
+			['fajar', ['cc742c', 'a62b4f', '3a5796', '033c69'], 'c5e2fd'],
+			['laut', ['009b97', '006978', '005890', '054182', '19315e'], 'auto'],
+			['hutan', ['1aa951', '2e7e6b', '005546', '004031'], 'auto'],
+			['pasir', ['b28d00', '8e2900', '4f2300'], 'auto'],
+			['kabut', ['78b2cb'], 'auto'],
+			['malam', ['282b79', 'e98a35'], 'ddd9fe'],
+			['kelopak', ['d95f81', 'b30f70', '710c59', '511447'], 'f7d3df'],
+			['kopi', ['b2765b', '854e3a', '6a4129', '572f29', '382823'], 'auto'],
+			['lumut', ['869300', '305d00', '0e3603'], 'auto'],
+			['batu', ['9d988c'], 'auto'],
+			['teduh', ['977db9', '704aab', '36317f', '2b235a'], 'auto']
+		];
+		expect(
+			CURATED_PALETTES.map(({ id, colors, background }) => [id, [...colors], background])
+		).toEqual(approved);
+	});
+
 	it('does not define Senja by the Appendix B example link (e07a5f 3d405b 81b29a)', () => {
 		expect(byId('senja')?.colors).not.toEqual(['e07a5f', '3d405b', '81b29a']);
 	});
