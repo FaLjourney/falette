@@ -80,27 +80,31 @@ describe('harmonyPalette (COL-02)', () => {
 		}
 	});
 
-	it('never makes the Auto background too similar, in either variant, for any pattern', () => {
-		const colorCounts = patternColorCounts();
-		expect(colorCounts).toContain(12);
-		expect(colorCounts).toContain(5);
-		for (const harmony of HARMONIES) {
+	// One test per harmony, and failures collected instead of one expect per case, so the sweep stays
+	// well inside the default timeout on slower CI machines.
+	it.each(HARMONIES)(
+		'never makes the Auto background too similar, in either variant, for any pattern (%s)',
+		(harmony) => {
+			const colorCounts = patternColorCounts();
+			expect(colorCounts).toContain(12);
+			expect(colorCounts).toContain(5);
+			const failures: string[] = [];
 			for (const count of COUNTS) {
 				const random = lcg(1000 + count * 31 + harmony.length);
 				for (let s = 0; s < SEQUENCES; s++) {
 					const palette = harmonyPalette(harmony, count, random);
 					for (const colorCount of [1, ...colorCounts]) {
 						for (const variant of ['light', 'dark'] as const) {
-							const { tooSimilar } = resolveColors(palette, 'auto', variant, colorCount);
-							expect(tooSimilar, `${harmony} ${palette.join(',')} ${variant} ${colorCount}`).toBe(
-								false
-							);
+							if (resolveColors(palette, 'auto', variant, colorCount).tooSimilar) {
+								failures.push(`${palette.join(',')} ${variant} ${colorCount}`);
+							}
 						}
 					}
 				}
 			}
+			expect(failures).toEqual([]);
 		}
-	});
+	);
 
 	it('spaces hues by the harmony for colors that keep their chroma', () => {
 		let checked = 0;
