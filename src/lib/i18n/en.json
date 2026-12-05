@@ -13,7 +13,33 @@
 		"heading": "Minimalist wallpapers from algorithms."
 	},
 	"create": {
-		"heading": "Create"
+		"heading": "Create",
+		"notice": {
+			"unknownPattern": "The pattern in this link isn't available, so Arcs is shown instead.",
+			"version": "This link was made with a different version of Falette, so the result may look slightly different.",
+			"close": "Close"
+		},
+		"preview": {
+			"label": "Preview",
+			"light": "Light",
+			"dark": "Dark",
+			"altLight": "{pattern} wallpaper, light version",
+			"altDark": "{pattern} wallpaper, dark version"
+		}
+	},
+	"palettes": {
+		"senja": "Dusk",
+		"fajar": "Dawn",
+		"laut": "Sea",
+		"hutan": "Forest",
+		"pasir": "Sand",
+		"kabut": "Mist",
+		"malam": "Night",
+		"kelopak": "Petal",
+		"kopi": "Coffee",
+		"lumut": "Moss",
+		"batu": "Stone",
+		"teduh": "Calm"
 	},
 	"notFound": {
 		"title": "Page not found · Falette",
