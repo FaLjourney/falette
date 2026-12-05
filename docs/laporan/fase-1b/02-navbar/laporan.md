@@ -2,7 +2,7 @@
 
 Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban atas sembilan butir. Branch `claude/exciting-cori-zei3tp`, dari main `d843fdc`, di PR #22 (draf).
 
-**Status:** kode dan tes selesai. Lokal (Chromium) semuanya lulus: `check`, `lint`, 785 tes unit, `build`, dan 206 tes Playwright. Hasil CI dari commit terakhir ada di [bagian CI](#ci). Yang tidak bisa kuuji di container ada di [Belum diuji](#belum-diuji).
+**Status:** kode dan tes selesai. Lokal (Chromium) semuanya lulus: `check`, `lint`, 785 tes unit, `build`, dan 206 tes Playwright. Di CI ketiga job hijau, termasuk Firefox dan WebKit, setelah satu tes jarak yang terlalu ketat di Firefox diperbaiki ([bagian CI](#ci)). Yang tidak bisa kuuji di container ada di [Belum diuji](#belum-diuji).
 
 **Cakupan:** NAV-01 sampai NAV-06, NAV-09, NAV-10 (sisi menulis pilihan bahasa), NAV-13 dan NAV-14 (sisi Create), THM-03, THM-05, D1 (token), U6 (`lang-404.js`), dan tautan lewati HOME-22 (butir 8). NAV-07 dan NAV-08 (P1) tidak dikerjakan.
 
@@ -148,12 +148,13 @@ Empat temuan gugur:
 | Run | Commit | `verify` (check, lint, unit, build) | `e2e-chromium` | `e2e-firefox-webkit` (informasi) |
 | --- | --- | --- | --- | --- |
 | 1 | `6f95320` | Lulus | Lulus | Gagal: 409 lulus, 1 gagal (Firefox), 2 dilewati (8,3 menit) |
+| 2 | `3782235` (kode sama dengan `4f1a336`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (9,5 menit)** |
 
-Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat.
+Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat. Commit laporan yang menulis tabel ini sendiri akan menjalankan run baru tanpa perubahan kode, dan hasilnya tidak kucatat.
 
 **Kegagalan Firefox (run 1).** Hanya satu tes, dan WebKit lulus semuanya: `tests/navbar.e2e.ts` › "the bar from 900 to 959 px › is tighter: 16 px between the links", di Home. Jarak antartautan yang seharusnya 16 px terbaca 15,999985 sampai 16,000031 px, karena Firefox menata teks dalam pecahan piksel. Itu bukan cacat tampilan; tesnya terlalu ketat. Tes jarak 1280 px sudah membulatkan ke dua desimal, dan tes ini sekarang melakukan hal yang sama (commit `4f1a336`, lulus lokal di Chromium; keduanya masih menegaskan 16 px persis setelah pembulatan, jadi jarak yang benar-benar salah tetap gagal). Dua tes yang dilewati adalah pemeriksaan pohon aksesibilitas lewat CDP, yang memang hanya jalan di Chromium.
 
-Hasil Firefox dan WebKit untuk commit perbaikan itu dicatat di bawah setelah run-nya selesai.
+Run 2 menjalankan perbaikan itu: ketiga job hijau, termasuk Firefox dan WebKit (410 tes lulus, dua yang dilewati tetap pemeriksaan CDP).
 
 ---
 
@@ -252,7 +253,7 @@ Tidak diatur jawaban FaL, PRD, maupun design system, jadi kutetapkan dari jawaba
 
 ## Belum diuji
 
-- **Firefox dan WebKit** di container ini: hanya Chromium. Job CI `e2e-firefox-webkit` menjalankan semuanya; hasilnya di [bagian CI](#ci). Yang paling kuragukan di sana: urutan Tab dari tombol menu ke popover (P9) dan nilai `aria-expanded` turunan. Pemeriksaan lewat CDP (`Accessibility.getFullAXTree`) hanya jalan di Chromium dan melewati browser lain dengan `test.skip`.
+- **Firefox dan WebKit** di container ini: hanya Chromium. Job CI `e2e-firefox-webkit` menjalankan semua tes dan lulus di run 2 ([bagian CI](#ci)), termasuk urutan Tab ke popover (P9) dan `aria-expanded`, yang diperiksa lewat atribut DOM. Pemeriksaan pohon aksesibilitas lewat CDP (`Accessibility.getFullAXTree`) hanya jalan di Chromium dan dilewati di browser lain dengan `test.skip`, jadi nilai `expanded` yang dilaporkan ke teknologi bantu di Firefox dan WebKit belum terbukti.
 - **Safari dan Chrome di ponsel asli**, termasuk popover di top layer, tombol menu, dan scrollbar overlay (Sesi 13).
 - **Gerak dikurangi** pada tombol yang ditekan: diperiksa lewat gaya terhitung, bukan tekanan nyata.
 - **Mode warna paksa:** diemulasi Chromium (`forcedColors: 'active'`), bukan Windows High Contrast sungguhan.
