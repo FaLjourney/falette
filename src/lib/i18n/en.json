@@ -25,6 +25,20 @@
 	"redirect": {
 		"title": "Falette"
 	},
+	"navbar": {
+		"label": "Main",
+		"logo": "Falette",
+		"create": "Create",
+		"preview": "Preview",
+		"patterns": "Patterns",
+		"features": "Features",
+		"faq": "FAQ",
+		"menu": "Menu",
+		"theme": "Dark mode",
+		"language": "Language: {language}",
+		"languageList": "Language",
+		"skip": "Skip to content"
+	},
 	"languages": {
 		"en": "English",
 		"id": "Bahasa Indonesia"

@@ -25,6 +25,20 @@
 	"redirect": {
 		"title": "Falette"
 	},
+	"navbar": {
+		"label": "Utama",
+		"logo": "Falette",
+		"create": "Create",
+		"preview": "Preview",
+		"patterns": "Patterns",
+		"features": "Features",
+		"faq": "FAQ",
+		"menu": "Menu",
+		"theme": "Mode gelap",
+		"language": "Bahasa: {language}",
+		"languageList": "Bahasa",
+		"skip": "Lewati ke isi"
+	},
 	"languages": {
 		"en": "English",
 		"id": "Bahasa Indonesia"
