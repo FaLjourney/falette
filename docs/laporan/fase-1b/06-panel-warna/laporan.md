@@ -141,6 +141,8 @@ Tiga temuan dibantah oleh pemeriksa kedua (bayangan fokus `shadow-field` pada ko
 | `bb05ca8` (merge main, `live`) | dibatalkan (push berikutnya) | dibatalkan | dibatalkan |
 | `78c205b` (tangkapan layar setelah merge) | **gagal**: satu tes unit kehabisan waktu | lulus | lulus |
 | `789fd0a` (perbaikan tes harmoni dan laporan) | lulus | lulus | lulus |
+| `2ba8e6c` (ActionBar, slot putus-putus, tangkapan layar) | lulus | dibatalkan (push berikutnya) | dibatalkan |
+| `7509546` (laporan setelah keputusan FaL) | lulus | lulus | lulus |
 
 **Kegagalan `verify` di `78c205b`:** tes `tests/harmony.test.ts` "never makes the Auto background too similar…" berjalan 7,3 detik di mesin CI dan melewati batas 5 detik Vitest (lokal sekitar 2,6 detik). Bukan kegagalan isi: tidak ada palet yang terlalu mirip. Tes itu dipecah menjadi satu tes per harmoni, dan kegagalan dikumpulkan lalu diperiksa sekali di akhir, alih-alih satu `expect` dengan teks pesan untuk setiap kasus. Cakupannya sama (500 urutan, 1–5 slot, semua jumlah warna pola, terang dan gelap); lokal sekarang sekitar 0,9 detik per harmoni.
 
