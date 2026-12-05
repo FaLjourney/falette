@@ -243,7 +243,11 @@ test.describe('the bar from 900 to 959 px', () => {
 			await open(page, path);
 			const state = await barState(page);
 			const sorted = [...state.items].sort((a, b) => a.left - b.left).slice(1);
-			const gaps = sorted.slice(1).map((item, i) => item.left - sorted[i].right);
+			// Rounded like the 1280 px test: Firefox lays text out in fractions of a pixel, so a 16 px gap
+			// comes back as 15.99998.
+			const gaps = sorted
+				.slice(1)
+				.map((item, i) => Math.round((item.left - sorted[i].right) * 100) / 100);
 			expect(gaps, path).toEqual(gaps.map(() => 16));
 			expect(state.padLeft, `${path} padding`).toBe(path === '/en/' ? 24 : 16);
 		}
