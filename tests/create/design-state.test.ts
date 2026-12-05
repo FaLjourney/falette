@@ -85,6 +85,10 @@ function fakeEnvironment(options: FakeOptions = {}) {
 			if (options.landLater) waiting.push(written);
 			else hash = `#${written}`;
 		},
+		writeNow(written) {
+			writes.push(written);
+			hash = `#${written}`;
+		},
 		onHashChange,
 		loadPatterns: options.loadPatterns ?? (() => loadPatterns()),
 		random: () => random
@@ -1150,6 +1154,15 @@ describe('createDesignState: live writes while a control is dragged (SHR-01, ans
 		vi.advanceTimersByTime(LIVE_WRITE_INTERVAL);
 		state.flush();
 		expect(fake.writes).toHaveLength(written + 1);
+	});
+
+	it('flush({ now: true }) writes before it returns, even while writes land later (pagehide)', async () => {
+		const { fake, state } = await idleState({ landLater: true });
+		fake.land();
+		state.update(curve(0.65), { live: true });
+		state.update(curve(0.9), { live: true });
+		state.flush({ now: true });
+		expect(parse(fake.hash()).x).toBe('layers:5,curve:0.9,focus:0.5');
 	});
 
 	it('a change that is not live writes at once and drops the held-back step', async () => {

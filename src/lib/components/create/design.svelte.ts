@@ -27,6 +27,11 @@ export interface DesignEnvironment {
 	 * not written.
 	 */
 	write(hash: string): void | Promise<unknown>;
+	/**
+	 * The same, done before it returns, for a page that is being hidden (`pagehide`): `write` lands
+	 * a few tasks later, after the page is gone. May throw, as `write`.
+	 */
+	writeNow(hash: string): void;
 	/** Calls back when someone else changes the hash; returns the way to stop listening. */
 	onHashChange(callback: () => void): () => void;
 	loadPatterns(): Promise<PatternModule[]>;
@@ -44,6 +49,10 @@ export function browserEnvironment(): DesignEnvironment {
 		write(hash) {
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- writes the hash of the page we are on (SHR-01); it is not a route navigation, and the rule rejects any goto with a hash
 			return goto(`#${hash}`, { shallow: true, replace: true, reset: false });
+		},
+		writeNow(hash) {
+			// Past SvelteKit, which is unloading too; its state stays on the entry (SHR-01, answer 3).
+			history.replaceState(history.state, '', `#${hash}`);
 		},
 		onHashChange(callback) {
 			addEventListener('hashchange', callback);
@@ -132,11 +141,11 @@ export function createDesignState(env: DesignEnvironment) {
 	}
 
 	/** Hands a hash to the browser, catching a refusal, thrown or rejected. */
-	function hand(hash: string) {
+	function hand(hash: string, now: boolean) {
 		lastWriteAt = Date.now();
 		stale = false;
 		try {
-			const written = env.write(hash);
+			const written = now ? env.writeNow(hash) : env.write(hash);
 			if (written instanceof Promise) written.catch(() => refused(hash));
 		} catch {
 			refused(hash);
@@ -148,14 +157,14 @@ export function createDesignState(env: DesignEnvironment) {
 	 * still be on its way (`goto` lands later), so a different hash is written even when the bar
 	 * shows this one right now.
 	 */
-	function publish(hash: string) {
+	function publish(hash: string, now = false) {
 		if (holds > 0) {
 			waiting = true;
 			return;
 		}
 		const earlierOnItsWay = lastWritten !== null && lastWritten !== hash;
 		lastWritten = hash;
-		if (earlierOnItsWay || env.hash() !== `#${hash}`) hand(hash);
+		if (earlierOnItsWay || env.hash() !== `#${hash}`) hand(hash, now);
 	}
 
 	/**
@@ -176,8 +185,8 @@ export function createDesignState(env: DesignEnvironment) {
 		}, wait);
 	}
 
-	function write() {
-		publish(writeLink(design!, pattern!));
+	function write(now = false) {
+		publish(writeLink(design!, pattern!), now);
 	}
 
 	/** The hash changed without Create writing it: take its design, or put ours back (SHR-01). */
@@ -255,14 +264,15 @@ export function createDesignState(env: DesignEnvironment) {
 		update,
 
 		/**
-		 * Writes a live write held back, or the design after a refused write, now (answer 3): on
-		 * `pagehide`, and before a link is copied (session 10).
+		 * Writes a live write held back, or the design after a refused write, now (answer 3): before
+		 * a link is copied (session 10), and with `now` on `pagehide`, where the write must be done
+		 * before the page is gone.
 		 */
-		flush() {
+		flush(options: { now?: boolean } = {}) {
 			if (design === null || destroyed || (liveTimer === null && !stale)) return;
 			clearLive();
 			stale = false;
-			write();
+			write(options.now);
 		},
 
 		/** A new seed for the same design, never the current one (PAT-04); nothing else changes. */
