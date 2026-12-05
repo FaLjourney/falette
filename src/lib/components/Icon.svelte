@@ -1,6 +1,7 @@
 <script lang="ts">
 	interface Props {
-		name: 'sun' | 'moon' | 'menu' | 'chevron' | 'shuffle' | 'download' | 'phone' | 'mode';
+		name:
+			'sun' | 'moon' | 'menu' | 'chevron' | 'shuffle' | 'download' | 'phone' | 'mode' | 'warning';
 	}
 
 	let { name }: Props = $props();
@@ -42,6 +43,12 @@
 	<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
 		<circle cx="14" cy="14" r="9.5" />
 		<path class="filled" d="M14 4.5a9.5 9.5 0 0 1 0 19Z" />
+	</svg>
+{:else if name === 'warning'}
+	<!-- The warning of the Notice component (docs/design-system/components/Notice). -->
+	<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+		<path d="M9 2.5l7 12.5H2Z" />
+		<path d="M9 7.5v3.5M9 13v.2" />
 	</svg>
 {:else}
 	<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">

@@ -351,12 +351,14 @@ test.describe('below 1024 px: summary cards and the sheet (PRD 8.1)', () => {
 });
 
 test.describe('link notice with the new layout (Pemberitahuan link)', () => {
-	for (const [width, height] of [
-		[320, 568],
-		[390, 844],
-		[1280, 800]
+	// At 320 × 568 the preview keeps its 72 px minimum, so the page grows and the action bar is
+	// reached by scrolling (FaL, after the session 4 report); on the larger screens it is in view.
+	for (const [width, height, scrolls] of [
+		[320, 568, true],
+		[390, 844, false],
+		[1280, 800, false]
 	] as const) {
-		test(`${width} × ${height}: the notice is above the preview, no sideways scroll, the action bar in view`, async ({
+		test(`${width} × ${height}: the notice is above the preview, no sideways scroll, the action bar ${scrolls ? 'reached by scrolling and not covered' : 'in view'}`, async ({
 			page
 		}) => {
 			await page.setViewportSize({ width, height });
@@ -364,8 +366,90 @@ test.describe('link notice with the new layout (Pemberitahuan link)', () => {
 			const notice = await page.getByRole('alert').boundingBox();
 			const stage = await page.locator(`${PREVIEW} > *`).first().boundingBox();
 			expect(notice!.y + notice!.height).toBeLessThanOrEqual(stage!.y + 0.5);
-			expect((await pageScrolls(page)).x).toBe(false);
-			await expect(page.getByRole('button', { name: 'Download PNG' })).toBeInViewport({ ratio: 1 });
+			expect(await pageScrolls(page)).toEqual({ x: false, y: scrolls });
+			const download = page.getByRole('button', { name: 'Download PNG' });
+			if (scrolls) await download.scrollIntoViewIfNeeded();
+			await expect(download).toBeInViewport({ ratio: 1 });
+			// Nothing lies on top of it.
+			expect(
+				await download.evaluate((button) => {
+					const box = button.getBoundingClientRect();
+					const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+					return top !== null && button.contains(top);
+				})
+			).toBe(true);
+		});
+	}
+
+	/** The stage, the notice (if any), the aside, and the navbar, as viewport boxes. */
+	const boxes = (page: Page) =>
+		page.evaluate((preview) => {
+			const rect = (element: Element | null) => {
+				const box = element?.getBoundingClientRect();
+				return box === undefined ? null : { top: box.top, bottom: box.bottom };
+			};
+			return {
+				navbar: rect(document.querySelector('nav'))!,
+				notice: rect(document.querySelector('.notice')),
+				stage: rect(document.querySelector(`${preview} > *`))!,
+				aside: rect(document.querySelector('main aside'))!,
+				images: [...document.querySelectorAll(`${preview} img`)].map(
+					(image) => image.getBoundingClientRect().height
+				)
+			};
+		}, PREVIEW);
+
+	// The minimum height of the stage below 1024 px is for the notice; without it nothing moves.
+	for (const [width, height] of [
+		[360, 640],
+		[390, 844]
+	] as const) {
+		for (const sheet of [false, true]) {
+			test(`${width} × ${height}${sheet ? ', sheet open' : ''}, no notice: the stage takes the room between navbar and cards, and the page does not scroll`, async ({
+				page
+			}) => {
+				await page.setViewportSize({ width, height });
+				await openCreate(page, '/en/create/');
+				if (sheet) {
+					await page.locator('[data-card="device"]').click();
+					await expect(page.getByRole('dialog', { name: 'Device' })).toBeVisible();
+				}
+				const { navbar, notice, stage, aside, images } = await boxes(page);
+				expect(notice).toBeNull();
+				expect(Math.abs(stage.top - navbar.bottom)).toBeLessThanOrEqual(1);
+				expect(Math.abs(stage.bottom - aside.top)).toBeLessThanOrEqual(1);
+				expect(images.every((image) => image > 72)).toBe(true);
+				expect(await pageScrolls(page)).toEqual({ x: false, y: false });
+			});
+		}
+	}
+
+	// With the notice and an open sheet on a short phone the images keep 72 px (--space-8), and the
+	// page grows and scrolls instead of the preview shrinking to nothing.
+	for (const [width, height] of [
+		[360, 640],
+		[375, 667]
+	] as const) {
+		test(`${width} × ${height}, #v=2&p=zzz, sheet open: images at least 72 px high, nothing overlaps, the page scrolls to Done`, async ({
+			page
+		}) => {
+			await page.setViewportSize({ width, height });
+			await openCreate(page, '/en/create/', 'v=2&p=zzz');
+			await page.locator('[data-card="device"]').click();
+			const sheet = page.getByRole('dialog', { name: 'Device' });
+			await expect(sheet).toBeVisible();
+			await expect(page.getByRole('alert')).toBeVisible();
+
+			const { notice, stage, aside, images } = await boxes(page);
+			expect(images).toHaveLength(2);
+			for (const image of images) expect(image).toBeGreaterThanOrEqual(72 - 0.5);
+			expect(notice!.bottom).toBeLessThanOrEqual(stage.top + 0.5);
+			expect(stage.bottom).toBeLessThanOrEqual(aside.top + 0.5);
+			expect(await pageScrolls(page)).toEqual({ x: false, y: true });
+
+			await sheet.getByRole('button', { name: 'Done' }).scrollIntoViewIfNeeded();
+			await expect(sheet.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 });
+			await expect(page.getByRole('button', { name: 'Download PNG' })).toBeVisible();
 		});
 	}
 });

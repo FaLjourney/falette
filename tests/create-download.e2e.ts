@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { exportFileName } from '../src/lib/export/filename';
 import { allPresets } from './fixtures/presets';
 import { expect, test } from './helpers/site';
@@ -38,6 +38,32 @@ const safariCanvasLimit = (page: Page) =>
 			return this.width * this.height > 16_777_216 ? null : original.apply(this, args);
 		} as HTMLCanvasElement['getContext'];
 	});
+
+/**
+ * The message shows the warning icon of the Notice component beside its words, hidden from screen
+ * readers, drawn in the ink of the colour field (README Notice: "always with an icon and words").
+ */
+async function expectWarningIcon(message: Locator) {
+	const icon = message.locator('svg');
+	await expect(icon).toHaveCount(1);
+	await expect(icon).toHaveAttribute('aria-hidden', 'true');
+	expect(
+		await icon.locator('path').evaluateAll((paths) => paths.map((path) => path.getAttribute('d')))
+	).toEqual(['M9 2.5l7 12.5H2Z', 'M9 7.5v3.5M9 13v.2']);
+	expect(
+		await icon.evaluate((svg) => {
+			const style = getComputedStyle(svg);
+			const ink = getComputedStyle(svg.closest('.message')!).color;
+			return {
+				size: [svg.getAttribute('width'), svg.getAttribute('height')],
+				stroke: style.stroke === ink,
+				width: style.strokeWidth,
+				join: style.strokeLinejoin,
+				ink
+			};
+		})
+	).toEqual({ size: ['18', '18'], stroke: true, width: '2px', join: 'miter', ink: 'rgb(0, 0, 0)' });
+}
 
 const download = (page: Page, lang: 'en' | 'id' = 'en') =>
 	page.getByRole('button', { name: lang === 'en' ? 'Download PNG' : 'Unduh PNG' });
@@ -142,6 +168,7 @@ test.describe('while the PNG is made (EXP-07)', () => {
 					? "The browser ran out of memory or couldn't handle this size. Try a smaller size or download the SVG."
 					: 'Browser kehabisan memori atau menolak ukuran ini. Coba ukuran lebih kecil atau unduh SVG.'
 			);
+			await expectWarningIcon(alert);
 			const exportRow = page
 				.getByRole('heading', { level: 2 })
 				.getByRole('button', { name: lang === 'en' ? /Export/ : /Ekspor/ });
@@ -166,6 +193,7 @@ test.describe('a size this browser cannot make (EXP-06)', () => {
 			await expect(status).toBeVisible();
 			await expect(status.locator('b')).toHaveText('PNG 7680 × 4320 px is too large');
 			await expect(status.locator('span')).toHaveText("Exceeds this browser's PNG limit");
+			await expectWarningIcon(status);
 			if (layout === 'desktop') {
 				await expect(
 					page.getByRole('heading', { level: 2 }).getByRole('button', { name: /Export/ })

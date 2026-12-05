@@ -126,8 +126,20 @@
 
 	/* Below 1024 px the preview sits on the page itself, between the navbar and the cards. */
 	@media (max-width: 1023px) {
+		/* Takes the minimum of its stage, so the page grows instead. */
+		.preview {
+			min-block-size: auto;
+		}
+
+		/* Never less than the room for side-by-side images 72 px high (--space-8), which is the
+		   arrangement a stage this low gets. With the link notice and an open sheet on a short phone
+		   the page grows and scrolls instead, as it does with large text. The properties come from
+		   stageProperties(); until they are set the minimum is invalid and the stage starts at 0. */
 		.stage {
 			--frame-gap-color: var(--color-bg);
+			min-block-size: calc(
+				2 * var(--space-2) + var(--space-8) + var(--caption-side) + var(--shadow) + var(--frame)
+			);
 			padding: var(--space-2) calc(var(--space-4) + var(--space-1));
 			border: 0;
 			background: transparent;
