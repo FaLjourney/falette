@@ -1,4 +1,4 @@
-import type { Language } from '../../params/lang';
+import { languages, type Language } from '../../params/lang';
 import type en from './en.json';
 
 /** UI text of one language; `en.json` defines the keys and every other file has the same ones. */
@@ -40,4 +40,16 @@ export function translator(messages: Messages): Translate {
 			return String(values[name]);
 		});
 	};
+}
+
+/**
+ * The same page in another language: `/id/create/` becomes `/en/create/`. A path without a language
+ * prefix gets one. Only the path goes in: the caller adds the query and hash from `location`.
+ */
+export function pathInLanguage(pathname: string, lang: Language): string {
+	const segments = pathname.split('/').slice(1);
+	const rest = (languages as readonly string[]).includes(segments[0])
+		? segments.slice(1)
+		: segments;
+	return `/${[lang, ...rest].join('/')}`;
 }

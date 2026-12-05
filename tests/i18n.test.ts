@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../src/lib/i18n/en.json';
 import id from '../src/lib/i18n/id.json';
-import { translator } from '../src/lib/i18n/index';
+import { pathInLanguage, translator } from '../src/lib/i18n/index';
 
 /** Every text as `[dotted key, text]`, in file order. */
 function texts(node: object, prefix = ''): [string, string][] {
@@ -44,5 +44,26 @@ describe('translator', () => {
 		const t = translator(messages);
 		expect(t('home.heading', { width: 7680, height: 4320 })).toBe('PNG 7680 × 4320 px');
 		expect(() => t('home.heading', { width: 7680 })).toThrow('{height}');
+	});
+});
+
+describe('pathInLanguage (NAV-09, NAV-10)', () => {
+	it.each([
+		['/id/', 'en', '/en/'],
+		['/en/', 'id', '/id/'],
+		['/en/', 'en', '/en/'],
+		['/id/create/', 'en', '/en/create/'],
+		['/en/create/', 'id', '/id/create/'],
+		['/create/', 'en', '/en/create/'],
+		['/create/', 'id', '/id/create/'],
+		['/', 'en', '/en/'],
+		['/', 'id', '/id/']
+	] as const)('%s in %s is %s', (pathname, lang, expected) => {
+		expect(pathInLanguage(pathname, lang)).toBe(expected);
+	});
+
+	it('only replaces a leading language, not one further down the path', () => {
+		expect(pathInLanguage('/id/en/', 'en')).toBe('/en/en/');
+		expect(pathInLanguage('/create/id/', 'en')).toBe('/en/create/id/');
 	});
 });

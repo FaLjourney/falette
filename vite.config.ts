@@ -12,6 +12,17 @@ const inlineScriptHashes = ['theme', 'lang-redirect', 'lang-404'].map(
 	}
 );
 
+/**
+ * Ids that prerendered links point to before the element exists, by the page they point into
+ * (`prerender.handleMissingId`). The navbar links to the Home sections that later sessions build.
+ * A session that adds one of these elements removes its id here, so that a link to a missing id
+ * fails the build again. Any other missing id fails the build.
+ */
+const pendingIds: Record<string, readonly string[]> = {
+	'/en/': ['preview', 'patterns', 'features', 'faq'],
+	'/id/': ['preview', 'patterns', 'features', 'faq']
+};
+
 export default defineConfig({
 	plugins: [
 		sveltekit({
@@ -41,7 +52,16 @@ export default defineConfig({
 				}
 			},
 			prerender: {
-				entries: ['*', '/en/', '/id/', '/en/create/', '/id/create/']
+				entries: ['*', '/en/', '/id/', '/en/create/', '/id/create/'],
+				handleMissingId: ({ path, id, referrers }) => {
+					if (!pendingIds[path]?.includes(id)) {
+						throw new Error(
+							`No element with id="${id}" on ${path}, linked from ${referrers.join(', ')}. ` +
+								`Only the ids in pendingIds in vite.config.ts are allowed to be missing.`
+						);
+					}
+					console.warn(`handleMissingId: #${id} on ${path} is not built yet`);
+				}
 			}
 		})
 	],

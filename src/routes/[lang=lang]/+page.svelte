@@ -11,12 +11,17 @@
 </svelte:head>
 <Alternates path="" />
 
-<main>
+<main id="main" tabindex="-1">
 	<h1>{data.t('home.heading')}</h1>
 </main>
 
 <style>
 	main {
 		padding: var(--space-5);
+	}
+
+	/* The skip link moves focus here (HOME-22); the ring would only outline the whole page. */
+	main:focus {
+		outline: none;
 	}
 </style>
