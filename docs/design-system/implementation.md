@@ -60,8 +60,8 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 ## Tema terang dan gelap
 
 - PRD saat ini menetapkan token gelap lewat `[data-theme="dark"]` dan menyimpan setiap pilihan toggle; ikuti itu sampai PRD diubah.
-- Pola yang disarankan untuk dipertimbangkan: `color-scheme: light dark` pada `:root`, token warna dengan `light-dark()`, dan `<meta name="color-scheme">` yang isinya diisi skrip inline dari pilihan tersimpan. Dengan pola ini situs tetap mengikuti sistem walau JavaScript gagal dimuat.
-- Pada toggle dua keadaan, pilihan disimpan hanya bila berbeda dari sistem; bila pengguna kembali ke tema yang sama dengan sistem, pilihan tersimpan dihapus.
+- Hanya bahan pertimbangan bila PRD diubah, bukan untuk dikerjakan sekarang: `color-scheme: light dark` pada `:root`, token warna dengan `light-dark()`, dan `<meta name="color-scheme">` yang isinya diisi skrip inline dari pilihan tersimpan. Dengan pola ini situs tetap mengikuti sistem walau JavaScript gagal dimuat.
+- Juga hanya bahan pertimbangan: pada toggle dua keadaan, pilihan disimpan hanya bila berbeda dari sistem, dan dihapus bila pengguna kembali ke tema yang sama dengan sistem. PRD (THM-03) menyimpan setiap pilihan, dan itu yang berlaku.
 
 ## Home: empat layar penuh
 
@@ -187,15 +187,16 @@ Pola HTML dan CSS untuk membangun komponen Falette. Target browser mengikuti PRD
 
 ## Navbar Home
 
-- Panel menu ponsel berposisi `absolute` di bawah bar (`top: 100%`) dengan latar `color-bg` dan garis bawah 4 px, supaya membuka menu tidak menggeser isi halaman dan tautan jangkar mendarat di tempat yang benar. Tutup menu sesudah navigasi berjalan, bukan sebelum, supaya tautannya tidak hilang saat sedang diikuti.
-- Tombol tema berada di luar kelompok tautan, supaya tetap terlihat saat kelompok itu disembunyikan di bawah 768 px.
+- Panel menu ponsel muncul tepat di bawah bar dengan latar `color-bg` dan garis bawah 4 px, menimpa halaman tanpa menggeser isinya, supaya tautan jangkar mendarat di tempat yang benar. Panel adalah popover dan berada di top layer, jadi posisinya dihitung dari viewport: `position: fixed` dengan `top` setinggi bar, bukan `top: 100%`. Tutup menu sesudah navigasi berjalan, bukan sebelum, supaya tautannya tidak hilang saat sedang diikuti.
+- Tombol tema berada di luar kelompok tautan, supaya tetap terlihat saat kelompok itu disembunyikan di bawah 900 px.
 - Pemilih bahasa dan semua dropdown di Create memakai tombol dengan daftar pilihannya sendiri (lihat Isian), bukan tampilan `<select>` bawaan (keputusan FaL, 5 Desember 2026). Saat bahasa berganti, pindah ke rute bahasa itu.
 - Perilaku dropdown: klik, Enter, Spasi, atau panah atas/bawah pada tombol membuka daftar dan memindahkan fokus ke pilihan aktif; panah, Home, dan End berpindah di dalam daftar; Enter atau Spasi memilih dan mengembalikan fokus ke tombol; Esc, Tab, atau klik di luar menutup tanpa mengubah nilai. Selama fokus di daftar, pintasan halaman seperti R tidak berlaku. Tombol memakai `aria-haspopup="listbox"` dan `aria-expanded`; daftar `role="listbox"` berisi `role="option"` dengan `aria-selected`.
 - Di kode, yang penting adalah tampilan dan perilaku di atas. `<select>` asli boleh dipertahankan bila daftar pilihannya bisa digaya seperti ini di browser sasaran; bila tidak, pakai tombol dan listbox. Catatan: dengan listbox buatan sendiri, ponsel tidak lagi menampilkan pemilih bawaan sistem.
 - Home memakai dropdown yang sama untuk pemilih bahasa, di navbar dan di menu ponsel, sehingga navbar Home dan Create tetap sama.
 - Tautan section aktif diberi `aria-current="true"`, dan garis bawahnya digambar dari atribut itu. Section aktif adalah yang terakhir melewati 40% tinggi layar; di kode boleh memakai `IntersectionObserver`. How it works ikut dihitung sebagai section, supaya tautan Features tidak tetap bergaris bawah saat pengunjung sudah melewatinya.
-- Di lebar 768 sampai 899 px, padding sisi bar dan jarak antartautan dirapatkan supaya semua muat dalam satu baris.
+- Di lebar 900 sampai 959 px, padding sisi bar menjadi 24 px dan jarak antartautan 16 px, supaya susunan desktop muat dalam satu baris. Di bawah 380 px padding sisi bar menjadi 16 px, supaya logo, tempat tombol Create, tombol tema, dan tombol menu muat di lebar 360 px tanpa menyempit (keputusan FaL, 5 Desember 2026).
 - Navbar halaman Create sama dengan Home: logo, Create, Preview, Patterns, Features, FAQ, dropdown bahasa, dan tombol tema, dengan garis bawah 4 px. Di Create, Create tampil sebagai tautan halaman aktif bergaris bawah (`aria-current="page"`), bukan tombol pop, supaya Unduh tetap satu-satunya tombol pop utama di layar. Ini keputusan FaL (5 Desember 2026) dan sudah tertulis di PRD (NAV-14; NAV-05 untuk layar sempit). Di bawah 900 px (NAV-05, sama dengan Home) bar memuat logo, tombol tema, dan tombol menu; panel menu menimpa halaman dan memuat Create sebagai tautan halaman aktif, keempat tautan, dan dropdown bahasa. Panel menutup saat tautannya diketuk, saat ketukan jatuh di luar navbar, atau saat Esc ditekan, dan di bawah 360 px nama Falette disembunyikan. Create adalah satu halaman: di bawah lebar 1024 px artboard Create desktop memuat desain ponsel dan tablet (artboard Create ponsel sebagai komponen anak), jadi tidak ada susunan ketiga untuk layar kecil. Tata letak berganti di 1024 px dan navbar di 900 px: di rentang 900 sampai 1023 px bar memuat tautan lengkap di atas tata letak lembar bawah. Ponsel mendatar memakai tata letak lembar bawah yang sama; susunan dua kolom untuk bingkai mendatar pernah digambar dan dibatalkan (keputusan FaL, 5 Desember 2026).
+- Ukuran bar di Create: mulai 1024 px sama dengan Home (72 px, padding sisi 32 px), dengan isi selebar paling banyak 1440 px. Di bawah 1024 px bar setinggi 56 px dengan padding sisi 16 px, mengikuti jarak sisi tata letak lembar bawah (keputusan FaL, 5 Desember 2026).
 - Create juga punya tautan "Lewati ke isi" dan satu `<h1>` tersembunyi berisi "Create".
 
 ## Create: yang digambar di artboard tetapi belum ada di PRD

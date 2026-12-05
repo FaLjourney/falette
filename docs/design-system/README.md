@@ -105,12 +105,17 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 
 - Ikon digambar sebagai SVG inline bergaris: tebal garis 2 px, ujung persegi dan sambungan runcing, warna mengikuti teks (`currentColor`). Tidak ada pustaka ikon dan tidak ada emoji.
 - Tebal 2 px itu tebal di layar, bukan di `viewBox`: ikon yang ditampilkan lebih besar atau lebih kecil dari ukuran gambarnya diberi `vector-effect: non-scaling-stroke`. Satu pengecualian: panah pertanyaan FAQ 3 px, supaya seimbang dengan huruf tebal 900 di sebelahnya.
-- Logo terdiri dari tanda dan nama. Tanda: ubin persegi 28 px berwarna teks (`currentColor`), tanpa tepi dan tanpa bayangan, berisi huruf F dari tiga persegi panjang berwarna `color-bg` dan satu titik persegi `color-coral` di kanan bawahnya. Di kisi 28 px: batang 5 × 16 di (6, 6), bilah atas 9 × 4 di (11, 6), bilah tengah 6 × 4 di (11, 12), titik 5 × 5 di (18, 17). Nama: "Falette" dengan `display-s` tebal 900, berjarak 10 px dari tanda, diakhiri titik persegi `color-coral` selebar 0,2em yang berjarak 0,06em dari huruf terakhir.
+- Logo terdiri dari tanda dan nama. Tanda: ubin persegi 28 px berwarna teks (`currentColor`), tanpa tepi dan tanpa bayangan, berisi huruf F dari tiga persegi panjang berwarna `color-bg` dan satu titik persegi `color-coral` di kanan bawahnya. Di kisi 28 px: batang 5 × 16 di (6, 6), bilah atas 9 × 4 di (11, 6), bilah tengah 6 × 4 di (11, 12), titik 5 × 5 di (18, 17). Nama: "Falette" dengan `display-s` tebal 900 dan jarak huruf -0.02em, berjarak 10 px dari tanda, diakhiri titik persegi `color-coral` selebar 0,2em yang berjarak 0,06em dari huruf terakhir.
 - Tanda dipakai di navbar dan boleh dipakai sebagai favicon. Jangan memutar, memiringkan, atau mengganti warnanya. Di tema gelap ubinnya putih dan huruf F-nya hitam; titiknya tetap `color-coral` di kedua tema. Di bawah 360 px hanya tanda yang tampil, tanpa nama dan titiknya.
 
 ## Navbar
 
 - Navbar berlatar halaman dengan garis bawah 4 px `color-border-strong`.
+- Tinggi bar 72 px termasuk garis bawahnya (12 + 44 + 12 + 4), di Home pada semua lebar dan di Create mulai 1024 px. Di Create di bawah 1024 px, yaitu tata letak lembar bawah, bar setinggi 56 px.
+- Padding sisi bar 32 px (`space-6`); 24 px di lebar 900 sampai 959 px; 16 px di bawah 380 px, supaya isi bar muat di lebar 360 px. Di Create di bawah 1024 px padding sisinya 16 px, sama dengan jarak sisi halamannya.
+- Lebar isi bar mengikuti isi halamannya: paling lebar 1200 px di Home dan 1440 px di Create. Isi bar selalu satu baris.
+- Jarak antartautan di bar 24 px, dan 16 px di lebar 900 sampai 959 px. Di bar sempit jarak antarbenda 8 px.
+- Tombol pop Create di navbar setinggi 44 px dengan `shadow-pop-s`, padding sisi 16 px (12 px di bar sempit), dan label 0.75rem.
 - Kiri: logo. Kanan, berurutan: Create (tombol pop utama), Preview, Patterns, Features, FAQ, pemilih bahasa, lalu tombol tema.
 - Tombol Create di navbar tampil setiap kali tombol Create di hero tidak terlihat: setelah tombol itu lewat ke atas, atau bila di layar pendek tombol itu masih di bawah lipatan. Dengan begitu layar pertama selalu punya tepat satu aksi utama. Tempatnya di kiri tautan tetap disediakan, jadi tautan lain tidak bergeser saat ia muncul dan ujung kanan navbar tidak berlubang saat ia tersembunyi.
 - Tombol tema selalu terlihat di bar, di semua lebar layar.
