@@ -132,13 +132,16 @@ describe('lang-redirect.js (NAV-10, NAV-11)', () => {
 	});
 });
 
-describe('lang-404.js', () => {
+describe('lang-404.js (U6)', () => {
 	const titles: Record<string, string> = {
 		en: 'Page not found · Falette',
 		id: 'Halaman tidak ditemukan · Falette'
 	};
 
-	function show(stored: Record<string, string> | null) {
+	function show(
+		stored: Record<string, string> | null,
+		{ pathname = '/tidak-ada/', browser = [] as string[] } = {}
+	) {
 		const listeners: Record<string, () => void> = {};
 		const document = {
 			documentElement: { lang: 'en' },
@@ -149,20 +152,50 @@ describe('lang-404.js', () => {
 				return lang && titles[lang] ? { getAttribute: () => titles[lang] } : null;
 			}
 		};
-		runInNewContext(source('lang-404'), withStorage({ document }, stored));
+		runInNewContext(
+			source('lang-404'),
+			withStorage({ document, location: { pathname }, navigator: { languages: browser } }, stored)
+		);
 		listeners.DOMContentLoaded?.();
 		return { lang: document.documentElement.lang, title: document.title };
 	}
 
-	it('shows the stored language', () => {
-		expect(show({ 'falette:lang': 'id' })).toEqual({ lang: 'id', title: titles.id });
+	const english = { lang: 'en', title: titles.en };
+	const indonesian = { lang: 'id', title: titles.id };
+
+	it('prefers the stored language over the address prefix and the browser', () => {
+		expect(show({ 'falette:lang': 'id' }, { pathname: '/en/x/', browser: ['en-US'] })).toEqual(
+			indonesian
+		);
+		expect(show({ 'falette:lang': 'en' }, { pathname: '/id/x/', browser: ['id-ID'] })).toEqual(
+			english
+		);
+	});
+
+	it('then the language prefix of the address, over the browser', () => {
+		expect(show({}, { pathname: '/id/tidak-ada/', browser: ['en-US'] })).toEqual(indonesian);
+		expect(show({}, { pathname: '/en/tidak-ada/', browser: ['id-ID'] })).toEqual(english);
+		expect(show({ 'falette:lang': 'xx' }, { pathname: '/id/x/' })).toEqual(indonesian);
+		expect(show(null, { pathname: '/id/x/' })).toEqual(indonesian);
+	});
+
+	it('then the first supported browser language when the prefix is not a language', () => {
+		expect(show({}, { pathname: '/xx/x/', browser: ['de-DE', 'ID-id', 'en'] })).toEqual(indonesian);
+		expect(show({}, { pathname: '/tidak-ada/', browser: ['en-US', 'id'] })).toEqual(english);
+		expect(show(null, { pathname: '/', browser: ['id'] })).toEqual(indonesian);
 	});
 
 	it('falls back to English', () => {
-		const english = { lang: 'en', title: titles.en };
 		expect(show({})).toEqual(english);
-		expect(show({ 'falette:lang': 'en' })).toEqual(english);
-		expect(show({ 'falette:lang': 'xx' })).toEqual(english);
-		expect(show(null)).toEqual(english);
+		expect(show({}, { browser: ['fr-FR'] })).toEqual(english);
+		expect(show({ 'falette:lang': 'xx' }, { pathname: '/xx/x/' })).toEqual(english);
+		expect(show(null, { pathname: '/xx/x/' })).toEqual(english);
+	});
+
+	it('knows every language of the route matcher', () => {
+		for (const lang of languages) {
+			expect(show({}, { pathname: `/${lang}/x/` }).lang).toBe(lang);
+			expect(show({}, { browser: [lang] }).lang).toBe(lang);
+		}
 	});
 });

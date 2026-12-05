@@ -213,40 +213,71 @@ test.describe('404 page (PRD route table, T1)', () => {
 		expect(existsSync('build/404.html/index.html')).toBe(false);
 	});
 
-	for (const [stored, lang, messages] of [
-		[null, 'en', en],
-		['id', 'id', id]
+	// The language of the page follows, in this order: the stored choice, the language prefix of the
+	// address, the browser language, then English (U6). Each case has two rules that disagree.
+	for (const { rule, stored, path, locale, lang } of [
+		{
+			rule: 'a stored choice wins over the prefix',
+			stored: 'id',
+			path: '/en/tidak-ada/',
+			locale: 'en-US',
+			lang: 'id'
+		},
+		{
+			rule: 'the prefix wins over the browser',
+			stored: null,
+			path: '/id/tidak-ada/',
+			locale: 'en-US',
+			lang: 'id'
+		},
+		{
+			rule: 'the browser decides without a known prefix',
+			stored: null,
+			path: '/xx/tidak-ada/',
+			locale: 'id-ID',
+			lang: 'id'
+		},
+		{
+			rule: 'English is the fallback',
+			stored: null,
+			path: '/xx/tidak-ada/',
+			locale: 'fr-FR',
+			lang: 'en'
+		}
 	] as const) {
-		test(`at a nested unknown path, shows only ${lang} with working CSS and links (P1)`, async ({
-			page
-		}) => {
-			if (stored) {
-				await page.addInitScript((value) => localStorage.setItem('falette:lang', value), stored);
-			}
-			// Vercel serves 404.html at the requested path; do the same here.
-			await page.route('**/id/tidak-ada/', (route) =>
-				route.fulfill({ status: 404, contentType: 'text/html', path: 'build/404.html' })
-			);
-			const response = await page.goto('/id/tidak-ada/');
-			expect(response?.status()).toBe(404);
+		test.describe(`${rule} (U6)`, () => {
+			test.use({ locale });
 
-			await expect(page.locator('html')).toHaveAttribute('lang', lang);
-			await expect(page).toHaveTitle(messages.notFound.title);
-			const visible = page.locator('main [lang]:visible');
-			await expect(visible).toHaveCount(1);
-			await expect(visible).toHaveAttribute('lang', lang);
-			await expect(visible.getByRole('heading', { level: 1 })).toHaveText(
-				messages.notFound.heading
-			);
-			await expect(visible.getByRole('link', { name: messages.notFound.home })).toHaveAttribute(
-				'href',
-				`/${lang}/`
-			);
-			await expect(visible.getByRole('link', { name: messages.notFound.create })).toHaveAttribute(
-				'href',
-				`/${lang}/create/`
-			);
-			await expect(page.locator('body')).toHaveCSS('font-family', /Inter Variable/);
+			test(`at ${path}, shows only ${lang} with working CSS and links (P1)`, async ({ page }) => {
+				const messages = lang === 'id' ? id : en;
+				if (stored) {
+					await page.addInitScript((value) => localStorage.setItem('falette:lang', value), stored);
+				}
+				// Vercel serves 404.html at the requested path; do the same here.
+				await page.route(`**${path}`, (route) =>
+					route.fulfill({ status: 404, contentType: 'text/html', path: 'build/404.html' })
+				);
+				const response = await page.goto(path);
+				expect(response?.status()).toBe(404);
+
+				await expect(page.locator('html')).toHaveAttribute('lang', lang);
+				await expect(page).toHaveTitle(messages.notFound.title);
+				const visible = page.locator('main [lang]:visible');
+				await expect(visible).toHaveCount(1);
+				await expect(visible).toHaveAttribute('lang', lang);
+				await expect(visible.getByRole('heading', { level: 1 })).toHaveText(
+					messages.notFound.heading
+				);
+				await expect(visible.getByRole('link', { name: messages.notFound.home })).toHaveAttribute(
+					'href',
+					`/${lang}/`
+				);
+				await expect(visible.getByRole('link', { name: messages.notFound.create })).toHaveAttribute(
+					'href',
+					`/${lang}/create/`
+				);
+				await expect(page.locator('body')).toHaveCSS('font-family', /Inter Variable/);
+			});
 		});
 	}
 });
