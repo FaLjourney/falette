@@ -252,6 +252,28 @@ Run [47555061310](https://github.com/FaLjourney/falette/actions/runs/47555061310
 
 Dua pemeriksa independen (satu untuk CSS dan tata letak, satu untuk tes dan ikon) membaca `03c0c36` dan tidak menemukan cacat. Commit yang mengisi bagian ini hanya mengubah `laporan.md`.
 
+### CI setelah main digabung
+
+PR #24 (Sesi 11) sudah masuk ke main dan menambah ikon `external` di `Icon.svelte`, sehingga PR ini bentrok dan CI tidak berjalan di `59fbd62`. Main terbaru digabung ke branch ini tanpa force push (`a5cafb7`).
+
+- **`Icon.svelte`:**
+  - Daftar nama ikon memuat semua ikon dari kedua sisi: `external` dari main, dan `shuffle`, `download`, `phone`, `mode`, `warning` dari Sesi 4.
+  - Chevron punya cabang sendiri, dan `{:else}` menggambar `external`, seperti di main.
+  - Dibandingkan dengan main, berkas ini hanya berisi tambahan Sesi 4.
+- **`en.json` dan `id.json`:** tergabung tanpa bentrokan. JSON-nya valid, tanpa kunci ganda, dan kelompok kunci atasnya sama di kedua bahasa (`tests/i18n.test.ts` lulus).
+- **Lokal di `a5cafb7`:** `check` 0 galat, `lint` bersih, `npm test` 35 file dan 1106 tes lulus, `build` berhasil, Playwright Chromium 478 dari 478 lulus. Jumlahnya bertambah karena tes Sesi 11 ikut masuk.
+
+Run [47557920393](https://github.com/FaLjourney/falette/actions/runs/47557920393) di `a5cafb7`:
+
+| Job | Hasil |
+| --- | --- |
+| `verify` | Lulus |
+| `e2e-chromium` | Lulus |
+| `e2e-firefox-webkit` | Lulus |
+| Vercel Preview Comments | Lulus |
+
+Setelah run ini, GitHub melaporkan PR #25 bisa digabung (`mergeable_state: clean`). Commit yang mengisi bagian ini hanya mengubah `laporan.md`.
+
 ---
 
 ## Hal terbuka dan belum diuji
