@@ -51,6 +51,11 @@
 		padding: var(--space-5);
 	}
 
+	/* The ring of the full-width page sits inside it, or three of its sides fall off the screen. */
+	main:focus-visible {
+		outline-offset: -2px;
+	}
+
 	/* Hidden but still the page's heading for screen readers. */
 	h1 {
 		position: absolute;

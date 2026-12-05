@@ -1,7 +1,7 @@
 /** Name of the `performance.measure()` entry of each render (ENG-07). */
-export const RENDER_MEASURE = 'falette:render';
+const RENDER_MEASURE = 'falette:render';
 
-/** Entries kept before the oldest are cleared, so dragging a slider cannot grow them forever. */
+/** Entries allowed before all of them are cleared, so dragging a slider cannot grow them forever. */
 const MAX_MEASURES = 200;
 
 export interface FrameScheduler {

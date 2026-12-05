@@ -9,12 +9,16 @@
 	}
 
 	let { kinds, t, onclose }: Props = $props();
+
+	// The order of the PRD table in Appendix B, whatever order the link reader found them in.
+	const ORDER: readonly NoticeKind[] = ['unknown-pattern', 'version'];
+	const shown = $derived(ORDER.filter((kind) => kinds.includes(kind)));
 </script>
 
 <!-- A plain box until the Notice component exists (PRD Appendix B: no title, closable). -->
 <div class="notice" role="alert">
 	<div class="messages">
-		{#each kinds as kind (kind)}
+		{#each shown as kind (kind)}
 			<p>{t(kind === 'version' ? 'create.notice.version' : 'create.notice.unknownPattern')}</p>
 		{/each}
 	</div>
@@ -24,6 +28,7 @@
 <style>
 	.notice {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: flex-start;
 		justify-content: space-between;
 		gap: var(--space-3);
@@ -33,9 +38,13 @@
 		background: var(--color-surface);
 	}
 
+	/* Takes the room the button leaves; the button goes under the text when even the longest word
+	   does not fit beside it, as with large text on a narrow screen. */
 	.messages {
+		flex: 1 1 0;
 		display: grid;
 		gap: var(--space-2);
+		overflow-wrap: break-word;
 	}
 
 	p {

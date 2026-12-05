@@ -97,6 +97,8 @@
 <style>
 	.stage {
 		--gap: var(--space-7);
+		/* The 2 px between a wallpaper and its line; the sunken surface token replaces it (session 4). */
+		--frame-gap-color: var(--color-bg);
 		container-type: size;
 		box-sizing: border-box;
 		/* Interim height until the page has its navbar and panel (session 4). */
@@ -156,7 +158,7 @@
 		box-sizing: border-box;
 		border: 4px solid var(--color-border-strong);
 		padding: 2px;
-		background: var(--color-bg);
+		background: var(--frame-gap-color);
 	}
 
 	/* Becomes the container of the clock on the wallpaper (session 9). */
