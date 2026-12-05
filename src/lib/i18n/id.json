@@ -176,5 +176,37 @@
 	"languages": {
 		"en": "English",
 		"id": "Bahasa Indonesia"
+	},
+	"patternPanel": {
+		"params": {
+			"arcs": {
+				"layers": "Lapisan",
+				"curve": "Kelengkungan",
+				"focus": "Titik fokus"
+			},
+			"hills": {
+				"layers": "Lapisan",
+				"height": "Tinggi",
+				"softness": "Kelembutan"
+			},
+			"waves": {
+				"layers": "Lapisan",
+				"amplitude": "Amplitudo",
+				"frequency": "Frekuensi"
+			},
+			"gradient": {
+				"type": "Jenis",
+				"angle": "Sudut",
+				"spread": "Sebaran"
+			}
+		},
+		"options": {
+			"gradient": {
+				"type": {
+					"linear": "Linear",
+					"radial": "Radial"
+				}
+			}
+		}
 	}
 }
