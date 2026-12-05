@@ -176,6 +176,16 @@
 		.shuffle .key {
 			display: none;
 		}
+
+		/* Download keeps one line at the normal text size; only large text wraps it, so it never
+		   runs off the screen (NFR Aksesibilitas). */
+		.download {
+			block-size: auto;
+			min-block-size: 52px;
+			padding: var(--space-2);
+			white-space: normal;
+			text-align: center;
+		}
 	}
 
 	@media (forced-colors: active) {

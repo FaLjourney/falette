@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { beforeNavigate } from '$app/navigation';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import Alternates from '#lib/components/Alternates.svelte';
 	import ActionBar from '#lib/components/create/ActionBar.svelte';
 	import BottomSheet from '#lib/components/create/BottomSheet.svelte';
@@ -106,14 +106,15 @@
 		sheet = section;
 	}
 
-	// Focus goes back to the card that opened the sheet, unless it is somewhere else by now.
-	function closeSheet() {
+	// Focus goes back to the card that opened the sheet, unless it is somewhere else by now. The cards
+	// come back in place of the sheet, so they exist only after the next update.
+	async function closeSheet() {
 		const closed = sheet;
 		const inside = document.activeElement?.closest('dialog') !== null;
 		sheet = null;
-		if (closed !== null && (inside || document.activeElement === document.body)) {
-			main.querySelector<HTMLElement>(`[data-card="${closed}"]`)?.focus();
-		}
+		if (closed === null || !(inside || document.activeElement === document.body)) return;
+		await tick();
+		main.querySelector<HTMLElement>(`[data-card="${closed}"]`)?.focus();
 	}
 
 	function startDownload() {
@@ -251,9 +252,10 @@
 		white-space: nowrap;
 	}
 
+	/* No smaller than the link notice, so with large text the page grows and scrolls instead of the
+	   notice running under the cards. */
 	.view {
 		flex: 1 1 0;
-		min-block-size: 0;
 		min-inline-size: 0;
 		display: flex;
 		flex-direction: column;

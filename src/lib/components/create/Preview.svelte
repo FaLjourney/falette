@@ -118,6 +118,8 @@
 		padding: calc(var(--space-5) + var(--space-1));
 		display: grid;
 		place-items: center;
+		/* With large text on a short phone the stage can end up with no height; nothing spills. */
+		overflow: clip;
 		border: 1px solid var(--color-border-strong);
 		background: var(--color-surface-sunken);
 	}
