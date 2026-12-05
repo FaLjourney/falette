@@ -2,13 +2,15 @@
 
 Sesi 3 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban 1–12. Branch `claude/zen-clarke-i3wndr`, dari main `d843fdc`, di PR [#21](https://github.com/FaLjourney/falette/pull/21) (draft).
 
-**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus, `build` berhasil, dan tes Playwright Chromium lulus (253 dari 253). Job CI `verify` dan `e2e-chromium` hijau. Job Firefox/WebKit: [lihat bagian CI](#ci). Hasil akhirnya ada di sana, dengan satu kegagalan WebKit yang belum kuputuskan sendiri.
+**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus, `build` berhasil, dan tes Playwright Chromium lulus (253 dari 253). Ketiga job CI (`verify`, `e2e-chromium`, `e2e-firefox-webkit`) hijau pada `747b1fd`, commit kode terakhir: Firefox dan WebKit lulus 506 dari 506 tes ([bagian CI](#ci)).
 
-**Tiga hal yang perlu FaL lihat:**
+PR tetap draft sampai ketiga job hijau di commit terakhir. Setelah itu FaL yang menandainya siap dan menggabungkannya. Bila PR [#22](https://github.com/FaLjourney/falette/pull/22) digabung lebih dulu, FaL meminta rebase ke main.
 
-1. Hasil Firefox/WebKit dan satu keputusan soal tes mode warna paksa di WebKit ([CI](#ci)).
-2. Pemuatan modul pola yang gagal membuat Create tetap berupa kerangka kosong, tanpa pesan ([jawaban 11](#jawaban-fal-yang-diminta-dicatat)). Ini butuh teks dari PRD.
-3. Keterangan Terang dan Gelap memakai `12px`, sedangkan design system menyebut `0.75rem` ([catatan 4](#penyimpangan-dan-catatan)).
+**Yang masih tersisa:**
+
+1. Pemuatan modul pola yang gagal membuat Create tetap berupa kerangka kosong, tanpa pesan ([jawaban 11](#jawaban-fal-yang-diminta-dicatat)). Tetap hal terbuka: teksnya menyusul lewat PRD, bukan di sesi ini.
+2. Keterangan Terang dan Gelap memakai `12px`, sedangkan design system menyebut `0.75rem` ([catatan 4](#penyimpangan-dan-catatan)).
+3. Di WebKit, tes mode warna paksa tidak lagi memeriksa CSS bingkai, karena Safari belum mendukung `forced-color-adjust` ([CI](#tes-mode-warna-paksa-di-webkit-747b1fd-keputusan-fal)). Pemeriksaan CSS-nya hanya efektif di Chromium dan Firefox.
 
 ---
 
@@ -31,7 +33,9 @@ Sesi 3 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 | `282c89b` | `tests/` | Tes browser untuk navigasi dan kotak pemberitahuan, tes unit diperkuat | SHR-01, SHR-03, COL-01, MODE-01, ENG-07 |
 | `545145b` | `tests/create-state.e2e.ts` | Tiga tes yang membaca ukuran terdeteksi diberi layar 1280 × 720 sendiri (gagal di Firefox CI) | DEV-03, SHR-01 |
 | `ae53fc9` | `layar-pemberitahuan.png` | Tangkapan layar kotak pemberitahuan diambil ulang dengan urutan baru | SHR-03 |
-| Commit laporan | `laporan.md` | Laporan ini | |
+| `2239e77` | `laporan.md` | Laporan pertama | |
+| `747b1fd` | `tests/create-state.e2e.ts` | Pernyataan `forced-color-adjust` hanya dibuat bila browser mengenal propertinya (keputusan FaL) | DEV-05, MODE-03 |
+| Commit laporan terakhir | `laporan.md` | Laporan ini, diperbarui dengan keputusan FaL dan hasil run `747b1fd` | |
 
 Yang tidak disentuh: engine, modul pola, kode ekspor, kode link berbagi (hanya dipakai), preset (hanya `detect.ts` ditambah), snapshot ENG-08, PRD, katalog, `src/app.css`, layout bahasa, dan navbar. `git diff --name-only d843fdc...HEAD` di luar `docs/` hanya memuat file yang ada di tabel di atas. Versi engine tetap 1.
 
@@ -166,7 +170,7 @@ Setelah kode selesai, lima pemeriksa terpisah membaca pohon kerja, masing-masing
 | break | `update()` tidak atomik: desain berubah dulu, `writeLink` bisa melempar | Disanggah: tak ada pemanggil di `src/` | Kuperbaiki juga, karena murah: hash dihitung lebih dulu |
 | break | `write()` memercayai `location.hash` padahal `goto` sebelumnya belum mendarat, dan tes memodelkan penulisan sinkron | Pemeriksaan tidak selesai | Kutangani di `publish()`: hash yang berbeda dari yang terakhir diserahkan ditulis walau bar masih menunjukkan hash lama. Tes unit dan e2e. |
 | ui | Tombol Tutup keluar dari kotak dan halaman bergulir ke samping pada teks 200% | Dikonfirmasi oleh dua pemeriksa; satu mereproduksinya lewat ukuran font bawaan browser 32 px | Diperbaiki di `e655484` (`flex-wrap`, `min-inline-size`, `overflow-wrap`), dengan tes e2e |
-| ui | Cincin fokus `<main>` setelah Tutup tampil sebagai satu garis biru | Disanggah: cincin diwajibkan design system dan fokus ke `<main>` ada di rencana | Cincin tidak dihapus; kugeser ke dalam (`outline-offset: -2px`). FaL boleh menolak ([catatan 5](#penyimpangan-dan-catatan)). |
+| ui | Cincin fokus `<main>` setelah Tutup tampil sebagai satu garis biru | Disanggah: cincin diwajibkan design system dan fokus ke `<main>` ada di rencana | Cincin tidak dihapus; kugeser ke dalam (`outline-offset: -2px`). Diterima FaL ([catatan 5](#penyimpangan-dan-catatan)). |
 | ui, rules | Keterangan Terang dan Gelap memakai `12px`, design system `0.75rem` | Disanggah: literal itu ada di rencana yang disetujui | Tidak diubah. Tindak lanjut di [catatan 4](#penyimpangan-dan-catatan). |
 | spec | Sela bingkai tanpa properti warna lokal, padahal rencana menyebutnya | Dikonfirmasi (selisih kecil) | Diperbaiki: `--frame-gap-color` |
 | spec | Tabel file di rencana tidak memuat `design-state.test.ts` dan perubahan `site.e2e.ts` | Disanggah sebagai cacat (rencana bukan tempat catatan itu) | `rencana.md` tidak diubah; keduanya tercatat di laporan ini |
@@ -199,8 +203,10 @@ Catatan lain dari pemeriksa `tests` yang tidak kutindaklanjuti: menghapus penjag
 | 4 | `7c4557d` | Lulus | Lulus | Gagal: 4 tes (484 lulus), keempatnya tes baruku |
 | 5 | `282c89b` | Lulus | Lulus | Gagal: 4 tes yang sama (502 lulus, 11,0 menit) |
 | 6 | `ae53fc9` | Lulus | Lulus | Gagal: 1 tes (505 lulus, 10,9 menit), hanya tes WebKit mode warna paksa. Ketiga tes Firefox lulus. |
+| 7 | `2239e77` (laporan pertama) | Lulus | Lulus | Gagal: tes WebKit yang sama (505 lulus, 7,5 menit) |
+| 8 | `747b1fd` | Lulus | Lulus | **Lulus: 506 dari 506 tes (8,9 menit)** |
 
-Workflow membatalkan run lama di branch yang sama. Commit `10d10c2` dan `e655484` didorong bersama `282c89b`, jadi tidak punya run sendiri.
+Workflow membatalkan run lama di branch yang sama. Commit `10d10c2` dan `e655484` didorong bersama `282c89b`, jadi tidak punya run sendiri. Commit laporan terakhir hanya menambah dokumen; CI-nya berjalan sendiri dan hasilnya kulaporkan di PR.
 
 **Run 1 dan 2: dua tes redirect Sesi 1 (`67fc87d`).** `site.e2e.ts` punya dua tes yang membuka `/create/` dan memeriksa URL akhirnya persis sama dengan yang diharapkan: "browser in Indonesian › `/create/` keeps the query and hash" dan "browser in German › falls back to English". Sekarang Create menulis hash lengkap setelah dimuat, jadi URL persis itu berubah setelah halaman terhidrasi, dan hasilnya bergantung pada siapa yang lebih dulu (balapan). Aku melonggarkan keduanya menjadi pencocokan awalan URL (regex), tanpa mengubah maksudnya: bahasa dan query tetap diperiksa. Dua pernyataan itu milik Sesi 1, jadi aku mencatatnya di sini dan di [catatan 1](#penyimpangan-dan-catatan). Setelah itu lulus 30 dari 30 pengulangan lokal.
 
@@ -211,16 +217,30 @@ Workflow membatalkan run lama di branch yang sama. Commit `10d10c2` dan `e655484
 | Firefox | `first load without a hash … writes every key with the starting values` | Mengharapkan `w=1280`, `h=720`, tetapi layar yang dilaporkan Firefox 1366 × 768. Chromium melaporkan viewport sebagai layarnya. Kodenya benar (DEV-03 membaca layar yang dilaporkan browser); asumsi tesnya yang keliru. | Diperbaiki di `545145b` |
 | Firefox | `hash changes … a partial link is completed with the starting values and written back` | Sama | Diperbaiki di `545145b` |
 | Firefox | `reading a link … an unknown d is missing, without a notice: the detected size` | Sama | Diperbaiki di `545145b` |
-| WebKit | `layout of the preview … forced colors: the frame keeps its own colors, with a CanvasText line` | `getComputedStyle(frame).forcedColorAdjust` bernilai `undefined` di WebKit, jadi properti `forced-color-adjust` tampaknya tidak dikenal di build WebKit Playwright. Pernyataan `matchMedia('(forced-colors: active)')` sebelumnya lulus, jadi emulasinya bekerja. Penyebab lain belum kuperiksa. | Belum diputuskan: tetap gagal di run 6 |
+| WebKit | `layout of the preview … forced colors: the frame keeps its own colors, with a CanvasText line` | `getComputedStyle(frame).forcedColorAdjust` bernilai `undefined` di WebKit, jadi properti `forced-color-adjust` tampaknya tidak dikenal di build WebKit Playwright. Pernyataan `matchMedia('(forced-colors: active)')` sebelumnya lulus, jadi emulasinya bekerja. Penyebab lain belum kuperiksa. | Diperbaiki di `747b1fd` (keputusan FaL, lihat di bawah) |
 
 **Perbaikan tiga tes Firefox.** Setiap blok `describe` yang bergantung pada layar bawaan memanggil `test.use({ screen: { width: 1280, height: 720 } })`. Tidak ada pernyataan yang berubah. Tes lain di file yang sama sudah memakai `screen` eksplisit dan lulus di Firefox. Karena Firefox tidak ada di container, kuperiksa lewat tiruan: Chromium dengan layar 1366 × 768 (`previews/pw.screen.config.ts`, tidak ikut git). Sebelum perbaikan ketiga tes gagal dengan angka yang sama persis dengan log CI; sesudahnya lulus, dan seluruh 166 tes file itu lulus di layar 1366 × 768 maupun 1280 × 720.
 
-**Tes WebKit tidak kuubah.** AGENTS.md melarang mengubah atau melewati tes supaya lulus, dan satu-satunya jalan ke hijau di WebKit adalah menjatuhkan pernyataan `forced-color-adjust` di sana. Pilihannya, untuk FaL:
+### Tes mode warna paksa di WebKit (`747b1fd`, keputusan FaL)
 
-1. Memeriksa dulu apakah properti itu dikenal (`CSS.supports('forced-color-adjust', 'none')`) dan hanya menjatuhkan pernyataan `adjust` bila tidak. Pernyataan warna `CanvasText` dan gambar termuat tetap berlaku.
-2. Membiarkannya merah sampai Sesi 13, karena job ini informasi.
+Tes ini gagal di WebKit karena `getComputedStyle(frame).forcedColorAdjust` bernilai `undefined`: Safari belum mendukung `forced-color-adjust`, dan build WebKit di CI memang tidak punya propertinya. Pernyataan `matchMedia('(forced-colors: active)')` sebelumnya lulus, jadi emulasi mode warna paksanya bekerja.
 
-Kode tidak berubah dalam kedua pilihan: `Preview.svelte` menulis `forced-color-adjust: none` seperti di `implementation.md`, dan Chromium dan Firefox menjalankannya.
+AGENTS.md melarang mengubah atau melewati tes supaya lulus, jadi aku menyerahkan pilihannya ke FaL. FaL memilih memeriksa fitur, bukan nama browser:
+
+- Pernyataan `adjust` (`'none'`) hanya dibuat bila `CSS.supports('forced-color-adjust', 'none')` benar. Browser ditanya soal propertinya, bukan disebut namanya, jadi pernyataan itu berlaku sendiri begitu WebKit mendukungnya.
+- Bila tidak dikenal, tes menambahkan anotasi `note` ("this browser does not support forced-color-adjust, so 'none' was not checked"), supaya terlihat di laporan Playwright bahwa pernyataan itu dilewati.
+- Tiga pernyataan lain tetap berlaku di semua browser: mode warna paksa aktif, garis bingkai `CanvasText`, dan gambar termuat.
+- Alasannya tertulis di komentar tes.
+
+**Hasil.** Run 8 (`747b1fd`): Firefox dan WebKit lulus 506 dari 506 tes. Kodenya tidak berubah: `Preview.svelte` tetap menulis `forced-color-adjust: none` seperti di `implementation.md`, dan Chromium dan Firefox menjalankannya.
+
+**Diperiksa di Chromium** (WebKit tidak ada di container):
+
+1. Dengan CSS asli tes lulus.
+2. Pada build tanpa `forced-color-adjust: none`, tes gagal dengan `Expected: "none"`, `Received: "auto"`. Jadi pernyataan itu tetap efektif di browser yang mendukung propertinya.
+3. Dengan `CSS.supports` dipaksa menjawab `false` untuk properti itu (salinan tes sementara, sudah dihapus), tes lulus dan hanya pernyataan `adjust` yang dilewati.
+
+**Akibatnya, dan ini perlu FaL tahu.** Pada percobaan tambahan, build tanpa aturan CSS bingkai sama sekali (tanpa `forced-color-adjust` dan tanpa `border-color: CanvasText`), dengan `CSS.supports` dipaksa `false`, tetap lulus. Sebabnya: dalam mode warna paksa browser sendiri memaksa warna garis ke `CanvasText`, jadi pernyataan garis itu benar dengan atau tanpa CSS halaman. Maka **di WebKit tes ini tidak lagi memeriksa CSS bingkai kita**; ia hanya memeriksa bahwa mode itu aktif, garisnya `CanvasText`, dan gambar termuat. Pemeriksaan CSS-nya efektif di Chromium dan Firefox saja, dan di WebKit baru berlaku lagi bila Safari mendukung `forced-color-adjust`.
 
 ---
 
@@ -238,7 +258,7 @@ Kode tidak berubah dalam kedua pilihan: `Preview.svelte` menulis `forced-color-a
 | 8 | Sesi 2 menulis tautan lewati dan `id="main"` di Home; Sesi 3 memiliki `create/+page.svelte` | `<main id="main" tabindex="-1">` dan `<h1>` tersembunyi di Create |
 | 9 | "Tanpa bingkai" di PRD berarti tanpa bodi device; bingkai 4 px dan sela 2 px dipasang, bayangan menunggu token Sesi 2 | Bingkai dan sela dipasang. **Bayangan belum dipasang.** Warna garis masih `--color-border-strong` (abu-abu), dan panggung `--color-surface`, sampai token Sesi 2 ada. |
 | 10 | Satu `eslint-disable-next-line` untuk `goto` | `design.svelte.ts:41`, dengan alasannya di komentar. Tidak ada `eslint-disable` lain di kode baru. |
-| 11 | Modul pola gagal dimuat: kerangka tanpa pesan; catat sebagai hal terbuka | **Dicatat sebagai hal terbuka: butuh teks dari PRD.** Create tetap berupa bingkai kosong, section tetap `aria-busy="true"`, dan tidak ada pesan galat. |
+| 11 | Modul pola gagal dimuat: kerangka tanpa pesan; catat sebagai hal terbuka | **Dicatat sebagai hal terbuka: butuh teks dari PRD.** Create tetap berupa bingkai kosong, section tetap `aria-busy="true"`, dan tidak ada pesan galat. FaL, setelah membaca laporan: tetap hal terbuka, teksnya menyusul lewat PRD, bukan di sesi ini. |
 | 12 | Kontrak Sesi 2 diterima | Dipakai: hash dibaca dari `location.hash`, dan callback navigasi Create mengabaikan navigasi dangkal. Pemilih bahasa Sesi 2 belum ada di main, jadi pindah bahasa diuji dengan `<a href>` yang disisipkan tes. |
 
 ---
@@ -271,7 +291,7 @@ Kedua pemberitahuan sekaligus (`p=zzz&v=2`), 1024 × 760, terang, Indonesia:
 2. **Dua hal tidak ada di tabel file rencana:** `tests/create/design-state.test.ts` dan perubahan `tests/site.e2e.ts`. `rencana.md` tidak kuubah.
 3. **Perubahan setelah rencana disetujui:** `hold()` dan `sync()` di `design.svelte.ts` serta `beforeNavigate` di halaman Create (ditemukan review), properti `--frame-gap-color`, dan urutan tetap pemberitahuan. Tidak ada yang mengubah keputusan 1–12.
 4. **Keterangan Terang dan Gelap `12px`.** Rencana yang disetujui menulisnya sebagai literal, tetapi `tokens.json` menyebut token `label` (`0.75rem`), dan `px` tidak ikut ukuran teks. Kubiarkan. Yang menyusun ulang keterangan di Sesi 4 sebaiknya memakai tokennya.
-5. **Cincin fokus `<main>`.** Setelah Tutup lewat keyboard, `<main>` selebar halaman menggambar cincin yang terpotong. Kugeser ke dalam dengan `outline-offset: -2px` di `create/+page.svelte`. Cincinnya tidak dihapus. Ini keputusanku, bukan FaL; boleh ditolak.
+5. **Cincin fokus `<main>`.** Setelah Tutup lewat keyboard, `<main>` selebar halaman menggambar cincin yang terpotong. Kugeser ke dalam dengan `outline-offset: -2px` di `create/+page.svelte`. Cincinnya tidak dihapus. Ini keputusanku; FaL menerimanya setelah membaca laporan.
 6. **PR [#23](https://github.com/FaLjourney/falette/pull/23) masuk ke main setelah rencana ini**, hanya dokumen. Aku membaca selisihnya: palet, aturan seri susunan, kotak pemberitahuan satu pesan dua kalimat, dan fokus ke `<main>` sama dengan yang kubangun. Branch ini tidak kugabung dengan main (`git merge-tree` tidak menunjukkan konflik).
 7. **Jumlah tes dasar.** Laporan Sesi 1 menulis 661 tes unit dan 101 tes Playwright. Di `d843fdc` aku mengukur 87 tes Playwright Chromium (`--list`) dan, dari selisih, 651 tes unit. Aku tidak bisa mencocokkan angka Sesi 1. Sesi ini tidak mengubah tes lain selain dua pernyataan di catatan 1.
 8. **Contoh deteksi device adalah aritmetika dari rumus, bukan perangkat nyata.** Termasuk baris `1470 × 956 @2` (MacBook Air 13″ dengan resolusi bawaan macOS), yang jatuh ke "Layar ini", bukan `mba-13`. Hasilnya sah; rumus tidak kuubah.
@@ -282,10 +302,9 @@ Kedua pemberitahuan sekaligus (`p=zzz&v=2`), 1024 × 760, terang, Indonesia:
 
 ## Hal terbuka dan belum diuji
 
-**Butuh keputusan atau teks dari FaL:**
+**Butuh teks dari PRD (bukan di sesi ini):**
 
 - Teks untuk modul pola yang gagal dimuat (jawaban 11).
-- Nasib tes mode warna paksa di WebKit ([CI](#ci)).
 
 **Belum diuji:**
 
@@ -298,6 +317,7 @@ Kedua pemberitahuan sekaligus (`p=zzz&v=2`), 1024 × 760, terang, Indonesia:
 - Pengaruh gulir: link yang ditempel dan mengubah ukuran wallpaper bisa menggeser gulir lewat scroll anchoring browser. Tes e2e mematikan `overflow-anchor` supaya mengukur penulisan Create saja.
 - Gradient: id gradasi SVG berbeda antara varian terang dan gelap. Tes MODE-01 menyamarkan id sebelum membandingkan bentuknya.
 - Ketahanan ENG-07 di ponsel nyata, dan di Firefox dan WebKit.
+- CSS bingkai dalam mode warna paksa di WebKit: tidak terperiksa sampai Safari mendukung `forced-color-adjust` ([CI](#tes-mode-warna-paksa-di-webkit-747b1fd-keputusan-fal)).
 
 ---
 
