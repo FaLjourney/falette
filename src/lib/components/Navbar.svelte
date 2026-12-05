@@ -227,7 +227,6 @@
 		padding: var(--space-1) var(--navbar-pad) var(--space-4);
 		overflow-y: auto;
 		border: 0;
-		border-top: 1px solid var(--color-border-strong);
 		border-bottom: 4px solid var(--color-border-strong);
 		background: var(--color-bg);
 		color: var(--color-text);
