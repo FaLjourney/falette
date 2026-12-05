@@ -22,7 +22,8 @@ Sesi 11 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md)
 | `81c298d` | `tests/home.e2e.ts`, `tests/navbar.e2e.ts` | 55 tes browser Home; satu tes Sesi 2 yang tidak stabil diperbaiki | semua ID di atas |
 | `6c7dbd6` | `*.png` | Tangkapan layar | |
 | `a4811bf` | `Hero`, `HeroArt`, `Features`, `Footer`, `tests/home.e2e.ts` | Temuan tinjauan independen ([Tinjauan](#tinjauan-independen)) | HOME-09, HOME-13, PRV-05 |
-| Commit laporan | `laporan.md` | Laporan ini | |
+| `70b3cc6`, `799e06f` | `laporan.md`, `tests/navbar.e2e.ts` | Laporan; tes Back dan Forward mengklik Create di hero (CI WebKit) | NAV-05, NAV-14 |
+| Commit penanda | `src/lib/inline/theme.js`, `Navbar.svelte`, `navbar.svelte.ts`, `Hero.svelte`, tes | Tombol Create navbar tersembunyi sejak cat pertama bila JavaScript aktif (keputusan FaL 1) | NAV-14 |
 
 ---
 
@@ -30,7 +31,7 @@ Sesi 11 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md)
 
 - **Hero.** `h1` memakai `home.heading` (sudah dirujuk tes Create), lalu subjudul dan dua tombol pop. Create menuju `/{lang}/create/`, Preview menuju `#preview`. Di bawah 1024 px pembungkus teks memakai `display: contents` dan `order`, jadi urutan tampil judul, subjudul, mockup, tombol, sedangkan urutan DOM dan fokus tetap judul, subjudul, tombol, mockup. Pojok Arcs (≥ 1024 px) memakai empat lingkaran berwarna engine.
 - **Mockup.** `HeroArt` adalah satu `role="img"` berlabel `home.hero.art`, berisi tujuh ornamen dan `DeviceFrame`. Posisi dalam `cqw` diambil dari papan dalam keadaan diam, dan panggung 3D diam di sudut miringnya (jawaban 4). Wallpaper adalah `render()` Arcs seed 7, 4 lapis, `ios-63`, dengan palet contoh Home di latar `fdf6e3` (jawaban 1). Versi Terang dan Gelap sama-sama ada di HTML prerender sebagai `<img>` data URI, dan CSS menampilkan yang sesuai `data-theme`, jadi tidak berkedip. Bingkai (PRV-05) bersudut membulat, bertepi 4 px, berbayangan keras, dengan titik kamera bulat (jawaban 2), dan tanpa jam (jawaban 3).
-- **NAV-14.** `IntersectionObserver` pada baris tombol hero, dengan `rootMargin` atas setinggi navbar, mengisi `navbar.createHidden`. Tombol navbar hanya tersembunyi selama baris tombol hero terlihat penuh. Tanpa JavaScript tombol navbar tetap tampil.
+- **NAV-14.** `theme.js`, skrip inline yang sudah ada, memasang `data-js` di `<html>` sebelum cat pertama. Bila penanda itu ada, CSS navbar menyembunyikan tombol Create Home selama tombol itu belum diberi `data-create-shown`. `IntersectionObserver` pada baris tombol hero, dengan `rootMargin` atas setinggi navbar, mengisi `navbar.createShown`, yang menampilkan tombol navbar bila baris tombol hero tidak terlihat penuh. Tanpa JavaScript penanda tidak terpasang, jadi tombol navbar tetap tampil. HTML prerender tidak memuat `data-js` maupun `data-create-shown`; hash CSP `theme.js` dihitung ulang otomatis saat build (keputusan FaL 1).
 - **Features.** Tiga butir bergaris atas 4 px, masing-masing dengan gambar kecil dua versi (warna dari engine) dan teks muted. Kisinya 3, 2, lalu 1 kolom (titik patah 1023 dan 640 px). Tidak ada tautan, hover, atau bayangan.
 - **FAQ.** Enam `<details>`, yang pertama terbuka (jawaban 5), dengan panah `chevron` bergaris 3 px dan tinggi minimal satu layar di bawah navbar.
 - **Footer.** Bidang terbalik di luar `<main>`, berisi "© {tahun build} Falette. Dibuat oleh FaL." dan satu tautan "Lisensi MIT" (jawaban 7).
@@ -43,9 +44,9 @@ Sesi 11 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md)
 | --- | --- |
 | `npm run check` | 0 galat, 0 peringatan |
 | `npm run lint` | lulus |
-| `npm test` | 33 berkas, 1.091 tes lulus |
+| `npm test` | 33 berkas, 1.092 tes lulus |
 | `npm run build` | berhasil |
-| `npx playwright test` (Chromium, konfigurasi lokal dengan Chromium bawaan container) | 428 lulus |
+| `npx playwright test` (Chromium, konfigurasi lokal dengan Chromium bawaan container) | 432 lulus (setelah penanda `data-js`) |
 | Tes Home, navbar, dan menu bahasa diulang 3× (`--repeat-each 3`) | 474 lulus |
 | Tes urutan Tab navbar diulang 15× | 15 lulus |
 
@@ -85,7 +86,8 @@ Temuan yang dibantah: ukuran mockup ponsel mendatar ≤ 640 px (mengikuti implem
 - `81c298d`: `verify` hijau; kedua job e2e dibatalkan oleh push berikutnya.
 - `6c7dbd6`: `verify` dan `e2e-chromium` hijau; `e2e-firefox-webkit` dibatalkan oleh push berikutnya.
 - `70b3cc6`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes Sesi 2 "Back and Forward close it" (`navbar.e2e.ts`). Tes itu mencari tautan "Create" di Home tanpa batasan; di WebKit tombol Create navbar belum disembunyikan pengamat saat tes mencarinya, jadi ada dua tautan dan *strict mode* gagal. Diperbaiki di commit berikutnya dengan mencari Create di hero. Semua tes Home baru lulus di Firefox dan WebKit.
-- Hasil run untuk perbaikan itu dicatat di PR.
+- `799e06f`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes urutan Tab bar desktop: Tab pertama sampai ke Create navbar karena pengamat hero belum berjalan. Ini jendela waktu yang ditutup penanda `data-js` ([NAV-14](#nav-14-tombol-create-navbar-saat-dimuat)).
+- Hasil run untuk commit penanda `data-js` dicatat di PR.
 
 ---
 
@@ -100,34 +102,42 @@ Versi Indonesia, `reducedMotion: 'reduce'`, diambil sebelum `a4811bf` (padding a
 
 Halaman penuh: [1280 terang](home-1280x800-light-full.png), [1280 gelap](home-1280x800-dark-full.png), [390 terang](home-390x844-light-full.png), [390 gelap](home-390x844-dark-full.png).
 
-**Varian Gelap mockup dari engine (jawaban 1):** latarnya cokelat gelap (`fdf6e3` digelapkan engine ke L 0,24), bukan biru malam `#15121f` seperti papan, dan cincin terdalam ungu muda. Latar mockup terang juga tidak sama persis dengan `color-paper`, karena engine mengunci terang latar di L 0,954. Bila FaL ingin varian Gelap seperti papan, perlu latar Manual sendiri untuk tema gelap, dan itu di luar PRD sekarang.
+**Varian Gelap mockup dari engine (jawaban 1):** latarnya cokelat gelap (`fdf6e3` digelapkan engine ke L 0,24), bukan biru malam `#15121f` seperti papan, dan cincin terdalam ungu muda. Latar mockup terang juga tidak sama persis dengan `color-paper`, karena engine mengunci terang latar di L 0,954. FaL memilih membiarkan hasil engine ini (keputusan 3A).
 
 ---
 
 ## Keputusan FaL
 
-Kedelapan jawaban di [rencana](rencana.md#keputusan-fal) dijalankan apa adanya. Untuk jawaban 8d (tidak dikerjakan, menunggu persetujuan), lihat [bagian berikut](#usulan-8d-tombol-create-navbar-saat-dimuat).
+Kedelapan jawaban di [rencana](rencana.md#keputusan-fal) dijalankan apa adanya. Setelah laporan pertama, FaL memutuskan:
 
-## Usulan 8d: tombol Create navbar saat dimuat
+1. Usulan 8d dikerjakan di PR ini ([bagian berikut](#nav-14-tombol-create-navbar-saat-dimuat)).
+2. Jarak hero di ponsel pendek disetujui seperti yang sudah dikerjakan.
+3. Varian Gelap mockup: A, biarkan hasil engine dengan latar `fdf6e3`. Tangkapan layar tidak berubah.
+4. Pembulatan jarak ke token terdekat diterima.
 
-Lama tombol Create navbar terlihat setelah *first contentful paint* di 1280 × 800, lima kali per kondisi:
+## NAV-14: tombol Create navbar saat dimuat
+
+Lama tombol Create navbar terlihat setelah *first contentful paint* di 1280 × 800, lima kali per kondisi, sebelum dan sesudah penanda `data-js`:
+
+| Kondisi | Sebelum (ms) | Sesudah (ms) |
+| --- | --- | --- |
+| Tanpa perlambatan | 25, 45, 43, 28, 37 | 0, 0, 0, 0, 0 |
+| CPU 4× lebih lambat | 153, 346, 218, 277, 267 | 0, 0, 0, 0, 0 |
+| CPU 4× dan jaringan 4G | 695, 690, 683, 690, 609 | 0, 0, 0, 0, 0 |
+
+"Sesudah" diukur per frame (`requestAnimationFrame`) dari sebelum cat pertama sampai 6 detik: tombol tidak pernah `visible` di layar pertama.
+
+Akibat yang sudah diperkirakan di usulan: di layar yang tombol hero-nya tidak terlihat penuh, tombol navbar baru muncul setelah pengamat hero berjalan. Di 320 × 568, waktu dari *first contentful paint* sampai tombol navbar tampil:
 
 | Kondisi | ms |
 | --- | --- |
-| Tanpa perlambatan | 25, 45, 43, 28, 37 |
-| CPU 4× lebih lambat | 153, 346, 218, 277, 267 |
-| CPU 4× dan jaringan 4G | 695, 690, 683, 690, 609 |
+| Tanpa perlambatan | 40, 54, 38, 32, 37 |
+| CPU 4× lebih lambat | 188, 180, 263, 248, 182 |
+| CPU 4× dan jaringan 4G | 715, 720, 750, 708, 710 |
 
-Usulku, belum dikerjakan:
+Tes baru di `tests/home.e2e.ts`: HTML prerender tanpa `data-js` dan `data-create-shown`; dengan skrip inline berjalan tetapi modul aplikasi diblokir, tombol tersembunyi di 1280 × 800 dan 320 × 568; setelah halaman berjalan di 320 × 568 tombol tampil; tanpa JavaScript tombol tampil. `tests/inline-scripts.test.ts` menguji `theme.js` memasang `data-js`. Dua tes Sesi 2 mengikuti nama atribut baru (`data-create-shown`).
 
-1. Skrip inline yang sudah ada (`theme.js`, yang hash CSP-nya sudah dihitung otomatis) memasang penanda JS di `<html>`.
-2. CSS menyembunyikan tombol Create navbar di Home secara bawaan bila penanda itu ada.
-3. Pengamat hero lalu menampilkannya bila tombol hero tidak terlihat penuh.
-4. Tanpa JS, penanda tidak terpasang dan tombol tetap tampil.
-
-Akibatnya, di layar yang tombol hero-nya tidak terlihat penuh (mis. 320 × 568, ponsel mendatar), tombol navbar muncul terlambat sebesar waktu yang sama. Menunggu persetujuan FaL.
-
----
+Kegagalan WebKit pada tes urutan Tab di CI `799e06f` ([CI](#ci)) adalah jendela waktu yang sama: tombol navbar masih bisa difokus sebelum pengamat berjalan. Dengan penanda ini tombol tersembunyi sejak awal, jadi jendela itu tertutup.
 
 ## Perubahan setelah rencana
 
