@@ -28,6 +28,8 @@ Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 | `324290e` | `Navbar.svelte`, `IconButton.svelte` | Temuan tinjauan: cincin panel, `aria-expanded` awal, Back dan Forward | NAV-05, NAV-06, THM-06 |
 | `6f95320` | `tests/navbar.e2e.ts`, `tests/language-menu.e2e.ts` | Tes untuk temuan itu, dan tiga tes yang diperkuat | NAV-05, NAV-06, NAV-09, NAV-10, THM-03, THM-06 |
 | `4f1a336` | `tests/navbar.e2e.ts` | Jarak 16 px di 900 sampai 959 px dibulatkan, karena Firefox menata teks dalam pecahan piksel | NAV-02, NAV-05 |
+| `3717e8d` | `src/app.css`, `Navbar.svelte` | Tinjauan desain PR: padding sisi Home 32 px sampai 899 px (24 px hanya di 900 sampai 959 px), dan panel tanpa garis atas 1 px ([bagian Perubahan setelah rencana](#perubahan-setelah-rencana)) | NAV-05, D1 |
+| `10c70f2` | `tests/navbar.e2e.ts` | Tes untuk dua perubahan itu | NAV-05, D1 |
 | Commit laporan | `laporan.md`, `*.png` | Laporan ini dan tangkapan layar | |
 
 ---
@@ -38,7 +40,7 @@ Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 
 | Halaman | Lebar | Tinggi | Padding sisi | Isi paling lebar |
 | --- | --- | --- | --- | --- |
-| Home | semua | 72 px | 16 px di bawah 380 px, 32 px di 380 sampai 767 px, 24 px di 768 sampai 959 px, 32 px mulai 960 px | 1200 px |
+| Home | semua | 72 px | 16 px di bawah 380 px, 32 px di 380 sampai 899 px, 24 px di 900 sampai 959 px, 32 px mulai 960 px | 1200 px |
 | Create | di bawah 1024 px | 56 px | 16 px | 1440 px |
 | Create | mulai 1024 px | 72 px | 32 px | 1440 px |
 
@@ -105,8 +107,8 @@ Semua tes halaman situs gagal bila browser mencatat pelanggaran CSP (`tests/help
 
 | Hal | Hasil |
 | --- | --- |
-| JS awal `/en/` | 44.437 B gzip (batas 100 KB; Sesi 1: 37.717 B) |
-| JS awal `/en/create/` | 44.424 B gzip (batas 200 KB; Sesi 1: 37.720 B) |
+| JS awal `/en/` | 44.434 B gzip (batas 100 KB; Sesi 1: 37.717 B) |
+| JS awal `/en/create/` | 44.421 B gzip (batas 200 KB; Sesi 1: 37.720 B) |
 | Dependensi baru | Tidak ada |
 
 Pengukuran lebar di [rencana](rencana.md#hasil-pengukuran) (W1 sampai W9, P1 sampai P10, K1 sampai K12) tidak diulang di sini.
@@ -149,6 +151,7 @@ Empat temuan gugur:
 | --- | --- | --- | --- | --- |
 | 1 | `6f95320` | Lulus | Lulus | Gagal: 409 lulus, 1 gagal (Firefox), 2 dilewati (8,3 menit) |
 | 2 | `3782235` (kode sama dengan `4f1a336`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (9,5 menit)** |
+| 3 | `10c70f2` | menunggu | menunggu | menunggu |
 
 Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat. Commit laporan yang menulis tabel ini sendiri akan menjalankan run baru tanpa perubahan kode, dan hasilnya tidak kucatat.
 
@@ -160,12 +163,13 @@ Run 2 menjalankan perbaikan itu: ketiga job hijau, termasuk Firefox dan WebKit (
 
 ## Tangkapan layar
 
-Chromium 1280 × 360 (desktop, bagian atas) dan 390 × 844 (ponsel), skala 2, dari `build/` komit `6f95320`. Isi halaman masih kerangka dari Sesi 1; yang dilihat bar dan panelnya.
+Chromium 1280 × 360 dan 800 × 360 (bagian atas) serta 390 × 844 (ponsel), skala 2, dari `build/` komit `10c70f2`. Isi halaman masih kerangka dari Sesi 1; yang dilihat bar dan panelnya.
 
 | File | Isi |
 | --- | --- |
 | `home-desktop-light.png` | Home, tema terang, bar desktop |
 | `home-desktop-dark-bahasa.png` | Home, tema gelap, daftar bahasa terbuka (pilihan aktif berisi putih) |
+| `home-tablet-light.png` | Home di 800 px: bar sempit dengan padding sisi 32 px |
 | `home-ponsel-light.png` | Home di ponsel, panel tertutup |
 | `home-ponsel-panel-light.png` | Home di ponsel, panel terbuka |
 | `home-ponsel-panel-dark-bahasa.png` | `/id/` di ponsel, tema gelap, panel dan daftar bahasa terbuka |
@@ -175,6 +179,8 @@ Chromium 1280 × 360 (desktop, bagian atas) dan 390 × 844 (ponsel), skala 2, da
 ![Home desktop, tema terang](home-desktop-light.png)
 
 ![Home desktop, tema gelap, daftar bahasa terbuka](home-desktop-dark-bahasa.png)
+
+![Home 800 px, padding sisi 32 px](home-tablet-light.png)
 
 ![Home ponsel, panel terbuka](home-ponsel-panel-light.png)
 
@@ -213,11 +219,26 @@ Tidak diatur jawaban FaL, PRD, maupun design system, jadi kutetapkan dari jawaba
 
 ---
 
+## Perubahan setelah rencana
+
+Hasil tinjauan desain PR #22 oleh FaL: sesuai desain, dengan satu perbaikan wajib dan satu opsional. Keduanya sudah dikerjakan.
+
+| # | Perubahan | Alasan |
+| --- | --- | --- |
+| 1 | `--navbar-pad` Home: 32 px sampai 899 px, 24 px hanya di 900 sampai 959 px (sebelumnya 24 px di 768 sampai 959 px) | Design system (README, bagian Navbar, di main sejak PR #23): "24 px di lebar 900 sampai 959 px". Tier itu ada karena di 900 sampai 959 px bar berisi deretan tautan yang nyaris tidak muat (sisa 2,59 px dengan 32 px, W1); di 768 sampai 899 px bar sempit punya ruang berlebih. Padding yang sama dipakai panel menu, jadi teks panel tetap sejajar dengan logo. Create tidak berubah: 16 px di bawah 1024 px |
+| 2 (opsional) | Panel menu tidak lagi punya `border-top: 1px` | Bar sudah punya garis bawah 4 px; garis 1 px panel di bawahnya membuat garis di antara bar dan panel terlihat 5 px. Sekarang tetap 4 px. Cincin fokus tautan pertama masih muat: padding atas panel 4 px dan offset 1 px di panel sempit |
+
+Perubahan 1 meluruskan kekeliruanku, bukan perbedaan tafsir. Rencana tidak konsisten dengan dirinya sendiri: tabel butir 3, yang disetujui FaL, menyebut padding 24 px "di 900 sampai 959 px", sedangkan bagian D1 (`--navbar-pad`) dan bagian "Tinggi, padding sisi, dan lebar bar" menulis "768 sampai 959 px". Aku mengikuti baris yang kedua dan menulis tesnya dari baris itu juga, dan tidak menyebut pertentangan itu di laporan sebagaimana aturan AGENTS.md mewajibkan. Rencana tidak kuubah (rencana yang disetujui tetap sebagaimana adanya); laporan ini yang mencatat perubahannya. Pada Create tidak ada tier 24 px.
+
+Tes yang berubah: padding Home di 768, 899, dan 900 px (32, 32, 24 px), dan `border-top-width` panel `0px`. Keduanya gagal di CSS sebelumnya dan lulus sekarang. Tangkapan layar panel (tiga berkas) diambil ulang, dan `home-tablet-light.png` ditambahkan untuk lebar 800 px. Seluruh 206 tes Playwright lulus lagi di Chromium.
+
+---
+
 ## Penyimpangan dan catatan
 
-**Butuh keputusan FaL: memilih bahasa yang sedang tampil sekarang menyimpannya.** NAV-10 menyebut pilihan disimpan di `localStorage`, tanpa pengecualian. Versi sebelumnya langsung keluar bila yang dipilih sama dengan bahasa halaman. Akibatnya: pengunjung berbahasa browser Indonesia yang membuka tautan `/en/create/…` lalu sengaja memilih English tidak menyimpan apa-apa, dan kunjungan berikutnya ke `/` atau `/create/` kembali ke `/id/`. Sekarang pilihan itu disimpan (halaman tidak berpindah), dan tes menegaskannya. Bila FaL lebih suka perilaku lama, perubahannya satu baris di `LanguageMenu.svelte` (`choose()`) dan satu tes.
+**Disetujui FaL (tinjauan desain PR): memilih bahasa yang sedang tampil tetap disimpan.** NAV-10 menyebut pilihan disimpan di `localStorage`, tanpa pengecualian. Versi sebelumnya langsung keluar bila yang dipilih sama dengan bahasa halaman. Akibatnya: pengunjung berbahasa browser Indonesia yang membuka tautan `/en/create/…` lalu sengaja memilih English tidak menyimpan apa-apa, dan kunjungan berikutnya ke `/` atau `/create/` kembali ke `/id/`. Sekarang pilihan itu disimpan (halaman tidak berpindah), dan tes menegaskannya.
 
-**Penutupan panel oleh Back dan Forward** (`popstate`) tidak ada di NAV-05, yang menyebut ketukan tautan, ketukan di luar, dan Esc. Kutambahkan karena panel yang tertinggal di atas halaman lain jelas salah, dan hanya itu yang berubah. `goto` (ganti bahasa) dan navigasi `shallow` (Create menulis hash) tetap tidak menutup panel, sesuai rencana.
+**Disetujui FaL (tinjauan desain PR): Back dan Forward menutup panel** (`popstate`) tidak ada di NAV-05, yang menyebut ketukan tautan, ketukan di luar, dan Esc. Kutambahkan karena panel yang tertinggal di atas halaman lain jelas salah, dan hanya itu yang berubah. `goto` (ganti bahasa) dan navigasi `shallow` (Create menulis hash) tetap tidak menutup panel, sesuai rencana.
 
 **Ruang cincin di panel:** padding atas panel 4 px berasal dari kanvas dan tidak kuubah; cincin tautan pertama muat tepat karena offset di panel sempit 1 px. Di 900 px ke atas panel adalah baris di bar dan mewarisi offset bar (2 px di bar 72 px, 1 px di bar 56 px).
 
