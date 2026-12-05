@@ -306,6 +306,9 @@ const makeScrollable = (page: Page) =>
 const WCAG_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('first load without a hash (SHR-01, Appendix B)', () => {
+	// Chromium reports the viewport as its screen, Firefox reports a screen of its own (1366 × 768).
+	test.use({ screen: { width: 1280, height: 720 } });
+
 	test('writes every key with the starting values and adds no history entry', async ({ page }) => {
 		await installProbe(page);
 		await openCreate(page, '/en/create/');
@@ -323,7 +326,7 @@ test.describe('first load without a hash (SHR-01, Appendix B)', () => {
 			x: ARCS_DEFAULTS
 		});
 		expect(params.s).toMatch(/^[1-9]\d{0,4}$/);
-		// The default Playwright screen is 1280 × 720 at device pixel ratio 1: no preset is that size.
+		// The screen set above is 1280 × 720 at device pixel ratio 1: no preset is that size.
 		expect(params).toMatchObject({ w: '1280', h: '720' });
 		const { initialLength } = await probeOf(page);
 		expect(await page.evaluate(() => history.length)).toBe(initialLength);
@@ -703,6 +706,9 @@ test.describe('link notices (SHR-03, Appendix B)', () => {
 });
 
 test.describe('hash changes while Create is open (SHR-01)', () => {
+	// The starting size of a partial link is the screen, so the screen is the same in every browser.
+	test.use({ screen: { width: 1280, height: 720 } });
+
 	test('pasting another link loads the new design', async ({ page }) => {
 		await openCreate(page, '/en/create/', EXAMPLE_HASH);
 		const next =
@@ -1142,6 +1148,9 @@ test.describe('navigation to another URL while Create is open (SHR-01)', () => {
 });
 
 test.describe('reading a link (Appendix B)', () => {
+	// Cases without `d` expect the size of the screen, so the screen is the same in every browser.
+	test.use({ screen: { width: 1280, height: 720 } });
+
 	interface ReadCase {
 		name: string;
 		input: string;
