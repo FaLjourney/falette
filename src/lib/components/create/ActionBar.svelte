@@ -145,6 +145,15 @@
 		box-shadow: none;
 	}
 
+	/* In the 380 px desktop panel the two labels do not fit in two equal halves in English. Each
+	   button starts from its own content and the room left is shared equally, so both labels stay
+	   whole and the space between label and edge is the same in both buttons. */
+	@media (min-width: 1024px) {
+		.pop {
+			flex: 1 1 auto;
+		}
+	}
+
 	/* Short desktop screens: a tighter bar, with the same room for the shadow (AccordionRow). */
 	@media (min-width: 1024px) and (max-height: 879px) {
 		.bar {

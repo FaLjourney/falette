@@ -10,7 +10,8 @@
 			| 'download'
 			| 'phone'
 			| 'mode'
-			| 'warning';
+			| 'warning'
+			| 'plus';
 	}
 
 	let { name }: Props = $props();
@@ -58,6 +59,10 @@
 	<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
 		<path d="M9 2.5l7 12.5H2Z" />
 		<path d="M9 7.5v3.5M9 13v.2" />
+	</svg>
+{:else if name === 'plus'}
+	<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+		<path d="M9 3v12M3 9h12" />
 	</svg>
 {:else if name === 'chevron'}
 	<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">

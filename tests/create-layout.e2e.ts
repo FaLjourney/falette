@@ -147,6 +147,53 @@ test.describe('desktop panel (PRD 8.1, AccordionRow)', () => {
 	});
 });
 
+test.describe('desktop action bar: whole labels (FaL, session 6 report, note 3)', () => {
+	for (const [width, height] of [
+		[1280, 800],
+		[1440, 900]
+	] as const) {
+		for (const lang of ['en', 'id'] as const) {
+			test(`${width} × ${height}, /${lang}/: Shuffle and Download fit their labels, with the same room to the edge`, async ({
+				page
+			}) => {
+				await page.setViewportSize({ width, height });
+				await openCreate(page, `/${lang}/create/`);
+				const text = (lang === 'en' ? en : id).create.actions;
+				const shuffle = panel(page, lang).getByRole('button', { name: text.shuffle, exact: true });
+				const download = panel(page, lang).getByRole('button', {
+					name: text.download.replace('{format}', 'PNG')
+				});
+				const measure = (button: typeof shuffle) =>
+					button.evaluate((element) => {
+						const box = element.getBoundingClientRect();
+						const style = getComputedStyle(element);
+						const inner = {
+							left: box.left + parseFloat(style.borderLeftWidth),
+							right: box.right - parseFloat(style.borderRightWidth)
+						};
+						const parts = [...element.children].map((child) => child.getBoundingClientRect());
+						const left = Math.min(...parts.map((part) => part.left));
+						const right = Math.max(...parts.map((part) => part.right));
+						return {
+							overflow: element.scrollWidth > element.clientWidth,
+							before: left - inner.left,
+							after: inner.right - right
+						};
+					});
+				const a = await measure(shuffle);
+				const b = await measure(download);
+				for (const room of [a, b]) {
+					expect(room.overflow).toBe(false);
+					expect(room.before).toBeGreaterThanOrEqual(2);
+					expect(room.after).toBeGreaterThanOrEqual(2);
+					expect(Math.abs(room.before - room.after)).toBeLessThanOrEqual(1);
+				}
+				expect(Math.abs(a.before - b.before)).toBeLessThanOrEqual(1);
+			});
+		}
+	}
+});
+
 test.describe('Shuffle and R (PAT-04)', () => {
 	test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -253,7 +300,7 @@ test.describe('below 1024 px: summary cards and the sheet (PRD 8.1)', () => {
 			// Non-modal: the rest of the page is still there for the keyboard and the pointer.
 			expect(await sheet.evaluate((dialog) => dialog.matches(':modal'))).toBe(false);
 			const before = (await hashParams(page)).s;
-			await page.getByRole('button', { name: 'Shuffle' }).click();
+			await page.getByRole('button', { name: 'Shuffle', exact: true }).click();
 			await expect.poll(async () => (await hashParams(page)).s).not.toBe(before);
 			await expect(sheet).toBeVisible();
 			expect(await pageScrolls(page)).toEqual({ x: false, y: false });
