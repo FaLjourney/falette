@@ -39,7 +39,8 @@
 		gap: 0 var(--space-6);
 		max-width: 1200px;
 		margin: 0 auto;
-		padding: var(--space-6);
+		/* 28 px above and 32 px below (design system, Footer). */
+		padding: calc(var(--space-6) - var(--space-1)) var(--space-6) var(--space-6);
 	}
 
 	.copy {

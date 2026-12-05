@@ -186,10 +186,4 @@
 	:global([data-theme='dark']) .dark {
 		display: block;
 	}
-
-	@media (forced-colors: active) {
-		.art {
-			forced-color-adjust: none;
-		}
-	}
 </style>

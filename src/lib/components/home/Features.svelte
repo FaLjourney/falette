@@ -162,8 +162,7 @@
 		fill: var(--color-border-strong);
 	}
 
-	.dot,
-	.anchor {
+	.dot {
 		fill: var(--color-bg);
 	}
 

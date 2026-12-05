@@ -339,6 +339,8 @@ test.describe('footer (HOME-13)', () => {
 			const link = page.locator('footer').getByRole('link', { name: t.license });
 			await expect(link).toHaveAttribute('href', LICENSE_URL);
 			await expect(page.locator('footer a')).toHaveCount(1);
+			await expect(page.locator('footer .row')).toHaveCSS('padding-top', '28px');
+			await expect(page.locator('footer .row')).toHaveCSS('padding-bottom', '32px');
 		});
 	}
 
@@ -459,9 +461,15 @@ test.describe('the hero mockup (HOME-04 first frame, PRV-05, NFR Performa)', () 
 		const frame = page.locator('.hero .frame');
 		await expect(frame).toHaveCSS('border-top-width', '4px');
 		await expect(frame).not.toHaveCSS('border-top-left-radius', '0px');
-		expect(await frame.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(
-			/ 0px$|\) [\d.]+px [\d.]+px 0px/
-		);
+		// Computed as "<color> <x> <y> <blur> <spread>": offset down and right, and no blur.
+		const shadow = await frame.evaluate((el) => getComputedStyle(el).boxShadow);
+		const [x, y, blur] = shadow
+			.replace(/^(rgba?|color)\([^)]*\)\s*/, '')
+			.split(/\s+/)
+			.map((value) => parseFloat(value));
+		expect(x, shadow).toBeGreaterThan(0);
+		expect(y, shadow).toBeGreaterThan(0);
+		expect(blur, shadow).toBe(0);
 		await expect(frame).toHaveText('');
 		await expect(frame.locator('img')).toHaveCount(2);
 		await expect(frame.locator('svg')).toHaveCount(0);

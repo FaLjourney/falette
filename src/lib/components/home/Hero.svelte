@@ -311,10 +311,4 @@
 			font-size: 2.75rem;
 		}
 	}
-
-	@media (forced-colors: active) {
-		.corner {
-			forced-color-adjust: none;
-		}
-	}
 </style>
