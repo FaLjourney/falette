@@ -130,7 +130,8 @@ test.describe('desktop bar', () => {
 		const links = ['Preview', 'Patterns', 'Features', 'FAQ', 'Language: English', 'Dark mode'];
 		// On the first screen the hidden Create is skipped, and Tab goes on to the hero (NAV-14).
 		expect(await tabOrder(9)).toEqual(['Skip to content', 'Falette', ...links, 'Create']);
-		await page.reload();
+		// A fresh visit, not a reload: a reload restores the scroll position after the page has run.
+		await open(page, '/en/');
 		await showCreate(page);
 		expect(await tabOrder(9)).toEqual(['Skip to content', 'Falette', 'Create', ...links]);
 	});
