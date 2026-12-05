@@ -59,6 +59,24 @@ PR #20 menyalin ulang `docs/design-system/` dari design system Falette per 5 Des
 | No. | Yang berubah | Isi |
 | --- | --- | --- |
 | D1 | Sesi 2 | Sesi 2 dimulai dengan menyamakan token di `src/app.css` dengan `docs/design-system/tokens.json` (THM-01), sebelum komponen navbar dibuat. `src/app.css` masih berisi token sementara dari Sesi 1: dari 39 token warna, jarak, radius, dan bayangan di design system, 7 token jarak sudah sama, 8 bernama sama dengan nilai lain, dan 24 belum ada; `--color-accent-soft` dan keempat `--radius-*` yang lama tidak ada di design system. Pasangan kontras di `tests/tokens.test.ts` (THM-06) disesuaikan dengan token baru. Keputusan FaL, 5 Desember 2026: pekerjaan ini dikerjakan agen pembuat kode di awal Sesi 2, bukan di PR dokumen. |
+| D2 | Bagian 1 (urutan sesi) | Sesi boleh berjalan bersamaan menurut gelombang di bawah tabel ini. Keputusan FaL, 5 Desember 2026. Nomor dan isi sesi tidak berubah. |
+
+Gelombang untuk D2. Sesi dalam satu gelombang boleh berjalan bersamaan; sebuah sesi dimulai setelah sesi yang menjadi syaratnya digabung ke main.
+
+| Gelombang | Sesi | Syarat |
+| --- | --- | --- |
+| 1 | 2 dan 3 | Sesi 3 tidak menyentuh berkas navbar; keduanya menyentuh kamus |
+| 2 | 4 dan 11 | Sesi 2 (token); Sesi 4 juga butuh Sesi 3 (state desain dan preview) |
+| 3 | 5, 6, 7, 8, dan section Home yang baru | Sesi 4 untuk keempat panel; Sesi 11 untuk section Home |
+| 4 | 9 dan 10 | Sesi 9 butuh bidang preset dari Sesi 7 dan menyentuh `Preview.svelte` yang diubah Sesi 8 |
+| 5 | 12 | Sesi 8 (`CompareSlider`), Sesi 9 (jam), dan Sesi 11 (hero) |
+| 6 | 13 | Semua sesi lain |
+
+- Batas yang disarankan: dua sesi bersamaan, satu di jalur Create dan satu di jalur Home; tiga hanya di gelombang 3.
+- Tiap PR tetap dimulai dari main terbaru (bagian 3). PR yang digabung belakangan disesuaikan dengan main dan CI-nya diulang; `en.json` dan `id.json` adalah berkas yang paling sering bentrok.
+- Uji ukuran JavaScript dihitung per PR, jadi hasilnya di main diperiksa lagi setelah tiap penggabungan.
+- Gelombang ini dibaca dari daftar berkas tiap sesi di bagian 4, yang ditulis sebelum desain akhir. Bila rencana sebuah sesi menemukan ketergantungan lain, rencana sesi itu yang berlaku.
+- Delapan kebutuhan P0 dari desain akhir belum masuk sesi mana pun: NAV-13 dan NAV-14, serta HOME-16 sampai HOME-20 dan HOME-22. HOME-16 sampai HOME-20 adalah "section Home yang baru" di gelombang 3. Penempatannya diputuskan saat rencana sesi disusun.
 
 ### Yang disesuaikan di rencana ini
 
@@ -67,7 +85,7 @@ PR #20 menyalin ulang `docs/design-system/` dari design system Falette per 5 Des
 - Sesi 3: susunan Berdampingan (jawaban 17) dan uji hash milik Create sendiri (T3). Sesi 4: Unduh (T4). Sesi 6: color picker boleh jadi PR sendiri (jawaban 20). Sesi 9: format jam (jawaban 29). Sesi 11: kartu Features dan footer (jawaban 33 dan 34). Sesi 13: gambar Open Graph (jawaban 37).
 - Bagian 5: butir 6 dan 8 selesai lewat pembaruan PRD; butir 4 dan 5 diputuskan lewat jawaban 3 dan 33.
 - Setelah PR #15: Sesi 2 (U6), Sesi 3 (U1), Sesi 4 dan 9 (U3, U5), dan Sesi 13 (U4).
-- Setelah PR #20: Sesi 2 (D1).
+- Setelah PR #20: Sesi 2 (D1) dan urutan sesi (D2).
 
 ---
 
