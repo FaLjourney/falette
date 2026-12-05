@@ -1,8 +1,8 @@
 # Sesi 2: Navbar — laporan
 
-Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban atas sembilan butir. Branch `claude/exciting-cori-zei3tp`, dari main `d843fdc`, di PR #22 (draf).
+Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban atas sembilan butir. Branch `claude/exciting-cori-zei3tp`, dari main `d843fdc`, di PR #22 (draf). Main terbaru, dengan PR #21 (Sesi 3), sudah digabung ke branch ini (`fb2055c`, tanpa bentrok); lihat [Setelah Sesi 3 digabung](#setelah-sesi-3-digabung).
 
-**Status:** kode dan tes selesai. Lokal (Chromium) semuanya lulus: `check`, `lint`, 785 tes unit, `build`, dan 206 tes Playwright. Di CI ketiga job hijau, termasuk Firefox dan WebKit, setelah satu tes jarak yang terlalu ketat di Firefox diperbaiki ([bagian CI](#ci)). Yang tidak bisa kuuji di container ada di [Belum diuji](#belum-diuji).
+**Status:** kode dan tes selesai. Lokal (Chromium), sesudah main digabung, semuanya lulus: `check`, `lint`, 1.081 tes unit, `build`, dan 374 tes Playwright (termasuk tes Sesi 3). Hasil CI ada di [bagian CI](#ci). Yang tidak bisa kuuji di container ada di [Belum diuji](#belum-diuji).
 
 **Cakupan:** NAV-01 sampai NAV-06, NAV-09, NAV-10 (sisi menulis pilihan bahasa), NAV-13 dan NAV-14 (sisi Create), THM-03, THM-05, D1 (token), U6 (`lang-404.js`), dan tautan lewati HOME-22 (butir 8). NAV-07 dan NAV-08 (P1) tidak dikerjakan.
 
@@ -30,6 +30,9 @@ Sesi 2 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) 
 | `4f1a336` | `tests/navbar.e2e.ts` | Jarak 16 px di 900 sampai 959 px dibulatkan, karena Firefox menata teks dalam pecahan piksel | NAV-02, NAV-05 |
 | `3717e8d` | `src/app.css`, `Navbar.svelte` | Tinjauan desain PR: padding sisi Home 32 px sampai 899 px (24 px hanya di 900 sampai 959 px), dan panel tanpa garis atas 1 px ([bagian Perubahan setelah rencana](#perubahan-setelah-rencana)) | NAV-05, D1 |
 | `10c70f2` | `tests/navbar.e2e.ts` | Tes untuk dua perubahan itu | NAV-05, D1 |
+| `fb2055c` | | Penggabungan main (PR #21, Sesi 3 dan PR #23) ke branch ini, tanpa bentrok | |
+| `4d4086c` | `vite.config.ts` | `main` dihapus dari `pendingIds` jalur Create | NAV-02, HOME-22 |
+| `8690174` | `tests/navbar.e2e.ts`, `tests/language-menu.e2e.ts` | Tiga tes mengikuti hash yang kini ditulis Create, dan tes tautan lewati di Create | NAV-05, NAV-09, NAV-10, HOME-22, SHR-01 |
 | Commit laporan | `laporan.md`, `*.png` | Laporan ini dan tangkapan layar | |
 
 ---
@@ -54,14 +57,13 @@ Isi bar selalu satu baris. Logo memakai `margin-right: auto`, dan semua kontrol 
 
 **Create di bar (NAV-13, NAV-14).** Di Home, Create adalah tombol pop di bar dengan tempat yang selalu ada; `navbar.createHidden` (di `navbar.svelte.ts`, hanya untuk dibaca) menyembunyikannya dengan `visibility: hidden`, jadi keluar dari urutan Tab tanpa menggeser tautan lain. Pengikatannya ke posisi tombol hero dikerjakan Sesi 11. Di Create, Create adalah tautan halaman aktif (`aria-current="page"`), butir pertama panel di bawah 900 px, dan tautan sebaris mulai 900 px.
 
-**Tautan lewati (HOME-22).** `<a class="skip" href="#main">` adalah elemen pertama di Tab; `<main id="main" tabindex="-1">` ada di Home. Di Create `<main>` milik Sesi 3 (lihat [catatan untuk Sesi 3](#catatan-untuk-sesi-lain)).
+**Tautan lewati (HOME-22).** `<a class="skip" href="#main">` adalah elemen pertama di Tab; `<main id="main" tabindex="-1">` ada di Home dan, sejak Sesi 3 digabung, di Create (`<main id="main" tabindex="-1">` milik halaman Create). Di keduanya Enter memindahkan fokus ke `<main>`; di Create alamat sempat menjadi `#main`, lalu Create menulis kembali hash desainnya dan fokus tetap di `<main>`.
 
-**Build dan `handleMissingId`.** SvelteKit menggagalkan build bila halaman prerender menautkan `#id` yang tidak ada. Empat section Home belum dibuat, jadi `vite.config.ts` memuat daftar `pendingIds` per jalur dan fungsi yang melempar error untuk id lain. Hasil `npm run build` sekarang: 10 peringatan, dan hanya itu.
+**Build dan `handleMissingId`.** SvelteKit menggagalkan build bila halaman prerender menautkan `#id` yang tidak ada. Empat section Home belum dibuat, jadi `vite.config.ts` memuat daftar `pendingIds` per jalur dan fungsi yang melempar error untuk id lain. Hasil `npm run build` sekarang: 8 peringatan, dan hanya itu.
 
 | Jalur | Id yang masih boleh hilang | Dihapus oleh |
 | --- | --- | --- |
 | `/en/`, `/id/` | `preview`, `patterns`, `features`, `faq` | Sesi 11 sampai 12, yang menambah tiap section |
-| `/en/create/`, `/id/create/` | `main` | Sesi 3, saat menambah `id="main"` pada `<main>` Create |
 
 Pemeriksaan negatif, dijalankan sekali pada perubahan sementara yang lalu dikembalikan (`git status` bersih sesudahnya):
 
@@ -70,6 +72,8 @@ Pemeriksaan negatif, dijalankan sekali pada perubahan sementara yang lalu dikemb
 | Tautan section menunjuk `#previewx` | Gagal: `No element with id="previewx" on /en/` |
 | Tautan Create di panel menunjuk `/en/create/#preview` | Gagal: `No element with id="preview" on /en/create/` |
 | `id="main"` dihapus dari `<main>` Home | Gagal: `No element with id="main" on /en/` |
+
+Setelah Sesi 3 digabung, `main` di dua jalur Create sudah dihapus dari daftar (`4d4086c`), dan pemeriksaan negatif keempat dijalankan dengan cara yang sama: `id="main"` dihapus dari `<main>` Create gagal membangun dengan `No element with id="main" on /en/create/`.
 
 Bentuk fungsi bisa dipakai di SvelteKit 3.0.1, jadi tidak perlu jatuh ke `'warn'`.
 
@@ -83,11 +87,11 @@ Bentuk fungsi bisa dipakai di SvelteKit 3.0.1, jadi tidak perlu jatuh ke `'warn'
 
 | Perintah | Hasil |
 | --- | --- |
-| `npm run check` | 0 error, 0 peringatan (437 file) |
+| `npm run check` | 0 error, 0 peringatan (458 file) |
 | `npm run lint` | Bersih |
-| `npm run test:unit` | 785 tes di 23 file lulus. Snapshot ENG-08 tidak berubah. |
-| `npm run build` | Berhasil, 7 halaman, 10 peringatan `handleMissingId` (tabel di atas) |
-| Playwright, Chromium (lokal) | 206 tes lulus |
+| `npm run test:unit` | 1.081 tes di 32 file lulus (sesudah main digabung). Snapshot ENG-08 tidak berubah. |
+| `npm run build` | Berhasil, 7 halaman, 8 peringatan `handleMissingId` (tabel di atas) |
+| Playwright, Chromium (lokal) | 374 tes lulus |
 
 Tes unit di file yang kuubah: `tokens.test.ts` 142, `i18n.test.ts` 15, `inline-scripts.test.ts` 14.
 
@@ -95,10 +99,11 @@ Tes Playwright:
 
 | File | Jumlah | Isi |
 | --- | --- | --- |
-| `tests/navbar.e2e.ts` | 64 | Bar, urutan Tab, tautan, jarak, lebar dan tinggi di banyak titik henti, tautan lewati, panel (buka, tutup, posisi, reset gaya popover, tanpa JavaScript), toggle tema, keadaan tersembunyi Create, fokus, mode warna paksa, HTML prerender |
+| `tests/navbar.e2e.ts` | 66 | Bar, urutan Tab, tautan, jarak, lebar dan tinggi di banyak titik henti, tautan lewati, panel (buka, tutup, posisi, reset gaya popover, tanpa JavaScript), toggle tema, keadaan tersembunyi Create, fokus, mode warna paksa, HTML prerender |
 | `tests/language-menu.e2e.ts` | 37 | Dropdown di bar 1280 px dan di panel 390 px: papan ketik, ganti bahasa, query dan hash, lebar tombol, `lang` pada nama, penyimpanan, urutan Tab, kontras cincin fokus, daftar di atas isi halaman |
 | `tests/a11y.e2e.ts` | 30 | axe WCAG 2.2 AA; 16 kasus baru, termasuk panel dan daftar bahasa terbuka di 390 dan 1280 px |
 | `tests/site.e2e.ts` | 38 | Dua lebih banyak daripada Sesi 1 (36); isi yang berubah: urutan bahasa di 404 (U6) |
+| `tests/create-state.e2e.ts` | 166 | Milik Sesi 3 |
 | Lainnya (`budget`, `home`, `export/*`) | 37 | Tidak berubah |
 
 Semua tes halaman situs gagal bila browser mencatat pelanggaran CSP (`tests/helpers/site.ts`). File itu juga punya `open(page, path)`, yang menunggu hidrasi: tanpa itu klik datang sebelum handler terpasang, dan Svelte menghapus atribut yang dipasang tangan saat hidrasi.
@@ -107,8 +112,8 @@ Semua tes halaman situs gagal bila browser mencatat pelanggaran CSP (`tests/help
 
 | Hal | Hasil |
 | --- | --- |
-| JS awal `/en/` | 44.434 B gzip (batas 100 KB; Sesi 1: 37.717 B) |
-| JS awal `/en/create/` | 44.421 B gzip (batas 200 KB; Sesi 1: 37.720 B) |
+| JS awal `/en/` | 44.753 B gzip (batas 100 KB; Sesi 1: 37.717 B) |
+| JS awal `/en/create/` | 56.797 B gzip (batas 200 KB; Sesi 1: 37.720 B; sisanya kode Create dari Sesi 3) |
 | Dependensi baru | Tidak ada |
 
 Pengukuran lebar di [rencana](rencana.md#hasil-pengukuran) (W1 sampai W9, P1 sampai P10, K1 sampai K12) tidak diulang di sini.
@@ -152,6 +157,7 @@ Empat temuan gugur:
 | 1 | `6f95320` | Lulus | Lulus | Gagal: 409 lulus, 1 gagal (Firefox), 2 dilewati (8,3 menit) |
 | 2 | `3782235` (kode sama dengan `4f1a336`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (9,5 menit)** |
 | 3 | `3aad910` (kode sama dengan `10c70f2`) | Lulus | Lulus | **Lulus: 410 lulus, 2 dilewati (8,3 menit)** |
+| 4 | (commit ini) | menunggu | menunggu | menunggu |
 
 Run 1 adalah run terakhir sebelum perbaikan di bawah. Run-run sebelumnya di branch ini dibatalkan oleh push berikutnya, jadi tidak kucatat. Commit laporan yang menulis tabel ini sendiri akan menjalankan run baru tanpa perubahan kode, dan hasilnya tidak kucatat.
 
@@ -212,7 +218,7 @@ Tidak diatur jawaban FaL, PRD, maupun design system, jadi kutetapkan dari jawaba
 | a | Lebar isi bar dihitung seperti section: `max-width` 1200 px (Home) dan 1440 px (Create) pada kotak `border-box` |
 | b | Di bar 56 px (Create di bawah 1024 px) cincin fokus kontrol berjarak 1 px, bukan 2 px, supaya 3 + 1 = 4 px muat di udara 4 px |
 | c | Jarak antartautan 16 px di 900 sampai 959 px berlaku di Home dan Create |
-| d | `main` diloloskan `handleMissingId` hanya di dua jalur Create |
+| d | `main` diloloskan `handleMissingId` hanya di dua jalur Create. **Dicabut** setelah Sesi 3 menambah `id="main"` |
 | e | Semua kontrol di bar `flex: none`, supaya target sentuh 44 px tidak menciut |
 | f | Create di 900 sampai 1023 px: tautan sebaris, tanpa tombol menu, bar 56 px dengan padding 16 px |
 | g | Batas 380 px tidak diubah walau dengan scrollbar klasik Home meluap 380 sampai 385 px (15 px) dan 380 sampai 387 px (17 px), paling banyak 5,38 dan 7,38 px; yang tergerus hanya padding kanan. Ini pengamatan, bukan perubahan |
@@ -234,6 +240,26 @@ Tes yang berubah: padding Home di 768, 899, dan 900 px (32, 32, 24 px), dan `bor
 
 ---
 
+## Setelah Sesi 3 digabung
+
+PR #21 (Sesi 3) digabung ke main setelah laporan ini pertama ditulis, dan CI PR #22 pada gabungannya merah: `e2e-chromium` gagal di tiga tes, karena Create sekarang menulis hash desain lengkap setelah dimuat (SHR-01). FaL meminta main digabung ke branch ini, ketiga tes disesuaikan tanpa melemahkan maksudnya (FaL mengizinkan perubahan tes ini), `'main'` dihapus dari `pendingIds`, dan tautan lewati di Create diuji. Penggabungannya bersih (`fb2055c`); ketiga tes itu gagal di build gabungan lokal persis seperti di CI.
+
+| Tes | Yang gagal | Perubahan | Maksud yang dipertahankan |
+| --- | --- | --- | --- |
+| `language-menu.e2e.ts`, "a hash written with history.replaceState travels along" (bar dan panel) | Alamat akhir kini hash desain lengkap, bukan `#v=2&p=hills` | Mulai dari hash lengkap (`DESIGN`, tulisan Create sendiri). Lalu `history.replaceState` menulis desain yang sama dengan seed lain (`s=4242`), yang tidak diketahui Create maupun `page.url`. Setelah ganti bahasa alamat harus `/id/create/#…s=4242`, dan tetap begitu dua frame kemudian | Hash yang ditulis lewat `replaceState` ikut terbawa dan desain di dalamnya tidak berubah. Tesnya jadi lebih kuat: Create tidak bisa menulis ulang hash yang sama tanpa seed itu |
+| `language-menu.e2e.ts`, "keeps the query, the hash, and the page" (bar dan panel) | Lulus di CI, jadi **bukan salah satu dari tiga yang gagal**; kuubah juga atas inisiatifku. Hash yang diketik (`#v=1&p=waves`) belum lengkap, dan tes membacanya sekali lalu mengharapkan alamat itu setelah ganti bahasa; bila Create melengkapinya di antara pembacaan dan klik, alamat yang diharapkan tak pernah tercapai. Itu kesimpulan dari kode, tidak kubuktikan dengan kegagalan | Mulai dari hash lengkap, dan menunggu Create menetap sebelum membaca | Query, hash, dan halaman terbawa tanpa memuat ulang |
+| `navbar.e2e.ts`, "Back and Forward close it" | Alamat Create kini berakhiran hash, bukan `/en/create/` | Alamat Create dicocokkan dengan `/en/create/(#.*)?$`; sisanya sama | Panel tertutup setelah Back dan Forward |
+
+Satu catatan jujur tentang tes kedua: hash yang dibuang dari alamat saat ganti bahasa kini ditulis kembali oleh Create dari desain di memorinya, jadi tes itu sendiri tidak lagi bisa membuktikan bahwa hash ikut terbawa (uji mutasi: dengan `location.hash` dibuang dari `choose()`, tes itu lulus). Yang membuktikannya adalah tes `replaceState` di atas, yang memakai desain yang tidak diketahui Create (mutasi yang sama menggagalkannya, dan mutasi yang membaca hash dari `page.url` juga). Tes kedua tetap menjaga query, halaman, tanpa muat ulang, bahasa, dan penyimpanan.
+
+Uji mutasi lain: dengan `popstate` dicabut dari `afterNavigate`, tes Back and Forward gagal. Tes yang diubah dijalankan 12 kali berturut-turut (96 lari, `--repeat-each=12`) tanpa kegagalan.
+
+**`pendingIds`.** `'main'` untuk `/en/create/` dan `/id/create/` dihapus (`4d4086c`); hanya empat id section Home yang tersisa, sehingga build menghasilkan 8 peringatan, bukan 10. Tanpa `id="main"` pada `<main>` Create, build gagal lagi (pemeriksaan negatif di atas).
+
+**Tautan lewati di Create** kini teruji, di desktop 1280 px dan ponsel 390 px: Tab pertama memfokuskan tautan lewati (terlihat), Enter memfokuskan `<main id="main">`, dan hash desain yang ditulis Create kembali ke alamat sesudahnya (tautan menjadikan alamat `#main`; Create mengenalinya sebagai bukan desain dan menulis kembali hash miliknya), sementara fokus tetap di `<main>`.
+
+---
+
 ## Penyimpangan dan catatan
 
 **Disetujui FaL (tinjauan desain PR): memilih bahasa yang sedang tampil tetap disimpan.** NAV-10 menyebut pilihan disimpan di `localStorage`, tanpa pengecualian. Versi sebelumnya langsung keluar bila yang dipilih sama dengan bahasa halaman. Akibatnya: pengunjung berbahasa browser Indonesia yang membuka tautan `/en/create/…` lalu sengaja memilih English tidak menyimpan apa-apa, dan kunjungan berikutnya ke `/` atau `/create/` kembali ke `/id/`. Sekarang pilihan itu disimpan (halaman tidak berpindah), dan tes menegaskannya.
@@ -248,20 +274,17 @@ Tes yang berubah: padding Home di 768, 899, dan 900 px (32, 32, 24 px), dan `bor
 
 **Tes yang menunggu orang lain:**
 
-- Tautan lewati di Create: `href="#main"` teruji, perpindahan fokusnya belum, sampai Sesi 3 menambah `id="main"`.
 - Pengikatan `navbar.createHidden` ke posisi tombol hero: Sesi 11. Yang teruji di sini hanya atribut `data-create-hidden` yang dipasang tangan.
 
 ---
 
 ## Catatan untuk sesi lain
 
-**Sesi 3 (Create).**
+**Sesi 3 (Create)** sudah digabung; catatan yang kutulis untuknya sudah terpenuhi atau tidak terjadi:
 
-- Bentrok yang akan muncul saat menggabung: `src/lib/i18n/en.json`, `src/lib/i18n/id.json`, dan `tests/site.e2e.ts` diubah di kedua branch. Grup `navbar.*` dan `languages.*` berdiri sendiri dengan urutan sama di kedua file, jadi bentroknya hanya di tempat berdekatan.
-- Halaman Create dipakai ulang saat bahasa berganti (layout dan halaman tidak dibuat ulang), jadi turunan dari `data.lang` harus `$derived`.
-- `page.url` tidak mengikuti `history.replaceState`; baca `location.search` dan `location.hash`. Menulis hash lewat `goto(…, { shallow: true, replace: true })` atau `history.replaceState(history.state, …)` tidak menutup panel menu.
-- Saat menambah `id="main"` pada `<main>` Create, hapus `'main'` dari `pendingIds['/en/create/']` dan `['/id/create/']` di `vite.config.ts`, supaya tautan lewati teruji.
-- Tinggi panggung memakai `--navbar-height`, yang 56 px di bawah 1024 px dan 72 px mulai 1024 px.
+- Bentrok `en.json`, `id.json`, dan `tests/site.e2e.ts` tidak terjadi: penggabungan main ke branch ini bersih.
+- `'main'` sudah dihapus dari `pendingIds`, dan tautan lewati di Create teruji ([bagian di bawah](#setelah-sesi-3-digabung)).
+- Yang masih berlaku bagi pekerjaan Create berikutnya: halaman Create dipakai ulang saat bahasa berganti, `page.url` tidak mengikuti `history.replaceState`, dan tinggi panggung memakai `--navbar-height` (56 px di bawah 1024 px, 72 px mulai 1024 px).
 
 **Sesi 11 sampai 12 (Home).**
 
