@@ -168,6 +168,7 @@
 		margin-inline-start: auto;
 		color: var(--color-text-muted);
 		font-size: 0.875rem;
+		font-weight: 400;
 		text-align: end;
 	}
 
