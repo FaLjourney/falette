@@ -91,12 +91,14 @@ src/
   lib/
     engine/       render(), PRNG, warna OKLCH, utilitas SVG (tanpa Svelte)
     patterns/     satu file per pola (<id>.ts) dan daftar ringan: ID, nama, kategori
+    palettes/     12 palet terkurasi (COL-01): ID permanen, HEX versi terang, dan latar
     export/       ekspor PNG dan SVG, kode SVG Rapi/Ringkas, nama file, dan worker PNG (tanpa Svelte)
     share/        link berbagi: menulis dan membaca hash URL (Lampiran B) (tanpa Svelte)
     presets/      presets.json (Lampiran A) dan 5 templat overlay
     i18n/         en.json, id.json, dan index.ts (memuat kamus per bahasa, t())
     inline/       skrip inline kecil (tema, pengalih bahasa, bahasa 404) yang hash-nya diizinkan di CSP
     components/   komponen Svelte
+      create/     halaman Create: state desain, penjadwal render, susunan preview, dan komponennya
     site.ts       SITE_URL, URL produksi (Q7)
   params/
     lang.ts       pencocok parameter bahasa: en, id
