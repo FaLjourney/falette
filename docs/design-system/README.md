@@ -119,5 +119,5 @@ Falette adalah generator wallpaper minimalis. Antarmukanya menggabungkan dua gay
 
 ## Footer
 
-- Footer adalah bidang terbalik tanpa garis atas; gelombang terdekat di dasar ajakan penutup memakai warna yang sama, jadi keduanya menyatu. Kiri: baris hak cipta. Kanan: tautan Kode sumber dan Lisensi MIT, `text-s` dengan garis bawah yang menebal saat hover, masing-masing setinggi 44 px. Baris hak cipta memakai ukuran yang sama, `text-s`.
+- Footer adalah bidang terbalik tanpa garis atas; gelombang terdekat di dasar ajakan penutup memakai warna yang sama, jadi keduanya menyatu. Kiri: baris hak cipta. Kanan: satu tautan, Lisensi MIT, ke berkas `LICENSE` di repositori; `text-s` dengan garis bawah yang menebal saat hover, setinggi 44 px. Baris hak cipta memakai ukuran yang sama, `text-s`.
 - Di layar sempit tautan turun ke bawah baris hak cipta, rata kiri.
