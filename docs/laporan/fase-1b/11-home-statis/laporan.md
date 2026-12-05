@@ -23,7 +23,7 @@ Sesi 11 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md)
 | `6c7dbd6` | `*.png` | Tangkapan layar | |
 | `a4811bf` | `Hero`, `HeroArt`, `Features`, `Footer`, `tests/home.e2e.ts` | Temuan tinjauan independen ([Tinjauan](#tinjauan-independen)) | HOME-09, HOME-13, PRV-05 |
 | `70b3cc6`, `799e06f` | `laporan.md`, `tests/navbar.e2e.ts` | Laporan; tes Back dan Forward mengklik Create di hero (CI WebKit) | NAV-05, NAV-14 |
-| Commit penanda | `src/lib/inline/theme.js`, `Navbar.svelte`, `navbar.svelte.ts`, `Hero.svelte`, tes | Tombol Create navbar tersembunyi sejak cat pertama bila JavaScript aktif (keputusan FaL 1) | NAV-14 |
+| `04e4121` | `src/lib/inline/theme.js`, `Navbar.svelte`, `navbar.svelte.ts`, `Hero.svelte`, tes | Tombol Create navbar tersembunyi sejak cat pertama bila JavaScript aktif (keputusan FaL 1) | NAV-14 |
 
 ---
 
@@ -87,7 +87,7 @@ Temuan yang dibantah: ukuran mockup ponsel mendatar ≤ 640 px (mengikuti implem
 - `6c7dbd6`: `verify` dan `e2e-chromium` hijau; `e2e-firefox-webkit` dibatalkan oleh push berikutnya.
 - `70b3cc6`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes Sesi 2 "Back and Forward close it" (`navbar.e2e.ts`). Tes itu mencari tautan "Create" di Home tanpa batasan; di WebKit tombol Create navbar belum disembunyikan pengamat saat tes mencarinya, jadi ada dua tautan dan *strict mode* gagal. Diperbaiki di commit berikutnya dengan mencari Create di hero. Semua tes Home baru lulus di Firefox dan WebKit.
 - `799e06f`: `verify` dan `e2e-chromium` hijau. `e2e-firefox-webkit`: 853 lulus, 1 gagal di WebKit, yaitu tes urutan Tab bar desktop: Tab pertama sampai ke Create navbar karena pengamat hero belum berjalan. Ini jendela waktu yang ditutup penanda `data-js` ([NAV-14](#nav-14-tombol-create-navbar-saat-dimuat)).
-- Hasil run untuk commit penanda `data-js` dicatat di PR.
+- Hasil run untuk `04e4121` dan sesudahnya dicatat di PR.
 
 ---
 
