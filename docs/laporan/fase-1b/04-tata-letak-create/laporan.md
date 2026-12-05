@@ -2,7 +2,7 @@
 
 Sesi 4 dari [rencana Fase 1b](../rencana.md), sesuai [rencana sesi](rencana.md) yang disetujui FaL dengan jawaban 1–12. Branch `claude/quirky-mayer-klx894`, dari main `9a8c82f`, di PR [#25](https://github.com/FaLjourney/falette/pull/25) (draft).
 
-**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus, `build` berhasil, dan tes Playwright Chromium lokal lulus (414 dari 414). Hasil CI ada di [bagian CI](#ci).
+**Status:** kode dan tes selesai. `check`, `lint`, dan tes unit lulus, `build` berhasil, tes Playwright Chromium lokal lulus (414 dari 414), dan ketiga job CI hijau, termasuk Firefox dan WebKit ([bagian CI](#ci)).
 
 PR tetap draft sampai ketiga job CI hijau di commit terakhir. Setelah itu FaL yang menandainya siap dan menggabungkannya. Sesi 11 berjalan bersamaan dan juga menambah teks ke `en.json` dan `id.json`; bila PR Sesi 11 masuk lebih dulu, branch ini perlu di-rebase, dengan urutan kunci di kedua file tetap sama (`tests/i18n.test.ts`).
 
@@ -114,7 +114,16 @@ Yang diperiksa pemeriksa dan tidak bermasalah: tidak ada atribut `style` di mark
 
 ## CI
 
-Diisi dari hasil job di commit terakhir (lihat komentar di PR #25 bila belum diperbarui di sini).
+Run [47550705059](https://github.com/FaLjourney/falette/actions/runs/47550705059) di commit `61a949d` (laporan ini, versi pertama). Kodenya sama dengan `5d78f1a`, yang run-nya dibatalkan oleh push berikutnya (`cancel-in-progress`).
+
+| Job | Hasil |
+| --- | --- |
+| `verify` (check, lint, tes unit, build) | Lulus |
+| `e2e-chromium` | Lulus |
+| `e2e-firefox-webkit` | Lulus |
+| Vercel Preview Comments | Lulus |
+
+Commit yang mengisi bagian ini hanya mengubah `laporan.md`.
 
 ---
 
