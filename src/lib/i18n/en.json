@@ -146,7 +146,8 @@
 			"saturationValue": "{s}%",
 			"similarTitle": "Background too similar",
 			"similarBody": "In the light version, the pattern may be hard to see. Change a slot color or the background.",
-			"splitHint": "Top left is the light version, bottom right the dark version."
+			"splitHint": "Top left is the light version, bottom right the dark version.",
+			"unusedHint": "Slots with a dashed border are not used by this pattern."
 		}
 	},
 	"palettes": {

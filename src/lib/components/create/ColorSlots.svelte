@@ -186,7 +186,13 @@
 			</button>
 		{/if}
 	</div>
-	<p class="hint">{t('create.color.splitHint')}</p>
+	<!-- One block, so the second sentence follows the first line by line, without the column gap. -->
+	<div class="hints">
+		<p class="hint">{t('create.color.splitHint')}</p>
+		{#if used < palette.length}
+			<p class="hint">{t('create.color.unusedHint')}</p>
+		{/if}
+	</div>
 
 	<div class="editor">
 		<div class="field">
@@ -311,8 +317,13 @@
 		block-size: 100%;
 	}
 
-	/* A slot the pattern does not draw: only the color fades, the edge and the rings keep full
-	   strength (plan, answer 8). */
+	/* A slot the pattern does not draw: the color fades and the edge turns dashed, so it does not
+	   rest on the fade alone, which reads as just a darker color in the dark theme (FaL, session 6
+	   report). The edge keeps its width and ink, and the rings keep full strength (answer 8). */
+	.unused {
+		border-style: dashed;
+	}
+
 	.unused svg {
 		opacity: 0.4;
 	}

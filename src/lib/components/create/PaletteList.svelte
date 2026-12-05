@@ -115,9 +115,11 @@
 		forced-color-adjust: none;
 	}
 
+	/* Centered under the strip, like the board and the pattern tiles (FaL, session 6 report). */
 	.name {
 		min-width: 0;
 		overflow: hidden;
+		text-align: center;
 		font-size: 0.8125rem;
 		line-height: 1.2;
 		font-weight: 700;

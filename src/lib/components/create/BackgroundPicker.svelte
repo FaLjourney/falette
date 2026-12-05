@@ -126,8 +126,9 @@
 		color: var(--color-text);
 	}
 
+	/* Weight 400, like the slider labels of the Pattern panel (FaL, session 6 report). */
 	.label {
-		font-weight: 700;
+		font-weight: 400;
 	}
 
 	.value {

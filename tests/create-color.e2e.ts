@@ -350,6 +350,103 @@ test.describe('desktop 1280 × 800: slots (COL-03, ENG-11, MODE-02)', () => {
 		await expect(slots.nth(3)).toHaveAccessibleName('Color slot 4, not used by this pattern');
 	});
 
+	// FaL, session 6 report, decision 1: a dashed edge and a sentence, so unused slots do not rest on
+	// the fade alone.
+	for (const scheme of ['light', 'dark', 'forced'] as const) {
+		test(`${scheme}: unused slots have a dashed 2 px edge in the edge ink, and a sentence says so`, async ({
+			page
+		}) => {
+			if (scheme === 'forced') await page.emulateMedia({ forcedColors: 'active' });
+			else await page.emulateMedia({ colorScheme: scheme });
+			await openCreate(page, '/en/create/', LAUT_HASH);
+			const scope = await openRow(page);
+			const { slots } = parts(scope);
+			await expect(slots).toHaveCount(5);
+			const edges = await slots.evaluateAll((buttons) =>
+				buttons.map((button) => {
+					const style = getComputedStyle(button);
+					return {
+						style: style.borderTopStyle,
+						width: style.borderTopWidth,
+						color: style.borderTopColor
+					};
+				})
+			);
+			expect(edges.map(({ style }) => style)).toEqual([
+				'solid',
+				'solid',
+				'solid',
+				'dashed',
+				'dashed'
+			]);
+			expect(edges.every(({ width }) => width === '2px')).toBe(true);
+			// The same ink as the used slots: color-border-strong, or CanvasText in forced colors.
+			expect(new Set(edges.map(({ color }) => color)).size).toBe(1);
+			if (scheme !== 'forced') {
+				const ink = await page.evaluate(() =>
+					getComputedStyle(document.documentElement).getPropertyValue('--color-border-strong')
+				);
+				const probe = await page.evaluate((value) => {
+					const element = document.createElement('div');
+					element.style.color = value;
+					document.body.append(element);
+					const color = getComputedStyle(element).color;
+					element.remove();
+					return color;
+				}, ink.trim());
+				expect(edges[0].color).toBe(probe);
+			}
+			const hint = scope.getByText(en.create.color.unusedHint, { exact: true });
+			await expect(hint).toBeVisible();
+			// Same look as the sentence above it.
+			const look = (text: string) =>
+				scope.getByText(text, { exact: true }).evaluate((element) => {
+					const style = getComputedStyle(element);
+					return [style.color, style.fontSize, style.fontWeight, style.lineHeight];
+				});
+			expect(await look(en.create.color.unusedHint)).toEqual(await look(en.create.color.splitHint));
+		});
+	}
+
+	test('the unused-slot sentence shows only while a slot is unused, in en and id', async ({
+		page
+	}) => {
+		await openCreate(page, '/en/create/');
+		let scope = await openRow(page);
+		await expect(scope.getByText(en.create.color.splitHint)).toBeVisible();
+		await expect(scope.getByText(en.create.color.unusedHint)).toHaveCount(0);
+		// A fifth slot with Arcs at 5 layers: still all used.
+		await parts(scope).add.click();
+		await expect(parts(scope).slots).toHaveCount(5);
+		await expect(scope.getByText(en.create.color.unusedHint)).toHaveCount(0);
+		await openCreate(page, '/id/create/', LAUT_HASH);
+		scope = await openRow(page, 'id');
+		await expect(scope.getByText(id.create.color.unusedHint, { exact: true })).toBeVisible();
+	});
+
+	test('palette names are centered on their cards (FaL, session 6 report)', async ({ page }) => {
+		await openCreate(page, '/en/create/');
+		const scope = await openRow(page);
+		const names = await parts(scope).cards.evaluateAll((cards) =>
+			cards.map((card) => {
+				const name = card.querySelector('.name')!;
+				const box = card.getBoundingClientRect();
+				const range = document.createRange();
+				range.selectNodeContents(name);
+				const text = range.getBoundingClientRect();
+				return {
+					align: getComputedStyle(name).textAlign,
+					offset: Math.abs(text.left + text.width / 2 - (box.left + box.width / 2))
+				};
+			})
+		);
+		expect(names).toHaveLength(12);
+		for (const { align, offset } of names) {
+			expect(align).toBe('center');
+			expect(offset).toBeLessThanOrEqual(1);
+		}
+	});
+
 	test('tapping a slot selects it and opens the picker; the picker box closes and opens it (answer 16)', async ({
 		page
 	}) => {
@@ -490,6 +587,13 @@ test.describe('desktop 1280 × 800: background and the warning (COL-05)', () => 
 		await backgroundBox.click();
 		await expect(backgroundBox).toHaveAttribute('aria-expanded', 'true');
 		await expect(scope.getByRole('slider', { name: en.create.color.saturation })).toBeVisible();
+		// Labels at weight 400, like the Pattern panel's slider labels (FaL, session 6 report).
+		for (const label of [en.create.color.hue, en.create.color.saturation]) {
+			await expect(scope.locator('label', { hasText: new RegExp(`^${label}$`) })).toHaveCSS(
+				'font-weight',
+				'400'
+			);
+		}
 		// Answer 5: the background picker has no 2-D area and no HEX field of its own.
 		await expect(parts(scope).area).toHaveCount(0);
 		await expect(parts(scope).hex).toHaveCount(1);

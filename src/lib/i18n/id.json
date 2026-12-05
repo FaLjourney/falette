@@ -146,7 +146,8 @@
 			"saturationValue": "{s}%",
 			"similarTitle": "Latar terlalu mirip",
 			"similarBody": "Di versi terang, pola bisa sulit terlihat. Ganti warna slot atau latar.",
-			"splitHint": "Kiri atas versi terang, kanan bawah versi gelap."
+			"splitHint": "Kiri atas versi terang, kanan bawah versi gelap.",
+			"unusedHint": "Slot bergaris putus-putus tidak dipakai pola ini."
 		}
 	},
 	"palettes": {
