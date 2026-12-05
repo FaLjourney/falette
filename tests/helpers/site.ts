@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test as base } from '@playwright/test';
+import { expect, test as base, type Page } from '@playwright/test';
 
 /**
  * `test` for pages of the site: fails when the browser reports a Content-Security-Policy
@@ -22,6 +22,15 @@ export const test = base.extend<{ cspViolations: string[] }>({
 });
 
 export { expect };
+
+/**
+ * Opens a page and waits until it has been hydrated, so clicks reach their handlers and attributes
+ * set by hand are not rewritten: the theme toggle gets its `aria-pressed` once the navbar is running.
+ */
+export async function open(page: Page, path: string) {
+	await page.goto(path);
+	await expect(page.locator('nav button[aria-pressed]')).toHaveCount(1);
+}
 
 export const SITE_PAGES = [
 	'/',
