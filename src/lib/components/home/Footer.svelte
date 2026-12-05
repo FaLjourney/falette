@@ -39,12 +39,12 @@
 		gap: 0 var(--space-6);
 		max-width: 1200px;
 		margin: 0 auto;
-		padding: 28px var(--space-6) var(--space-6);
+		padding: var(--space-6);
 	}
 
 	.copy {
 		margin: 0;
-		padding: 10px 0;
+		padding: var(--space-2) 0;
 		font-size: 1rem;
 		line-height: 1.5;
 		font-variant-numeric: tabular-nums;
@@ -70,7 +70,7 @@
 	.license {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: var(--space-2);
 		min-height: 44px;
 		color: inherit;
 		text-decoration: underline;

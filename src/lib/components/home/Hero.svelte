@@ -120,7 +120,7 @@
 		width: 100%;
 		max-width: 1200px;
 		margin: 0 auto;
-		padding: 40px var(--space-6);
+		padding: var(--space-6);
 	}
 
 	.copy {
@@ -130,7 +130,7 @@
 		flex: 1 1 0;
 		flex-direction: column;
 		align-items: flex-start;
-		gap: 28px;
+		gap: var(--space-5);
 		min-width: 0;
 	}
 
@@ -151,7 +151,7 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 20px;
+		gap: var(--space-5);
 	}
 
 	.pop {
@@ -232,7 +232,7 @@
 		.row {
 			flex-direction: column;
 			align-items: stretch;
-			gap: 28px;
+			gap: var(--space-5);
 		}
 
 		.copy {
@@ -244,7 +244,7 @@
 			align-self: center;
 			order: 1;
 			width: min(100%, 420px);
-			margin: 12px 0 0;
+			margin: var(--space-3) 0 0;
 		}
 
 		.actions {
@@ -252,7 +252,7 @@
 			z-index: 2;
 			order: 2;
 			align-self: center;
-			margin-top: 12px;
+			margin-top: var(--space-3);
 		}
 	}
 
@@ -272,7 +272,7 @@
 			gap: var(--space-3);
 			width: 100%;
 			max-width: 340px;
-			padding-right: 6px;
+			padding-right: var(--space-2);
 		}
 
 		.pop {
@@ -282,10 +282,21 @@
 		}
 	}
 
-	/* Short screens: the picture shrinks so both hero buttons fit on the first screen (HOME-03). */
+	/* Short screens: the picture shrinks and the spaces tighten, so the heading, the picture, and both
+	   hero buttons fit on the first screen from 360 × 640 (HOME-03). */
 	@media (max-width: 640px) and (max-height: 740px) {
+		.row {
+			gap: var(--space-4);
+			padding: var(--space-4) var(--space-6);
+		}
+
 		.picture {
 			width: min(100%, 170px);
+			margin-top: 0;
+		}
+
+		.actions {
+			margin-top: 0;
 		}
 	}
 

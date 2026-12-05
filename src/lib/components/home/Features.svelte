@@ -86,7 +86,7 @@
 	}
 
 	h2 {
-		margin: 0 0 40px;
+		margin: 0 0 var(--space-6);
 		font-size: clamp(2.25rem, 4.4vw, 3.5rem);
 		line-height: 1;
 		font-weight: 900;
@@ -118,7 +118,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-3);
-		padding-top: 20px;
+		padding-top: var(--space-5);
 		border-top: 4px solid var(--color-border-strong);
 	}
 
