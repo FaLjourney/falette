@@ -16,4 +16,7 @@
 	};
 	apply();
 	system.addEventListener('change', apply);
+	// Scripts run on this page. With it the Home navbar hides its Create button from the first paint
+	// until the hero says its own buttons are not fully in view; without it the button stays (NAV-14).
+	document.documentElement.dataset.js = '';
 })();

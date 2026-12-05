@@ -10,7 +10,64 @@
 		}
 	},
 	"home": {
-		"heading": "Wallpaper minimalis dari algoritma."
+		"heading": "Wallpaper minimalis dari algoritma.",
+		"hero": {
+			"subtitle": "Gratis, tanpa akun.",
+			"create": "Create",
+			"preview": "Preview",
+			"art": "Susunan tiga dimensi: lingkaran, segitiga, zigzag, dan gelombang berwarna melayang di sekitar perangkat yang menampilkan wallpaper buatan Falette"
+		},
+		"features": {
+			"title": "Features",
+			"private": {
+				"title": "Private & Free",
+				"text": "Semua dibuat di browser, tanpa akun dan tanpa biaya."
+			},
+			"palettes": {
+				"title": "Custom Palettes",
+				"text": "Pilih palet terkurasi atau acak yang harmonis."
+			},
+			"export": {
+				"title": "PNG & SVG",
+				"text": "Unduh PNG siap pakai, SVG, atau salin kodenya."
+			}
+		},
+		"faq": {
+			"title": "FAQ",
+			"items": {
+				"1": {
+					"q": "Apakah Falette gratis dan tanpa akun?",
+					"a": "Ya, sepenuhnya gratis dan tanpa akun. Buka halaman Create dan kamu bisa langsung membuat serta mengunduh wallpaper. Tidak ada iklan, langganan, fitur berbayar, atau batas unduhan. Semua wallpaper dibuat langsung di browser-mu, sehingga Falette tidak membutuhkan server berbayar."
+				},
+				"2": {
+					"q": "Apa beda PNG, SVG, dan kode SVG?",
+					"a": "PNG adalah gambar siap pakai dengan resolusi persis sesuai device, cocok langsung dijadikan wallpaper. SVG adalah file vektor yang tetap tajam di ukuran apa pun dan bisa diedit di Figma, Illustrator, atau Inkscape. Kode SVG adalah isi file SVG yang bisa langsung disalin ke situs atau aplikasimu."
+				},
+				"3": {
+					"q": "Ukuran device saya tidak ada di daftar?",
+					"a": "Create otomatis memakai ukuran layar device-mu, jadi daftar preset hanya dipakai untuk device lain. Bila ukurannya tetap tidak ada, pilih Custom, lalu isi lebar dan tinggi layar dalam piksel, dari 320 sampai 7680 px per sisi. Komposisi wallpaper akan menyesuaikan rasio layarmu secara otomatis."
+				},
+				"4": {
+					"q": "Bolehkah hasilnya dipakai untuk keperluan komersial?",
+					"a": "Tentu. Wallpaper yang kamu buat di Falette bebas dipakai untuk keperluan pribadi maupun komersial."
+				},
+				"5": {
+					"q": "Bagaimana menyimpan wallpaper ke Foto di iPhone?",
+					"a": "PNG yang diunduh lewat Safari masuk ke app Files, di folder Unduhan. Buka file itu, ketuk tombol Bagikan, lalu pilih Simpan Gambar agar wallpaper masuk ke Foto."
+				},
+				"6": {
+					"q": "Bagaimana memasang wallpaper di Android?",
+					"a": "Tekan lama area kosong di layar utama, pilih menu Wallpaper, lalu ambil PNG yang tadi diunduh dari folder Download. Nama menunya sedikit berbeda di tiap merek ponsel."
+				}
+			}
+		},
+		"footer": {
+			"copyright": "© {year}",
+			"name": "Falette.",
+			"madeBy": "Dibuat oleh",
+			"author": "FaL.",
+			"license": "Lisensi MIT"
+		}
 	},
 	"create": {
 		"heading": "Create",

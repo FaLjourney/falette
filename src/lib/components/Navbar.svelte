@@ -69,7 +69,7 @@
 			<a
 				class="create type-label"
 				href={resolve(`${lang}/create/`)}
-				data-create-hidden={navbar.createHidden ? '' : undefined}
+				data-create-shown={navbar.createShown ? '' : undefined}
 			>
 				<span class="cap">{t('navbar.create')}</span>
 			</a>
@@ -177,7 +177,8 @@
 			translate 150ms ease-out;
 	}
 
-	.create[data-create-hidden] {
+	/* Hidden only when scripts run (data-js from theme.js): without them the button stays (NAV-14). */
+	:global(html[data-js]) .create:not([data-create-shown]) {
 		visibility: hidden;
 	}
 

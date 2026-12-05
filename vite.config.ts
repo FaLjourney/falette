@@ -19,11 +19,13 @@ const inlineScriptHashes = ['theme', 'lang-redirect', 'lang-404'].map(
  * fails the build again. Any other missing id fails the build.
  */
 const pendingIds: Record<string, readonly string[]> = {
-	'/en/': ['preview', 'patterns', 'features', 'faq'],
-	'/id/': ['preview', 'patterns', 'features', 'faq']
+	'/en/': ['preview', 'patterns'],
+	'/id/': ['preview', 'patterns']
 };
 
 export default defineConfig({
+	// The year of the footer is the year of the build (HOME-13).
+	define: { __BUILD_YEAR__: JSON.stringify(new Date().getFullYear()) },
 	plugins: [
 		sveltekit({
 			compilerOptions: {
