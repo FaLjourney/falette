@@ -2,7 +2,19 @@
 
 Sesi 5 dari [rencana Fase 1b](../rencana.md), gelombang 3 (D2).
 
-**Status:** menunggu persetujuan FaL. Belum ada kode. Pertanyaan yang perlu dijawab ada di [Perlu keputusan FaL](#perlu-keputusan-fal).
+**Status:** disetujui FaL dengan jawaban di bawah. Kode dikerjakan di branch ini; PR tetap draft sampai laporan selesai. Bila isi rencana di bawah berbeda dengan jawaban ini, jawaban yang berlaku.
+
+**Jawaban FaL** (untuk [Perlu keputusan FaL](#perlu-keputusan-fal)):
+
+| No. | Jawaban |
+| --- | --- |
+| 1 | (a) "Lapisan" (Layers), tanpa judul. Tabel teks ID dan EN disetujui. |
+| 2 | (a) Kartu Pola memakai parameter yang sedang dipakai. |
+| 3 | (a), dengan tiga perubahan. **Jeda 500 ms**, bukan 250 ms: Safari lama membatasi 100 panggilan per 30 detik, dan 250 ms bisa sampai 121 per 30 detik; tes menghitung batasnya dengan ⌊T / 500⌋ + 1. **Bila `replaceState` tetap melempar**, hash tidak dianggap tertulis: tanpa galat yang tidak tertangani, dan tulisan berikutnya membawa desain terbaru; diuji dengan `replaceState` tiruan yang melempar. **`flush()` dipanggil saat `pagehide`**, supaya muat ulang atau menutup tab tepat setelah menggeser tidak kehilangan nilai terakhir. |
+| 4 | (b) Aspek design system menggantikan 2:1 dari jawaban 18 (a): 4:3 di panel, 1:1 di lembar ponsel, 16:10 mulai lebar 600 px seperti papan. B6 dibangun: 2:1 dan slider satu baris di desktop pendek. |
+| 5 | (a) B1 sampai B5 ditunda. |
+| 6 | Tinggi penggeser di desktop pendek: 32 px bila penunjuk utama halus (`pointer: fine`), 44 px bila kasar (`pointer: coarse`). Di luar desktop pendek tetap 44 px. Ada tes untuk keduanya. |
+| Tambahan | Jarak 10 px dari papan dibulatkan ke `--space-2` (8 px), seperti di Sesi 4, bukan `calc(var(--space-1) * 2.5)`. Jarak 2 px dan 6 px tetap turunan token seperti di Sesi 4. |
 
 **Pengecekan awal:**
 
