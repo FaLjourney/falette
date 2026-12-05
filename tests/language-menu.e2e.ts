@@ -17,6 +17,17 @@ async function reveal(page: Page) {
 
 const languageButton = (page: Page, label: string) => page.getByRole('button', { name: label });
 
+/** A design as Create writes it. Create completes any other hash on load (SHR-01), so a test that
+ * follows the hash across a language switch starts from one that is already complete. */
+const DESIGN =
+	'v=1&p=waves&s=77&pal=e07a5f.3d405b.81b29a&bg=auto&m=pair&d=ios-63&x=layers:6,amplitude:0.4,frequency:2';
+
+/** Opens Create with a complete hash and waits until Create has settled on it. */
+async function openCreate(page: Page, path: string, hash = DESIGN) {
+	await open(page, `${path}#${hash}`);
+	await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#${hash}`);
+}
+
 for (const { name, viewport } of SIZES) {
 	test.describe(`in the ${name}`, () => {
 		test.use({ viewport });
@@ -198,7 +209,7 @@ for (const { name, viewport } of SIZES) {
 		test('switching the language keeps the query, the hash, and the page, and does not reload', async ({
 			page
 		}) => {
-			await open(page, '/id/create/?a=1#v=1&p=waves');
+			await openCreate(page, '/id/create/?a=1');
 			await reveal(page);
 			await page.evaluate(() => {
 				(window as unknown as { marker: number }).marker = 7;
@@ -218,12 +229,25 @@ for (const { name, viewport } of SIZES) {
 		});
 
 		test('a hash written with history.replaceState travels along', async ({ page }) => {
-			await open(page, '/en/create/');
+			// Another seed than the one Create wrote. replaceState fires no event, so neither Create nor
+			// `page.url` knows it: only `location.hash` does, and the design in it has to survive the switch.
+			const other = DESIGN.replace('s=77', 's=4242');
+			await openCreate(page, '/en/create/');
 			await reveal(page);
-			await page.evaluate(() => history.replaceState(history.state, '', '/en/create/#v=2&p=hills'));
+			await page.evaluate(
+				(hash) => history.replaceState(history.state, '', `/en/create/#${hash}`),
+				other
+			);
 			await languageButton(page, 'Language: English').click();
 			await page.getByRole('option', { name: 'Bahasa Indonesia' }).click();
-			await expect(page).toHaveURL('/id/create/#v=2&p=hills');
+			await expect(page).toHaveURL(`/id/create/#${other}`);
+			// Create reads the design in the new hash and writes it back as it is; it does not put its own
+			// earlier one back. Two frames for it to have done either.
+			await page.evaluate(
+				() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+			);
+			await expect(page).toHaveURL(`/id/create/#${other}`);
+			await expect(page.locator('html')).toHaveAttribute('lang', 'id');
 		});
 
 		test('the page title and the texts follow the language', async ({ page }) => {

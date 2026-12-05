@@ -502,6 +502,32 @@ test.describe('skip link (HOME-22)', () => {
 			'#main'
 		);
 	});
+
+	for (const [name, viewport] of [
+		['desktop', { width: 1280, height: 800 }],
+		['phone', { width: 390, height: 844 }]
+	] as const) {
+		test(`on Create (${name}) it moves focus to <main id="main"> and leaves the design in the address`, async ({
+			page
+		}) => {
+			await page.setViewportSize(viewport);
+			await open(page, '/en/create/');
+			// Create completes the hash after loading; the design it wrote is what must survive the link.
+			await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/^#v=1&p=\w+&s=/);
+			const written = await page.evaluate(() => location.hash);
+			const skip = page.getByRole('link', { name: 'Skip to content' });
+			await page.keyboard.press('Tab');
+			await expect(skip).toBeFocused();
+			expect((await skip.boundingBox())!.y).toBeGreaterThanOrEqual(0);
+			await page.keyboard.press('Enter');
+			const main = page.locator('main');
+			await expect(main).toHaveAttribute('id', 'main');
+			await expect(main).toBeFocused();
+			// The link makes the address `#main`; Create puts its own hash back, and focus stays on <main>.
+			await expect.poll(() => page.evaluate(() => location.hash)).toBe(written);
+			await expect(main).toBeFocused();
+		});
+	}
 });
 
 test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
@@ -669,9 +695,11 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 	test('Back and Forward close it, so it does not stay on top of the other page', async ({
 		page
 	}) => {
+		// Create writes the design into the hash, so its address ends in one after a moment (SHR-01).
+		const create = /\/en\/create\/(#.*)?$/;
 		await open(page, '/en/');
 		await page.getByRole('link', { name: 'Create' }).click();
-		await expect(page).toHaveURL(/\/en\/create\/$/);
+		await expect(page).toHaveURL(create);
 		await menuButton(page).click();
 		await expect(panel(page)).toBeVisible();
 		await page.goBack();
@@ -679,7 +707,7 @@ test.describe('menu panel under 900 px (NAV-05, NAV-06)', () => {
 		await expect(panel(page)).toBeHidden();
 		await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
 		await page.goForward();
-		await expect(page).toHaveURL(/\/en\/create\/$/);
+		await expect(page).toHaveURL(create);
 		await expect(panel(page)).toBeHidden();
 	});
 
