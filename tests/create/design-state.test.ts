@@ -54,6 +54,8 @@ interface FakeOptions {
 	screen?: ScreenInfo;
 	random?: number;
 	loadPatterns?: () => Promise<PatternModule[]>;
+	/** Writes reach the address bar only when the test calls `land()`, as with `goto`. */
+	landLater?: boolean;
 }
 
 /**
@@ -66,6 +68,7 @@ function fakeEnvironment(options: FakeOptions = {}) {
 	let random = options.random ?? 0.5;
 	let listener: (() => void) | null = null;
 	const writes: string[] = [];
+	const waiting: string[] = [];
 	const unsubscribe = vi.fn(() => {
 		listener = null;
 	});
@@ -78,7 +81,8 @@ function fakeEnvironment(options: FakeOptions = {}) {
 		screen: () => options.screen ?? LAPTOP,
 		write(written) {
 			writes.push(written);
-			hash = `#${written}`;
+			if (options.landLater) waiting.push(written);
+			else hash = `#${written}`;
 		},
 		onHashChange,
 		loadPatterns: options.loadPatterns ?? (() => loadPatterns()),
@@ -95,6 +99,10 @@ function fakeEnvironment(options: FakeOptions = {}) {
 		},
 		setRandom(next: number) {
 			random = next;
+		},
+		/** Lets the writes that were handed over reach the address bar, oldest first. */
+		land() {
+			for (const written of waiting.splice(0)) hash = `#${written}`;
 		},
 		isListening: () => listener !== null,
 		fire() {
@@ -566,7 +574,8 @@ describe('createDesignState: the hash changes while Create is open (SHR-01)', ()
 			background: 'auto',
 			mode: 'pair'
 		});
-		expect(state.design?.seed).toMatch(/^[1-9]\d{0,4}$/);
+		// A key the link leaves out gets a fresh starting value, not the seed of the design before.
+		expect(state.design?.seed).toBe('25000');
 		expect(lastWrite(fake.writes).v).toBe('1');
 		expect(lastWrite(fake.writes).p).toBe('arcs');
 	});
@@ -856,5 +865,181 @@ describe('createDesignState: separate visits share nothing', () => {
 		expect(second.state.design?.mode).toBe('pair');
 		expect(second.state.design?.seed).not.toBe('11');
 		expect(second.state.notices).toEqual([]);
+	});
+});
+
+describe('createDesignState: the screen reaches the detection (DEV-03)', () => {
+	it('reads a phone held sideways as portrait, as the touch screen it reports', async () => {
+		const { state } = await readyState({
+			screen: { size: { width: 874, height: 402 }, devicePixelRatio: 3, coarsePointer: true }
+		});
+		expect(state.design?.device).toEqual({ preset: 'ios-63' });
+		expect(state.detected).toEqual({ preset: 'ios-63' });
+	});
+
+	it('reads the same screen without touch as landscape, a size no preset has', async () => {
+		const { state } = await readyState({
+			screen: { size: { width: 874, height: 402 }, devicePixelRatio: 3, coarsePointer: false }
+		});
+		expect(state.design?.device).toEqual({ width: 2622, height: 1206 });
+	});
+});
+
+describe('createDesignState: update(patch) changes everything or nothing (SHR-01)', () => {
+	it('throws for a pattern that is not loaded and leaves the design and the hash as they were', async () => {
+		const { fake, state } = await readyState();
+		const before = state.design;
+		const hash = fake.hash();
+		const written = fake.writes.length;
+		expect(() => state.update({ pattern: 'nope' })).toThrow(RangeError);
+		expect(state.design).toBe(before);
+		expect(state.pattern?.id).toBe('arcs');
+		expect(fake.hash()).toBe(hash);
+		expect(fake.writes).toHaveLength(written);
+	});
+
+	it('throws for an empty seed and leaves the design and the hash as they were', async () => {
+		const { fake, state } = await readyState();
+		const before = state.design;
+		const hash = fake.hash();
+		expect(() => state.update({ seed: '' })).toThrow(RangeError);
+		expect(state.design).toBe(before);
+		expect(fake.hash()).toBe(hash);
+	});
+
+	it('does nothing once the state is destroyed, so a late change cannot write onto the next page', async () => {
+		const { fake, state } = await readyState();
+		const before = state.design;
+		const written = fake.writes.length;
+		state.destroy();
+		state.update({ seed: '31337' });
+		expect(state.design).toBe(before);
+		expect(fake.writes).toHaveLength(written);
+	});
+});
+
+describe('createDesignState: a write that has not landed yet (SHR-01)', () => {
+	it('writes the first hash again when a change is undone before it landed', async () => {
+		const { fake, state } = await readyState({ landLater: true });
+		fake.land();
+		const original = state.design!.seed;
+		const changed = original === '1' ? '2' : '1';
+		state.update({ seed: changed });
+		// The bar still shows the original hash, but the change is on its way and would win.
+		state.update({ seed: original });
+		fake.land();
+		expect(parse(fake.hash()).s).toBe(original);
+		expect(state.design?.seed).toBe(original);
+		expect(fake.writes).toHaveLength(3);
+	});
+
+	it('still writes nothing for a change that leaves the hash as it is', async () => {
+		const { fake, state } = await readyState({ landLater: true });
+		fake.land();
+		const written = fake.writes.length;
+		state.update({ seed: state.design!.seed });
+		expect(fake.writes).toHaveLength(written);
+	});
+
+	it('writes nothing for a pasted link that is already complete, after an earlier change', async () => {
+		const { fake, state } = await readyState();
+		state.update({ seed: '5' });
+		const written = fake.writes.length;
+		fake.setHash(fake.hash().replace('s=5&', 's=6&'));
+		fake.fire();
+		expect(state.design?.seed).toBe('6');
+		expect(fake.writes).toHaveLength(written);
+	});
+});
+
+describe('createDesignState: a navigation to another URL is on its way (SHR-01)', () => {
+	it('holds writes back and writes the last design when the navigation has landed', async () => {
+		const { fake, state } = await readyState();
+		const written = fake.writes.length;
+		const release = state.hold();
+		state.update({ seed: '7' });
+		state.update({ seed: '8' });
+		expect(fake.writes).toHaveLength(written);
+		release();
+		expect(fake.writes).toHaveLength(written + 1);
+		expect(parse(fake.hash()).s).toBe('8');
+	});
+
+	it('holds back the first write of a visit that was still loading its patterns', async () => {
+		const fake = fakeEnvironment();
+		const state = createDesignState(fake.env);
+		const release = state.hold();
+		await state.init();
+		expect(fake.writes).toEqual([]);
+		expect(state.design).not.toBeNull();
+		release();
+		expect(fake.writes).toHaveLength(1);
+		expect(parse(fake.hash()).v).toBe('1');
+	});
+
+	it('writes normally when the navigation ended before the patterns finished loading', async () => {
+		const gate = deferred<PatternModule[]>();
+		const fake = fakeEnvironment({ loadPatterns: () => gate.promise });
+		const state = createDesignState(fake.env);
+		const release = state.hold();
+		const started = state.init();
+		release();
+		gate.resolve(await loadPatterns());
+		await started;
+		expect(fake.writes).toHaveLength(1);
+	});
+
+	it('puts the design hash back when a link to the page without a hash landed', async () => {
+		const { fake, state } = await readyState();
+		const design = state.design;
+		const hash = fake.hash();
+		const written = fake.writes.length;
+		const release = state.hold();
+		// A client-side navigation to /create/ replaces the URL and fires no hashchange.
+		fake.setHash('');
+		release();
+		expect(state.design).toBe(design);
+		expect(fake.hash()).toBe(hash);
+		expect(fake.writes).toHaveLength(written + 1);
+	});
+
+	it('loads the design of a link it landed on, as a pasted hash does', async () => {
+		const { fake, state } = await readyState();
+		const release = state.hold();
+		fake.setHash(HILLS_LINK);
+		release();
+		expect(state.design?.pattern).toBe('hills');
+		expect(state.design?.seed).toBe('11');
+		expect(parse(fake.hash()).p).toBe('hills');
+	});
+
+	it('writes nothing when the navigation landed on the hash that is already in the bar', async () => {
+		const { fake, state } = await readyState();
+		const written = fake.writes.length;
+		state.hold()();
+		expect(fake.writes).toHaveLength(written);
+	});
+
+	it('keeps holding until every navigation is over, and counts a release once', async () => {
+		const { fake, state } = await readyState();
+		const written = fake.writes.length;
+		const first = state.hold();
+		const second = state.hold();
+		state.update({ seed: '9' });
+		first();
+		first();
+		expect(fake.writes).toHaveLength(written);
+		second();
+		expect(fake.writes).toHaveLength(written + 1);
+	});
+
+	it('does nothing when the page is already gone, as after a navigation that left Create', async () => {
+		const { fake, state } = await readyState();
+		const written = fake.writes.length;
+		const release = state.hold();
+		state.destroy();
+		fake.setHash('');
+		release();
+		expect(fake.writes).toHaveLength(written);
 	});
 });

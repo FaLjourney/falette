@@ -66,6 +66,9 @@ export function createDesignState(env: DesignEnvironment) {
 	let lastWritten: string | null = null;
 	let stopListening: (() => void) | null = null;
 	let destroyed = false;
+	// Navigations to another URL that are on their way, and whether a write was held back meanwhile.
+	let holds = 0;
+	let waiting = false;
 
 	const pattern = $derived(
 		design === null ? null : (patterns.find(({ id }) => id === design!.pattern) ?? null)
@@ -86,18 +89,34 @@ export function createDesignState(env: DesignEnvironment) {
 		notices = found.map(({ type }) => type);
 	}
 
-	/** Writes the design to the hash, unless the address bar already has exactly that. */
-	function write() {
-		const hash = writeLink(design!, pattern!);
+	/**
+	 * Puts a hash in the address bar, unless it is there already. A write handed over earlier may
+	 * still be on its way (`goto` lands later), so a different hash is written even when the bar
+	 * shows this one right now.
+	 */
+	function publish(hash: string) {
+		if (holds > 0) {
+			waiting = true;
+			return;
+		}
+		const earlierOnItsWay = lastWritten !== null && lastWritten !== hash;
 		lastWritten = hash;
-		if (env.hash() !== `#${hash}`) env.write(hash);
+		if (earlierOnItsWay || env.hash() !== `#${hash}`) env.write(hash);
 	}
 
-	function onHashChange() {
+	function write() {
+		publish(writeLink(design!, pattern!));
+	}
+
+	/** The hash changed without Create writing it: take its design, or put ours back (SHR-01). */
+	function sync() {
+		if (destroyed) return;
 		const hash = env.hash();
 		if (hash === `#${lastWritten}`) return;
-		// An anchor such as #main is not a design: keep ours and put its hash back (SHR-01).
+		// An anchor such as #main is not a design: keep ours and put its hash back.
 		if (hasDesignKeys(hash)) load(hash);
+		// Whatever is in the bar now was left by someone else, so none of our writes is on its way.
+		lastWritten = null;
 		write();
 	}
 
@@ -131,14 +150,44 @@ export function createDesignState(env: DesignEnvironment) {
 			load(env.hash());
 			status = 'ready';
 			write();
-			stopListening = env.onHashChange(onHashChange);
+			stopListening = env.onHashChange(sync);
 		},
 
-		/** Changes the design and writes the new hash. A new `pattern` needs its `params` too. */
+		/**
+		 * Changes the design and writes the new hash. A new `pattern` needs its `params` too.
+		 * Throws, and changes nothing, when the result cannot be written as a link.
+		 */
 		update(patch: Partial<CompleteDesign>) {
-			if (design === null) return;
-			design = { ...design, ...patch };
-			write();
+			if (design === null || destroyed) return;
+			const next = { ...design, ...patch };
+			const nextPattern = patterns.find(({ id }) => id === next.pattern);
+			if (nextPattern === undefined) throw new RangeError(`Unknown pattern: ${next.pattern}`);
+			const hash = writeLink(next, nextPattern);
+			design = next;
+			publish(hash);
+		},
+
+		/**
+		 * Holds back writing while a navigation to another URL is on its way: a write now would take
+		 * its place, and SvelteKit would load the target as a new page instead. The returned function
+		 * ends the hold. When the last one ends the hash is checked, because a link to this page
+		 * without a hash lands without a `hashchange` (SHR-01).
+		 */
+		hold() {
+			holds += 1;
+			let released = false;
+			return () => {
+				if (released) return;
+				released = true;
+				holds -= 1;
+				if (holds > 0 || destroyed || status !== 'ready') return;
+				if (waiting) {
+					waiting = false;
+					write();
+				} else {
+					sync();
+				}
+			};
 		},
 
 		dismissNotices() {
@@ -151,5 +200,3 @@ export function createDesignState(env: DesignEnvironment) {
 		}
 	};
 }
-
-export type DesignState = ReturnType<typeof createDesignState>;

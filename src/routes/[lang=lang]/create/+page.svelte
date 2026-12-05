@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { beforeNavigate } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Alternates from '#lib/components/Alternates.svelte';
 	import { browserEnvironment, createDesignState } from '#lib/components/create/design.svelte.ts';
@@ -14,6 +15,14 @@
 	onMount(() => {
 		void designState.init();
 		return () => designState.destroy();
+	});
+
+	// Our own hash writes are shallow navigations and pass here too; only a navigation to another
+	// URL needs the writes held back until it has landed (SHR-01).
+	beforeNavigate(({ shallow, complete }) => {
+		if (shallow) return;
+		const release = designState.hold();
+		complete.then(release, release);
 	});
 
 	// The close button disappears with the box, so focus goes to the page instead of the top.
