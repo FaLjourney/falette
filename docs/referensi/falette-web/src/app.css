@@ -1,0 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+	--cream: #fff6dc;
+	--cyan: #3ecfea;
+	--pink: #ff9ce0;
+	--purple: #5b2be0;
+	--coral: #ff6b6b;
+	--yellow: #ffc94a;
+	--ink: #1b1430;
+	--bg: #fffaf0;
+	--surface: #ffffff;
+	--surface-2: #fff3d9;
+	--text: #1b1430;
+	--muted: #554d73;
+	--border: #e7ddc8;
+	--grad: linear-gradient(120deg, var(--purple), var(--coral));
+	--radius: 20px;
+	--shadow: 0 18px 44px rgba(27, 20, 48, 0.12);
+	--font-display: 'Unbounded', 'Manrope', system-ui, sans-serif;
+	--font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+[data-theme='dark'] {
+	--bg: #120e22;
+	--surface: #1c1733;
+	--surface-2: #251e42;
+	--text: #f6f0ff;
+	--muted: #c3bce0;
+	--border: #38305c;
+	--shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+* {
+	box-sizing: border-box;
+}
+html {
+	scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--font-body);
+	line-height: 1.6;
+	overflow-x: hidden;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--font-display);
+	line-height: 1.12;
+	margin: 0 0 0.6rem;
+}
+p {
+	margin: 0 0 1rem;
+}
+a {
+	color: inherit;
+}
+button {
+	font: inherit;
+	cursor: pointer;
+}
+:focus-visible {
+	outline: 3px solid var(--cyan);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+.wrap {
+	width: min(1180px, 100% - 2.5rem);
+	margin-inline: auto;
+}
+section {
+	padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+}
+.eyebrow {
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--purple);
+}
+[data-theme='dark'] .eyebrow {
+	color: var(--pink);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	min-height: 48px;
+	padding: 0.7rem 1.35rem;
+	border-radius: 999px;
+	border: 2px solid var(--ink);
+	font-weight: 800;
+	text-decoration: none;
+	background: var(--surface);
+	color: var(--text);
+	transition: transform 0.15s ease;
+}
+.btn:hover {
+	transform: translateY(-2px);
+}
+.btn-primary {
+	background: var(--grad);
+	color: #fff;
+	border-color: transparent;
+}
+.btn-ghost {
+	border-color: var(--border);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0.45rem 1rem;
+	border-radius: 999px;
+	border: 2px solid var(--border);
+	background: var(--surface);
+	color: var(--text);
+	font-weight: 700;
+}
+.chip[aria-pressed='true'] {
+	background: var(--purple);
+	border-color: var(--purple);
+	color: #fff;
+}
+/* Reveal gagal-terbuka: konten terlihat secara bawaan; JS hanya menambah animasi masuk. */
+.reveal {
+	opacity: 1;
+	transform: none;
+}
+.js .reveal:not(.is-visible) {
+	opacity: 0;
+	transform: translateY(22px);
+}
+.js .reveal {
+	transition:
+		opacity 0.6s ease,
+		transform 0.6s ease;
+}
