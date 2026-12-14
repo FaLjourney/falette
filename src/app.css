@@ -1124,26 +1124,27 @@ section {
 	text-transform: uppercase;
 	opacity: 0.75;
 }
-.cmp-pills {
+.cmp-nav {
 	display: flex;
-	gap: 8px;
-	flex-wrap: wrap;
+	gap: 12px;
 	margin-top: 24px;
 	align-items: center;
 }
-.cmp-pills button {
-	border-radius: 999px;
+.cmp-nav > button {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
 	border: 1px solid rgba(255, 246, 220, 0.25);
 	background: transparent;
 	color: var(--cream);
-	padding: 9px 18px;
+	font-size: 18px;
 	font-weight: 800;
-	font-size: 13.5px;
 }
-.cmp-pills button[aria-pressed='true'] {
-	background: var(--yellow);
-	color: #14101f;
-	border-color: var(--yellow);
+.cmp-nav span {
+	font-weight: 800;
+	font-size: 15px;
+	min-width: 96px;
+	text-align: center;
 }
 .sec-head--tight {
 	margin-bottom: 24px;

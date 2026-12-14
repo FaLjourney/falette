@@ -102,7 +102,9 @@ const id = {
 		lead: 'Geser garis di tengah untuk membandingkan varian terang dan gelap dari palet yang sama.',
 		slider: 'Perbandingan terang dan gelap',
 		autoPlay: '▶ Putar geser otomatis',
-		autoPause: '❚❚ Jeda geser otomatis'
+		autoPause: '❚❚ Jeda geser otomatis',
+		prevPattern: 'Pola sebelumnya',
+		nextPattern: 'Pola berikutnya'
 	},
 	explore: {
 		titleDesktopA: 'Terus scroll ke bawah,',
@@ -323,7 +325,9 @@ const en: Dict = {
 		lead: 'Drag the line in the middle to compare the light and dark variants of the same palette.',
 		slider: 'Light and dark comparison',
 		autoPlay: '▶ Play automatic slide',
-		autoPause: '❚❚ Pause automatic slide'
+		autoPause: '❚❚ Pause automatic slide',
+		prevPattern: 'Previous pattern',
+		nextPattern: 'Next pattern'
 	},
 	explore: {
 		titleDesktopA: 'Keep scrolling down,',

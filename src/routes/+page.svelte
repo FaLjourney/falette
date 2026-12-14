@@ -11,6 +11,17 @@
 	let auto = $state(false);
 	let faqOpen = $state(0);
 	let cmpPattern = $state('');
+	const cmpIndex = $derived(
+		Math.max(
+			0,
+			PATTERN_LIST.findIndex((p) => p.id === (cmpPattern || app.design.pattern))
+		)
+	);
+	const cmpDesign = $derived({ ...app.design, pattern: PATTERN_LIST[cmpIndex].id, params: {} });
+	function stepPattern(dir: number) {
+		const n = PATTERN_LIST.length;
+		cmpPattern = PATTERN_LIST[(cmpIndex + dir + n) % n].id;
+	}
 	let clockDate = $state('');
 	let clockTime = $state('');
 	const year = new Date().getFullYear();
@@ -216,10 +227,10 @@
 				onkeydown={compareKey}
 			>
 				<div class="layer light">
-					<Wallpaper design={app.design} variant="light" width={1400} height={700} />
+					<Wallpaper design={cmpDesign} variant="light" width={1400} height={700} />
 				</div>
 				<div class="layer dark">
-					<Wallpaper design={app.design} variant="dark" width={1400} height={700} />
+					<Wallpaper design={cmpDesign} variant="dark" width={1400} height={700} />
 				</div>
 				<div class="lockmini" aria-hidden="true">
 					<div class="d">{clockDate}</div>
@@ -230,16 +241,14 @@
 			<div class="compare-labels">
 				<span>← {t().studio.light}</span><span>{t().studio.dark} →</span>
 			</div>
-			<div class="cmp-pills">
-				{#each PATTERN_LIST as p (p.id)}
-					<button
-						type="button"
-						aria-pressed={(cmpPattern || app.design.pattern) === p.id}
-						onclick={() => (cmpPattern = p.id)}
-					>
-						{p.name}
-					</button>
-				{/each}
+			<div class="cmp-nav">
+				<button type="button" aria-label={t().preview.prevPattern} onclick={() => stepPattern(-1)}>
+					←
+				</button>
+				<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
+				<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
+					→
+				</button>
 				<button class="cmp-auto" type="button" aria-pressed={auto} onclick={() => (auto = !auto)}>
 					{auto ? t().preview.autoPause : t().preview.autoPlay}
 				</button>
