@@ -72,7 +72,30 @@ const id = {
 		zoom: 'Zoom pola',
 		zoomAria: 'Zoom pola di dalam perangkat',
 		random: 'Acak',
-		download: 'Unduh SVG'
+		download: 'Unduh SVG',
+		picker: {
+			seeAll: 'Lihat semua pola',
+			title: 'Pilih pola',
+			close: 'Tutup pemilih pola',
+			searchLabel: 'Cari nama pola',
+			searchPlaceholder: 'Cari pola…',
+			familyLabel: 'Saring keluarga pola',
+			all: 'Semua',
+			count: 'pola',
+			empty: 'Tidak ada pola yang cocok. Coba kata atau keluarga lain.',
+			active: 'Dipakai',
+			categories: {
+				landscape: 'Lanskap',
+				gradient: 'Gradien',
+				geometry: 'Geometri',
+				'tiles-textiles': 'Ubin & tekstil',
+				organic: 'Organik',
+				math: 'Matematika',
+				'lines-flow': 'Garis & aliran',
+				'retro-digital': 'Retro digital',
+				'sky-weather': 'Langit & cuaca'
+			}
+		}
 	},
 	preview: {
 		eyebrow: 'Pratinjau',
@@ -277,7 +300,30 @@ const en: Dict = {
 		zoom: 'Pattern zoom',
 		zoomAria: 'Pattern zoom inside the device',
 		random: 'Shuffle',
-		download: 'Download SVG'
+		download: 'Download SVG',
+		picker: {
+			seeAll: 'See all patterns',
+			title: 'Choose a pattern',
+			close: 'Close pattern picker',
+			searchLabel: 'Search pattern names',
+			searchPlaceholder: 'Search patterns…',
+			familyLabel: 'Filter by pattern family',
+			all: 'All',
+			count: 'patterns',
+			empty: 'No patterns match. Try another word or family.',
+			active: 'In use',
+			categories: {
+				landscape: 'Landscape',
+				gradient: 'Gradient',
+				geometry: 'Geometry',
+				'tiles-textiles': 'Tiles & textiles',
+				organic: 'Organic',
+				math: 'Math',
+				'lines-flow': 'Lines & flow',
+				'retro-digital': 'Retro digital',
+				'sky-weather': 'Sky & weather'
+			}
+		}
 	},
 	preview: {
 		eyebrow: 'Preview',

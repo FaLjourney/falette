@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import type { Category } from './engine/types';
+import {
+	featuredPatterns,
+	filterPatterns,
+	groupPatterns,
+	patternCategories,
+	type PatternMeta
+} from './pattern-picker';
+
+const CATEGORIES: Category[] = [
+	'landscape',
+	'gradient',
+	'geometry',
+	'tiles-textiles',
+	'organic',
+	'math',
+	'lines-flow',
+	'retro-digital',
+	'sky-weather'
+];
+
+// 100 pola dummy: membuktikan pemilih siap 100 pola tanpa menambah pola produk.
+const DUMMY_100: PatternMeta[] = Array.from({ length: 100 }, (_, i) => ({
+	id: `dummy-${i + 1}`,
+	name: `Dummy ${String(i + 1).padStart(3, '0')}`,
+	category: CATEGORIES[i % CATEGORIES.length]
+}));
+
+describe('pemilih pola pada 100 pola dummy', () => {
+	it('menemukan semua kategori yang ada, tanpa duplikat', () => {
+		expect(patternCategories(DUMMY_100)).toEqual(CATEGORIES);
+	});
+
+	it('mengelompokkan 100 pola, tidak ada yang hilang atau ganda', () => {
+		const groups = groupPatterns(DUMMY_100);
+		expect(groups).toHaveLength(CATEGORIES.length);
+		const ids = groups.flatMap((g) => g.patterns.map((p) => p.id));
+		expect(ids).toHaveLength(100);
+		expect(new Set(ids).size).toBe(100);
+		for (const g of groups) {
+			expect(g.patterns.every((p) => p.category === g.category)).toBe(true);
+		}
+	});
+
+	it('menyaring per kategori', () => {
+		const landscape = filterPatterns(DUMMY_100, '', 'landscape');
+		// Indeks 0, 9, 18, … 99 dari 100 entri.
+		expect(landscape).toHaveLength(12);
+		expect(landscape.every((p) => p.category === 'landscape')).toBe(true);
+		expect(filterPatterns(DUMMY_100, '', 'all')).toHaveLength(100);
+	});
+
+	it('mencari nama tanpa peka huruf besar/kecil, bisa digabung kategori', () => {
+		expect(filterPatterns(DUMMY_100, 'dummy 007', 'all').map((p) => p.id)).toEqual(['dummy-7']);
+		expect(filterPatterns(DUMMY_100, 'DUMMY-42', 'all').map((p) => p.id)).toEqual(['dummy-42']);
+		// Dummy 011 berkategori gradient (indeks 10), jadi saringan landscape kosong.
+		expect(filterPatterns(DUMMY_100, 'dummy 011', 'gradient')).toHaveLength(1);
+		expect(filterPatterns(DUMMY_100, 'dummy 011', 'landscape')).toHaveLength(0);
+		expect(filterPatterns(DUMMY_100, 'tidak ada pola ini', 'all')).toHaveLength(0);
+	});
+
+	it('panel kiri tetap 4 baris dan pola terpilih selalu terlihat', () => {
+		expect(featuredPatterns(DUMMY_100, 'dummy-1').map((p) => p.id)).toEqual([
+			'dummy-1',
+			'dummy-2',
+			'dummy-3',
+			'dummy-4'
+		]);
+		const withLate = featuredPatterns(DUMMY_100, 'dummy-100');
+		expect(withLate).toHaveLength(4);
+		expect(withLate.map((p) => p.id)).toContain('dummy-100');
+		expect(featuredPatterns(DUMMY_100, 'tidak-ada')).toHaveLength(4);
+	});
+});

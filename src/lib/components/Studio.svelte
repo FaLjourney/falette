@@ -1,7 +1,9 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
+	import PatternPicker from './PatternPicker.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
 	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
+	import { featuredPatterns } from '#lib/pattern-picker.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 
 	const DEVICES = {
@@ -13,6 +15,7 @@
 	let device = $state<Device>('phone');
 	let zoom = $state(100);
 	let copied = $state(false);
+	let pickerOpen = $state(false);
 	let clockDate = $state('');
 	let clockTime = $state('');
 	let tilt = $state('');
@@ -39,6 +42,7 @@
 
 	$effect(() => {
 		const onKey = (e: KeyboardEvent) => {
+			if (pickerOpen) return;
 			const el = e.target as HTMLElement;
 			if (el.closest('input,textarea,select,[contenteditable]')) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -66,6 +70,12 @@
 	);
 	const layerMax = $derived(layerDef?.type === 'number' ? layerDef.max : 0);
 
+	// Panel kiri selalu 4 baris: pola unggulan, pola terpilih selalu ikut.
+	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern));
+	function choosePattern(id: string) {
+		app.design = { ...app.design, pattern: id, params: {} };
+		pickerOpen = false;
+	}
 	function randomSeed() {
 		app.design = { ...app.design, seed: String(Math.floor(10000 + Math.random() * 90000)) };
 	}
@@ -175,12 +185,12 @@
 		<div class="panel">
 			<h4>{t().studio.pattern}</h4>
 			<div class="pat-list">
-				{#each PATTERN_LIST as p (p.id)}
+				{#each featured as p (p.id)}
 					<button
 						class="pat-btn"
 						type="button"
 						aria-pressed={app.design.pattern === p.id}
-						onclick={() => (app.design = { ...app.design, pattern: p.id, params: {} })}
+						onclick={() => choosePattern(p.id)}
 					>
 						<span class="mini">
 							<Wallpaper
@@ -193,6 +203,15 @@
 						{p.name}
 					</button>
 				{/each}
+				<button
+					class="pat-all"
+					type="button"
+					aria-haspopup="dialog"
+					aria-expanded={pickerOpen}
+					onclick={() => (pickerOpen = true)}
+				>
+					{t().studio.picker.seeAll} ({PATTERN_LIST.length})
+				</button>
 			</div>
 			<h4 style="margin-top:20px">{t().studio.palette}</h4>
 			<div class="pal-list">
@@ -337,7 +356,24 @@
 	</div>
 </div>
 
+<PatternPicker
+	bind:open={pickerOpen}
+	patterns={PATTERN_LIST}
+	design={app.design}
+	onselect={choosePattern}
+/>
+
 <style>
+	.pat-all {
+		width: 100%;
+		padding: 10px 12px;
+		border: 1.5px dashed var(--line);
+		border-radius: 14px;
+		background: transparent;
+		color: var(--text);
+		font-weight: 800;
+		font-size: 14px;
+	}
 	.pal-list {
 		max-height: 308px;
 		overflow-y: auto;
