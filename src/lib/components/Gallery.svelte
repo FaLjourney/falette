@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
+	import PatternPicker from './PatternPicker.svelte';
 	import { CATALOG } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 	import { PATTERN_LIST } from '#lib/design.ts';
@@ -10,6 +11,7 @@
 	let family = $state<string>('all');
 	let modeFilter = $state<'all' | Variant>('all');
 	let shown = $state(24);
+	let pickerOpen = $state(false);
 
 	const filtered = $derived(
 		CATALOG.filter(
@@ -26,34 +28,41 @@
 	function setFamily(f: string) {
 		family = f;
 		shown = 24;
+		pickerOpen = false;
 	}
+	const selectedPattern = $derived(PATTERN_LIST.find((p) => p.id === family));
 	function setMode(m: 'all' | Variant) {
 		modeFilter = m;
 		shown = 24;
 	}
 </script>
 
-<div class="gal-filters" role="group" aria-label={t().gallery.familyLabel}>
+<div class="gal-filters">
 	<button
-		class="fchip"
+		class="gal-pattern-btn"
 		type="button"
-		aria-pressed={family === 'all'}
-		onclick={() => setFamily('all')}
+		aria-haspopup="dialog"
+		aria-expanded={pickerOpen}
+		aria-label="{t().gallery.patternLabel}: {selectedPattern
+			? selectedPattern.name
+			: t().gallery.allPatterns}"
+		onclick={() => (pickerOpen = true)}
 	>
-		{t().gallery.all}
+		{selectedPattern ? selectedPattern.name : `${t().gallery.allPatterns} (${PATTERN_LIST.length})`}
+		<Icon name="chevron-down" />
 	</button>
-	{#each PATTERN_LIST as p (p.id)}
+	{#if selectedPattern}
 		<button
-			class="fchip"
+			class="gal-pattern-reset"
 			type="button"
-			aria-pressed={family === p.id}
-			onclick={() => setFamily(p.id)}
+			aria-label={t().gallery.resetPattern}
+			onclick={() => setFamily('all')}
 		>
-			{p.name}
+			<Icon name="x" />
 		</button>
-	{/each}
+	{/if}
 </div>
-<div class="gal-filters" role="group" aria-label={t().gallery.modeLabel}>
+<div class="gal-filters gal-filters--mode" role="group" aria-label={t().gallery.modeLabel}>
 	<button
 		class="fchip mode-f"
 		type="button"
@@ -127,7 +136,51 @@
 	</div>
 {/if}
 
+<PatternPicker
+	bind:open={pickerOpen}
+	patterns={PATTERN_LIST}
+	design={app.design}
+	selected={family}
+	allowAll
+	activeLabel={t().gallery.filterActive}
+	onselect={setFamily}
+/>
+
 <style>
+	.gal-pattern-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 8px 16px;
+		border: 1.5px solid var(--line);
+		border-radius: 14px;
+		background: var(--surface);
+		color: var(--text);
+		font-weight: 800;
+		font-size: 14px;
+	}
+	.gal-pattern-btn :global(.icon) {
+		width: 16px;
+		height: 16px;
+	}
+	.gal-pattern-reset {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 0;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--muted);
+	}
+	.gal-pattern-reset :global(.icon) {
+		width: 16px;
+		height: 16px;
+	}
+	.gal-filters--mode {
+		margin-top: 8px;
+	}
 	.gal-track {
 		margin-inline: calc(50% - 50vw);
 	}

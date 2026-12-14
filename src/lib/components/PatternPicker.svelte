@@ -15,13 +15,24 @@
 		open = $bindable(false),
 		patterns,
 		design,
-		onselect
+		onselect,
+		selected,
+		allowAll = false,
+		activeLabel
 	}: {
 		open?: boolean;
 		patterns: readonly PatternMeta[];
 		design: Design;
 		onselect: (id: string) => void;
+		/** Pola terpilih untuk ditandai; bawaan pola desain aktif (Studio).
+		 *  'all' berarti semua pola (penyaring Galeri). */
+		selected?: string;
+		/** Tampilkan pilihan "Semua pola" di atas daftar (penyaring Galeri). */
+		allowAll?: boolean;
+		activeLabel?: string;
 	} = $props();
+
+	const selectedId = $derived(selected ?? design.pattern);
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	let search: HTMLInputElement | undefined = $state();
@@ -116,6 +127,21 @@
 	</div>
 
 	<div class="picker-body">
+		{#if allowAll}
+			<button
+				class="picker-all"
+				type="button"
+				aria-pressed={selectedId === 'all'}
+				onclick={() => onselect('all')}
+			>
+				{t().gallery.allPatterns} ({patterns.length})
+				{#if selectedId === 'all'}
+					<span class="picker-active picker-active--inline">
+						{activeLabel ?? t().studio.picker.active}
+					</span>
+				{/if}
+			</button>
+		{/if}
 		{#if shown === 0}
 			<p class="picker-empty">{t().studio.picker.empty}</p>
 		{:else}
@@ -127,7 +153,7 @@
 							<button
 								class="picker-card"
 								type="button"
-								aria-pressed={design.pattern === p.id}
+								aria-pressed={selectedId === p.id}
 								onclick={() => onselect(p.id)}
 							>
 								<span class="picker-thumb">
@@ -140,8 +166,8 @@
 									/>
 								</span>
 								<span class="picker-name">{p.name}</span>
-								{#if design.pattern === p.id}
-									<span class="picker-active">{t().studio.picker.active}</span>
+								{#if selectedId === p.id}
+									<span class="picker-active">{activeLabel ?? t().studio.picker.active}</span>
 								{/if}
 							</button>
 						{/each}
@@ -296,6 +322,34 @@
 		color: #fff;
 		font-size: 11px;
 		font-weight: 800;
+	}
+	.picker-all {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		min-height: 44px;
+		margin-top: 16px;
+		padding: 10px 16px;
+		border: 1.5px solid var(--line);
+		border-radius: 14px;
+		background: var(--surface);
+		color: var(--text);
+		font-weight: 800;
+		font-size: 14px;
+		text-align: left;
+	}
+	.picker-all[aria-pressed='true'] {
+		border-color: var(--purple);
+		background: #efe9ff;
+		color: #2a1570;
+	}
+	:global([data-theme='dark']) .picker-all[aria-pressed='true'] {
+		background: #2e2360;
+		color: #ede8ff;
+	}
+	.picker-active--inline {
+		position: static;
 	}
 	.picker-empty {
 		margin: 32px 0;

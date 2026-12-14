@@ -1182,9 +1182,6 @@ section {
 .sec-head--tight {
 	margin-bottom: 24px;
 }
-.gal-filters + .gal-filters {
-	margin-top: 8px;
-}
 /* gallery */
 .gallery-sec {
 	background: var(--bg2);
