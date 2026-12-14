@@ -64,3 +64,4 @@ Kode berlisensi [MIT](LICENSE). Wallpaper yang kamu buat berlisensi
 CC0, bebas dipakai termasuk untuk keperluan komersial.
 
 Pratinjau: https://faljourney.github.io/falette/
+Deploy: GitHub Pages dari branch main.
