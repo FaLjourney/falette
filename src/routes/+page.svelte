@@ -200,7 +200,6 @@
 		</div>
 		<div class="wrap">
 			<div class="sec-head">
-				<span class="kicker">{t().preview.eyebrow}</span>
 				<h2>{t().preview.title}</h2>
 				<p>{t().preview.lead}</p>
 			</div>
@@ -254,7 +253,6 @@
 <section id="galeri" class="gallery-sec">
 	<div class="wrap">
 		<div class="sec-head sec-head--tight">
-			<span class="kicker">{t().gallery.eyebrow}</span>
 			<h2>{t().gallery.title}</h2>
 			<p>{t().gallery.lead}</p>
 		</div>
@@ -265,7 +263,6 @@
 <section id="features">
 	<div class="wrap">
 		<div class="sec-head">
-			<span class="kicker">{t().features.eyebrow}</span>
 			<h2>{t().features.title}</h2>
 		</div>
 		<div class="feat">
@@ -295,7 +292,6 @@
 <section id="cara-kerja" class="steps-sec">
 	<div class="wrap">
 		<div class="sec-head center">
-			<span class="kicker">{t().how.eyebrow}</span>
 			<h2>{t().how.title}</h2>
 			<p>{t().how.lead}</p>
 		</div>
@@ -422,7 +418,6 @@
 <section id="faq">
 	<div class="wrap faq-wrap">
 		<div class="sec-head">
-			<span class="kicker">{t().faq.eyebrow}</span>
 			<h2>{t().faq.title}</h2>
 			<p>{t().faq.lead}</p>
 		</div>

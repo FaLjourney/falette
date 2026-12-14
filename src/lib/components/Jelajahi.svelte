@@ -89,10 +89,6 @@
 >
 	<div class="hscroll-pin" bind:this={pin}>
 		<div class="hscroll-head">
-			<span class="kicker">
-				<span class="hs-d">{t().explore.kickerDesktop}</span>
-				<span class="hs-m">{t().explore.kickerTouch}</span>
-			</span>
 			<h2>
 				<span class="hs-d">{t().explore.titleDesktopA}<br />{t().explore.titleDesktopB}</span>
 				<span class="hs-m">{t().explore.titleTouchA}<br />{t().explore.titleTouchB}</span>

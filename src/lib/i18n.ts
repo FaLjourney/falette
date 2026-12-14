@@ -98,7 +98,6 @@ const id = {
 		}
 	},
 	preview: {
-		eyebrow: 'Pratinjau',
 		title: 'Satu desain, dua suasana.',
 		lead: 'Geser garis di tengah untuk membandingkan varian terang dan gelap dari palet yang sama.',
 		slider: 'Perbandingan terang dan gelap',
@@ -106,8 +105,6 @@ const id = {
 		autoPause: '❚❚ Jeda geser otomatis'
 	},
 	explore: {
-		kickerDesktop: 'Horizontal scroll · digerakkan scroll-mu',
-		kickerTouch: 'Horizontal scroll · geser dengan jari',
 		titleDesktopA: 'Terus scroll ke bawah,',
 		titleDesktopB: 'polanya jalan ke samping.',
 		titleTouchA: 'Geser ke samping,',
@@ -124,7 +121,6 @@ const id = {
 		next: 'Geser pola ke kanan'
 	},
 	gallery: {
-		eyebrow: 'Galeri',
 		title: '100 variasi',
 		lead: 'Saring menurut keluarga bentuk atau mode, lalu klik satu variasi untuk membukanya di Studio.',
 		familyLabel: 'Saring keluarga bentuk',
@@ -138,7 +134,6 @@ const id = {
 		more: 'Muat lagi ↓'
 	},
 	features: {
-		eyebrow: 'Fitur',
 		title: 'Yang bisa kamu lakukan di sini',
 		cards: [
 			{
@@ -168,7 +163,6 @@ const id = {
 		]
 	},
 	how: {
-		eyebrow: 'Cara Kerja',
 		title: 'Tiga langkah, di bawah semenit.',
 		lead: 'Tidak perlu akun. Semuanya berjalan di browser.',
 		items: [
@@ -187,7 +181,6 @@ const id = {
 		]
 	},
 	faq: {
-		eyebrow: 'FAQ',
 		title: 'Sering ditanyakan',
 		lead: 'Pertanyaan yang sering muncul sebelum unduhan pertama.',
 		items: [
@@ -326,7 +319,6 @@ const en: Dict = {
 		}
 	},
 	preview: {
-		eyebrow: 'Preview',
 		title: 'One design, two moods.',
 		lead: 'Drag the line in the middle to compare the light and dark variants of the same palette.',
 		slider: 'Light and dark comparison',
@@ -334,8 +326,6 @@ const en: Dict = {
 		autoPause: '❚❚ Pause automatic slide'
 	},
 	explore: {
-		kickerDesktop: 'Horizontal scroll · driven by your scrolling',
-		kickerTouch: 'Horizontal scroll · swipe with your finger',
 		titleDesktopA: 'Keep scrolling down,',
 		titleDesktopB: 'the patterns move sideways.',
 		titleTouchA: 'Swipe sideways,',
@@ -352,7 +342,6 @@ const en: Dict = {
 		next: 'Slide patterns right'
 	},
 	gallery: {
-		eyebrow: 'Gallery',
 		title: '100 variations',
 		lead: 'Filter by shape family or mode, then click a variation to open it in Studio.',
 		familyLabel: 'Filter by shape family',
@@ -366,7 +355,6 @@ const en: Dict = {
 		more: 'Load more ↓'
 	},
 	features: {
-		eyebrow: 'Features',
 		title: 'What you can do here',
 		cards: [
 			{
@@ -396,7 +384,6 @@ const en: Dict = {
 		]
 	},
 	how: {
-		eyebrow: 'How it works',
 		title: 'Three steps, under a minute.',
 		lead: 'No account needed. Everything runs in your browser.',
 		items: [
@@ -415,7 +402,6 @@ const en: Dict = {
 		]
 	},
 	faq: {
-		eyebrow: 'FAQ',
 		title: 'Frequently asked',
 		lead: 'Questions that come up before the first download.',
 		items: [
