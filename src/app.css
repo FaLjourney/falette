@@ -2489,7 +2489,7 @@ section .wrap {
 		flex: none;
 	}
 	/* Statistik hero ponsel: dua kolom, garis hanya di kolom kanan */
-	.stat:nth-child(odd) {
+	.stats .stat:nth-child(odd) {
 		border-left: 0;
 	}
 	.stats {
