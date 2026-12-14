@@ -62,3 +62,5 @@ mengubah hasil render dan membutuhkan kenaikan versi engine.
 
 Kode berlisensi [MIT](LICENSE). Wallpaper yang kamu buat berlisensi
 CC0, bebas dipakai termasuk untuk keperluan komersial.
+
+Pratinjau: https://faljourney.github.io/falette/
