@@ -66,6 +66,15 @@ describe('engine Falette', () => {
 		expect(svg).toContain('viewBox="0 0 1920 1200"');
 	});
 
+	it('Arcs tanpa celah latar antarbusur di semua seed', () => {
+		for (const seed of ['5384', '3192', '1', '42137', '99999']) {
+			const svg = render(config('arcs', { seed }), arcs);
+			const bg = svg.match(/fill="#fdebea"/g) ?? [];
+			// Rect latar + paling banyak satu bukaan tengah; tidak ada celah antarbusur.
+			expect(bg.length).toBeLessThanOrEqual(2);
+		}
+	});
+
 	it('menolak modul pola yang tidak cocok dengan config', () => {
 		expect(() => render(config('arcs'), hills)).toThrow();
 	});

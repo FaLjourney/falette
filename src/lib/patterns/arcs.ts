@@ -21,11 +21,9 @@ const SIZE_MIN = 0.4;
 const FLAT = 0.4;
 /** Largest opening under the innermost band, as a share of the arch height; when present it is at least half of this. */
 const HOLE_MAX = 0.5;
-/** Largest background share of each band: from fine keylines up to thin line art like the wireframe thumbnail. */
-const GAP_MAX = 0.8;
-/** Thinnest stripe (band, gap or pinched side) at LAYERS.max and curve 0, as a share of the arch unit. */
+/** Thinnest stripe (band or pinched side) at LAYERS.max and curve 0, as a share of the arch unit. */
 const MIN_LINE = 0.005;
-/** Share of seeds without an opening, and share of seeds without gaps. */
+/** Share of seeds without an opening. */
 const STYLE_SPLIT = 0.5;
 
 /** One disc of the arch, painted in order. `band` indexes the pattern colors; -1 is the background. */
@@ -76,7 +74,7 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 	const holeShare = hole < 0 ? 0 : (HOLE_MAX * (1 + hole)) / 2;
 	const leanDraw = 2 * rng() - 1;
 	const taperDraw = 2 * rng() - 1;
-	const gapDraw = style(rng());
+	rng(); // Draw kept so seed axes stay in order; the spaced style was removed 2026-12-14.
 
 	// Outer apex. Landscape: the seed sets sqrt(apex · half-width) to `size`, so a flatter arch
 	// gets lower as it gets wider. Portrait: the seed sets the apex itself, from PORTRAIT_FLOOR
@@ -88,14 +86,12 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 
 	// Stripe budget, from the seed only: at LAYERS.max and the lowest apex this seed can get
 	// (curve 0, or any curve on portrait) every stripe, pinched side included, stays >= MIN_LINE.
-	// The gap takes its share first; lean and taper split the rest, so |lean| < 1 and |taper| < 1.
+	// Lean and taper split the slack, so |lean| < 1 and |taper| < 1.
 	// The budget always fits while need < 0.5 (portrait apexes are at least 0.625 units):
 	// MIN_LINE · LAYERS.max < (1 - HOLE_MAX) · sqrt(FLAT) · SIZE_MIN / 2.
 	const lowest = portrait ? portraitApex : size * Math.sqrt(FLAT);
 	const need = (MIN_LINE * unit * LAYERS.max) / ((1 - holeShare) * lowest);
-	const gap = gapDraw < 0 ? 0 : Math.min(1 - need, Math.max(need, GAP_MAX * gapDraw));
-	const stripe = gap > 0 ? Math.min(gap, 1 - gap) : 1;
-	const slack = 1 - Math.sqrt(need / stripe);
+	const slack = 1 - Math.sqrt(need);
 	const lean = leanDraw * slack;
 	const taper = taperDraw * slack;
 
@@ -104,18 +100,17 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 	const depth = depthOf(apex, ratio);
 	const holeTop = holeShare * apex;
 
-	// n bands fill the span from the opening up to the apex. Each band but the last ends in a
-	// gap; the last one borders the opening, or is a full solid core without one. The linear
+	// n bands fill the span from the opening up to the apex, edge to edge with no
+	// background gaps; the last one borders the opening, or is a full solid core without one. The linear
 	// taper sums to n, from outer-heavy (taper > 0) to inner-heavy (taper < 0).
 	const weight = (i: number) => 1 + taper * (1 - (2 * i) / (n - 1));
-	const bandUnit = (apex - holeTop) / (n - (holeTop > 0 ? gap * weight(n - 1) : 0));
+	const bandUnit = (apex - holeTop) / n;
 	const tops: [number, number][] = [];
 	let top = apex;
 	for (let i = 0; i < n; i++) {
 		tops.push([top, i]);
 		if (i < n - 1) {
 			const band = bandUnit * weight(i);
-			if (gap > 0) tops.push([top - band * (1 - gap), -1]);
 			top -= band;
 		}
 	}
