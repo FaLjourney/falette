@@ -1004,6 +1004,12 @@ h1 .chip-word svg {
 		grid-column: 2;
 		grid-row: 2;
 	}
+	.studio-grid > .panel:first-child .pat-list {
+		height: 100%;
+	}
+	.studio-grid > .panel:first-child .pat-list > button {
+		flex: 1;
+	}
 	.stage-panel {
 		grid-column: 1/-1;
 		order: -1;
