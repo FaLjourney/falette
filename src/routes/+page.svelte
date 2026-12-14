@@ -231,10 +231,10 @@
 				onkeydown={compareKey}
 			>
 				<div class="layer light">
-					<Wallpaper design={cmpDesign} variant="light" width={1400} height={700} />
+					<Wallpaper design={cmpDesign} variant="light" width={1400} height={700} cover />
 				</div>
 				<div class="layer dark">
-					<Wallpaper design={cmpDesign} variant="dark" width={1400} height={700} />
+					<Wallpaper design={cmpDesign} variant="dark" width={1400} height={700} cover />
 				</div>
 				<div class="lockmini" aria-hidden="true">
 					<div class="d">{clockDate}</div>
@@ -247,13 +247,19 @@
 				<span>{t().studio.dark}</span>
 			</div>
 			<div class="cmp-nav">
-				<button type="button" aria-label={t().preview.prevPattern} onclick={() => stepPattern(-1)}>
-					<Icon name="chevron-left" />
-				</button>
-				<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
-				<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
-					<Icon name="chevron-right" />
-				</button>
+				<div class="cmp-group">
+					<button
+						type="button"
+						aria-label={t().preview.prevPattern}
+						onclick={() => stepPattern(-1)}
+					>
+						<Icon name="chevron-left" />
+					</button>
+					<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
+					<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
+						<Icon name="chevron-right" />
+					</button>
+				</div>
 				<button
 					class="cmp-auto"
 					type="button"

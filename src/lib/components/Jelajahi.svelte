@@ -123,6 +123,7 @@
 								width={544}
 								height={626}
 								defer
+								cover
 							/>
 						</span>
 						<span class="hbody">

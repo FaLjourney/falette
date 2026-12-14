@@ -356,7 +356,7 @@
 		font-size: 14px;
 	}
 	.pal-list {
-		max-height: 308px;
+		max-height: 300px; /* 7 baris utuh: 7×36 + 6×8 celah */
 		overflow-y: auto;
 		padding-right: 2px;
 	}

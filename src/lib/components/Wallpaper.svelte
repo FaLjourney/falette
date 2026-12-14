@@ -8,7 +8,8 @@
 		variant = 'light',
 		width = 720,
 		height = 1280,
-		defer = false
+		defer = false,
+		cover = false
 	}: {
 		design: Design;
 		variant?: Variant;
@@ -16,6 +17,8 @@
 		height?: number;
 		/** Tunda render SVG sampai mendekati viewport; placeholder warna palet menjaga layout. */
 		defer?: boolean;
+		/** Isi wadah penuh (crop) alih-alih letterbox bila rasio wadah beda dari pola. */
+		cover?: boolean;
 	} = $props();
 
 	let el: HTMLDivElement | undefined = $state();
@@ -23,7 +26,14 @@
 	// jadi HTML prerender tidak membawa puluhan SVG thumbnail (audit I3).
 	let ready = $state(untrack(() => !defer));
 
-	const svg = $derived(ready ? renderDesign(design, variant, width, height) : '');
+	const svg = $derived(
+		ready
+			? renderDesign(design, variant, width, height).replace(
+					'<svg ',
+					cover ? '<svg preserveAspectRatio="xMidYMid slice" ' : '<svg '
+				)
+			: ''
+	);
 	const placeholder = $derived(`#${paletteColors(design.paletteId)[0]}`);
 
 	$effect(() => {
