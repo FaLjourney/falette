@@ -143,6 +143,7 @@ nav {
 	box-shadow: 0 12px 32px rgba(20, 16, 31, 0.1);
 }
 .logo {
+	padding-left: 8px;
 	display: inline-flex;
 	align-items: center;
 	min-height: 44px;
