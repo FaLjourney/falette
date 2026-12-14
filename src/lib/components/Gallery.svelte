@@ -181,7 +181,4 @@
 	.gal-filters--mode {
 		margin-top: 8px;
 	}
-	.gal-track {
-		margin-inline: calc(50% - 50vw);
-	}
 </style>

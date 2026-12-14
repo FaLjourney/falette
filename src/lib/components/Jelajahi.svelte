@@ -32,7 +32,7 @@
 			onNativeScroll();
 			return;
 		}
-		const narrow = window.innerWidth <= 900;
+		const narrow = window.innerWidth <= 1020;
 		if (narrow) {
 			native = true;
 			onNativeScroll();

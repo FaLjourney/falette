@@ -841,11 +841,11 @@ h1 .chip-word svg {
 	aspect-ratio: 9/19.2;
 }
 .device.tablet {
-	width: min(340px, 78vw);
+	width: min(340px, 100%);
 	aspect-ratio: 3/4;
 }
 .device.desktop {
-	width: min(480px, 88vw);
+	width: min(480px, 100%);
 	aspect-ratio: 16/10.5;
 }
 .notch {
@@ -1275,11 +1275,6 @@ section {
 	color: #b9b3d6;
 	font-size: 15px;
 }
-@media (max-width: 900px) {
-	.feat {
-		grid-template-columns: 1fr;
-	}
-}
 /* steps timeline */
 .steps-sec {
 	background: var(--surface2);
@@ -1658,7 +1653,7 @@ footer {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
 	overflow: visible;
-	padding: 20px var(--gutter) 4px;
+	padding: 20px 0 4px;
 	cursor: default;
 	scroll-snap-type: none;
 }
@@ -1756,7 +1751,6 @@ footer {
 	}
 	.gal-track.view-grid {
 		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-		padding-inline: 16px;
 	}
 	.cmp-auto {
 		margin-left: 0;
@@ -2046,7 +2040,7 @@ section .wrap {
 .hscroll-native p.hs-m {
 	display: block;
 }
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
 	.hscroll-sec {
 		height: auto !important;
 	}
@@ -2337,14 +2331,11 @@ section .wrap {
 		margin: 0 8px 8px;
 	}
 	.cta-inner {
-		padding: 40px 0;
+		padding: 40px var(--gutter);
 	}
 	.fcard,
 	.step .txt {
 		padding: 20px;
-	}
-	.gal-track.view-grid {
-		padding-inline: var(--gutter);
 	}
 }
 
@@ -2370,4 +2361,154 @@ section .wrap {
 }
 .btn-more .icon {
 	font-size: 15px;
+}
+
+/* --- paket responsif tablet + ponsel (audit 2026-12-14) --- */
+/* Baris atas Studio: satu baris mulai 801px */
+@media (min-width: 801px) {
+	.studio-top {
+		flex-wrap: nowrap;
+	}
+	.studio-top .mode-switch,
+	.studio-top .device-switch {
+		flex: none;
+	}
+}
+@media (min-width: 801px) and (max-width: 1020px) {
+	.mode-switch button,
+	.device-switch button {
+		padding-inline: 10px;
+		font-size: 12px;
+	}
+}
+/* Di bawah 801px: judul sebaris, mode sebaris penuh, perangkat sebaris penuh */
+@media (max-width: 800px) {
+	.studio-top .dots,
+	.studio-top .title {
+		order: 1;
+	}
+	.studio-top .mode-switch {
+		order: 2;
+		flex: 1 1 100%;
+		margin-left: 0 !important;
+	}
+	.studio-top .device-switch {
+		order: 3;
+		flex: 1 1 100%;
+		margin-left: 0;
+		width: 100%;
+	}
+	.studio-top .mode-switch button,
+	.studio-top .device-switch button {
+		flex: 1;
+		justify-content: center;
+	}
+}
+/* Tablet: meta-panel dua kolom, seed kiri, slider + aksi kanan */
+@media (min-width: 641px) and (max-width: 1020px) {
+	.meta-panel {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-items: start;
+	}
+	.meta-panel .seed-big {
+		grid-row: 1 / span 2;
+		height: 100%;
+	}
+	.meta-panel .actions {
+		margin-top: 0;
+	}
+	/* Cara Kerja dua kolom di tablet */
+	.steps {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+/* Inset panel Pratinjau/CTA sejajar tepi konten section lain */
+@media (max-width: 1020px) {
+	.preview-sec,
+	.cta {
+		margin-inline: var(--gutter);
+	}
+}
+@media (max-width: 640px) {
+	/* Panel Pola + Palet bertumpuk lagi di ponsel */
+	.studio-grid > .panel:first-child {
+		display: block;
+	}
+	.studio-grid > .panel:first-child h4:nth-of-type(2) {
+		margin-top: 20px !important;
+	}
+	.studio-grid > .panel:first-child .pat-list {
+		height: auto;
+	}
+	.studio-grid > .panel:first-child .pat-list > button {
+		flex: none;
+	}
+	/* Cara Kerja satu kolom di ponsel */
+	.steps {
+		grid-template-columns: 1fr;
+	}
+	/* Pratinjau: margin bawah 16px eksplisit */
+	.preview-sec {
+		margin: 0 var(--gutter) 16px;
+	}
+	.cta {
+		margin: 0 var(--gutter) 16px;
+	}
+	/* Nama pola Pratinjau menyusut dengan ellipsis, tidak overflow */
+	.cmp-nav {
+		gap: 16px;
+	}
+	.cmp-nav span {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.cmp-nav > button {
+		flex: none;
+	}
+	/* Statistik hero: tiga item sebaris, tidak ada yang yatim */
+	.stats {
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0;
+		max-width: none;
+	}
+	.stat {
+		padding: 0 6px;
+		min-width: 0;
+	}
+	.stat + .stat {
+		border-left: 1px solid var(--line);
+	}
+	.stat b {
+		font-size: 18px;
+	}
+	.stat span {
+		font-size: 11px;
+	}
+	/* Footer ponsel: kolom terpusat, isi dan urutan sama */
+	.foot {
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 4px;
+	}
+	.foot .brand {
+		justify-content: center;
+	}
+}
+/* Navbar ponsel sempit: CTA jadi ikon saja supaya tidak overflow */
+@media (max-width: 480px) {
+	.nav-cta {
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		justify-content: center;
+		flex: none;
+	}
+	.nav-cta-label {
+		display: none;
+	}
 }

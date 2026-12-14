@@ -198,8 +198,8 @@
 				<Icon name="moon" />
 			{/if}
 		</button>
-		<a class="nav-cta" href="https://falette.vercel.app/create/">
-			{t().nav.create}<Icon name="arrow-right" />
+		<a class="nav-cta" href="https://falette.vercel.app/create/" aria-label={t().nav.create}>
+			<span class="nav-cta-label">{t().nav.create}</span><Icon name="arrow-right" />
 		</a>
 		<button
 			class="icon-btn burger"
