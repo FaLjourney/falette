@@ -1039,7 +1039,7 @@ section {
 	background: var(--ink);
 	color: var(--cream);
 	border-radius: 40px;
-	margin: 0 14px;
+	margin: 0 14px 16px;
 	overflow: hidden;
 }
 .preview-sec .sec-head p {
