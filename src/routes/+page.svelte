@@ -1,375 +1,468 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import Gallery from '#lib/components/Gallery.svelte';
 	import Jelajahi from '#lib/components/Jelajahi.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import Studio from '#lib/components/Studio.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
 	import { createHash } from '#lib/design.ts';
+	import { PATTERN_LIST } from '#lib/patterns/index.ts';
 	import { app, t } from '#lib/state.svelte.ts';
 
-	let compare = $state(50);
+	let compare = $state(62);
+	let auto = $state(false);
+	let faqOpen = $state(0);
+	let cmpPattern = $state('');
+	let clockDate = $state('');
+	let clockTime = $state('');
 	const year = new Date().getFullYear();
+
+	$effect(() => {
+		const tick = () => {
+			const now = new Date();
+			const loc = app.lang === 'id' ? 'id-ID' : 'en-US';
+			clockDate = new Intl.DateTimeFormat(loc, {
+				weekday: 'long',
+				day: 'numeric',
+				month: 'long'
+			}).format(now);
+			clockTime = new Intl.DateTimeFormat(loc, {
+				hour: 'numeric',
+				minute: '2-digit',
+				hour12: app.lang === 'en'
+			}).format(now);
+		};
+		tick();
+		const iv = setInterval(tick, 20000);
+		return () => clearInterval(iv);
+	});
+
+	$effect(() => {
+		if (!auto) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		let dir = 1;
+		const iv = setInterval(() => {
+			compare += dir * 0.6;
+			if (compare >= 88) dir = -1;
+			if (compare <= 12) dir = 1;
+		}, 30);
+		return () => clearInterval(iv);
+	});
+
+	$effect(() => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const els = [...document.querySelectorAll<HTMLElement>('.plx')];
+		const factors = [0.5, 0.9, 0.35, 0.75, 0.7, -0.5];
+		const onScroll = () => {
+			els.forEach((el, i) => {
+				el.style.transform = `translateY(${window.scrollY * (factors[i] ?? 0.5) * 0.12}px)`;
+			});
+		};
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		return () => window.removeEventListener('scroll', onScroll);
+	});
+
+	function comparePointer(e: PointerEvent) {
+		const el = e.currentTarget as HTMLElement;
+		const set = (x: number) => {
+			const r = el.getBoundingClientRect();
+			compare = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
+		};
+		set(e.clientX);
+		const move = (ev: PointerEvent) => set(ev.clientX);
+		const up = () => {
+			window.removeEventListener('pointermove', move);
+			window.removeEventListener('pointerup', up);
+		};
+		window.addEventListener('pointermove', move);
+		window.addEventListener('pointerup', up);
+	}
+	function compareKey(e: KeyboardEvent) {
+		if (e.key === 'ArrowLeft') compare = Math.max(0, compare - 4);
+		else if (e.key === 'ArrowRight') compare = Math.min(100, compare + 4);
+		else if (e.key === 'Home') compare = 0;
+		else if (e.key === 'End') compare = 100;
+		else return;
+		e.preventDefault();
+	}
+
+	const featureIcons = [
+		{
+			bg: '#EFE9FF',
+			fg: '#3D1FA3',
+			path: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z'
+		},
+		{ bg: '#FFE4F3', fg: '#8F2A6B', path: 'M12 3a9 9 0 1 0 9 9Z' },
+		{
+			bg: '#D8F4FA',
+			fg: '#0E5A6B',
+			path: 'M3 7h4l10 10h4m0 0-3-3m3 3-3 3M21 7h-4l-2.5 2.5M3 17h4l2.5-2.5M21 7l-3-3m3 3-3 3'
+		},
+		{ bg: '#FFF1C4', fg: '#7A5A00', path: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+		{
+			bg: '#D9F7EF',
+			fg: '#0B5C4B',
+			path: 'M2.5 6h19v12h-19zM6.5 10h.01M10.5 10h.01M14.5 10h.01M18 10h.01M9 14h6'
+		},
+		{
+			bg: '#FFE1E1',
+			fg: '#8F1D1D',
+			path: 'M8 8.5h8M8 12h5M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v9a2.5 2.5 0 0 1-2.5 2.5H12l-5 4v-4H6.5A2.5 2.5 0 0 1 4 14.5Z'
+		}
+	];
 </script>
 
 <svelte:head>
-	<title>Falette — Generator Wallpaper Algoritmik</title>
+	<title>Falette — Wallpaper minimalis dari algoritma</title>
 </svelte:head>
 
-<section class="hero" id="atas">
-	<div class="wrap">
-		<p class="eyebrow">{t().hero.eyebrow}</p>
+<div class="hero" id="atas">
+	<div class="plx" style="width:180px;height:180px;top:10px;left:-60px" aria-hidden="true">
+		<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#3ECFEA" opacity=".55" /></svg>
+	</div>
+	<div class="plx" style="width:120px;height:120px;top:60px;right:4%" aria-hidden="true">
+		<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#FFC94A" opacity=".8" /></svg>
+	</div>
+	<div class="plx" style="width:90px;height:90px;top:340px;left:6%" aria-hidden="true">
+		<svg viewBox="0 0 100 100">
+			<rect x="8" y="8" width="84" height="84" rx="22" fill="#FF9CE0" opacity=".7" />
+		</svg>
+	</div>
+	<div class="plx" style="width:110px;height:100px;bottom:220px;right:3%" aria-hidden="true">
+		<svg viewBox="0 0 100 90"><path d="M50 4 L96 86 L4 86 Z" fill="#FF6B6B" opacity=".75" /></svg>
+	</div>
+
+	<div class="wrap hero-inner">
+		<span class="pill-eyebrow">{t().hero.eyebrow} <b>{t().hero.eyebrowBadge}</b></span>
 		<h1>
 			{t().hero.titleA}
-			<span class="chip-art" aria-hidden="true">
+			<span class="chip-word" aria-hidden="true">
 				<Wallpaper design={app.design} variant="light" width={360} height={180} />
 			</span>
-			<span class="accent">{t().hero.titleB}</span>
+			{t().hero.titleB} <span class="word-grad">{t().hero.titleC}</span>
 		</h1>
-		<p class="lead">{t().hero.lead}</p>
-		<div class="hero-actions">
-			<a class="btn btn-primary" href="https://falette.vercel.app/create/{createHash(app.design)}">
-				{t().hero.cta}
-			</a>
-			<a class="text-link" href="{resolve('/')}#studio">{t().hero.tryStudio} ↓</a>
+		<p class="hero-sub">
+			{t().hero.leadA} <strong>{t().hero.leadSeed}</strong>
+			{t().hero.leadB} <strong>{t().hero.leadC}</strong>.
+		</p>
+		<div class="hero-ctas">
+			<a class="btn btn-dark" href="#studio">{t().hero.tryStudio}</a>
+			<a class="btn btn-ghost" href="#galeri">{t().hero.exploreGallery}</a>
 		</div>
-		<p class="facts">{t().hero.facts}</p>
-	</div>
-</section>
-
-<section id="studio">
-	<div class="wrap">
-		<p class="eyebrow">{t().studio.eyebrow}</p>
-		<h2>{t().studio.title}</h2>
-		<p class="lead">{t().studio.lead}</p>
-		<Studio />
-	</div>
-</section>
-
-<section id="pratinjau" class="tint-cyan">
-	<div class="wrap">
-		<p class="eyebrow">{t().preview.eyebrow}</p>
-		<h2>{t().preview.title}</h2>
-		<p class="lead">{t().preview.lead}</p>
-		<div class="compare-stage">
-			<div class="layer">
-				<Wallpaper design={app.design} variant="dark" width={1200} height={900} />
-			</div>
-			<div class="layer clipped" style="clip-path: inset(0 {100 - compare}% 0 0)">
-				<Wallpaper design={app.design} variant="light" width={1200} height={900} />
-			</div>
-			<span class="tag tag-light">{t().studio.light}</span>
-			<span class="tag tag-dark">{t().studio.dark}</span>
-			<div class="divider" style="left:{compare}%" aria-hidden="true"></div>
-			<input type="range" min="0" max="100" bind:value={compare} aria-label={t().preview.slider} />
+		<div class="stats">
+			{#each t().hero.stats as [num, label] (label)}
+				<div class="stat"><b>{num}</b><span>{label}</span></div>
+			{/each}
 		</div>
 	</div>
+
+	<div class="wrap"><Studio /></div>
+</div>
+
+<section id="preview" style="padding:28px 0 0">
+	<div class="preview-sec" style="padding:72px 0;position:relative">
+		<div class="plx" style="width:130px;height:130px;top:26px;right:5%" aria-hidden="true">
+			<svg viewBox="0 0 100 100">
+				<circle cx="50" cy="50" r="46" fill="#FFC94A" opacity=".85" />
+			</svg>
+		</div>
+		<div class="plx" style="width:74px;height:74px;bottom:60px;left:3%" aria-hidden="true">
+			<svg viewBox="0 0 100 100">
+				<rect x="8" y="8" width="84" height="84" rx="24" fill="#3ECFEA" opacity=".7" />
+			</svg>
+		</div>
+		<div class="wrap">
+			<div class="sec-head">
+				<span class="kicker">{t().preview.eyebrow}</span>
+				<h2>{t().preview.title}</h2>
+				<p>{t().preview.lead}</p>
+			</div>
+			<div
+				class="compare"
+				role="slider"
+				aria-label={t().preview.slider}
+				aria-valuemin="0"
+				aria-valuemax="100"
+				aria-valuenow={Math.round(compare)}
+				tabindex="0"
+				style="--pos:{compare}%"
+				onpointerdown={comparePointer}
+				onkeydown={compareKey}
+			>
+				<div class="layer light">
+					<Wallpaper design={app.design} variant="light" width={1400} height={700} />
+				</div>
+				<div class="layer dark">
+					<Wallpaper design={app.design} variant="dark" width={1400} height={700} />
+				</div>
+				<div class="lockmini" aria-hidden="true">
+					<div class="d">{clockDate}</div>
+					<div class="t">{clockTime}</div>
+				</div>
+				<div class="handle" aria-hidden="true"></div>
+			</div>
+			<div class="compare-labels">
+				<span>← {t().studio.light}</span><span>{t().studio.dark} →</span>
+			</div>
+			<div class="cmp-pills">
+				{#each PATTERN_LIST as p (p.id)}
+					<button
+						type="button"
+						aria-pressed={(cmpPattern || app.design.pattern) === p.id}
+						onclick={() => (cmpPattern = p.id)}
+					>
+						{p.name}
+					</button>
+				{/each}
+				<button class="cmp-auto" type="button" aria-pressed={auto} onclick={() => (auto = !auto)}>
+					{auto ? t().preview.autoPause : t().preview.autoPlay}
+				</button>
+			</div>
+		</div>
+	</div>
 </section>
 
-<section id="jelajahi" class="jelajahi-section">
-	<Jelajahi />
-</section>
+<Jelajahi />
 
-<section id="galeri" class="tint-cream">
+<section id="galeri" class="gallery-sec">
 	<div class="wrap">
-		<p class="eyebrow">{t().gallery.eyebrow}</p>
-		<h2>{t().gallery.title}</h2>
-		<p class="lead">{t().gallery.lead}</p>
+		<div class="sec-head" style="margin-bottom:26px">
+			<span class="kicker">{t().gallery.eyebrow}</span>
+			<h2>{t().gallery.title}</h2>
+			<p>{t().gallery.lead}</p>
+		</div>
 		<Gallery />
 	</div>
 </section>
 
-<section id="fitur" class="tint-pink">
+<section id="features">
 	<div class="wrap">
-		<p class="eyebrow">{t().features.eyebrow}</p>
-		<h2>{t().features.title}</h2>
-		<div class="feature-main">
-			{#each t().features.main as f, i (f.title)}
-				<article class="feature-card">
-					<div class="feature-art" aria-hidden="true">
-						<Wallpaper
-							design={{
-								pattern: i === 0 ? 'arcs' : 'waves',
-								paletteId: i === 0 ? 'laut' : 'anggur',
-								seed: '42137',
-								params: {}
-							}}
-							variant={i === 0 ? 'light' : 'dark'}
-							width={720}
-							height={480}
-						/>
+		<div class="sec-head">
+			<span class="kicker">{t().features.eyebrow}</span>
+			<h2>{t().features.title}</h2>
+		</div>
+		<div class="feat">
+			{#each t().features.cards as card, i (card.title)}
+				<div class="fcard">
+					<div class="num">/ {String(i + 1).padStart(2, '0')}</div>
+					<span class="ic" style="background:{featureIcons[i].bg};color:{featureIcons[i].fg}">
+						<svg
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							aria-hidden="true"
+						>
+							<path d={featureIcons[i].path} />
+						</svg>
+					</span>
+					<h3>{card.title}</h3>
+					<p>{card.body}</p>
+					<div class="foot">
+						{#each card.foot as chip (chip)}<span>{chip}</span>{/each}
 					</div>
-					<h3>{f.title}</h3>
-					<p>{f.body}</p>
-				</article>
+				</div>
 			{/each}
 		</div>
-		<ul class="feature-rest">
-			{#each t().features.rest as [title, body] (title)}
-				<li><strong>{title}.</strong> {body}</li>
-			{/each}
-		</ul>
 	</div>
 </section>
 
-<section id="cara-kerja">
+<section id="cara-kerja" class="steps-sec">
 	<div class="wrap">
-		<p class="eyebrow">{t().how.eyebrow}</p>
-		<h2>{t().how.title}</h2>
-		<div class="how-grid">
+		<div class="sec-head center">
+			<span class="kicker">{t().how.eyebrow}</span>
+			<h2>{t().how.title}</h2>
+			<p>{t().how.lead}</p>
+		</div>
+		<div class="steps">
 			{#each t().how.items as item, i (item.title)}
-				<article>
-					<span class="step">{String(i + 1).padStart(2, '0')}</span>
-					<h3>{item.title}</h3>
-					<p>{item.body}</p>
-				</article>
+				<div class="step">
+					<div class="vis" aria-hidden="true">
+						{#if i === 0}
+							<svg viewBox="0 0 320 180">
+								<rect x="30" y="18" width="260" height="118" rx="14" fill="#FFFFFF" /><rect
+									x="46"
+									y="34"
+									width="52"
+									height="10"
+									rx="5"
+									fill="#14101F"
+									opacity=".85"
+								/><rect
+									x="46"
+									y="56"
+									width="70"
+									height="52"
+									rx="9"
+									fill="#EFE9FF"
+									stroke="#5B2BE0"
+									stroke-width="3"
+								/><rect x="128" y="56" width="70" height="52" rx="9" fill="#FFF1C4" /><rect
+									x="210"
+									y="56"
+									width="64"
+									height="52"
+									rx="9"
+									fill="#D8F4FA"
+								/><path d="M60 96 l14-22 10 12 8-8 12 18Z" fill="#5B2BE0" opacity=".55" /><circle
+									cx="240"
+									cy="82"
+									r="13"
+									fill="#FFC94A"
+								/><path d="M188 108 l26 26-9 2 4 10-6 3-4-10-8 7Z" fill="#14101F" />
+							</svg>
+						{:else if i === 1}
+							<svg viewBox="0 0 320 180">
+								<rect x="52" y="16" width="216" height="148" rx="14" fill="#FFFFFF" /><rect
+									x="70"
+									y="32"
+									width="70"
+									height="10"
+									rx="5"
+									fill="#14101F"
+									opacity=".85"
+								/><rect x="70" y="56" width="180" height="7" rx="3.5" fill="#E7E2F5" /><rect
+									x="70"
+									y="56"
+									width="112"
+									height="7"
+									rx="3.5"
+									fill="#5B2BE0"
+								/><circle
+									cx="182"
+									cy="59.5"
+									r="10"
+									fill="#FFFFFF"
+									stroke="#5B2BE0"
+									stroke-width="3.5"
+								/><rect x="70" y="82" width="180" height="7" rx="3.5" fill="#E7E2F5" /><rect
+									x="70"
+									y="82"
+									width="66"
+									height="7"
+									rx="3.5"
+									fill="#FF6B6B"
+								/><circle
+									cx="136"
+									cy="85.5"
+									r="10"
+									fill="#FFFFFF"
+									stroke="#FF6B6B"
+									stroke-width="3.5"
+								/><circle cx="82" cy="126" r="13" fill="#3ECFEA" /><circle
+									cx="116"
+									cy="126"
+									r="13"
+									fill="#FFC94A"
+								/><circle cx="150" cy="126" r="13" fill="#FF9CE0" />
+							</svg>
+						{:else}
+							<svg viewBox="0 0 320 180">
+								<rect x="118" y="14" width="84" height="152" rx="16" fill="#14101F" /><rect
+									x="126"
+									y="24"
+									width="68"
+									height="132"
+									rx="10"
+									fill="#FFF6DC"
+								/><circle cx="160" cy="76" r="24" fill="#5B2BE0" /><path
+									d="M160 62v20m0 0 7-7m-7 7-7-7"
+									stroke="#FFF6DC"
+									stroke-width="4"
+									fill="none"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/><circle cx="216" cy="138" r="17" fill="#19C2A6" /><path
+									d="M207 138.5l6.5 6.5L224 131"
+									stroke="#FFFFFF"
+									stroke-width="4"
+									fill="none"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+							</svg>
+						{/if}
+					</div>
+					<div class="txt">
+						<div class="n">{String(i + 1).padStart(2, '0')}</div>
+						<h3>{item.title}</h3>
+						<p>{item.body}</p>
+					</div>
+				</div>
 			{/each}
 		</div>
 	</div>
 </section>
 
 <section id="faq">
-	<div class="wrap narrow">
-		<p class="eyebrow">{t().faq.eyebrow}</p>
-		<h2>{t().faq.title}</h2>
-		{#each t().faq.items as [q, a] (q)}
-			<details class="faq-item">
-				<summary>{q}</summary>
-				<p>{a}</p>
-			</details>
-		{/each}
-	</div>
-</section>
-
-<section class="cta-section">
-	<div class="cta-bg" aria-hidden="true">
-		<Wallpaper
-			design={{ pattern: 'hills', paletteId: 'senja', seed: '42137', params: {} }}
-			variant="dark"
-			width={1600}
-			height={700}
-		/>
-	</div>
-	<div class="wrap cta-inner">
-		<div class="cta-panel">
-			<h2 class="cta-title">{t().cta.title}</h2>
-			<p>{t().cta.lead}</p>
-			<a class="btn btn-primary" href="https://falette.vercel.app/create/{createHash(app.design)}">
-				{t().cta.button}
-			</a>
+	<div class="wrap faq-wrap">
+		<div class="sec-head">
+			<span class="kicker">{t().faq.eyebrow}</span>
+			<h2>{t().faq.title}</h2>
+			<p>{t().faq.lead}</p>
+		</div>
+		<div class="faq-list">
+			{#each t().faq.items as [q, a], i (q)}
+				<div class="faq-item" class:open={faqOpen === i}>
+					<button
+						class="faq-q"
+						type="button"
+						aria-expanded={faqOpen === i}
+						onclick={() => (faqOpen = faqOpen === i ? -1 : i)}
+					>
+						{q}
+						<span class="chev">
+							<svg
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="3"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<path d="m5 9 7 7 7-7" />
+							</svg>
+						</span>
+					</button>
+					{#if faqOpen === i}
+						<div class="faq-a" style="display:block"><p>{a}</p></div>
+					{/if}
+				</div>
+			{/each}
+			<p class="faq-note">{t().faq.note}</p>
 		</div>
 	</div>
 </section>
 
+<div class="cta">
+	<div class="wrap cta-inner">
+		<div class="cta-stack" aria-hidden="true">
+			{#each ['arcs', 'waves', 'hills'] as p (p)}
+				<div class="mini">
+					<Wallpaper
+						design={{ ...app.design, pattern: p, params: {} }}
+						variant="light"
+						width={216}
+						height={288}
+					/>
+				</div>
+			{/each}
+		</div>
+		<div>
+			<h2>{t().cta.title}</h2>
+			<p>{t().cta.lead}</p>
+		</div>
+		<a class="btn" href="https://falette.vercel.app/create/{createHash(app.design)}">
+			{t().cta.button}
+		</a>
+	</div>
+</div>
+
 <footer>
-	<div class="wrap footer-inner">
-		<Logo size={20} />
+	<div class="wrap foot">
+		<span class="brand"><Logo size={18} /><b>Falette</b></span>
 		<span>© {year} Falette. {t().footer.made}</span>
 		<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">{t().footer.license}</a>
 	</div>
 </footer>
-
-<style>
-	section {
-		scroll-margin-top: 6rem;
-	}
-	.hero {
-		padding-top: clamp(3.5rem, 9vw, 7rem);
-	}
-	.hero h1 {
-		font-size: var(--text-display);
-		max-width: 16ch;
-	}
-	.accent {
-		color: var(--color-accent-text);
-	}
-	.chip-art {
-		display: inline-block;
-		width: 1.9em;
-		height: 0.82em;
-		border-radius: var(--radius-pill);
-		overflow: hidden;
-		vertical-align: -0.08em;
-		border: var(--border-width) solid var(--color-border-strong);
-	}
-	.lead {
-		font-size: var(--text-lead);
-		color: var(--color-text-muted);
-		max-width: 62ch;
-	}
-	.hero-actions {
-		display: flex;
-		align-items: center;
-		gap: 1.25rem;
-		flex-wrap: wrap;
-		margin-top: 1.5rem;
-	}
-	.text-link {
-		font-weight: 800;
-		min-height: var(--touch-min);
-		display: inline-flex;
-		align-items: center;
-	}
-	.facts {
-		margin-top: 1.75rem;
-		font-family: var(--font-mono);
-		font-size: 0.88rem;
-		color: var(--color-text-muted);
-	}
-	.compare-stage {
-		position: relative;
-		aspect-ratio: 4 / 3;
-		max-height: 560px;
-		width: 100%;
-		border: var(--border-width-strong) solid var(--color-border-strong);
-		border-radius: var(--radius-2xl);
-		overflow: hidden;
-		box-shadow: var(--shadow-display);
-	}
-	.layer {
-		position: absolute;
-		inset: 0;
-	}
-	.divider {
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		width: 3px;
-		background: var(--color-surface);
-		transform: translateX(-50%);
-		pointer-events: none;
-	}
-	.compare-stage input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		opacity: 0;
-		cursor: ew-resize;
-		margin: 0;
-	}
-	.tag {
-		position: absolute;
-		top: 1rem;
-		font-family: var(--font-mono);
-		font-size: var(--text-eyebrow);
-		letter-spacing: var(--tracking-eyebrow);
-		text-transform: uppercase;
-		padding: 0.25rem 0.6rem;
-		border-radius: var(--radius-pill);
-		pointer-events: none;
-	}
-	.tag-light {
-		left: 1rem;
-		background: var(--color-tag-light-bg);
-		color: var(--color-text-on-light-wallpaper);
-	}
-	.tag-dark {
-		right: 1rem;
-		background: var(--color-tag-dark-bg);
-		color: var(--color-text-on-dark-wallpaper);
-	}
-	.jelajahi-section {
-		padding: 0;
-	}
-	.feature-main {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: 1.5rem;
-		margin-top: 1.5rem;
-	}
-	.feature-card {
-		background: var(--color-surface);
-		border: var(--border-width) solid var(--color-border);
-		border-radius: var(--radius-2xl);
-		padding: 1.25rem;
-	}
-	.feature-art {
-		aspect-ratio: 3 / 2;
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		margin-bottom: 1rem;
-	}
-	.feature-rest {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-		gap: 0.75rem 2rem;
-		list-style: none;
-		padding: 0;
-		margin: 2rem 0 0;
-	}
-	.how-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-		gap: 2rem;
-		margin-top: 1.5rem;
-	}
-	.step {
-		font-family: var(--font-mono);
-		font-weight: 700;
-		color: var(--color-accent-text);
-	}
-	.narrow {
-		max-width: 820px;
-	}
-	.faq-item {
-		border-bottom: 1px solid var(--color-border);
-	}
-	.faq-item summary {
-		min-height: var(--control-height);
-		display: flex;
-		align-items: center;
-		font-weight: 800;
-		cursor: pointer;
-		padding-block: 0.6rem;
-	}
-	.faq-item p {
-		color: var(--color-text-muted);
-	}
-	.cta-section {
-		position: relative;
-		padding: 0;
-		overflow: hidden;
-	}
-	.cta-bg {
-		position: absolute;
-		inset: 0;
-	}
-	.cta-inner {
-		position: relative;
-		padding-block: var(--section-pad);
-		display: grid;
-		place-items: center;
-	}
-	.cta-panel {
-		background: var(--color-surface);
-		border: var(--border-width-strong) solid var(--color-border-strong);
-		border-radius: var(--radius-2xl);
-		padding: clamp(1.75rem, 5vw, 3rem);
-		text-align: center;
-		box-shadow: var(--shadow-display);
-		max-width: 560px;
-	}
-	.cta-title {
-		font-family: var(--font-display);
-		font-size: clamp(1.6rem, 4vw, 2.4rem);
-	}
-	footer {
-		padding: 1.75rem 0 2.5rem;
-	}
-	.footer-inner {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		flex-wrap: wrap;
-		color: var(--color-text-muted);
-		font-size: 0.92rem;
-	}
-	.footer-inner a {
-		margin-left: auto;
-		font-weight: 700;
-		min-height: var(--touch-min);
-		display: inline-flex;
-		align-items: center;
-	}
-</style>

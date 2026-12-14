@@ -18,9 +18,9 @@
 		)
 	);
 	const visible = $derived(filtered.slice(0, shown));
-
 	const paletteName = (id: string) =>
 		(PALETTES.find((p) => p.id === id) ?? PALETTES[0]).name[app.lang];
+	const patternName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
 
 	function setFamily(f: string) {
 		family = f;
@@ -32,120 +32,98 @@
 	}
 </script>
 
-<div class="filters">
-	<div class="chips" role="group" aria-label={t().studio.pattern}>
-		<button class="chip" aria-pressed={family === 'all'} onclick={() => setFamily('all')}>
-			{t().gallery.all}
+<div class="gal-filters" role="group" aria-label={t().gallery.familyLabel}>
+	<button
+		class="fchip"
+		type="button"
+		aria-pressed={family === 'all'}
+		onclick={() => setFamily('all')}
+	>
+		{t().gallery.all}
+	</button>
+	{#each PATTERN_LIST as p (p.id)}
+		<button
+			class="fchip"
+			type="button"
+			aria-pressed={family === p.id}
+			onclick={() => setFamily(p.id)}
+		>
+			{p.name}
 		</button>
-		{#each PATTERN_LIST as p (p.id)}
-			<button class="chip" aria-pressed={family === p.id} onclick={() => setFamily(p.id)}>
-				{p.name}
-			</button>
-		{/each}
-	</div>
-	<div class="chips" role="group" aria-label={t().studio.mode}>
-		<button class="chip" aria-pressed={modeFilter === 'all'} onclick={() => setMode('all')}>
-			{t().gallery.all}
-		</button>
-		<button class="chip" aria-pressed={modeFilter === 'light'} onclick={() => setMode('light')}>
-			{t().studio.light}
-		</button>
-		<button class="chip" aria-pressed={modeFilter === 'dark'} onclick={() => setMode('dark')}>
-			{t().studio.dark}
-		</button>
-	</div>
+	{/each}
+</div>
+<div class="gal-filters" role="group" aria-label={t().gallery.modeLabel} style="margin-top:8px">
+	<button
+		class="fchip mode-f"
+		type="button"
+		aria-pressed={modeFilter === 'all'}
+		onclick={() => setMode('all')}
+	>
+		{t().gallery.allModes}
+	</button>
+	<button
+		class="fchip mode-f"
+		type="button"
+		aria-pressed={modeFilter === 'light'}
+		onclick={() => setMode('light')}
+	>
+		{t().studio.light}
+	</button>
+	<button
+		class="fchip mode-f"
+		type="button"
+		aria-pressed={modeFilter === 'dark'}
+		onclick={() => setMode('dark')}
+	>
+		{t().studio.dark}
+	</button>
+	<span class="gal-count">
+		{t().gallery.showingA} <b>{visible.length}</b>
+		{t().gallery.showingB} <b>{filtered.length}</b>
+		{t().gallery.showingC}
+	</span>
 </div>
 
-<div class="grid">
+<div class="gal-track view-grid" aria-label={t().gallery.title}>
 	{#each visible as v (v.index)}
 		<button
-			class="card"
+			class="gcard"
+			class:is-active={app.design.pattern === v.pattern &&
+				app.design.paletteId === v.paletteId &&
+				app.design.seed === v.seed}
+			type="button"
 			onclick={() => loadVariation(v)}
-			aria-label="{t().explore.use}: {v.pattern} · {paletteName(v.paletteId)}"
+			aria-label="{t().explore.use} {patternName(v.pattern)} · {paletteName(v.paletteId)}"
 		>
-			<span class="art">
+			<span class="gthumb">
 				<Wallpaper
 					design={{ pattern: v.pattern, paletteId: v.paletteId, seed: v.seed, params: {} }}
 					variant={v.variant}
-					width={540}
-					height={720}
+					width={420}
+					height={518}
 				/>
 			</span>
-			<span class="meta">
-				{v.pattern} · {paletteName(v.paletteId)} ·
-				{v.variant === 'dark' ? t().studio.dark : t().studio.light}
+			<span class="gbody">
+				<span class="gtitle">{patternName(v.pattern)}</span>
+				<span class="gsub">
+					{paletteName(v.paletteId)} · {v.variant === 'dark' ? t().studio.dark : t().studio.light}
+				</span>
 			</span>
 		</button>
 	{/each}
 </div>
 
-<div class="foot">
-	<p>{t().gallery.showing(visible.length)}</p>
-	{#if shown < filtered.length}
-		<button class="btn" onclick={() => (shown += 24)}>{t().gallery.more}</button>
-	{/if}
-</div>
+{#if filtered.length === 0}
+	<p class="gal-empty" style="display:block">{t().gallery.empty}</p>
+{/if}
+{#if shown < filtered.length}
+	<div class="gal-more">
+		<button class="btn-more" type="button" onclick={() => (shown += 24)}>{t().gallery.more}</button>
+	</div>
+{/if}
 
 <style>
-	.filters {
-		display: flex;
-		justify-content: space-between;
-		gap: 1rem;
-		flex-wrap: wrap;
-		margin-bottom: 1.5rem;
-	}
-	.chips {
-		display: flex;
-		gap: 0.45rem;
-		flex-wrap: wrap;
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-		gap: 1.25rem;
-	}
-	.card {
-		padding: 0;
-		border: none;
-		background: none;
-		color: inherit;
-		text-align: left;
-		display: grid;
-		gap: 0.55rem;
-	}
-	.art {
-		display: block;
-		aspect-ratio: 3 / 4;
-		border: var(--border-width) solid var(--color-border);
-		border-radius: var(--radius-lg);
-		overflow: hidden;
-		transition: transform var(--motion-duration-micro) var(--motion-ease-standard);
-	}
-	.card:hover .art {
-		transform: translateY(-3px);
-	}
-	.meta {
-		font-size: 0.88rem;
-		color: var(--color-text-muted);
-		text-transform: capitalize;
-	}
-	.foot {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		margin-top: 1.75rem;
-		flex-wrap: wrap;
-	}
-	.foot p {
-		margin: 0;
-		color: var(--color-text-muted);
-		font-weight: 700;
-	}
-	@media (max-width: 640px) {
-		.grid {
-			grid-template-columns: repeat(2, 1fr);
-			gap: 0.9rem;
-		}
+	.gal-track {
+		margin-inline: calc(50% - 50vw);
 	}
 </style>
