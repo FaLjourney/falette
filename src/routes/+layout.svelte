@@ -4,6 +4,7 @@
 	import '@fontsource-variable/manrope';
 	import '@fontsource-variable/jetbrains-mono';
 	import '../app.css';
+	import '#lib/uicons.css';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import { app, setTheme, t } from '#lib/state.svelte.ts';
 

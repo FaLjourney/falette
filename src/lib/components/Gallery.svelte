@@ -119,7 +119,9 @@
 {/if}
 {#if shown < filtered.length}
 	<div class="gal-more">
-		<button class="btn-more" type="button" onclick={() => (shown += 24)}>{t().gallery.more}</button>
+		<button class="btn-more" type="button" onclick={() => (shown += 24)}>
+			{t().gallery.more} <i class="fi fi-rr-arrow-down" aria-hidden="true"></i>
+		</button>
 	</div>
 {/if}
 

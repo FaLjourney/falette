@@ -118,16 +118,7 @@
 					}}
 				>
 					{t().nav.explore}
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="3"
-						stroke-linecap="round"
-						aria-hidden="true"
-					>
-						<path d="m5 9 7 7 7-7" />
-					</svg>
+					<i class="fi fi-rr-angle-small-down" aria-hidden="true"></i>
 				</button>
 				<div
 					class="nav-more-menu"
@@ -168,16 +159,7 @@
 								<span id="langSelectValue" lang={app.lang}>
 									{app.lang === 'id' ? 'Indonesia' : 'English'}
 								</span>
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="3"
-									stroke-linecap="round"
-									aria-hidden="true"
-								>
-									<path d="m5 9 7 7 7-7" />
-								</svg>
+								<i class="fi fi-rr-angle-small-down" aria-hidden="true"></i>
 							</button>
 							{#if langOpen}
 								<div class="lang-list" role="listbox" aria-labelledby="langLabel">
@@ -210,32 +192,14 @@
 			onclick={() => setTheme(app.theme === 'dark' ? 'light' : 'dark')}
 		>
 			{#if app.theme === 'dark'}
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.2"
-					stroke-linecap="round"
-					aria-hidden="true"
-				>
-					<circle cx="12" cy="12" r="4" /><path
-						d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-					/>
-				</svg>
+				<i class="fi fi-rs-brightness" aria-hidden="true"></i>
 			{:else}
-				<svg
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="2.2"
-					stroke-linecap="round"
-					aria-hidden="true"
-				>
-					<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z" />
-				</svg>
+				<i class="fi fi-rs-moon" aria-hidden="true"></i>
 			{/if}
 		</button>
-		<a class="nav-cta" href="https://falette.vercel.app/create/">{t().nav.create}</a>
+		<a class="nav-cta" href="https://falette.vercel.app/create/">
+			{t().nav.create}<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+		</a>
 		<button
 			class="icon-btn burger"
 			type="button"
@@ -243,16 +207,11 @@
 			aria-expanded={menuOpen}
 			onclick={() => (menuOpen = !menuOpen)}
 		>
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.4"
-				stroke-linecap="round"
-				aria-hidden="true"
-			>
-				<path d="M4 7h16M4 12h16M4 17h16" />
-			</svg>
+			{#if menuOpen}
+				<i class="fi fi-rr-cross" aria-hidden="true"></i>
+			{:else}
+				<i class="fi fi-rr-menu-burger" aria-hidden="true"></i>
+			{/if}
 		</button>
 	</nav>
 </div>

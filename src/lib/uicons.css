@@ -1,0 +1,75 @@
+/* Flaticon UIcons regular-rounded, subset 12 glyph yang dipakai Falette.
+   Sumber: paket npm @flaticon/flaticon-uicons 3.3.1, di-subset lokal
+   (fonttools, 10 glyph = 1.036 byte) dan ditanam base64 di berkas ini
+   supaya tidak memuat font penuh 386 KB dan tidak ada berkas biner. Lisensi Flaticon:
+   atribusi wajib tanpa langganan Premium — lihat footer dan README. */
+@font-face {
+	font-family: 'uicons-regular-rounded';
+	src: url(data:font/woff2;base64,d09GMgABAAAAAAQMAAsAAAAAB9AAAAO+AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCoGYAB8Cokch0EBNgIkAxoLGAAEIAWBHgcgGxgGKB4J5ebJnDH6StgEz/O/WZ4LgZ3hjbjCmipZqUu29aT1B1T+dj1T10/xX3Ej4+fzc+qE+If7mS7Tq0WnQ4l8/6+idBRF0w10gn3RdHagR1ilMbrWG5f4fQjg0EEXxuy5i1dTcMqOc06jigRAHDNenZA+uQULeI63gZ6P6BYKWLLZwDLByy335+zmhZ/8a0ofUCvzyAEE5jAarAllAyoNN8He/6KCIkzsn/x0s8jdnuzCX//47dbb/zXjGKTvZcF9BWcXnFKwr2Bx3o2qyDnf/jQxCuGkKaACmAKKXB2QEwN+8SrIdcrAxCivb2ioLW6raSpu7ls3dV2YLluu0xUrw7ROla8IMpWrooMilcnmwdCRQYypYai1DlQi4boZH5uodlZMVUEk0nnyplGIWGZ0atfMD0bC5VMcdCKpQOVPbkCAmYasewEiFclEIlP05tiZmOX3WCdhFAXla4JU2Wqtw1CSfgOr146BNat9BdatSSKwdp1X3aqz0a2OdUljQNJWRqInpR0nHaZqIiUnlcqMdKzLzwSIFi0vXIrUQkhrXHPvXVNDrcu7jzzVE+oy0UH5yZfq0kGQR2RtV9kXoi4ehRXaT5duO9Klu7Id2bEVaZ0KVPmj3Ue7T7SdGO1oHVSq453He6PeypHKkbXvqz3Hu+7xsPOUe+ddTdnrXcVHS1zHfQ3rPIvd5bWSHdvnVHQ0k23M4uXiXPyjIYDMM/H0pKYe/ldd2hbzJE33awme/n+5z1Kud+F7Qbix7W/x7fi9FuU73o/9GQ5nLM6Yc3Zub5kzp9W5n2jZsXOuSWcnrao1dfmo3zK4yp0gheGyq7hofrYpe0GL49/izeKFWk686HmOr1pezcf27eGHx/roQ3EtI6letKbw48I1RXXyDpVapTlLS/CvLdXW0RgbEQLuA8MWms2j2zZfN/vjgdmvnHEI9xaP1twWb8wLr66e+smc65JlbZe/ysL+La5mZGCSp/5cpq5+tf76cUPvlN275dOVy+2k49tNcqgvc0PvbWJtP+Xi7aNevGGC+9Q45t3ZVLmByz4EAL7nZQA+l36AJ/rZB9NnluL6eLzJ51Zt7j/x/+IBaUF2C8yeN3R0W+Hk33KUZfGS9gdSzaXxZ/GfMk/mATkYsJoaj/TpYD5bg3DaDSwGovh/hJriT8qxXgBX2SzFRBK5CH1AyA0K6Js1pbMJyC0qmIjauPu57GMXp3MaZ9PPWewhybmcwg7oSb0czh1g97q6m5VbZC17huzZ7MPHjiaGGWAIk1O7CQAAAA==)
+		format('woff2');
+	font-display: swap;
+}
+
+.fi {
+	font-family: 'uicons-regular-rounded' !important;
+	font-style: normal;
+	font-weight: 400 !important;
+	font-variant: normal;
+	text-transform: none;
+	line-height: 1;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+}
+
+.fi-rr-arrow-left::before {
+	content: '\f197';
+}
+.fi-rr-arrow-right::before {
+	content: '\f19b';
+}
+.fi-rr-arrow-up::before {
+	content: '\f1b9';
+}
+.fi-rr-arrow-down::before {
+	content: '\f18f';
+}
+.fi-rr-menu-burger::before {
+	content: '\f925';
+}
+.fi-rr-cross::before {
+	content: '\f4f7';
+}
+.fi-rr-angle-small-down::before {
+	content: '\f153';
+}
+.fi-rr-download::before {
+	content: '\f591';
+}
+.fi-rr-caret-right::before {
+	content: '\f379';
+}
+.fi-rr-shuffle::before {
+	content: '\fc03';
+}
+
+/* Gaya regular-straight (rs) hanya untuk ikon tema: moon + brightness. */
+@font-face {
+	font-family: 'uicons-regular-straight';
+	src: url(data:font/woff2;base64,d09GMgABAAAAAAI0AAsAAAAAA/wAAAHoAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCoGYAA8CoIoggkBNgIkAwoLCAAEIAWBIAcgGxID4B6DbXvpOyE8Rey2JvaUXDx8jbX3d/cOE++i1ZJ4I4k3SiAmUqYUhsjBuLwXxvSA0ixUusFqRKhQm/u/3D+gz3uLv030OMWmOJD5oWVxAnFAI6vnPV9AtwYSUC/dplMceGh7C+lWgXrTZqV9Bzc/0L6PzssAigL/AFBiMZoAg28XwPy8/kXbAUgq2Xx3fGcfBzsfj58FU2Ag3cQogKCQArnrlEXYxSyqOaTvLaBs6q7WtZ1BFY30AngIHtCrl5rqiuq6WgJrhnqqe8drR0erRgYCakaqRmvHq8cCiNCgcIJTeiIzk/rRQAuJuX8k1dxgWj19a7hsLBQMzFzvCs8WKyE1RztXs8eH4rG9m3n5UHug3ukP72eHt0PmNZ62xuoEsPxZ8awERCbVgjpNtaTG9vm85RPFgmrBS9Nb1ystTVu+uq63vtr+UJiesxOL7cB7V2Mr9qoWmMheH5DWhr9GimClPq+aAjt/3h3vE5H7k4MGMAqI7lAJBLcTdPdIHbNfPCkW4XNqpqpW/PfAOSJvUCuBIBahXxGVgEA5gQbIsx/oGgm+VHUIJUqdsMxFJs2WZbaMW2RFt/XaqmV8SBYrU4ZcSq/iJcqXJtpspTd5cmiyRElDn2UKEE/k/jxTBo41y1ZlQCYA)
+		format('woff2');
+	font-display: swap;
+}
+.fi-rs-moon,
+.fi-rs-brightness {
+	font-family: 'uicons-regular-straight' !important;
+}
+.fi-rs-moon::before {
+	content: '\f976';
+}
+.fi-rs-brightness::before {
+	content: '\f2eb';
+}

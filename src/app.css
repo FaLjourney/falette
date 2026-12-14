@@ -222,12 +222,11 @@ nav {
 .nav-more-btn.active {
 	color: var(--text);
 }
-.nav-more-btn svg {
-	width: 13px;
-	height: 13px;
+.nav-more-btn .fi {
+	font-size: 15px;
 	transition: transform 0.2s;
 }
-.nav-more-btn.open svg {
+.nav-more-btn.open .fi {
 	transform: rotate(180deg);
 }
 .nav-more-menu {
@@ -320,13 +319,12 @@ nav {
 .lang-select-btn:hover {
 	background: var(--surface2);
 }
-.lang-select-btn svg {
-	width: 13px;
-	height: 13px;
+.lang-select-btn .fi {
+	font-size: 15px;
 	flex: none;
 	transition: transform 0.2s;
 }
-.lang-select-btn[aria-expanded='true'] svg {
+.lang-select-btn[aria-expanded='true'] .fi {
 	transform: rotate(180deg);
 }
 .lang-list {
@@ -413,6 +411,7 @@ nav {
 .nav-cta {
 	display: inline-flex;
 	align-items: center;
+	gap: 7px;
 	min-height: 44px;
 	background: var(--ink);
 	color: var(--cream);
@@ -441,6 +440,9 @@ nav {
 .icon-btn svg {
 	width: 18px;
 	height: 18px;
+}
+.icon-btn .fi {
+	font-size: 18px;
 }
 .burger {
 	display: none;
@@ -582,6 +584,9 @@ h1 .chip-word svg {
 .btn svg {
 	width: 17px;
 	height: 17px;
+}
+.btn .fi {
+	font-size: 16px;
 }
 .stats {
 	display: flex;
@@ -969,10 +974,9 @@ h1 .chip-word svg {
 	border: 0;
 	box-shadow: 0 12px 24px rgba(91, 43, 224, 0.28);
 }
-.btn-acak svg,
-.btn-dl svg {
-	width: 16px;
-	height: 16px;
+.btn-acak .fi,
+.btn-dl .fi {
+	font-size: 16px;
 }
 @media (max-width: 1020px) {
 	.studio-grid {
@@ -1116,6 +1120,7 @@ section {
 }
 .compare-labels {
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
 	margin-top: 16px;
 	font-size: 12px;
@@ -1356,12 +1361,11 @@ section {
 	place-items: center;
 	transition: transform 0.25s;
 }
-.faq-q .chev svg {
-	width: 13px;
-	height: 13px;
+.faq-q .chev .fi {
+	font-size: 15px;
 }
 .faq-item.open .chev {
-	transform: rotate(180deg);
+	transform: rotate(90deg);
 	background: var(--yellow);
 	color: #14101f;
 }
@@ -2313,4 +2317,52 @@ section .wrap {
 	.gal-track.view-grid {
 		padding-inline: var(--gutter);
 	}
+}
+
+.compare-labels span {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.compare-labels .fi {
+	font-size: 13px;
+}
+.cmp-nav > button:not(.cmp-auto) .fi {
+	font-size: 17px;
+}
+.hcard .hgo {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+.hcard .hgo .fi {
+	font-size: 13px;
+}
+.hscroll-btn .fi {
+	font-size: 18px;
+}
+.btn-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+}
+.btn-more .fi {
+	font-size: 15px;
+}
+.foot-links {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	flex-wrap: wrap;
+}
+.foot-links a {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 44px;
+}
+.foot-ext {
+	transform: rotate(45deg);
+	font-size: 12px;
 }

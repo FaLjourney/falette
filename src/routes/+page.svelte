@@ -184,7 +184,9 @@
 			{t().hero.leadB} <strong>{t().hero.leadC}</strong>.
 		</p>
 		<div class="hero-ctas">
-			<a class="btn btn-dark" href="#studio">{t().hero.tryStudio}</a>
+			<a class="btn btn-dark" href="#studio">
+				{t().hero.tryStudio} <i class="fi fi-rr-arrow-down" aria-hidden="true"></i>
+			</a>
 			<a class="btn btn-ghost" href="#galeri">{t().hero.exploreGallery}</a>
 		</div>
 		<div class="stats">
@@ -239,15 +241,16 @@
 				<div class="handle" aria-hidden="true"></div>
 			</div>
 			<div class="compare-labels">
-				<span>← {t().studio.light}</span><span>{t().studio.dark} →</span>
+				<span><i class="fi fi-rr-arrow-left" aria-hidden="true"></i> {t().studio.light}</span>
+				<span>{t().studio.dark} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i></span>
 			</div>
 			<div class="cmp-nav">
 				<button type="button" aria-label={t().preview.prevPattern} onclick={() => stepPattern(-1)}>
-					←
+					<i class="fi fi-rr-arrow-left" aria-hidden="true"></i>
 				</button>
 				<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
 				<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
-					→
+					<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
 				</button>
 				<button class="cmp-auto" type="button" aria-pressed={auto} onclick={() => (auto = !auto)}>
 					{auto ? t().preview.autoPause : t().preview.autoPlay}
@@ -441,16 +444,7 @@
 					>
 						{q}
 						<span class="chev">
-							<svg
-								viewBox="0 0 24 24"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="3"
-								stroke-linecap="round"
-								aria-hidden="true"
-							>
-								<path d="m5 9 7 7 7-7" />
-							</svg>
+							<i class="fi fi-rr-caret-right" aria-hidden="true"></i>
 						</span>
 					</button>
 					{#if faqOpen === i}
@@ -483,7 +477,7 @@
 			<p>{t().cta.lead}</p>
 		</div>
 		<a class="btn" href="https://falette.vercel.app/create/{createHash(app.design)}">
-			{t().cta.button}
+			{t().cta.button} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
 		</a>
 	</div>
 </div>
@@ -492,6 +486,17 @@
 	<div class="wrap foot">
 		<span class="brand"><Logo size={18} /><b>Falette</b></span>
 		<span>© {year} Falette. {t().footer.made}</span>
-		<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">{t().footer.license}</a>
+		<span class="foot-links">
+			<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">
+				{t().footer.license}
+				<i class="fi fi-rr-arrow-up foot-ext" aria-hidden="true"></i>
+			</a>
+			<a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">
+				{t().footer.icons}
+			</a>
+			<a href="#atas" aria-label={t().footer.toTop}>
+				<i class="fi fi-rr-arrow-up" aria-hidden="true"></i>
+			</a>
+		</span>
 	</div>
 </footer>

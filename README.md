@@ -63,5 +63,10 @@ mengubah hasil render dan membutuhkan kenaikan versi engine.
 Kode berlisensi [MIT](LICENSE). Wallpaper yang kamu buat berlisensi
 CC0, bebas dipakai termasuk untuk keperluan komersial.
 
+Ikon antarmuka memakai [UIcons oleh Flaticon](https://www.flaticon.com/uicons)
+(paket `@flaticon/flaticon-uicons`, gaya regular-rounded, di-subset lokal
+ke glyph yang dipakai). Lisensi Flaticon mewajibkan atribusi ini tanpa
+langganan Premium; kredit yang sama tampil di footer situs.
+
 Pratinjau: https://faljourney.github.io/falette/
 Deploy: GitHub Pages dari branch main.

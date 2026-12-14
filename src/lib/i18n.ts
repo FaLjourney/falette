@@ -26,7 +26,7 @@ const id = {
 		faq: 'FAQ',
 		language: 'Bahasa',
 		moreSections: 'Section lain',
-		create: 'Mulai Create →',
+		create: 'Mulai Create',
 		menu: 'Buka menu',
 		closeMenu: 'Tutup menu',
 		themeDark: 'Ganti ke mode gelap',
@@ -41,7 +41,7 @@ const id = {
 		leadSeed: 'seed',
 		leadB: 'menentukan satu desain. Hasilnya menyesuaikan ukuran',
 		leadC: 'ponsel, tablet, atau desktop-mu',
-		tryStudio: 'Coba studionya ↓',
+		tryStudio: 'Coba studionya',
 		exploreGallery: 'Jelajahi 100 variasi',
 		stats: [
 			['100', 'Variasi di galeri'],
@@ -117,7 +117,7 @@ const id = {
 			'Geser deretan ini ke kiri untuk melihat semua 12 variasi pilihan. Ketuk satu kartu untuk memuatnya ke Studio.',
 		region: 'Deretan 12 variasi pilihan',
 		pick: 'PILIHAN',
-		use: 'Pakai di Studio →',
+		use: 'Pakai di Studio',
 		meta: '12 variasi pilihan · dari katalog 100',
 		prev: 'Geser pola ke kiri',
 		next: 'Geser pola ke kanan'
@@ -133,7 +133,7 @@ const id = {
 		showingB: 'dari',
 		showingC: 'variasi',
 		empty: 'Tidak ada pola yang cocok dengan saringan ini.',
-		more: 'Muat lagi ↓'
+		more: 'Muat lagi'
 	},
 	features: {
 		title: 'Yang bisa kamu lakukan di sini',
@@ -220,7 +220,9 @@ const id = {
 	},
 	footer: {
 		made: 'Dibuat oleh FaL.',
-		license: 'Lisensi MIT ↗'
+		license: 'Lisensi MIT',
+		icons: 'Ikon UIcons oleh Flaticon',
+		toTop: 'Kembali ke atas'
 	}
 };
 
@@ -250,7 +252,7 @@ const en: Dict = {
 		faq: 'FAQ',
 		language: 'Language',
 		moreSections: 'More sections',
-		create: 'Start Create →',
+		create: 'Start Create',
 		menu: 'Open menu',
 		closeMenu: 'Close menu',
 		themeDark: 'Switch to dark mode',
@@ -265,7 +267,7 @@ const en: Dict = {
 		leadSeed: 'seed',
 		leadB: 'determines one design. The result fits your',
 		leadC: 'phone, tablet, or desktop',
-		tryStudio: 'Try the studio ↓',
+		tryStudio: 'Try the studio',
 		exploreGallery: 'Explore 100 variations',
 		stats: [
 			['100', 'Variations in the gallery'],
@@ -340,7 +342,7 @@ const en: Dict = {
 			'Swipe this row left to see all 12 selected variations. Tap a card to load it into Studio.',
 		region: 'Row of 12 selected variations',
 		pick: 'PICK',
-		use: 'Use in Studio →',
+		use: 'Use in Studio',
 		meta: '12 selected variations · from the catalog of 100',
 		prev: 'Slide patterns left',
 		next: 'Slide patterns right'
@@ -356,7 +358,7 @@ const en: Dict = {
 		showingB: 'of',
 		showingC: 'variations',
 		empty: 'No variations match this filter.',
-		more: 'Load more ↓'
+		more: 'Load more'
 	},
 	features: {
 		title: 'What you can do here',
@@ -443,7 +445,9 @@ const en: Dict = {
 	},
 	footer: {
 		made: 'Made by FaL.',
-		license: 'MIT license ↗'
+		license: 'MIT license',
+		icons: 'UIcons by Flaticon',
+		toTop: 'Back to top'
 	}
 };
 

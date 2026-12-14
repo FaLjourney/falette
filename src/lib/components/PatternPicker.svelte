@@ -77,16 +77,7 @@
 			aria-label={t().studio.picker.close}
 			onclick={() => dialog?.close()}
 		>
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2.4"
-				stroke-linecap="round"
-				aria-hidden="true"
-			>
-				<path d="M5 5l14 14M19 5L5 19" />
-			</svg>
+			<i class="fi fi-rr-cross" aria-hidden="true"></i>
 		</button>
 	</div>
 
@@ -208,7 +199,7 @@
 		background: var(--surface);
 		color: var(--text);
 	}
-	.picker-close svg {
+	.picker-close .fi {
 		width: 18px;
 		height: 18px;
 	}

@@ -132,7 +132,9 @@
 									? t().studio.dark
 									: t().studio.light}
 							</span>
-							<span class="hgo">{t().explore.use}</span>
+							<span class="hgo">
+								{t().explore.use} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+							</span>
 						</span>
 					</button>
 				{/each}
@@ -159,7 +161,7 @@
 					disabled={progress <= 0.001}
 					onclick={() => step(-1)}
 				>
-					←
+					<i class="fi fi-rr-arrow-left" aria-hidden="true"></i>
 				</button>
 				<button
 					class="hscroll-btn"
@@ -168,7 +170,7 @@
 					disabled={progress >= 0.999}
 					onclick={() => step(1)}
 				>
-					→
+					<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
 				</button>
 			</div>
 		</div>

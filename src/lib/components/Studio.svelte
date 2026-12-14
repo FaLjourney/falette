@@ -323,32 +323,12 @@
 			<div class="actions">
 				<div class="btn-row2">
 					<button class="btn-acak" type="button" onclick={randomSeed}>
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.3"
-							stroke-linecap="round"
-							aria-hidden="true"
-						>
-							<path
-								d="M3 7h4l10 10h4m0 0-3-3m3 3-3 3M21 7h-4l-2.5 2.5M3 17h4l2.5-2.5M21 7l-3-3m3 3-3 3"
-							/>
-						</svg>
+						<i class="fi fi-rr-shuffle" aria-hidden="true"></i>
 						{t().studio.random}
 					</button>
 				</div>
 				<button class="btn-dl" type="button" onclick={download}>
-					<svg
-						viewBox="0 0 24 24"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2.5"
-						stroke-linecap="round"
-						aria-hidden="true"
-					>
-						<path d="M12 3v12m0 0 4-4m-4 4-4-4" /><path d="M4 20h16" />
-					</svg>
+					<i class="fi fi-rr-download" aria-hidden="true"></i>
 					{t().studio.download}
 				</button>
 			</div>
