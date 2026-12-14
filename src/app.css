@@ -2350,19 +2350,3 @@ section .wrap {
 .btn-more .fi {
 	font-size: 15px;
 }
-.foot-links {
-	display: inline-flex;
-	align-items: center;
-	gap: 16px;
-	flex-wrap: wrap;
-}
-.foot-links a {
-	display: inline-flex;
-	align-items: center;
-	gap: 5px;
-	min-height: 44px;
-}
-.foot-ext {
-	transform: rotate(45deg);
-	font-size: 12px;
-}

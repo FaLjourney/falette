@@ -486,17 +486,6 @@
 	<div class="wrap foot">
 		<span class="brand"><Logo size={18} /><b>Falette</b></span>
 		<span>© {year} Falette. {t().footer.made}</span>
-		<span class="foot-links">
-			<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">
-				{t().footer.license}
-				<i class="fi fi-rr-arrow-up foot-ext" aria-hidden="true"></i>
-			</a>
-			<a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">
-				{t().footer.icons}
-			</a>
-			<a href="#atas" aria-label={t().footer.toTop}>
-				<i class="fi fi-rr-arrow-up" aria-hidden="true"></i>
-			</a>
-		</span>
+		<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">{t().footer.license} ↗</a>
 	</div>
 </footer>

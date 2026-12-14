@@ -220,9 +220,7 @@ const id = {
 	},
 	footer: {
 		made: 'Dibuat oleh FaL.',
-		license: 'Lisensi MIT',
-		icons: 'Ikon UIcons oleh Flaticon',
-		toTop: 'Kembali ke atas'
+		license: 'Lisensi MIT'
 	}
 };
 
@@ -445,9 +443,7 @@ const en: Dict = {
 	},
 	footer: {
 		made: 'Made by FaL.',
-		license: 'MIT license',
-		icons: 'UIcons by Flaticon',
-		toTop: 'Back to top'
+		license: 'MIT license'
 	}
 };
 
