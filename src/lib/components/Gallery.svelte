@@ -61,38 +61,38 @@
 			<Icon name="x" />
 		</button>
 	{/if}
+	<div class="gal-mode" role="group" aria-label={t().gallery.modeLabel}>
+		<button
+			class="fchip mode-f"
+			type="button"
+			aria-pressed={modeFilter === 'all'}
+			onclick={() => setMode('all')}
+		>
+			{t().gallery.allModes}
+		</button>
+		<button
+			class="fchip mode-f"
+			type="button"
+			aria-pressed={modeFilter === 'light'}
+			onclick={() => setMode('light')}
+		>
+			{t().studio.light}
+		</button>
+		<button
+			class="fchip mode-f"
+			type="button"
+			aria-pressed={modeFilter === 'dark'}
+			onclick={() => setMode('dark')}
+		>
+			{t().studio.dark}
+		</button>
+	</div>
 </div>
-<div class="gal-filters gal-filters--mode" role="group" aria-label={t().gallery.modeLabel}>
-	<button
-		class="fchip mode-f"
-		type="button"
-		aria-pressed={modeFilter === 'all'}
-		onclick={() => setMode('all')}
-	>
-		{t().gallery.allModes}
-	</button>
-	<button
-		class="fchip mode-f"
-		type="button"
-		aria-pressed={modeFilter === 'light'}
-		onclick={() => setMode('light')}
-	>
-		{t().studio.light}
-	</button>
-	<button
-		class="fchip mode-f"
-		type="button"
-		aria-pressed={modeFilter === 'dark'}
-		onclick={() => setMode('dark')}
-	>
-		{t().studio.dark}
-	</button>
-	<span class="gal-count">
-		{t().gallery.showingA} <b>{visible.length}</b>
-		{t().gallery.showingB} <b>{filtered.length}</b>
-		{t().gallery.showingC}
-	</span>
-</div>
+<p class="gal-count">
+	{t().gallery.showingA} <b>{visible.length}</b>
+	{t().gallery.showingB} <b>{filtered.length}</b>
+	{t().gallery.showingC}
+</p>
 
 <div class="gal-track view-grid" aria-label={t().gallery.title}>
 	{#each visible as v (v.index)}
@@ -178,7 +178,11 @@
 		width: 16px;
 		height: 16px;
 	}
-	.gal-filters--mode {
-		margin-top: 8px;
+	.gal-mode {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+		align-items: center;
+		margin-left: auto;
 	}
 </style>

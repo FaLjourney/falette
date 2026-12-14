@@ -1782,7 +1782,8 @@ footer {
 	align-items: center;
 }
 .gal-count {
-	margin-left: auto;
+	margin: 12px 0 0;
+	text-align: right;
 	font-size: 13.5px;
 	color: var(--muted);
 	font-weight: 700;
