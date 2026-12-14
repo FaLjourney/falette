@@ -1,0 +1,275 @@
+/* Font di-self-host lewat @fontsource-variable (diimpor di +layout.svelte). Tanpa Google Fonts. */
+
+/*
+ * Design tokens Falette — satu-satunya sumber nilai desain.
+ * Lihat docs/design-system.md untuk panduan pemakaiannya.
+ * Komponen tidak boleh memakai hex/rgb mentah; pengecualian hanya
+ * palet generator sebagai data produk.
+ */
+:root {
+	/* Brand (PRD) */
+	--brand-cream: #fff6dc;
+	--brand-cyan: #3ecfea;
+	--brand-pink: #ff9ce0;
+	--brand-purple: #5b2be0;
+	--brand-coral: #ff6b6b;
+	--brand-yellow: #ffc94a;
+	--brand-ink: #1b1430;
+
+	/* Semantik — terang */
+	--color-bg: #fffaf0;
+	--color-surface: #ffffff;
+	--color-surface-muted: #fff3d9;
+	--color-text: #1b1430;
+	--color-text-muted: #554d73;
+	--color-border: #e7ddc8;
+	--color-border-strong: var(--brand-ink);
+	--color-primary: var(--brand-purple);
+	--color-on-primary: #ffffff;
+	--color-accent: var(--brand-cyan);
+	--color-accent-text: var(--brand-purple);
+	--color-focus: var(--brand-purple);
+	--color-success: #146c3a;
+	--color-warning: #8a5a00;
+	--color-danger: #b4232a;
+	--color-info: var(--brand-purple);
+
+	/* Tint section: color-mix terhadap --color-bg, jadi otomatis mengikuti tema. */
+	--color-tint-pratinjau: color-mix(in srgb, var(--brand-cyan) 9%, var(--color-bg));
+	--color-tint-galeri: color-mix(in srgb, var(--brand-yellow) 10%, var(--color-bg));
+	--color-tint-fitur: color-mix(in srgb, var(--brand-pink) 10%, var(--color-bg));
+
+	/* Wallpaper */
+	--color-canvas: #ffffff;
+	--color-text-on-light-wallpaper: var(--brand-ink);
+	--color-text-on-dark-wallpaper: #ffffff;
+	--color-tag-light-bg: rgba(255, 255, 255, 0.9);
+	--color-tag-dark-bg: rgba(18, 14, 34, 0.85);
+
+	/* Tipografi */
+	--font-display: 'Unbounded Variable', 'Unbounded', 'Manrope', system-ui, sans-serif;
+	--font-body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+	--text-eyebrow: 0.78rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lead: 1.08rem;
+	--text-h3: 1.2rem;
+	--text-h2: clamp(1.7rem, 3.4vw, 2.4rem);
+	--text-display: clamp(2rem, 5.6vw, 3.6rem);
+	--leading-display: 1.12;
+	--leading-heading: 1.15;
+	--leading-body: 1.6;
+	--tracking-heading: -0.02em;
+	--tracking-eyebrow: 0.14em;
+
+	/* Spacing (basis 4px) */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--container: 1180px;
+	--section-pad: clamp(3rem, 7vw, 5.5rem);
+
+	/* Radius */
+	--radius-xs: 6px;
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-card-sm: 14px;
+	--radius-lg: 16px;
+	--radius-xl: 22px;
+	--radius-2xl: 24px;
+	--radius-3xl: 28px;
+	--radius-display: 32px;
+	--radius-device: 34px;
+	--radius-pill: 999px;
+	--radius-tool-zone: 14px;
+	--radius-tool-panel: 16px;
+	--radius-tool-frame: 10px;
+
+	/* Border & target sentuh */
+	--border-width: 2px;
+	--border-width-strong: 3px;
+	--touch-min: 44px;
+	--control-height: 48px;
+
+	/* Shadow */
+	--shadow-ui: 0 18px 44px rgba(27, 20, 48, 0.12);
+	--shadow-display: 10px 10px 0 rgba(27, 20, 48, 0.9);
+	--shadow-selected: 0 0 0 2px var(--color-primary);
+	--shadow-text-on-wallpaper: 0 2px 14px rgba(0, 0, 0, 0.55);
+	--shadow-label-on-wallpaper: 0 1px 6px rgba(0, 0, 0, 0.6);
+
+	/* Motion */
+	--motion-duration-micro: 150ms;
+	--motion-duration-reveal: 600ms;
+	--motion-ease-standard: ease;
+	--motion-distance-reveal: 22px;
+}
+
+/* Tema gelap: token lain mewarisi :root. */
+[data-theme='dark'] {
+	--color-bg: #120e22;
+	--color-surface: #1c1733;
+	--color-surface-muted: #251e42;
+	--color-text: #f6f0ff;
+	--color-text-muted: #c3bce0;
+	--color-border: #38305c;
+	--color-border-strong: #8b84b8;
+	--color-accent-text: var(--brand-pink);
+	--color-focus: var(--brand-pink);
+	--color-success: #6fdc9c;
+	--color-warning: var(--brand-yellow);
+	--color-danger: #ff9d9d;
+	--color-info: var(--brand-cyan);
+	--shadow-ui: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+* {
+	box-sizing: border-box;
+}
+html {
+	scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+body {
+	margin: 0;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-family: var(--font-body);
+	line-height: var(--leading-body);
+	overflow-x: clip;
+}
+h1 {
+	font-family: var(--font-display);
+	line-height: var(--leading-display);
+	margin: 0 0 0.6rem;
+}
+/* P2: heading section tenang/editorial; Unbounded hanya untuk hero & CTA penutup. */
+h2,
+h3 {
+	font-family: var(--font-body);
+	font-weight: 800;
+	letter-spacing: var(--tracking-heading);
+	line-height: var(--leading-heading);
+	margin: 0 0 0.6rem;
+}
+h2 {
+	font-size: var(--text-h2);
+}
+p {
+	margin: 0 0 1rem;
+}
+a {
+	color: inherit;
+}
+button {
+	font: inherit;
+	cursor: pointer;
+}
+:focus-visible {
+	outline: var(--border-width-strong) solid var(--color-focus);
+	outline-offset: 2px;
+	border-radius: var(--radius-xs);
+}
+.wrap {
+	width: min(var(--container), 100% - 2.5rem);
+	margin-inline: auto;
+}
+section {
+	padding: var(--section-pad) 0;
+}
+.eyebrow {
+	font-family: var(--font-mono);
+	font-size: var(--text-eyebrow);
+	letter-spacing: var(--tracking-eyebrow);
+	text-transform: uppercase;
+	color: var(--color-accent-text);
+}
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	min-height: var(--control-height);
+	padding: 0.7rem 1.35rem;
+	border-radius: var(--radius-pill);
+	border: var(--border-width) solid var(--color-border-strong);
+	font-weight: 800;
+	text-decoration: none;
+	background: var(--color-surface);
+	color: var(--color-text);
+	transition: transform var(--motion-duration-micro) var(--motion-ease-standard);
+}
+.btn:hover {
+	transform: translateY(-2px);
+}
+.btn:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+.btn-primary {
+	background: var(--color-primary);
+	color: var(--color-on-primary);
+	border-color: var(--color-primary);
+}
+.btn-ghost {
+	border-color: var(--color-border);
+}
+.chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--touch-min);
+	padding: 0.45rem 1rem;
+	border-radius: var(--radius-pill);
+	border: var(--border-width) solid var(--color-border);
+	background: var(--color-surface);
+	color: var(--color-text);
+	font-weight: 700;
+}
+.chip[aria-pressed='true'] {
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-on-primary);
+}
+/* Reveal gagal-terbuka: konten terlihat secara bawaan; JS hanya menambah animasi masuk. */
+.reveal {
+	opacity: 1;
+	transform: none;
+}
+.js .reveal:not(.is-visible) {
+	opacity: 0;
+	transform: translateY(var(--motion-distance-reveal));
+}
+.js .reveal {
+	transition:
+		opacity var(--motion-duration-reveal) var(--motion-ease-standard),
+		transform var(--motion-duration-reveal) var(--motion-ease-standard);
+}
+
+/* P2: satu warna dominan per section, sebagai tint pendiam di belakang wallpaper. */
+.tint-cyan {
+	background: var(--color-tint-pratinjau);
+}
+.tint-cream {
+	background: var(--color-tint-galeri);
+}
+.tint-pink {
+	background: var(--color-tint-fitur);
+}
