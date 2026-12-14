@@ -1210,15 +1210,16 @@ section {
 	gap: 16px;
 }
 .fcard {
-	background: var(--surface);
-	border: 1px solid var(--line);
+	background: #1e1b33;
+	color: var(--cream);
+	border: 1px solid rgba(255, 246, 220, 0.13);
 	border-radius: 24px;
 	padding: 24px;
 }
 .fcard .num {
+	color: #b9b3d6;
 	font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 	font-weight: 700;
-	color: var(--muted);
 	font-size: 13px;
 }
 .fcard .ic {
@@ -1241,7 +1242,7 @@ section {
 }
 .fcard p {
 	margin: 0;
-	color: var(--muted);
+	color: #b9b3d6;
 	font-size: 15px;
 }
 @media (max-width: 900px) {
@@ -1260,10 +1261,11 @@ section {
 	position: relative;
 }
 .step {
-	background: var(--surface);
+	background: #1e1b33;
+	color: var(--cream);
 	border-radius: 24px;
 	overflow: hidden;
-	border: 1px solid var(--line);
+	border: 1px solid rgba(255, 246, 220, 0.13);
 }
 .step .vis {
 	aspect-ratio: 16/9;
@@ -1283,9 +1285,6 @@ section {
 	font-size: 32px;
 	font-weight: 800;
 	line-height: 1;
-	color: var(--purple);
-}
-[data-theme='dark'] .step .n {
 	color: var(--yellow);
 }
 .step h3 {
@@ -1296,7 +1295,7 @@ section {
 }
 .step p {
 	margin: 0;
-	color: var(--muted);
+	color: #b9b3d6;
 	font-size: 14.5px;
 }
 @media (max-width: 900px) {
