@@ -1247,7 +1247,7 @@ section {
 /* features */
 .feat {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(2, 1fr);
 	gap: 16px;
 }
 .fcard {
@@ -1292,7 +1292,7 @@ section {
 }
 .steps {
 	display: grid;
-	grid-template-columns: repeat(3, 1fr);
+	grid-template-columns: repeat(2, 1fr);
 	gap: 16px;
 	position: relative;
 }
@@ -2492,7 +2492,7 @@ section .wrap {
 	}
 	/* Statistik hero: tiga item sebaris, tidak ada yang yatim */
 	.stats {
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(2, 1fr);
 		gap: 0;
 		max-width: none;
 	}
