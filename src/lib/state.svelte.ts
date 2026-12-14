@@ -29,7 +29,13 @@ export function setTheme(theme: 'light' | 'dark', manual = true) {
 }
 
 /** Muat variasi katalog ke Studio dan gulir ke sana. */
-export function loadVariation(v: { pattern: string; paletteId: string; seed: string }) {
+export function loadVariation(v: {
+	pattern: string;
+	paletteId: string;
+	seed: string;
+	variant?: 'light' | 'dark';
+}) {
+	if (v.variant) app.mode = v.variant;
 	app.design = { pattern: v.pattern, paletteId: v.paletteId, seed: v.seed, params: {} };
 	document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

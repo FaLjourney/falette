@@ -9,17 +9,12 @@
 	import type { Variant } from '#lib/engine/types.ts';
 
 	let family = $state<string>('all');
-	let modeFilter = $state<'all' | Variant>('all');
+	let displayMode = $state<Variant | null>(null);
 	let shown = $state(24);
 	let pickerOpen = $state(false);
 
-	const filtered = $derived(
-		CATALOG.filter(
-			(v) =>
-				(family === 'all' || v.pattern === family) &&
-				(modeFilter === 'all' || v.variant === modeFilter)
-		)
-	);
+	const filtered = $derived(CATALOG.filter((v) => family === 'all' || v.pattern === family));
+	const shownVariant = (v: (typeof CATALOG)[number]) => displayMode ?? v.variant;
 	const visible = $derived(filtered.slice(0, shown));
 	const paletteName = (id: string) =>
 		(PALETTES.find((p) => p.id === id) ?? PALETTES[0]).name[app.lang];
@@ -31,9 +26,8 @@
 		pickerOpen = false;
 	}
 	const selectedPattern = $derived(PATTERN_LIST.find((p) => p.id === family));
-	function setMode(m: 'all' | Variant) {
-		modeFilter = m;
-		shown = 24;
+	function setMode(m: Variant) {
+		displayMode = m;
 	}
 </script>
 
@@ -65,26 +59,20 @@
 		<button
 			class="fchip mode-f"
 			type="button"
-			aria-pressed={modeFilter === 'all'}
-			onclick={() => setMode('all')}
-		>
-			{t().gallery.allModes}
-		</button>
-		<button
-			class="fchip mode-f"
-			type="button"
-			aria-pressed={modeFilter === 'light'}
+			aria-pressed={displayMode === 'light'}
+			aria-label={t().gallery.showLight}
 			onclick={() => setMode('light')}
 		>
-			{t().studio.light}
+			<Icon name="sun" />
 		</button>
 		<button
 			class="fchip mode-f"
 			type="button"
-			aria-pressed={modeFilter === 'dark'}
+			aria-pressed={displayMode === 'dark'}
+			aria-label={t().gallery.showDark}
 			onclick={() => setMode('dark')}
 		>
-			{t().studio.dark}
+			<Icon name="moon" />
 		</button>
 	</div>
 </div>
@@ -102,13 +90,13 @@
 				app.design.paletteId === v.paletteId &&
 				app.design.seed === v.seed}
 			type="button"
-			onclick={() => loadVariation(v)}
+			onclick={() => loadVariation({ ...v, variant: shownVariant(v) })}
 			aria-label="{t().explore.use} {patternName(v.pattern)} · {paletteName(v.paletteId)}"
 		>
 			<span class="gthumb">
 				<Wallpaper
 					design={{ pattern: v.pattern, paletteId: v.paletteId, seed: v.seed, params: {} }}
-					variant={v.variant}
+					variant={shownVariant(v)}
 					width={420}
 					height={518}
 					defer
@@ -117,7 +105,9 @@
 			<span class="gbody">
 				<span class="gtitle">{patternName(v.pattern)}</span>
 				<span class="gsub">
-					{paletteName(v.paletteId)} · {v.variant === 'dark' ? t().studio.dark : t().studio.light}
+					{paletteName(v.paletteId)} · {shownVariant(v) === 'dark'
+						? t().studio.dark
+						: t().studio.light}
 				</span>
 			</span>
 		</button>
@@ -177,6 +167,10 @@
 	.gal-pattern-reset :global(.icon) {
 		width: 16px;
 		height: 16px;
+	}
+	.gal-mode :global(.icon) {
+		width: 18px;
+		height: 18px;
 	}
 	.gal-mode {
 		display: flex;
