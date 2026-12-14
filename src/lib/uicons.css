@@ -1,11 +1,11 @@
-/* Flaticon UIcons regular-rounded, subset 12 glyph yang dipakai Falette.
+/* Flaticon UIcons regular-rounded, subset 14 glyph yang dipakai Falette.
    Sumber: paket npm @flaticon/flaticon-uicons 3.3.1, di-subset lokal
-   (fonttools, 10 glyph = 1.036 byte) dan ditanam base64 di berkas ini
+   (fonttools, 12 glyph = 1172 byte) dan ditanam base64 di berkas ini
    supaya tidak memuat font penuh 386 KB dan tidak ada berkas biner. Lisensi Flaticon:
-   atribusi wajib tanpa langganan Premium — lihat footer dan README. */
+   atribusi wajib tanpa langganan Premium — kredit ada di README. */
 @font-face {
 	font-family: 'uicons-regular-rounded';
-	src: url(data:font/woff2;base64,d09GMgABAAAAAAQMAAsAAAAAB9AAAAO+AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCoGYAB8Cokch0EBNgIkAxoLGAAEIAWBHgcgGxgGKB4J5ebJnDH6StgEz/O/WZ4LgZ3hjbjCmipZqUu29aT1B1T+dj1T10/xX3Ej4+fzc+qE+If7mS7Tq0WnQ4l8/6+idBRF0w10gn3RdHagR1ilMbrWG5f4fQjg0EEXxuy5i1dTcMqOc06jigRAHDNenZA+uQULeI63gZ6P6BYKWLLZwDLByy335+zmhZ/8a0ofUCvzyAEE5jAarAllAyoNN8He/6KCIkzsn/x0s8jdnuzCX//47dbb/zXjGKTvZcF9BWcXnFKwr2Bx3o2qyDnf/jQxCuGkKaACmAKKXB2QEwN+8SrIdcrAxCivb2ioLW6raSpu7ls3dV2YLluu0xUrw7ROla8IMpWrooMilcnmwdCRQYypYai1DlQi4boZH5uodlZMVUEk0nnyplGIWGZ0atfMD0bC5VMcdCKpQOVPbkCAmYasewEiFclEIlP05tiZmOX3WCdhFAXla4JU2Wqtw1CSfgOr146BNat9BdatSSKwdp1X3aqz0a2OdUljQNJWRqInpR0nHaZqIiUnlcqMdKzLzwSIFi0vXIrUQkhrXHPvXVNDrcu7jzzVE+oy0UH5yZfq0kGQR2RtV9kXoi4ehRXaT5duO9Klu7Id2bEVaZ0KVPmj3Ue7T7SdGO1oHVSq453He6PeypHKkbXvqz3Hu+7xsPOUe+ddTdnrXcVHS1zHfQ3rPIvd5bWSHdvnVHQ0k23M4uXiXPyjIYDMM/H0pKYe/ldd2hbzJE33awme/n+5z1Kud+F7Qbix7W/x7fi9FuU73o/9GQ5nLM6Yc3Zub5kzp9W5n2jZsXOuSWcnrao1dfmo3zK4yp0gheGyq7hofrYpe0GL49/izeKFWk686HmOr1pezcf27eGHx/roQ3EtI6letKbw48I1RXXyDpVapTlLS/CvLdXW0RgbEQLuA8MWms2j2zZfN/vjgdmvnHEI9xaP1twWb8wLr66e+smc65JlbZe/ysL+La5mZGCSp/5cpq5+tf76cUPvlN275dOVy+2k49tNcqgvc0PvbWJtP+Xi7aNevGGC+9Q45t3ZVLmByz4EAL7nZQA+l36AJ/rZB9NnluL6eLzJ51Zt7j/x/+IBaUF2C8yeN3R0W+Hk33KUZfGS9gdSzaXxZ/GfMk/mATkYsJoaj/TpYD5bg3DaDSwGovh/hJriT8qxXgBX2SzFRBK5CH1AyA0K6Js1pbMJyC0qmIjauPu57GMXp3MaZ9PPWewhybmcwg7oSb0czh1g97q6m5VbZC17huzZ7MPHjiaGGWAIk1O7CQAAAA==)
+	src: url(data:font/woff2;base64,d09GMgABAAAAAASUAAsAAAAACNwAAARFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHCoGYACBDAqLEIkBATYCJAMeCxwABCAFgR4HIBvsBlGUDk6I4mP14z6gajd46Nu09yHQhKRiTjstrFqa+rqnK2JHEz+J60nMuZyqdWEeTJIBSTbtFWUD5K0OOAmVqUz/Xx3UO7gTsP7/+7k61axS2s5qEr3vT8SiehJHMqGSCG0Rs8wh09Ya2jBZzl4tMPGg8t3nIQCNNDKQGhWUtsCvX9dhA4jABmBZiLttQhezUYAj3ACymHQ2fpSdL6HI4ElNvO4eHPvU/K8sdCBaeLDjtABhJImXIYQwsfFtjPoPRhGAjPap+adZnxZ9WvZl5JfRX398m/Mr9bfr98q/smWBx1/gt9NvqF8/v96uma4ZzgBtpPpU+a/0tzkQvBi+QBRwITRxnSVJYTps6+KtLSFjQ9oTGhsXFxCYEpUQuPl8XXh+UHDMlr0iwyMwMiEDWsRYhaktTVrbSUkum3SkPREAoEuc1Ik5mWuj3HtoGTv8/kGHWGQe9MOZ4VhM7Fw0OkKjF2w3YMAdnqIKKkNlLSJ3EIAUo0uDyFHzjBLEXpKFs0KE8yxBWOWVncU9VKqMFSK+VZ3iQCbKomnR4LqG+rNq5YPnVZcGFVToCC+GT6esdyUZg3nrvekd3oYspTHXYDS5otZ3itaHYkFftfyI5jtU9qN8zzKo23fG6KPzKpEjanjYE4BY1X9rAs4AxfC/WALiePFiyTnYI2VJer+fmdZLWI7z8Voa0OiJz1Wz6qf9lQuAodctuo3dhJfwcmuzxKtTpmZO/nrZCKexZGnC1imGk0dlhmZcRhmhLE+5HNS1izssLZGt8VsxHWhjPwYC0D1k1atQUEKXDL3T8syQsMtLfPB/Ey/HaTRuaOh2J2nJn3u7dHPL0+SCbl0ZVMpy7m5dkkz+ZG29JKlrtwKZ9HSSncmTJgrTPY/hNCRMwnTbXYwp3JqwdVSS5p1tNuTYCJccN03N60y65IvqVfO//MojRjMUi1Y3oKX/Y/+WAWVca4OViTzBnYdaBXsb9TgVCQ3sBEsVDJXBJtlBS4JuiSkp30Z+A5Z9a8BS+y370oCt9hEOnKAlyMdkBH7rYWGdHdH6vvEhNnBXUKyVdH9E670P4h5EeUa0Ht40co2227HH7nAtHNF62MSgiaR0mNzocW6ji4PWYsw2SXYkmZWPXWpR54l7ckVIysRL+ph3tuEZz61puh9KnRaXYqdUzXsYsqPj02ZN1ArNqyaItfq06dlzhdKl39guPsenVzcOVMWzJCG8LRN+AgDvuQDAc5ED8I09I5Iu4BDPSdeiQvcm/gEfqsf6L6JE7kaDN4okBCBgzYivfTv71/pmdwodYFzq7knbK61n1k/hER7AjgSAgM0vdB/cszMQvFwStgOp9R9BxZefhGadglaVcmTEfzStg0Yl4Ye+KltXbVAphFEDU/H04fSmOwMZwFByGEJPKhhOP7rCrDXaYThd3IOe9KAZxVvRkwpD6U2OhxLIJ5c8ZABgBgAAAAA=)
 		format('woff2');
 	font-display: swap;
 }
@@ -31,9 +31,6 @@
 .fi-rr-arrow-right::before {
 	content: '\f19b';
 }
-.fi-rr-arrow-up::before {
-	content: '\f1b9';
-}
 .fi-rr-arrow-down::before {
 	content: '\f18f';
 }
@@ -49,8 +46,17 @@
 .fi-rr-download::before {
 	content: '\f591';
 }
+.fi-rr-caret-left::before {
+	content: '\f377';
+}
 .fi-rr-caret-right::before {
 	content: '\f379';
+}
+.fi-rr-play::before {
+	content: '\fa9e';
+}
+.fi-rr-pause::before {
+	content: '\fa0c';
 }
 .fi-rr-shuffle::before {
 	content: '\fc03';

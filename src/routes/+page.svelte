@@ -241,19 +241,25 @@
 				<div class="handle" aria-hidden="true"></div>
 			</div>
 			<div class="compare-labels">
-				<span><i class="fi fi-rr-arrow-left" aria-hidden="true"></i> {t().studio.light}</span>
-				<span>{t().studio.dark} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i></span>
+				<span>{t().studio.light}</span>
+				<span>{t().studio.dark}</span>
 			</div>
 			<div class="cmp-nav">
 				<button type="button" aria-label={t().preview.prevPattern} onclick={() => stepPattern(-1)}>
-					<i class="fi fi-rr-arrow-left" aria-hidden="true"></i>
+					<i class="fi fi-rr-caret-left" aria-hidden="true"></i>
 				</button>
 				<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
 				<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
-					<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+					<i class="fi fi-rr-caret-right" aria-hidden="true"></i>
 				</button>
-				<button class="cmp-auto" type="button" aria-pressed={auto} onclick={() => (auto = !auto)}>
-					{auto ? t().preview.autoPause : t().preview.autoPlay}
+				<button
+					class="cmp-auto"
+					type="button"
+					aria-pressed={auto}
+					aria-label={auto ? t().preview.autoPause : t().preview.autoPlay}
+					onclick={() => (auto = !auto)}
+				>
+					<i class="fi {auto ? 'fi-rr-pause' : 'fi-rr-play'}" aria-hidden="true"></i>
 				</button>
 			</div>
 		</div>
