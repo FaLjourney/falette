@@ -6,11 +6,8 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="theme-color" content="#fff6dc" />
 		<script>
-			// Tema mengikuti sistem sejak sebelum digambar; tanpa kilatan tema salah.
-			document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)')
-				.matches
-				? 'dark'
-				: 'light';
+			// Awal masuk selalu mode terang; tombol tema tetap bisa mengganti.
+			document.documentElement.dataset.theme = 'light';
 		</script>
 		%sveltekit.head%
 	</head>

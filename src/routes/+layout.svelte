@@ -5,19 +5,13 @@
 	import '@fontsource-variable/jetbrains-mono';
 	import '../app.css';
 	import Navbar from '#lib/components/Navbar.svelte';
-	import { app, setTheme, t } from '#lib/state.svelte.ts';
+	import { setTheme, t } from '#lib/state.svelte.ts';
 
 	let { children } = $props();
 
 	onMount(() => {
-		// Samakan keadaan dengan tema sistem yang sudah dipasang sebelum paint.
-		setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
-		const mq = window.matchMedia('(prefers-color-scheme: dark)');
-		const onChange = (e: MediaQueryListEvent) => {
-			if (!app.themeManual) setTheme(e.matches ? 'dark' : 'light', false);
-		};
-		mq.addEventListener('change', onChange);
-		return () => mq.removeEventListener('change', onChange);
+		// Awal masuk selalu mode terang, sesuai yang dipasang sebelum paint.
+		setTheme('light', false);
 	});
 </script>
 
