@@ -2488,7 +2488,10 @@ section .wrap {
 	.cmp-nav > button {
 		flex: none;
 	}
-	/* Statistik hero: tiga item sebaris, tidak ada yang yatim */
+	/* Statistik hero ponsel: dua kolom, garis hanya di kolom kanan */
+	.stat:nth-child(odd) {
+		border-left: 0;
+	}
 	.stats {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 0;
