@@ -1130,7 +1130,7 @@ section {
 	margin-top: 24px;
 	align-items: center;
 }
-.cmp-nav > button {
+.cmp-nav > button:not(.cmp-auto) {
 	width: 44px;
 	height: 44px;
 	border-radius: 50%;
@@ -1693,6 +1693,8 @@ footer {
 	font-weight: 800;
 	font-size: 13.5px;
 	margin-left: auto;
+	min-height: 44px;
+	white-space: nowrap;
 }
 .cmp-auto[aria-pressed='true'] {
 	background: var(--cyan);
