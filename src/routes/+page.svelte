@@ -259,9 +259,6 @@
 					</span>
 					<h3>{card.title}</h3>
 					<p>{card.body}</p>
-					<div class="foot">
-						{#each card.foot as chip (chip)}<span>{chip}</span>{/each}
-					</div>
 				</div>
 			{/each}
 		</div>

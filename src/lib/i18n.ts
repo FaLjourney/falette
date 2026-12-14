@@ -112,33 +112,27 @@ const id = {
 		cards: [
 			{
 				title: 'Studio langsung di halaman ini',
-				body: 'Ganti pola, palet, dan perangkat, lalu unduh hasilnya. Semua dari halaman ini, tanpa pindah ke Create dulu.',
-				foot: ['Tilt 3D', 'Pratinjau langsung', 'Unduh SVG asli']
+				body: 'Ganti pola, palet, dan perangkat, lalu unduh hasilnya. Semua dari halaman ini, tanpa pindah ke Create dulu.'
 			},
 			{
 				title: 'Terang, Gelap & Bandingkan',
-				body: 'Setiap desain dibuat dalam varian terang dan gelap. Mode Bandingkan menampilkan keduanya berdampingan supaya kamu bisa memilih sebelum mengunduh.',
-				foot: ['Terang', 'Gelap', 'Bandingkan']
+				body: 'Setiap desain dibuat dalam varian terang dan gelap. Mode Bandingkan menampilkan keduanya berdampingan supaya kamu bisa memilih sebelum mengunduh.'
 			},
 			{
 				title: 'Acak, seed-nya tercatat',
-				body: 'Setiap hasil acak punya seed yang tampil di Studio. Salin seed itu kalau mau memunculkan desain yang sama lagi nanti.',
-				foot: ['Acak', 'Salin seed']
+				body: 'Setiap hasil acak punya seed yang tampil di Studio. Salin seed itu kalau mau memunculkan desain yang sama lagi nanti.'
 			},
 			{
 				title: 'Galeri 100 variasi',
-				body: 'Saring menurut keluarga bentuk atau mode terang dan gelap. Klik satu kartu dan variasi itu terbuka di Studio.',
-				foot: ['4 keluarga pola', 'Terang / Gelap', 'Klik → Studio']
+				body: 'Saring menurut keluarga bentuk atau mode terang dan gelap. Klik satu kartu dan variasi itu terbuka di Studio.'
 			},
 			{
 				title: 'Pintasan Keyboard',
-				body: 'R untuk mengacak, L untuk berpindah terang dan gelap, D untuk mengunduh SVG.',
-				foot: ['R acak', 'L mode', 'D unduh']
+				body: 'R untuk mengacak, L untuk berpindah terang dan gelap, D untuk mengunduh SVG.'
 			},
 			{
 				title: 'Slider Lapisan dan Zoom',
-				body: 'Lapisan mengatur jumlah tumpukan bentuk. Zoom memperbesar pola di dalam frame perangkat, dari 100% sampai 170%.',
-				foot: ['Lapisan', 'Zoom 100–170%']
+				body: 'Lapisan mengatur jumlah tumpukan bentuk. Zoom memperbesar pola di dalam frame perangkat, dari 100% sampai 170%.'
 			}
 		]
 	},
@@ -315,33 +309,27 @@ const en: Dict = {
 		cards: [
 			{
 				title: 'A studio on this page',
-				body: 'Change the pattern, palette, and device, then download the result. It all happens on this page, before you ever open Create.',
-				foot: ['3D tilt', 'Live preview', 'Real SVG download']
+				body: 'Change the pattern, palette, and device, then download the result. It all happens on this page, before you ever open Create.'
 			},
 			{
 				title: 'Light, Dark & Compare',
-				body: 'Every design comes in a light and a dark variant. Compare mode shows both side by side so you can choose before downloading.',
-				foot: ['Light', 'Dark', 'Compare']
+				body: 'Every design comes in a light and a dark variant. Compare mode shows both side by side so you can choose before downloading.'
 			},
 			{
 				title: 'Shuffle, seed recorded',
-				body: 'Every shuffled result has a seed shown in Studio. Copy it if you want the same design back later.',
-				foot: ['Shuffle', 'Copy seed']
+				body: 'Every shuffled result has a seed shown in Studio. Copy it if you want the same design back later.'
 			},
 			{
 				title: 'A gallery of 100 variations',
-				body: 'Filter by shape family or light and dark mode. Click a card and that variation opens in Studio.',
-				foot: ['4 pattern families', 'Light / Dark', 'Click → Studio']
+				body: 'Filter by shape family or light and dark mode. Click a card and that variation opens in Studio.'
 			},
 			{
 				title: 'Keyboard Shortcuts',
-				body: 'R shuffles, L switches between light and dark, D downloads the SVG.',
-				foot: ['R shuffle', 'L mode', 'D download']
+				body: 'R shuffles, L switches between light and dark, D downloads the SVG.'
 			},
 			{
 				title: 'Layers and Zoom sliders',
-				body: 'Layers sets how many shapes stack up. Zoom enlarges the pattern inside the device frame, from 100% to 170%.',
-				foot: ['Layers', 'Zoom 100–170%']
+				body: 'Layers sets how many shapes stack up. Zoom enlarges the pattern inside the device frame, from 100% to 170%.'
 			}
 		]
 	},
