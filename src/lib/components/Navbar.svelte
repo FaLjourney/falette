@@ -97,7 +97,7 @@
 			aria-label="Falette — {t().nav.home}"
 			onclick={closeAll}
 		>
-			<Logo size={30} />Falette
+			<Logo size={26} />Falette
 		</a>
 		<div class="nav-links" class:open={menuOpen}>
 			{#each links as [id, label] (id)}
