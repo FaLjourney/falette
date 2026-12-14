@@ -159,8 +159,8 @@
 	<div class="wrap"><Studio /></div>
 </div>
 
-<section id="preview" style="padding:28px 0 0">
-	<div class="preview-sec" style="padding:72px 0;position:relative">
+<section id="preview">
+	<div class="preview-sec">
 		<div class="plx" style="width:130px;height:130px;top:26px;right:5%" aria-hidden="true">
 			<svg viewBox="0 0 100 100">
 				<circle cx="50" cy="50" r="46" fill="#FFC94A" opacity=".85" />
@@ -226,7 +226,7 @@
 
 <section id="galeri" class="gallery-sec">
 	<div class="wrap">
-		<div class="sec-head" style="margin-bottom:26px">
+		<div class="sec-head sec-head--tight">
 			<span class="kicker">{t().gallery.eyebrow}</span>
 			<h2>{t().gallery.title}</h2>
 			<p>{t().gallery.lead}</p>

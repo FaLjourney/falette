@@ -52,7 +52,7 @@
 		</button>
 	{/each}
 </div>
-<div class="gal-filters" role="group" aria-label={t().gallery.modeLabel} style="margin-top:8px">
+<div class="gal-filters" role="group" aria-label={t().gallery.modeLabel}>
 	<button
 		class="fchip mode-f"
 		type="button"
