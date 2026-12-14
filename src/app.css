@@ -590,15 +590,15 @@ h1 .chip-word svg {
 	font-size: 16px;
 }
 .stats {
-	display: flex;
-	justify-content: center;
-	gap: 0;
-	margin-top: 32px;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	max-width: 760px;
+	margin: 32px auto 0;
 }
 .stat {
-	padding: 0 24px;
+	padding: 0 16px;
 	text-align: center;
+	min-width: 0;
 }
 .stat + .stat {
 	border-left: 1px solid var(--line);
