@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
+	import Icon from './Icon.svelte';
 	import { t } from '#lib/state.svelte.ts';
 	import type { Design } from '#lib/design.ts';
 	import type { Category } from '#lib/engine/types.ts';
@@ -77,7 +78,7 @@
 			aria-label={t().studio.picker.close}
 			onclick={() => dialog?.close()}
 		>
-			<i class="fi fi-rr-cross" aria-hidden="true"></i>
+			<Icon name="x" />
 		</button>
 	</div>
 
@@ -199,7 +200,7 @@
 		background: var(--surface);
 		color: var(--text);
 	}
-	.picker-close .fi {
+	.picker-close :global(.icon) {
 		width: 18px;
 		height: 18px;
 	}

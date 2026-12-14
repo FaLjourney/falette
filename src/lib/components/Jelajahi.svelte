@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
+	import Icon from './Icon.svelte';
 	import { SHOWCASE } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 	import { app, loadVariation, t } from '#lib/state.svelte.ts';
@@ -133,7 +134,8 @@
 									: t().studio.light}
 							</span>
 							<span class="hgo">
-								{t().explore.use} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+								{t().explore.use}
+								<Icon name="arrow-right" />
 							</span>
 						</span>
 					</button>
@@ -161,7 +163,7 @@
 					disabled={progress <= 0.001}
 					onclick={() => step(-1)}
 				>
-					<i class="fi fi-rr-arrow-left" aria-hidden="true"></i>
+					<Icon name="arrow-left" />
 				</button>
 				<button
 					class="hscroll-btn"
@@ -170,7 +172,7 @@
 					disabled={progress >= 0.999}
 					onclick={() => step(1)}
 				>
-					<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+					<Icon name="arrow-right" />
 				</button>
 			</div>
 		</div>

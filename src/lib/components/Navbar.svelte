@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Icon from './Icon.svelte';
 	import Logo from './Logo.svelte';
 	import { app, setLang, setTheme, t } from '#lib/state.svelte.ts';
 	import type { Lang } from '#lib/i18n.ts';
@@ -118,7 +119,7 @@
 					}}
 				>
 					{t().nav.explore}
-					<i class="fi fi-rr-angle-small-down" aria-hidden="true"></i>
+					<Icon name="chevron-down" />
 				</button>
 				<div
 					class="nav-more-menu"
@@ -159,7 +160,7 @@
 								<span id="langSelectValue" lang={app.lang}>
 									{app.lang === 'id' ? 'Indonesia' : 'English'}
 								</span>
-								<i class="fi fi-rr-angle-small-down" aria-hidden="true"></i>
+								<Icon name="chevron-down" />
 							</button>
 							{#if langOpen}
 								<div class="lang-list" role="listbox" aria-labelledby="langLabel">
@@ -192,13 +193,13 @@
 			onclick={() => setTheme(app.theme === 'dark' ? 'light' : 'dark')}
 		>
 			{#if app.theme === 'dark'}
-				<i class="fi fi-rs-brightness" aria-hidden="true"></i>
+				<Icon name="sun" />
 			{:else}
-				<i class="fi fi-rs-moon" aria-hidden="true"></i>
+				<Icon name="moon" />
 			{/if}
 		</button>
 		<a class="nav-cta" href="https://falette.vercel.app/create/">
-			{t().nav.create}<i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+			{t().nav.create}<Icon name="arrow-right" />
 		</a>
 		<button
 			class="icon-btn burger"
@@ -208,9 +209,9 @@
 			onclick={() => (menuOpen = !menuOpen)}
 		>
 			{#if menuOpen}
-				<i class="fi fi-rr-cross" aria-hidden="true"></i>
+				<Icon name="x" />
 			{:else}
-				<i class="fi fi-rr-menu-burger" aria-hidden="true"></i>
+				<Icon name="menu" />
 			{/if}
 		</button>
 	</nav>

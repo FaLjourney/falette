@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
+	import Icon from './Icon.svelte';
 	import { CATALOG } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 	import { PATTERN_LIST } from '#lib/design.ts';
@@ -120,7 +121,8 @@
 {#if shown < filtered.length}
 	<div class="gal-more">
 		<button class="btn-more" type="button" onclick={() => (shown += 24)}>
-			{t().gallery.more} <i class="fi fi-rr-arrow-down" aria-hidden="true"></i>
+			{t().gallery.more}
+			<Icon name="arrow-down" />
 		</button>
 	</div>
 {/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Gallery from '#lib/components/Gallery.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 	import Jelajahi from '#lib/components/Jelajahi.svelte';
 	import Logo from '#lib/components/Logo.svelte';
 	import Studio from '#lib/components/Studio.svelte';
@@ -185,7 +186,8 @@
 		</p>
 		<div class="hero-ctas">
 			<a class="btn btn-dark" href="#studio">
-				{t().hero.tryStudio} <i class="fi fi-rr-arrow-down" aria-hidden="true"></i>
+				{t().hero.tryStudio}
+				<Icon name="arrow-down" />
 			</a>
 			<a class="btn btn-ghost" href="#galeri">{t().hero.exploreGallery}</a>
 		</div>
@@ -246,11 +248,11 @@
 			</div>
 			<div class="cmp-nav">
 				<button type="button" aria-label={t().preview.prevPattern} onclick={() => stepPattern(-1)}>
-					<i class="fi fi-rr-caret-left" aria-hidden="true"></i>
+					<Icon name="chevron-left" />
 				</button>
 				<span aria-live="polite">{PATTERN_LIST[cmpIndex].name}</span>
 				<button type="button" aria-label={t().preview.nextPattern} onclick={() => stepPattern(1)}>
-					<i class="fi fi-rr-caret-right" aria-hidden="true"></i>
+					<Icon name="chevron-right" />
 				</button>
 				<button
 					class="cmp-auto"
@@ -259,7 +261,7 @@
 					aria-label={auto ? t().preview.autoPause : t().preview.autoPlay}
 					onclick={() => (auto = !auto)}
 				>
-					<i class="fi {auto ? 'fi-rr-pause' : 'fi-rr-play'}" aria-hidden="true"></i>
+					<Icon name={auto ? 'pause' : 'play'} />
 				</button>
 			</div>
 		</div>
@@ -450,7 +452,7 @@
 					>
 						{q}
 						<span class="chev">
-							<i class="fi fi-rr-caret-right" aria-hidden="true"></i>
+							<Icon name="chevron-right" />
 						</span>
 					</button>
 					{#if faqOpen === i}
@@ -483,7 +485,8 @@
 			<p>{t().cta.lead}</p>
 		</div>
 		<a class="btn" href="https://falette.vercel.app/create/{createHash(app.design)}">
-			{t().cta.button} <i class="fi fi-rr-arrow-right" aria-hidden="true"></i>
+			{t().cta.button}
+			<Icon name="arrow-right" />
 		</a>
 	</div>
 </div>

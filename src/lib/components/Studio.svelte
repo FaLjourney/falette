@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
+	import Icon from './Icon.svelte';
 	import PatternPicker from './PatternPicker.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
 	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
@@ -323,12 +324,12 @@
 			<div class="actions">
 				<div class="btn-row2">
 					<button class="btn-acak" type="button" onclick={randomSeed}>
-						<i class="fi fi-rr-shuffle" aria-hidden="true"></i>
+						<Icon name="shuffle" />
 						{t().studio.random}
 					</button>
 				</div>
 				<button class="btn-dl" type="button" onclick={download}>
-					<i class="fi fi-rr-download" aria-hidden="true"></i>
+					<Icon name="download" />
 					{t().studio.download}
 				</button>
 			</div>

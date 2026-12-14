@@ -222,11 +222,11 @@ nav {
 .nav-more-btn.active {
 	color: var(--text);
 }
-.nav-more-btn .fi {
+.nav-more-btn .icon {
 	font-size: 15px;
 	transition: transform 0.2s;
 }
-.nav-more-btn.open .fi {
+.nav-more-btn.open .icon {
 	transform: rotate(180deg);
 }
 .nav-more-menu {
@@ -319,12 +319,12 @@ nav {
 .lang-select-btn:hover {
 	background: var(--surface2);
 }
-.lang-select-btn .fi {
+.lang-select-btn .icon {
 	font-size: 15px;
 	flex: none;
 	transition: transform 0.2s;
 }
-.lang-select-btn[aria-expanded='true'] .fi {
+.lang-select-btn[aria-expanded='true'] .icon {
 	transform: rotate(180deg);
 }
 .lang-list {
@@ -441,7 +441,7 @@ nav {
 	width: 18px;
 	height: 18px;
 }
-.icon-btn .fi {
+.icon-btn .icon {
 	font-size: 18px;
 }
 .burger {
@@ -585,7 +585,7 @@ h1 .chip-word svg {
 	width: 17px;
 	height: 17px;
 }
-.btn .fi {
+.btn .icon {
 	font-size: 16px;
 }
 .stats {
@@ -974,8 +974,8 @@ h1 .chip-word svg {
 	border: 0;
 	box-shadow: 0 12px 24px rgba(91, 43, 224, 0.28);
 }
-.btn-acak .fi,
-.btn-dl .fi {
+.btn-acak .icon,
+.btn-dl .icon {
 	font-size: 16px;
 }
 @media (max-width: 1020px) {
@@ -1360,7 +1360,7 @@ section {
 	place-items: center;
 	transition: transform 0.25s;
 }
-.faq-q .chev .fi {
+.faq-q .chev .icon {
 	font-size: 15px;
 }
 .faq-item.open .chev {
@@ -2319,7 +2319,7 @@ section .wrap {
 	}
 }
 
-.cmp-nav > button:not(.cmp-auto) .fi {
+.cmp-nav > button:not(.cmp-auto) .icon {
 	font-size: 17px;
 }
 .hcard .hgo {
@@ -2327,10 +2327,10 @@ section .wrap {
 	align-items: center;
 	gap: 6px;
 }
-.hcard .hgo .fi {
+.hcard .hgo .icon {
 	font-size: 13px;
 }
-.hscroll-btn .fi {
+.hscroll-btn .icon {
 	font-size: 18px;
 }
 .btn-more {
@@ -2339,6 +2339,6 @@ section .wrap {
 	gap: 8px;
 	min-height: 44px;
 }
-.btn-more .fi {
+.btn-more .icon {
 	font-size: 15px;
 }
