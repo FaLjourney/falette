@@ -31,8 +31,7 @@ const id = {
 		titleC: 'algoritma.',
 		leadA: 'Gratis, tanpa akun. Satu',
 		leadSeed: 'seed',
-		leadB:
-			'melahirkan satu desain yang tidak akan sama dengan milik siapa pun — dan grafisnya otomatis menyesuaikan',
+		leadB: 'menentukan satu desain. Hasilnya menyesuaikan ukuran',
 		leadC: 'ponsel, tablet, atau desktop-mu',
 		tryStudio: 'Coba studionya ↓',
 		exploreGallery: 'Jelajahi 100 variasi',
@@ -55,7 +54,7 @@ const id = {
 		devices: { phone: 'Ponsel', tablet: 'Tablet', desktop: 'Desktop' },
 		exportLabel: 'Ekspor',
 		exportNote:
-			'SVG vektor tajam di semua ukuran — geser Zoom & Lapisan untuk mengubah desain langsung',
+			'SVG vektor, tajam di semua ukuran. Geser Zoom dan Lapisan untuk mengubah desainnya.',
 		seedLabel: 'Seed desain ini',
 		copySeed: 'Salin seed',
 		seedCopied: 'Seed tersalin',
@@ -83,9 +82,9 @@ const id = {
 		titleTouchA: 'Geser ke samping,',
 		titleTouchB: 'jelajahi variasi pilihan.',
 		leadDesktop:
-			'Kamu tidak perlu menggeser apa pun di section ini — cukup lanjutkan scroll seperti biasa, dan deretan pola ini bergerak menyamping dengan sendirinya. Klik satu kartu untuk memuatnya ke Studio.',
+			'Lanjutkan scroll ke bawah dan deretan pola ini bergerak menyamping. Klik satu kartu untuk memuatnya ke Studio.',
 		leadTouch:
-			'Di layar sentuh, deretan pola ini digeser dengan jari — geser ke kiri untuk melihat semua 12 variasi pilihan. Ketuk satu kartu untuk memuatnya ke Studio.',
+			'Geser deretan ini ke kiri untuk melihat semua 12 variasi pilihan. Ketuk satu kartu untuk memuatnya ke Studio.',
 		region: 'Deretan 12 variasi pilihan',
 		pick: 'PILIHAN',
 		use: 'Pakai di Studio →',
@@ -95,8 +94,8 @@ const id = {
 	},
 	gallery: {
 		eyebrow: 'Galeri',
-		title: '100 variasi, tanpa ribut.',
-		lead: 'Pilih keluarga bentuknya, klik satu pola — langsung masuk ke Studio. Itu saja.',
+		title: '100 variasi',
+		lead: 'Saring menurut keluarga bentuk atau mode, lalu klik satu variasi untuk membukanya di Studio.',
 		familyLabel: 'Saring keluarga bentuk',
 		modeLabel: 'Saring mode terang atau gelap',
 		all: 'Semua',
@@ -109,36 +108,36 @@ const id = {
 	},
 	features: {
 		eyebrow: 'Fitur',
-		title: 'Sederhana di luar, serius di dalam.',
+		title: 'Yang bisa kamu lakukan di sini',
 		cards: [
 			{
-				title: 'Studio Langsung, Bukan Brosur',
-				body: 'Generatornya hidup di halaman ini juga: ganti pola, palet, dan perangkat, miringkan ponselnya dengan mouse, lalu unduh hasilnya — tanpa pindah halaman dulu untuk sekadar mencoba.',
+				title: 'Studio langsung di halaman ini',
+				body: 'Ganti pola, palet, dan perangkat, lalu unduh hasilnya. Semua dari halaman ini, tanpa pindah ke Create dulu.',
 				foot: ['Tilt 3D', 'Pratinjau langsung', 'Unduh SVG asli']
 			},
 			{
 				title: 'Terang, Gelap & Bandingkan',
-				body: 'Setiap desain punya dua nyawa. Putar mode wallpaper di Studio — Terang, Gelap, atau Bandingkan untuk melihat keduanya berdampingan di satu layar sebelum memutuskan.',
+				body: 'Setiap desain dibuat dalam varian terang dan gelap. Mode Bandingkan menampilkan keduanya berdampingan supaya kamu bisa memilih sebelum mengunduh.',
 				foot: ['Terang', 'Gelap', 'Bandingkan']
 			},
 			{
-				title: 'Berani Acak, Seed Tercatat',
-				body: 'Tekan Acak seberani yang kamu mau. Setiap hasil punya seed yang tampil di Studio — salin seed-nya untuk memunculkan desain yang persis sama kapan pun.',
+				title: 'Acak, seed-nya tercatat',
+				body: 'Setiap hasil acak punya seed yang tampil di Studio. Salin seed itu kalau mau memunculkan desain yang sama lagi nanti.',
 				foot: ['Acak', 'Salin seed']
 			},
 			{
-				title: 'Galeri yang Tenang',
-				body: 'Seratus variasi tidak harus melelahkan. Saring per keluarga bentuk atau mode terang–gelap, lalu klik satu kartu — pola itu langsung tampil di Studio, siap diutak-atik.',
+				title: 'Galeri 100 variasi',
+				body: 'Saring menurut keluarga bentuk atau mode terang dan gelap. Klik satu kartu dan variasi itu terbuka di Studio.',
 				foot: ['4 keluarga pola', 'Terang / Gelap', 'Klik → Studio']
 			},
 			{
 				title: 'Pintasan Keyboard',
-				body: 'Tangan tetap di keyboard: R untuk mengacak, L untuk berpindah terang–gelap, D untuk mengunduh. Alur dari ide ke wallpaper jadi hitungan detik.',
+				body: 'R untuk mengacak, L untuk berpindah terang dan gelap, D untuk mengunduh SVG.',
 				foot: ['R acak', 'L mode', 'D unduh']
 			},
 			{
-				title: 'Atur Rasa, Bukan Cuma Pilih',
-				body: 'Slider Lapisan menipiskan atau menebalkan tumpukan bentuk, slider Zoom mendekatkan pola ke layar. Dua geseran kecil, dan pola yang sama terasa seperti desain yang berbeda.',
+				title: 'Slider Lapisan dan Zoom',
+				body: 'Lapisan mengatur jumlah tumpukan bentuk. Zoom memperbesar pola di dalam frame perangkat, dari 100% sampai 170%.',
 				foot: ['Lapisan', 'Zoom 100–170%']
 			}
 		]
@@ -146,15 +145,15 @@ const id = {
 	how: {
 		eyebrow: 'Cara Kerja',
 		title: 'Tiga langkah, di bawah semenit.',
-		lead: 'Pilih pola, atur sebentar, lalu unduh — tanpa akun, tanpa ribet.',
+		lead: 'Tidak perlu akun. Semuanya berjalan di browser.',
 		items: [
 			{
 				title: 'Pilih pola',
-				body: 'Saring galeri, lalu klik satu kartu — pola itu langsung tampil di Studio, siap diutak-atik.'
+				body: 'Saring galeri, lalu klik satu kartu. Variasi itu terbuka di Studio.'
 			},
 			{
 				title: 'Atur',
-				body: 'Geser slider Lapisan & Zoom, ganti palet dan mode terang–gelap — atau tekan Acak dan biarkan algoritma yang memilih.'
+				body: 'Geser Lapisan dan Zoom, ganti palet atau mode terang dan gelap. Atau tekan Acak untuk seed baru.'
 			},
 			{
 				title: 'Unduh',
@@ -165,19 +164,19 @@ const id = {
 	faq: {
 		eyebrow: 'FAQ',
 		title: 'Sering ditanyakan',
-		lead: 'Hal-hal yang paling sering ditanyakan sebelum membuat wallpaper pertama.',
+		lead: 'Pertanyaan yang sering muncul sebelum unduhan pertama.',
 		items: [
 			[
 				'Apakah Falette gratis dan tanpa akun?',
-				'Ya — gratis, tanpa akun, tanpa batas unduhan. Semua wallpaper dibuat langsung di browser-mu.'
+				'Ya. Gratis, tanpa akun, dan tidak ada batas unduhan. Wallpaper dibuat di browser-mu.'
 			],
 			[
 				'PNG atau SVG, pilih yang mana?',
-				'Di Studio halaman ini, unduhannya berupa SVG — file vektor yang tajam di ukuran apa pun. Butuh PNG yang langsung siap pasang? PNG tersedia di halaman Create, lengkap dengan pilihan ukuran dan mode terang–gelap.'
+				'Studio di halaman ini mengunduh SVG, file vektor yang tajam di ukuran apa pun. Kalau butuh PNG, buka halaman Create. Di sana ada pilihan ukuran dan mode terang dan gelap.'
 			],
 			[
 				'Ukuran layar saya tidak ada di daftar?',
-				'Studio di halaman ini memakai preset Ponsel, Tablet, dan Desktop. Untuk ukuran persis layarmu, pakai halaman Create — di sana ada ukuran Custom: masukkan lebar dan tinggi sendiri, dari 320 sampai 7.680 px per sisi.'
+				'Studio di halaman ini memakai preset Ponsel, Tablet, dan Desktop. Untuk ukuran persis layarmu, pakai ukuran Custom di halaman Create: lebar dan tinggi dari 320 sampai 7.680 px per sisi.'
 			],
 			[
 				'Bagaimana memasangnya di ponsel?',
@@ -192,11 +191,11 @@ const id = {
 				'Tidak. Generator berjalan sepenuhnya di browser; tidak ada akun, cookie, atau pelacak pihak ketiga.'
 			]
 		],
-		note: 'Soal lisensi: hasil karyamu bebas dipakai, termasuk untuk keperluan komersial — Falette dirilis dengan lisensi MIT, tanpa perlu atribusi.'
+		note: 'Hasil karyamu bebas dipakai, termasuk untuk keperluan komersial. Falette dirilis dengan lisensi MIT dan tidak meminta atribusi.'
 	},
 	cta: {
 		title: 'Siap membuat wallpapermu?',
-		lead: 'Satu angka, satu pola, satu palet — kurang dari semenit sampai terpasang di layarmu.',
+		lead: 'Pilih pola dan palet, acak seed-nya, lalu unduh. Gratis, tanpa akun.',
 		button: 'Create — gratis'
 	},
 	footer: {
@@ -236,8 +235,7 @@ const en: Dict = {
 		titleC: 'algorithm.',
 		leadA: 'Free, no account. One',
 		leadSeed: 'seed',
-		leadB:
-			"gives birth to a design unlike anyone else's — and the artwork automatically adapts to your",
+		leadB: 'determines one design. The result fits your',
 		leadC: 'phone, tablet, or desktop',
 		tryStudio: 'Try the studio ↓',
 		exploreGallery: 'Explore 100 variations',
@@ -259,7 +257,7 @@ const en: Dict = {
 		deviceLabel: 'Choose a device',
 		devices: { phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop' },
 		exportLabel: 'Exports',
-		exportNote: 'crisp vector SVG at any size — drag Zoom & Layers to change the design live',
+		exportNote: 'Vector SVG, crisp at any size. Drag Zoom and Layers to change the design.',
 		seedLabel: "This design's seed",
 		copySeed: 'Copy seed',
 		seedCopied: 'Seed copied',
@@ -287,9 +285,9 @@ const en: Dict = {
 		titleTouchA: 'Swipe sideways,',
 		titleTouchB: 'explore the selected variations.',
 		leadDesktop:
-			"You don't need to drag anything in this section — just keep scrolling as usual, and this row of patterns moves sideways on its own. Click a card to load it into Studio.",
+			'Keep scrolling down and this row of patterns moves sideways. Click a card to load it into Studio.',
 		leadTouch:
-			'On touch screens, swipe this row with your finger — swipe left to see all 12 selected variations. Tap a card to load it into Studio.',
+			'Swipe this row left to see all 12 selected variations. Tap a card to load it into Studio.',
 		region: 'Row of 12 selected variations',
 		pick: 'PICK',
 		use: 'Use in Studio →',
@@ -299,8 +297,8 @@ const en: Dict = {
 	},
 	gallery: {
 		eyebrow: 'Gallery',
-		title: '100 variations, no fuss.',
-		lead: 'Pick a shape family, click one pattern — it goes straight into Studio. That’s it.',
+		title: '100 variations',
+		lead: 'Filter by shape family or mode, then click a variation to open it in Studio.',
 		familyLabel: 'Filter by shape family',
 		modeLabel: 'Filter by light or dark mode',
 		all: 'All',
@@ -313,36 +311,36 @@ const en: Dict = {
 	},
 	features: {
 		eyebrow: 'Features',
-		title: 'Simple on the outside, serious on the inside.',
+		title: 'What you can do here',
 		cards: [
 			{
-				title: 'A Live Studio, Not a Brochure',
-				body: 'The generator lives right on this page: change the pattern, palette, and device, tilt the phone with your mouse, then download the result — no need to leave the page just to try it.',
+				title: 'A studio on this page',
+				body: 'Change the pattern, palette, and device, then download the result. It all happens on this page, before you ever open Create.',
 				foot: ['3D tilt', 'Live preview', 'Real SVG download']
 			},
 			{
 				title: 'Light, Dark & Compare',
-				body: 'Every design has two lives. Switch the wallpaper mode in Studio — Light, Dark, or Compare to see both side by side on one screen before you decide.',
+				body: 'Every design comes in a light and a dark variant. Compare mode shows both side by side so you can choose before downloading.',
 				foot: ['Light', 'Dark', 'Compare']
 			},
 			{
-				title: 'Shuffle Boldly, Seed Recorded',
-				body: 'Hit Shuffle as boldly as you like. Every result has a seed shown in Studio — copy it to bring back the exact same design anytime.',
+				title: 'Shuffle, seed recorded',
+				body: 'Every shuffled result has a seed shown in Studio. Copy it if you want the same design back later.',
 				foot: ['Shuffle', 'Copy seed']
 			},
 			{
-				title: 'A Calm Gallery',
-				body: 'A hundred variations don’t have to be exhausting. Filter by shape family or light–dark mode, then click a card — that pattern appears in Studio right away, ready to tweak.',
+				title: 'A gallery of 100 variations',
+				body: 'Filter by shape family or light and dark mode. Click a card and that variation opens in Studio.',
 				foot: ['4 pattern families', 'Light / Dark', 'Click → Studio']
 			},
 			{
 				title: 'Keyboard Shortcuts',
-				body: 'Keep your hands on the keyboard: R to shuffle, L to switch light–dark, D to download. The path from idea to wallpaper takes seconds.',
+				body: 'R shuffles, L switches between light and dark, D downloads the SVG.',
 				foot: ['R shuffle', 'L mode', 'D download']
 			},
 			{
-				title: 'Tune the Feel, Don’t Just Pick',
-				body: 'The Layers slider thins or thickens the stack of shapes, the Zoom slider brings the pattern closer. Two small drags, and the same pattern feels like a different design.',
+				title: 'Layers and Zoom sliders',
+				body: 'Layers sets how many shapes stack up. Zoom enlarges the pattern inside the device frame, from 100% to 170%.',
 				foot: ['Layers', 'Zoom 100–170%']
 			}
 		]
@@ -350,15 +348,15 @@ const en: Dict = {
 	how: {
 		eyebrow: 'How it works',
 		title: 'Three steps, under a minute.',
-		lead: 'Pick a pattern, tweak it briefly, then download — no account, no fuss.',
+		lead: 'No account needed. Everything runs in your browser.',
 		items: [
 			{
 				title: 'Choose a pattern',
-				body: 'Filter the gallery, then click a card — that pattern appears in Studio right away, ready to tweak.'
+				body: 'Filter the gallery, then click a card. That variation opens in Studio.'
 			},
 			{
 				title: 'Adjust',
-				body: 'Drag the Layers & Zoom sliders, change the palette and light–dark mode — or hit Shuffle and let the algorithm choose.'
+				body: 'Drag Layers and Zoom, change the palette or the light and dark mode. Or hit Shuffle for a new seed.'
 			},
 			{
 				title: 'Download',
@@ -369,19 +367,19 @@ const en: Dict = {
 	faq: {
 		eyebrow: 'FAQ',
 		title: 'Frequently asked',
-		lead: 'The things people ask most before making their first wallpaper.',
+		lead: 'Questions that come up before the first download.',
 		items: [
 			[
 				'Is Falette free and account-free?',
-				'Yes — free, no account, no download limits. Every wallpaper is made right in your browser.'
+				'Yes. Free, no account, and no download limits. Wallpapers are made in your browser.'
 			],
 			[
 				'PNG or SVG, which one?',
-				'In this page’s Studio, the download is an SVG — a vector file that’s crisp at any size. Need a PNG that’s ready to install right away? PNG is available on the Create page, complete with size options and light–dark modes.'
+				'The Studio on this page downloads an SVG, a vector file that stays crisp at any size. If you need a PNG, open the Create page. It has size options and light and dark modes.'
 			],
 			[
 				'My screen size isn’t on the list?',
-				'This page’s Studio uses Phone, Tablet, and Desktop presets. For your exact screen size, use the Create page — it has a Custom size: enter your own width and height, from 320 to 7,680 px per side.'
+				'The Studio on this page uses Phone, Tablet, and Desktop presets. For your exact screen size, use the Custom size on the Create page: width and height from 320 to 7,680 px per side.'
 			],
 			[
 				'How do I install it on my phone?',
@@ -396,11 +394,11 @@ const en: Dict = {
 				'No. The generator runs entirely in your browser; there is no account, cookie, or third-party tracker.'
 			]
 		],
-		note: 'On licensing: your work is free to use, including for commercial purposes — Falette is released under the MIT license, no attribution needed.'
+		note: 'Your work is free to use, including commercially. Falette is released under the MIT license and asks for no attribution.'
 	},
 	cta: {
 		title: 'Ready to make your wallpaper?',
-		lead: 'One number, one pattern, one palette — under a minute until it’s on your screen.',
+		lead: 'Pick a pattern and palette, shuffle the seed, then download. Free, no account.',
 		button: 'Create — free'
 	},
 	footer: {
