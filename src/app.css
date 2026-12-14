@@ -984,6 +984,7 @@ h1 .chip-word svg {
 		grid-template-columns: 1fr 1fr;
 	}
 	.studio-grid > .panel:first-child {
+		grid-column: 1/-1;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		column-gap: 16px;
