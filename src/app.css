@@ -983,6 +983,15 @@ h1 .chip-word svg {
 	.studio-grid {
 		grid-template-columns: 1fr 1fr;
 	}
+	.studio-grid > .panel:first-child {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		column-gap: 16px;
+		align-items: start;
+	}
+	.studio-grid > .panel:first-child h4 {
+		margin-top: 0 !important;
+	}
 	.stage-panel {
 		grid-column: 1/-1;
 		order: -1;
