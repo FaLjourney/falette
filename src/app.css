@@ -1431,7 +1431,7 @@ section {
 	grid-template-columns: auto 1fr auto;
 	gap: 32px;
 	align-items: center;
-	padding: 64px 0;
+	padding: 64px var(--gutter);
 }
 .cta h2 {
 	font-size: clamp(30px, 4vw, 48px);
@@ -1478,6 +1478,9 @@ section {
 @media (max-width: 900px) {
 	.cta-inner {
 		grid-template-columns: 1fr;
+	}
+	.cta .btn {
+		justify-self: start;
 	}
 }
 footer {
@@ -2292,7 +2295,7 @@ section .wrap {
 		padding: 56px 0;
 	}
 	.cta-inner {
-		padding: 48px 0;
+		padding: 48px var(--gutter);
 		gap: 24px;
 	}
 	.faq-wrap {
