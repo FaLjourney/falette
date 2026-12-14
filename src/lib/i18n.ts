@@ -4,6 +4,16 @@ export type Lang = 'id' | 'en';
 // dengan kejujuran audit: 100 variasi, tanpa Undo, tanpa salin kode SVG.
 const id = {
 	skip: 'Lewati ke konten',
+	meta: {
+		title: 'Falette — Wallpaper minimalis dari algoritma',
+		description:
+			'Falette — generator wallpaper algoritmik minimalis, gratis, tanpa akun, sepenuhnya di browser.'
+	},
+	notFound: {
+		title: 'Halaman tidak ditemukan',
+		lead: 'Alamat ini tidak ada di Falette. Mungkin tautannya salah ketik, atau halamannya sudah pindah.',
+		home: 'Kembali ke Beranda'
+	},
 	nav: {
 		home: 'Beranda',
 		studio: 'Studio',
@@ -202,6 +212,16 @@ export type Dict = typeof id;
 
 const en: Dict = {
 	skip: 'Skip to content',
+	meta: {
+		title: 'Falette — Minimalist wallpapers from an algorithm',
+		description:
+			'Falette — a minimalist algorithmic wallpaper generator, free, no account, entirely in your browser.'
+	},
+	notFound: {
+		title: 'Page not found',
+		lead: 'This address does not exist on Falette. The link may be mistyped, or the page has moved.',
+		home: 'Back to Home'
+	},
 	nav: {
 		home: 'Home',
 		studio: 'Studio',

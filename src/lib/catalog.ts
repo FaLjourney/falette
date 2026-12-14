@@ -1,5 +1,5 @@
 import { PALETTES } from './palettes';
-import { PATTERN_LIST } from './patterns/index';
+import { PATTERN_LIST } from './design';
 import type { Variant } from './engine/types';
 
 /** Satu variasi katalog: kombinasi pola, palet, seed, dan mode. */

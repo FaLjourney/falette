@@ -1,20 +1,63 @@
 <script lang="ts">
-	import { renderDesign, type Design } from '#lib/design.ts';
+	import { untrack } from 'svelte';
+	import { paletteColors, renderDesign, type Design } from '#lib/design.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
 	let {
 		design,
 		variant = 'light',
 		width = 720,
-		height = 1280
-	}: { design: Design; variant?: Variant; width?: number; height?: number } = $props();
+		height = 1280,
+		defer = false
+	}: {
+		design: Design;
+		variant?: Variant;
+		width?: number;
+		height?: number;
+		/** Tunda render SVG sampai mendekati viewport; placeholder warna palet menjaga layout. */
+		defer?: boolean;
+	} = $props();
 
-	const svg = $derived(renderDesign(design, variant, width, height));
+	let el: HTMLDivElement | undefined = $state();
+	// Keadaan awal sama di server dan klien: defer berarti placeholder dulu,
+	// jadi HTML prerender tidak membawa puluhan SVG thumbnail (audit I3).
+	let ready = $state(untrack(() => !defer));
+
+	const svg = $derived(ready ? renderDesign(design, variant, width, height) : '');
+	const placeholder = $derived(`#${paletteColors(design.paletteId)[0]}`);
+
+	$effect(() => {
+		if (ready || !el) return;
+		if (!('IntersectionObserver' in window)) {
+			ready = true;
+			return;
+		}
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					ready = true;
+					io.disconnect();
+				}
+			},
+			{ rootMargin: '800px' }
+		);
+		io.observe(el);
+		return () => io.disconnect();
+	});
 </script>
 
 <!-- SVG dihasilkan engine resmi dari data terstruktur (bukan masukan pengguna), jadi {@html} aman di sini. -->
-<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-<div class="wallpaper" aria-hidden="true">{@html svg}</div>
+<div
+	class="wallpaper"
+	bind:this={el}
+	aria-hidden="true"
+	style={ready ? '' : `background:${placeholder}`}
+>
+	{#if ready}
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html svg}
+	{/if}
+</div>
 
 <style>
 	.wallpaper {

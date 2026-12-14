@@ -1,9 +1,8 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
-	import { PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
+	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
 	import { PALETTES } from '#lib/palettes.ts';
-	import { PATTERN_LIST } from '#lib/patterns/index.ts';
 
 	const DEVICES = {
 		phone: { width: 720, height: 1560 },

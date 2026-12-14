@@ -10,6 +10,9 @@
 	let track: HTMLElement | undefined = $state();
 	let progress = $state(0);
 	let native = $state(false);
+	// Native yang dipaksa (sticky gagal / reduced motion) tidak dilepas lagi;
+	// native karena layar sempit dilepas bila layar melebar lagi (rotasi/resize).
+	let nativeForced = false;
 	let shift = $state(0);
 
 	const paletteName = (id: string) =>
@@ -22,20 +25,32 @@
 	}
 	function measure() {
 		if (!sec || !pin || !viewport || !track) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+			native = true;
+			nativeForced = true;
+			onNativeScroll();
+			return;
+		}
 		const narrow = window.innerWidth <= 900;
 		if (narrow) {
 			native = true;
 			onNativeScroll();
 			return;
 		}
-		if (native) {
+		if (native && nativeForced) {
 			onNativeScroll();
 			return;
+		}
+		if (native) {
+			// Layar melebar lagi setelah sempit: kembali ke pin desktop.
+			native = false;
+			viewport.scrollLeft = 0;
 		}
 		const secRect = sec.getBoundingClientRect();
 		const pinRect = pin.getBoundingClientRect();
 		if (secRect.top < -40 && pinRect.top < -40) {
 			native = true;
+			nativeForced = true;
 			return;
 		}
 		const total = sec.offsetHeight - window.innerHeight;
@@ -110,6 +125,7 @@
 								variant={v.variant}
 								width={544}
 								height={626}
+								defer
 							/>
 						</span>
 						<span class="hbody">

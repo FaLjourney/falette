@@ -8,6 +8,18 @@ import { PALETTES } from './palettes';
 
 export const PATTERNS: Record<string, PatternModule> = { arcs, hills, waves, gradient };
 
+/**
+ * Daftar pola untuk UI, urutan sama seperti PATTERN_LIST engine. Diambil dari
+ * modul yang sudah diimpor statis di sini supaya patterns/index.ts (jalur
+ * dynamic import engine) tidak ikut bundle Home — satu jalur impor saja,
+ * tanpa peringatan INEFFECTIVE_DYNAMIC_IMPORT.
+ */
+export const PATTERN_LIST = [arcs, hills, waves, gradient].map(({ id, name, category }) => ({
+	id,
+	name,
+	category
+}));
+
 export type Mode = Variant | 'compare';
 
 export interface Design {

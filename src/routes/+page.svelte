@@ -4,8 +4,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Studio from '#lib/components/Studio.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
-	import { createHash } from '#lib/design.ts';
-	import { PATTERN_LIST } from '#lib/patterns/index.ts';
+	import { PATTERN_LIST, createHash } from '#lib/design.ts';
 	import { app, t } from '#lib/state.svelte.ts';
 
 	let compare = $state(62);
@@ -113,7 +112,36 @@
 </script>
 
 <svelte:head>
-	<title>Falette — Wallpaper minimalis dari algoritma</title>
+	<title>{t().meta.title}</title>
+	<meta name="description" content={t().meta.description} />
+	<!-- Domain final belum diputuskan (Q7); canonical/OG memakai URL GitHub Pages saat ini. -->
+	<link rel="canonical" href="https://faljourney.github.io/falette/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Falette" />
+	<meta property="og:title" content={t().meta.title} />
+	<meta property="og:description" content={t().meta.description} />
+	<meta property="og:url" content="https://faljourney.github.io/falette/" />
+	<meta property="og:image" content="https://faljourney.github.io/falette/og.svg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
+	<meta property="og:locale:alternate" content={app.lang === 'id' ? 'en_US' : 'id_ID'} />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={t().meta.title} />
+	<meta name="twitter:description" content={t().meta.description} />
+	<meta name="twitter:image" content="https://faljourney.github.io/falette/og.svg" />
+	<script type="application/ld+json">
+		{
+			"@context": "https://schema.org",
+			"@type": "WebApplication",
+			"name": "Falette",
+			"url": "https://faljourney.github.io/falette/",
+			"applicationCategory": "DesignApplication",
+			"operatingSystem": "Web",
+			"inLanguage": ["id", "en"],
+			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+		}
+	</script>
 </svelte:head>
 
 <div class="hero" id="atas">
@@ -442,6 +470,7 @@
 						variant="light"
 						width={216}
 						height={288}
+						defer
 					/>
 				</div>
 			{/each}

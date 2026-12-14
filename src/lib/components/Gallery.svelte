@@ -2,7 +2,7 @@
 	import Wallpaper from './Wallpaper.svelte';
 	import { CATALOG } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
-	import { PATTERN_LIST } from '#lib/patterns/index.ts';
+	import { PATTERN_LIST } from '#lib/design.ts';
 	import { app, loadVariation, t } from '#lib/state.svelte.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
@@ -101,6 +101,7 @@
 					variant={v.variant}
 					width={420}
 					height={518}
+					defer
 				/>
 			</span>
 			<span class="gbody">

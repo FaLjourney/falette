@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter({ pages: 'build', assets: 'build', fallback: undefined, strict: true }),
+			adapter: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
 			// BASE_PATH=/falette saat deploy GitHub Pages; kosong di Vercel/lokal.
 			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` }
 		})
