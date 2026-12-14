@@ -161,7 +161,6 @@
 	</div>
 
 	<div class="wrap hero-inner">
-		<span class="pill-eyebrow">{t().hero.eyebrow} <b>{t().hero.eyebrowBadge}</b></span>
 		<h1>
 			{t().hero.titleA}
 			<span class="chip-word" aria-hidden="true">

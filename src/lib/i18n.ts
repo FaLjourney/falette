@@ -34,8 +34,6 @@ const id = {
 		main: 'Navigasi utama'
 	},
 	hero: {
-		eyebrow: 'Generator wallpaper algoritmik',
-		eyebrowBadge: '100 variasi',
 		titleA: 'Wallpaper',
 		titleB: 'minimalis, lahir dari',
 		titleC: 'algoritma.',
@@ -242,8 +240,6 @@ const en: Dict = {
 		main: 'Main navigation'
 	},
 	hero: {
-		eyebrow: 'Algorithmic wallpaper generator',
-		eyebrowBadge: '100 variations',
 		titleA: 'Wallpaper',
 		titleB: '— minimalist, born from an',
 		titleC: 'algorithm.',

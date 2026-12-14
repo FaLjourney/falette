@@ -503,27 +503,6 @@ nav {
 	max-width: 920px;
 	margin: 0 auto;
 }
-.pill-eyebrow {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	background: var(--surface);
-	border: 1px solid var(--line);
-	border-radius: 999px;
-	padding: 7px 8px 7px 14px;
-	font-size: 12.5px;
-	font-weight: 800;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	box-shadow: 0 6px 18px rgba(20, 16, 31, 0.06);
-}
-.pill-eyebrow b {
-	background: var(--yellow);
-	color: #14101f;
-	border-radius: 999px;
-	padding: 3px 10px;
-	font-size: 11px;
-}
 h1 {
 	font-size: clamp(38px, 6.2vw, 76px);
 	line-height: 0.98;
@@ -1021,15 +1000,6 @@ h1 .chip-word svg {
 	}
 	.device-switch button {
 		flex: 1;
-	}
-	.pill-eyebrow {
-		font-size: 11px;
-		padding: 6px 6px 6px 12px;
-		letter-spacing: 0.04em;
-	}
-	.pill-eyebrow b {
-		font-size: 10.5px;
-		padding: 3px 8px;
 	}
 	.hero > .plx {
 		display: none;
@@ -2153,12 +2123,6 @@ section .wrap {
 .nav-more-menu {
 	max-height: calc(100svh - 110px);
 	overflow-y: auto;
-}
-.pill-eyebrow {
-	max-width: 100%;
-	flex-wrap: wrap;
-	justify-content: center;
-	text-align: center;
 }
 .toast {
 	max-width: min(92vw, 560px);
