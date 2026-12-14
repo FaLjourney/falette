@@ -1292,7 +1292,7 @@ section {
 }
 .steps {
 	display: grid;
-	grid-template-columns: repeat(2, 1fr);
+	grid-template-columns: repeat(3, 1fr);
 	gap: 16px;
 	position: relative;
 }
@@ -1335,9 +1335,6 @@ section {
 	font-size: 14.5px;
 }
 @media (max-width: 900px) {
-	.steps {
-		grid-template-columns: 1fr;
-	}
 	.compare {
 		aspect-ratio: 4/3.2;
 	}
@@ -2440,9 +2437,9 @@ section .wrap {
 	.meta-panel .actions {
 		margin-top: 0;
 	}
-	/* Cara Kerja dua kolom di tablet */
+	/* Cara Kerja tiga kolom sejajar di tablet */
 	.steps {
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: repeat(3, 1fr);
 	}
 }
 /* Inset panel Pratinjau/CTA sejajar tepi konten section lain */
