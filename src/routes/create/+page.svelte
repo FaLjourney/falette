@@ -1006,6 +1006,7 @@
 	.create {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) 380px;
+		grid-template-rows: minmax(0, 1fr);
 		gap: 24px;
 		max-width: 1440px;
 		margin-inline: auto;
@@ -1027,6 +1028,9 @@
 		flex-direction: column;
 		min-width: 0;
 		min-height: 0;
+		/* Bukan section Home: tanpa padding section global, agar toolbar
+		   sejajar atas panel dan kanvas berakhir sejajar bawah panel. */
+		padding: 0;
 		background: var(--old-bg);
 	}
 	/* Toolbar di luar panel: zoom kiri, mode Terang/Gelap/Bandingkan kanan. */
@@ -1277,7 +1281,7 @@
 		flex-direction: column;
 		min-height: 0;
 		background: var(--old-surface);
-		border: 2px solid var(--old-strong);
+		border: 1px solid var(--old-strong);
 		color: var(--old-body);
 	}
 	.create-sections {
