@@ -1042,8 +1042,7 @@
 		display: flex;
 		align-items: stretch;
 		background: var(--old-surface);
-		border: 2px solid var(--old-strong);
-		box-shadow: 4px 4px 0 var(--old-shadow);
+		border: 1px solid var(--old-strong);
 	}
 	.zoom-group button {
 		min-width: 44px;
@@ -1072,9 +1071,8 @@
 		gap: 0;
 		padding: 0;
 		background: var(--old-surface);
-		border: 2px solid var(--old-strong);
+		border: 1px solid var(--old-strong);
 		border-radius: 0;
-		box-shadow: 4px 4px 0 var(--old-shadow);
 	}
 	.create .mode-switch button {
 		border: 0;
