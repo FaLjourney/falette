@@ -69,9 +69,9 @@
 
 	// Ukuran tampil wallpaper: muat di kanvas dengan ruang label di bawahnya.
 	const sheet = $derived.by(() => {
-		const pad = 48;
+		const pad = canvasW < 560 ? 24 : 48;
 		const labelH = 28;
-		const gap = app.mode === 'compare' ? 32 : 0;
+		const gap = app.mode === 'compare' ? (canvasW < 560 ? 16 : 32) : 0;
 		const availW = Math.max(120, canvasW - pad * 2 - gap);
 		const availH = Math.max(120, canvasH - pad * 2 - labelH);
 		const eachW = app.mode === 'compare' ? availW / 2 : availW;
@@ -271,6 +271,7 @@
 
 		<div
 			class="create-canvas"
+			class:zoomed={zoom > 1}
 			bind:clientWidth={canvasW}
 			bind:clientHeight={canvasH}
 			onpointerdown={onPanStart}
@@ -309,6 +310,9 @@
 					</figure>
 				{/if}
 			</div>
+			{#if zoom > 1}
+				<p class="pan-hint">{t().createPage.panHint}</p>
+			{/if}
 		</div>
 	</section>
 
@@ -653,6 +657,7 @@
 		margin-left: auto;
 	}
 	.create-canvas {
+		position: relative;
 		flex: 1;
 		min-height: 0;
 		background: #f0f0f0;
@@ -670,6 +675,32 @@
 		display: flex;
 		gap: 32px;
 		align-items: flex-start;
+		justify-content: center;
+		width: 100%;
+		margin-inline: auto;
+	}
+	.create-canvas.zoomed {
+		cursor: grab;
+		touch-action: none;
+	}
+	.create-canvas.zoomed:active {
+		cursor: grabbing;
+	}
+	.pan-hint {
+		position: absolute;
+		left: 50%;
+		bottom: 14px;
+		transform: translateX(-50%);
+		margin: 0;
+		padding: 8px 14px;
+		border: 2px solid #14101f;
+		background: #fff6dc;
+		color: #14101f;
+		font-size: 12.5px;
+		font-weight: 800;
+		white-space: nowrap;
+		pointer-events: none;
+		box-shadow: 4px 4px 0 #14101f;
 	}
 	.create-sheet {
 		margin: 0;
@@ -819,7 +850,7 @@
 	}
 	.pattern-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
+		grid-template-columns: repeat(4, 1fr);
 		gap: 8px;
 	}
 	.pattern-card {
@@ -1096,6 +1127,12 @@
 		}
 		.palette-grid {
 			grid-template-columns: repeat(3, 1fr);
+		}
+		.pattern-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.create-sheets {
+			gap: 16px;
 		}
 		.custom-size {
 			flex-wrap: wrap;

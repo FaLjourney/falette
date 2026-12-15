@@ -39,7 +39,10 @@
 					aria-label={t().nav.language}
 					onclick={() => (langOpen = !langOpen)}
 				>
-					<span lang={app.lang}>{app.lang === 'id' ? 'Indonesia' : 'English'}</span>
+					<span class="lang-full" lang={app.lang}>
+						{app.lang === 'id' ? 'Indonesia' : 'English'}
+					</span>
+					<span class="lang-short" lang={app.lang}>{app.lang === 'id' ? 'ID' : 'EN'}</span>
 					<Icon name="chevron-down" />
 				</button>
 				{#if langOpen}
@@ -104,9 +107,58 @@
 		align-items: center;
 		gap: 8px;
 	}
-	@media (max-width: 480px) {
+	.lang-short {
+		display: none;
+	}
+	.create-nav .lang-select {
+		position: relative;
+		padding: 0;
+	}
+	.create-nav .lang-list {
+		position: absolute;
+		top: calc(100% + 8px);
+		right: 0;
+		min-width: 168px;
+		z-index: 95;
+		margin-top: 0;
+		box-shadow: 0 16px 40px rgba(20, 16, 31, 0.18);
+	}
+	@media (max-width: 640px) {
+		.create-nav-wrap {
+			padding-inline: 12px;
+		}
+		.create-nav {
+			padding: 8px;
+			gap: 4px;
+		}
+		.create-nav .logo {
+			padding-left: 4px;
+			gap: 6px;
+			font-size: 15px;
+			margin-right: 0;
+		}
 		.create-nav-link {
 			display: none;
+		}
+		.create-nav-active {
+			padding: 10px;
+			min-height: 44px;
+			display: inline-flex;
+			align-items: center;
+		}
+		.create-nav-right {
+			gap: 4px;
+		}
+		.lang-full {
+			display: none;
+		}
+		.lang-short {
+			display: inline;
+		}
+		.create-nav .lang-select-btn {
+			width: auto;
+			padding: 10px;
+			gap: 4px;
 		}
 	}
 </style>

@@ -254,6 +254,7 @@ const id = {
 		zoomIn: 'Perbesar',
 		zoomOut: 'Perkecil',
 		zoomReset: 'Atur ulang zoom',
+		panHint: 'Geser untuk melihat',
 		params: {
 			layers: 'Lapisan',
 			curve: 'Kelengkungan',
@@ -527,6 +528,7 @@ const en: Dict = {
 		zoomIn: 'Zoom in',
 		zoomOut: 'Zoom out',
 		zoomReset: 'Reset zoom',
+		panHint: 'Drag to look around',
 		params: {
 			layers: 'Layers',
 			curve: 'Curvature',
