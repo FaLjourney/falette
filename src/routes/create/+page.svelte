@@ -445,6 +445,7 @@
 						<b title={t().createPage.detectedHint}>
 							{t().createPage.thisScreen} · {t().createPage.detected}
 						</b>
+						<span class="device-size">{thisScreen.width}×{thisScreen.height}</span>
 					</button>
 				{/if}
 				{#each DEVICE_PRESETS.filter((d) => d.category === deviceCategory) as d (d.id)}
@@ -457,6 +458,7 @@
 						<b title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
 							{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}
 						</b>
+						<span class="device-size">{d.width}×{d.height}</span>
 					</button>
 				{/each}
 			</div>
@@ -1422,8 +1424,18 @@
 		text-align: left;
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 		min-height: 44px;
 		font-size: 14px;
+	}
+	.device-size {
+		color: var(--old-muted);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.device-card[aria-pressed='true'] .device-size {
+		color: inherit;
 	}
 	.custom-size {
 		display: flex;
