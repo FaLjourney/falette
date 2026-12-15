@@ -272,6 +272,9 @@ const id = {
 		thisScreen: 'Layar ini',
 		detectedHint: 'perkiraan',
 		swapOrientation: 'Tukar orientasi',
+		customSizeHint: 'Minimal 320 px, maksimal 7.680 px per sisi.',
+		customSizeWarning:
+			'Ukuran di luar batas. Lebar dan tinggi harus 320–7.680 px per sisi; pratinjau tetap memakai ukuran valid terakhir dan ekspor menunggu sampai diperbaiki.',
 		background: 'Latar',
 		bgAuto: 'Otomatis',
 		bgManual: 'Manual',
@@ -569,6 +572,9 @@ const en: Dict = {
 		thisScreen: 'This screen',
 		detectedHint: 'estimate',
 		swapOrientation: 'Swap orientation',
+		customSizeHint: 'Minimum 320 px, maximum 7,680 px per side.',
+		customSizeWarning:
+			'Size out of range. Width and height must be 320–7,680 px per side; the preview keeps the last valid size and export waits until you fix it.',
 		background: 'Background',
 		bgAuto: 'Automatic',
 		bgManual: 'Manual',

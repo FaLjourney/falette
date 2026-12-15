@@ -8,8 +8,9 @@
 		DEVICE_CATEGORIES,
 		DEVICE_PRESETS,
 		HARMONIES,
+		MAX_SIDE,
+		MIN_SIDE,
 		backgroundInfo,
-		clampSide,
 		createStateHash,
 		detectScreen,
 		harmonyColors,
@@ -47,8 +48,9 @@
 	let deviceCategory = $state<DeviceCategory | 'custom'>('desktop');
 	let detectedId = $state<string | null>(null);
 	let thisScreen = $state<{ width: number; height: number } | null>(null);
-	let customWidth = $state(1170);
-	let customHeight = $state(2532);
+	let customWidth = $state<number | null>(1170);
+	let customHeight = $state<number | null>(2532);
+	let appliedCustom = $state({ width: 1170, height: 2532 });
 	let format = $state<'png' | 'svg'>('png');
 	let exportVariant = $state<Variant | 'both'>('light');
 	let harmony = $state<Harmony>('analogous');
@@ -67,9 +69,19 @@
 	let failScale = $state(1);
 
 	const preset = $derived(DEVICE_PRESETS.find((d) => d.id === deviceId));
+	const validSide = (value: number | null) =>
+		value !== null && Number.isFinite(value) && value >= MIN_SIDE && value <= MAX_SIDE;
+	const customValid = $derived(validSide(customWidth) && validSide(customHeight));
+	const customInvalid = $derived(deviceId === 'custom' && !customValid);
+	$effect(() => {
+		if (customValid)
+			appliedCustom = { width: Math.round(customWidth!), height: Math.round(customHeight!) };
+	});
 	const size = $derived(
 		deviceId === 'custom'
-			? { width: clampSide(customWidth), height: clampSide(customHeight) }
+			? customValid
+				? { width: Math.round(customWidth!), height: Math.round(customHeight!) }
+				: appliedCustom
 			: deviceId === 'this-screen' && thisScreen
 				? thisScreen
 				: { width: preset?.width ?? 1920, height: preset?.height ?? 1080 }
@@ -355,14 +367,16 @@
 		);
 	}
 	function downloadSvgAll() {
+		if (customInvalid) return;
 		for (const variant of chosenVariants) downloadSvg(variant);
 	}
 	async function download() {
-		if (processing || tooLarge) return;
+		if (processing || tooLarge || customInvalid) return;
 		if (format === 'svg') downloadSvgAll();
 		else for (const variant of chosenVariants) await downloadPng(size.width, size.height, variant);
 	}
 	async function downloadSmaller(width: number, height: number) {
+		if (customInvalid) return;
 		for (const variant of chosenVariants) await downloadPng(width, height, variant);
 	}
 	async function copyText(text: string, kind: string) {
@@ -427,10 +441,11 @@
 					{t().createPage.width}
 					<input
 						type="number"
-						min="320"
-						max="7680"
+						min={MIN_SIDE}
+						max={MAX_SIDE}
+						step="1"
 						bind:value={customWidth}
-						onchange={() => (customWidth = clampSide(customWidth))}
+						aria-invalid={!validSide(customWidth)}
 					/>
 				</label>
 				<button
@@ -446,14 +461,21 @@
 					{t().createPage.height}
 					<input
 						type="number"
-						min="320"
-						max="7680"
+						min={MIN_SIDE}
+						max={MAX_SIDE}
+						step="1"
 						bind:value={customHeight}
-						onchange={() => (customHeight = clampSide(customHeight))}
+						aria-invalid={!validSide(customHeight)}
 					/>
 				</label>
 				<span>{t().createPage.px}</span>
 			</div>
+			<p class="custom-size-hint">{t().createPage.customSizeHint}</p>
+			{#if !customValid}
+				<p class="bg-warning custom-size-warning" role="alert">
+					{t().createPage.customSizeWarning}
+				</p>
+			{/if}
 		{:else}
 			<div class="device-list">
 				{#if detectedId === 'this-screen' && thisScreen}
@@ -916,8 +938,8 @@
 			<button
 				type="button"
 				class="btn-download"
-				disabled={processing || tooLarge}
-				aria-disabled={processing || tooLarge}
+				disabled={processing || tooLarge || customInvalid}
+				aria-disabled={processing || tooLarge || customInvalid}
 				onclick={download}
 			>
 				{#if processing}<span>{t().createPage.processing}</span>{:else}<Icon
@@ -975,8 +997,8 @@
 			<button
 				type="button"
 				class="btn-download"
-				disabled={processing || tooLarge}
-				aria-disabled={processing || tooLarge}
+				disabled={processing || tooLarge || customInvalid}
+				aria-disabled={processing || tooLarge || customInvalid}
 				onclick={download}
 			>
 				{#if processing}<span>{t().createPage.processing}</span>{:else}<Icon
@@ -1471,6 +1493,14 @@
 		gap: 10px;
 		margin-top: 14px;
 		flex-wrap: wrap;
+	}
+	.custom-size-hint {
+		margin: 10px 0 0;
+		font-size: 13px;
+		color: var(--old-muted);
+	}
+	.custom-size-warning {
+		margin: 12px 0 0;
 	}
 	.custom-size label,
 	.seed-row label,
