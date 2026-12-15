@@ -374,12 +374,13 @@
 	<div class="clock clock-{category}" class:on-dark={variant === 'dark'} aria-hidden="true">
 		{#if category === 'phone' || category === 'tablet'}
 			<div class="clock-status"><span>{clock.time}</span><span class="clock-dots">●●●○</span></div>
+		{/if}
+		<div class="clock-group">
 			<div class="clock-date">{clock.date}</div>
 			<div class="clock-time">{clock.time}</div>
+		</div>
+		{#if category === 'phone' || category === 'tablet'}
 			<div class="clock-home"></div>
-		{:else}
-			<div class="clock-date">{clock.date}</div>
-			<div class="clock-time">{clock.time}</div>
 		{/if}
 	</div>
 {/snippet}
@@ -1222,13 +1223,23 @@
 		font-size: clamp(10px, 2.2cqw, 15px);
 		font-weight: 800;
 	}
+	.clock-group {
+		display: flex;
+		flex-direction: column;
+	}
+	.clock-phone .clock-group,
+	.clock-tablet .clock-group {
+		margin-top: 8%;
+		align-items: center;
+		gap: clamp(2px, 1cqw, 8px);
+	}
 	.clock-phone .clock-date,
 	.clock-tablet .clock-date {
+		max-width: 92%;
 		text-align: center;
-		margin-top: 8%;
-		padding-inline: 4%;
 		font-weight: 700;
 		font-size: clamp(9px, 3cqw, 20px);
+		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -1252,23 +1263,27 @@
 		background: currentColor;
 		opacity: 0.85;
 	}
-	.clock-laptop .clock-date,
-	.clock-desktop .clock-date {
+	.clock-laptop .clock-group,
+	.clock-desktop .clock-group {
 		position: absolute;
 		left: 6%;
-		bottom: 16%;
+		bottom: 5%;
 		max-width: 88%;
+		align-items: flex-start;
+		gap: clamp(2px, 0.8cqw, 8px);
+	}
+	.clock-laptop .clock-date,
+	.clock-desktop .clock-date {
+		max-width: 100%;
 		font-weight: 700;
 		font-size: clamp(10px, 2.4cqw, 22px);
+		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;
 	}
 	.clock-laptop .clock-time,
 	.clock-desktop .clock-time {
-		position: absolute;
-		left: 6%;
-		bottom: 5%;
 		font-size: clamp(36px, 9cqw, 96px);
 		font-weight: 800;
 		line-height: 1;
@@ -1334,6 +1349,14 @@
 	}
 	.section-head:hover {
 		background: var(--old-sunken);
+	}
+	/* Section Perangkat/Pola/Warna yang terbuka: bayangan keras.
+	   Ekspor tidak. Warna dan frame 1px tidak berubah. */
+	.section-row:nth-child(-n + 3) .section-head[aria-expanded='true'] {
+		box-shadow: 0 4px 0 var(--old-shadow);
+	}
+	.summary-bar .summary-card:nth-child(-n + 3)[aria-expanded='true'] {
+		box-shadow: 4px 4px 0 var(--old-shadow);
 	}
 	.section-chevron {
 		flex: none;
