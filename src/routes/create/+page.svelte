@@ -1350,14 +1350,6 @@
 	.section-head:hover {
 		background: var(--old-sunken);
 	}
-	/* Section Perangkat/Pola/Warna yang terbuka: bayangan keras.
-	   Ekspor tidak. Warna dan frame 1px tidak berubah. */
-	.section-row:nth-child(-n + 3) .section-head[aria-expanded='true'] {
-		box-shadow: 0 4px 0 var(--old-shadow);
-	}
-	.summary-bar .summary-card:nth-child(-n + 3)[aria-expanded='true'] {
-		box-shadow: 4px 4px 0 var(--old-shadow);
-	}
 	.section-chevron {
 		flex: none;
 		display: grid;
@@ -1441,6 +1433,12 @@
 		background: var(--old-selected);
 		color: var(--old-on-selected);
 		border-width: 1px;
+	}
+	/* Item terpilih Perangkat/Pola/Warna: bayangan keras. */
+	.device-card[aria-pressed='true'],
+	.pattern-card[aria-pressed='true'],
+	.palette-card[aria-pressed='true'] {
+		box-shadow: 4px 4px 0 var(--old-shadow);
 	}
 	.device-card {
 		padding: 10px 12px;
