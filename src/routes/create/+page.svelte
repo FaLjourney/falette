@@ -1174,18 +1174,23 @@
 		background: var(--old-sunken);
 		border: 1px solid var(--old-strong);
 		overflow: hidden;
-		display: grid;
-		place-items: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		padding: 28px;
 		box-sizing: border-box;
 		touch-action: pan-y;
 	}
 	.create-sheets {
 		display: flex;
+		flex: none;
 		align-items: center;
 		justify-content: center;
 		gap: 48px;
-		margin: auto;
+		max-width: 100%;
+		/* Kompensasi bayangan keras 6px di kanan frame: margin ini menggeser
+		   lembar 3px ke kiri, jadi frame + bayangan + label tepat di tengah. */
+		margin-right: 6px;
 	}
 	.create-sheets.stacked {
 		flex-direction: column;
@@ -1274,7 +1279,7 @@
 		display: flex;
 		justify-content: space-between;
 		padding: 4% 7%;
-		font-size: clamp(10px, 2.2cqw, 15px);
+		font-size: clamp(8px, 3.5cqw, 15px);
 		font-weight: 800;
 	}
 	.clock-group {
@@ -1284,15 +1289,18 @@
 	.clock-phone .clock-group,
 	.clock-tablet .clock-group {
 		margin-top: 8%;
+		width: 100%;
+		padding-inline: 6%;
+		box-sizing: border-box;
 		align-items: center;
 		gap: clamp(2px, 1cqw, 8px);
 	}
 	.clock-phone .clock-date,
 	.clock-tablet .clock-date {
-		max-width: 92%;
+		max-width: 100%;
 		text-align: center;
 		font-weight: 700;
-		font-size: clamp(9px, 3cqw, 20px);
+		font-size: clamp(6px, 4.5cqw, 20px);
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
@@ -1301,7 +1309,7 @@
 	.clock-phone .clock-time,
 	.clock-tablet .clock-time {
 		text-align: center;
-		font-size: clamp(40px, 14cqw, 92px);
+		font-size: clamp(18px, 16cqw, 92px);
 		font-weight: 800;
 		line-height: 1.05;
 		letter-spacing: -0.02em;
@@ -1330,7 +1338,7 @@
 	.clock-desktop .clock-date {
 		max-width: 100%;
 		font-weight: 700;
-		font-size: clamp(10px, 2.4cqw, 22px);
+		font-size: clamp(8px, 2.4cqw, 22px);
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
@@ -1338,7 +1346,7 @@
 	}
 	.clock-laptop .clock-time,
 	.clock-desktop .clock-time {
-		font-size: clamp(36px, 9cqw, 96px);
+		font-size: clamp(24px, 9cqw, 96px);
 		font-weight: 800;
 		line-height: 1;
 	}
