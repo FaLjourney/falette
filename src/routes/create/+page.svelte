@@ -35,7 +35,12 @@
 	import type { Variant } from '#lib/engine/types.ts';
 
 	type Section = 'device' | 'pattern' | 'color' | 'export';
-	let openSection = $state<Section>('pattern');
+	let openSection = $state<Section | null>('pattern');
+	let panelScroll = $state<HTMLElement | null>(null);
+	function toggleSection(id: Section) {
+		openSection = openSection === id ? null : id;
+		if (panelScroll) panelScroll.scrollTop = 0;
+	}
 	let sheetSection = $state<Section | null>(null);
 	let deviceId = $state('desk-fhd');
 	let deviceCategory = $state<DeviceCategory | 'custom'>('desktop');
@@ -118,20 +123,21 @@
 	});
 
 	const sheet = $derived.by(() => {
-		const pad = 28;
-		const labelH = 28;
-		const gap = app.mode === 'compare' ? 48 : 0;
-		const availW = Math.max(120, canvasW - pad * 2 - gap);
-		const availH = Math.max(120, canvasH - pad * 2 - labelH);
-		const eachW = app.mode === 'compare' ? availW / 2 : availW;
 		const ratio = size.width / size.height;
-		let w = eachW;
-		let h = w / ratio;
-		if (h > availH) {
-			h = availH;
-			w = h * ratio;
-		}
-		return { w: Math.round(w), h: Math.round(h) };
+		const compare = app.mode === 'compare';
+		const gap = compare ? 48 : 0;
+		const stageW = Math.max(0, canvasW - 56);
+		const stageH = Math.max(0, canvasH - 56);
+		const side = Math.min(
+			(stageW - gap - 8) / (compare ? 2 : 1) - 12,
+			(stageH - 56 - 8 - 12) * ratio
+		);
+		const stacked = compare
+			? Math.min(stageW - 8 - 12, ((stageH - 132 - 8 - 24) / 2) * ratio)
+			: side;
+		const stackedMode = compare && (stacked > side || (stacked === side && ratio > 1));
+		const w = Math.max(40, Math.round(stackedMode ? stacked : side));
+		return { w, h: Math.round(w / ratio), stacked: stackedMode };
 	});
 
 	function applyHash() {
@@ -835,7 +841,11 @@
 			onpointerup={() => (dragging = null)}
 			role="presentation"
 		>
-			<div class="create-sheets" style="transform: translate({pan.x}px, {pan.y}px) scale({zoom})">
+			<div
+				class="create-sheets"
+				class:stacked={sheet.stacked}
+				style="transform: translate({pan.x}px, {pan.y}px) scale({zoom})"
+			>
 				{#each app.mode === 'compare' ? (['light', 'dark'] as Variant[]) : [app.mode as Variant] as variant (variant)}
 					<figure class="create-sheet">
 						<div class="sheet-frame" style="width:{sheet.w}px;height:{sheet.h}px">
@@ -912,26 +922,47 @@
 	</section>
 
 	<aside class="create-panel">
-		<div class="create-sections">
-			{#each sections as section (section.id)}
-				<button
-					class="section-head"
-					type="button"
-					aria-expanded={openSection === section.id}
-					onclick={() => (openSection = section.id)}
-				>
-					<span class="section-label">{section.label}</span>
-					<span class="section-summary">{section.summary}</span>
-					<span class="section-chevron" class:open={openSection === section.id}>
-						<Icon name="chevron-down" />
-					</span>
-				</button>
+		<div
+			class="create-sections"
+			bind:this={panelScroll}
+			data-open={sections.findIndex((x) => x.id === openSection)}
+		>
+			{#each sections as section, i (section.id)}
+				<div class="section-row" style="--i:{i}">
+					<h2>
+						<button
+							class="section-head"
+							type="button"
+							aria-expanded={openSection === section.id}
+							onclick={() => toggleSection(section.id)}
+						>
+							<span class="section-chevron" class:open={openSection === section.id}>
+								<Icon name="chevron-down" />
+							</span>
+							<span class="section-label">{section.label}</span>
+							<span class="section-summary">{section.summary}</span>
+						</button>
+					</h2>
+					{#if openSection === section.id}
+						<div class="section-body">{@render sectionBody(section.id)}</div>
+					{/if}
+				</div>
 			{/each}
-			<div class="section-body">{@render sectionBody(openSection)}</div>
 		</div>
 		<div class="create-footer">
-			<button type="button" class="btn-random" onclick={randomSeed}>
-				<Icon name="shuffle" />{t().createPage.random}
+			<button
+				type="button"
+				class="btn-random"
+				onclick={randomSeed}
+				title={t().createPage.random}
+				aria-keyshortcuts="R"
+			>
+				<Icon name="shuffle" /><span>{t().createPage.random}</span><span
+					class="key"
+					aria-hidden="true"
+				>
+					R
+				</span>
 			</button>
 			<button
 				type="button"
@@ -940,10 +971,9 @@
 				aria-disabled={processing || tooLarge}
 				onclick={download}
 			>
-				<Icon name="download" />
-				{processing
-					? t().createPage.processing
-					: `${t().createPage.download} ${format.toUpperCase()}`}
+				{#if processing}{t().createPage.processing}{:else}<Icon name="download" /><span>
+						{`${t().createPage.download} ${format.toUpperCase()}`}
+					</span>{/if}
 			</button>
 		</div>
 	</aside>
@@ -974,9 +1004,12 @@
 	   app.css, radius hanya 0/999, bayangan keras 4/6/10px. Tanpa token Home. */
 	.create {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 360px;
-		gap: 0;
+		grid-template-columns: minmax(0, 1fr) 380px;
+		gap: 24px;
+		max-width: 1440px;
+		margin-inline: auto;
 		height: calc(100dvh - 72px);
+		padding: 24px 32px 32px;
 		box-sizing: border-box;
 		background: var(--old-bg);
 		color: var(--old-body);
@@ -1002,9 +1035,7 @@
 		justify-content: space-between;
 		gap: 12px;
 		flex-wrap: wrap;
-		padding: 14px 20px;
-		background: var(--old-surface);
-		border-bottom: 1px solid var(--old-border);
+		padding: 0 0 16px;
 	}
 	.zoom-group {
 		display: flex;
@@ -1082,6 +1113,7 @@
 		flex: 1;
 		min-height: 0;
 		background: var(--old-sunken);
+		border: 1px solid var(--old-strong);
 		overflow: hidden;
 		display: grid;
 		place-items: center;
@@ -1092,6 +1124,11 @@
 	.create-sheets {
 		display: flex;
 		gap: 48px;
+	}
+	.create-sheets.stacked {
+		flex-direction: column;
+		align-items: center;
+		gap: 32px;
 		align-items: flex-start;
 		justify-content: center;
 		width: 100%;
@@ -1127,14 +1164,16 @@
 	}
 	.sheet-frame {
 		position: relative;
-		border: 3px solid var(--old-strong);
-		box-shadow: 10px 10px 0 var(--old-shadow);
+		border: 4px solid var(--old-strong);
+		padding: 2px;
+		background: var(--old-sunken);
+		box-shadow: 6px 6px 0 var(--old-shadow);
 		overflow: hidden;
-		background: #fff;
 		container-type: inline-size;
+		box-sizing: content-box;
 	}
 	.create-sheet figcaption {
-		margin-top: 14px;
+		margin-top: 12px;
 		font-size: 12px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
@@ -1232,83 +1271,117 @@
 		font-weight: 800;
 		line-height: 1;
 	}
-	/* Panel 360: akordeon kepala 56, ringkasan selalu terlihat. */
+	/* Panel lama: 380, border 2 keliling, satu area gulir, kepala sticky
+	   menumpuk di tepi atas dan bawah area gulir (ControlPanel lama). */
 	.create-panel {
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
 		background: var(--old-surface);
-		border-left: 3px solid var(--old-strong);
+		border: 2px solid var(--old-strong);
 		color: var(--old-body);
 	}
 	.create-sections {
-		display: flex;
-		flex-direction: column;
-		flex: 1;
+		--hp: 57px;
+		--oi: 0;
+		flex: 1 1 0;
 		min-height: 0;
-		overflow: hidden;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--old-strong) transparent;
+		scroll-padding-block: calc(var(--hp) * (var(--oi) + 1)) calc(var(--hp) * (3 - var(--oi)));
+	}
+	.create-sections[data-open='1'] {
+		--oi: 1;
+	}
+	.create-sections[data-open='2'] {
+		--oi: 2;
+	}
+	.create-sections[data-open='3'] {
+		--oi: 3;
+	}
+	.section-row {
+		display: contents;
+	}
+	.section-row h2 {
+		position: sticky;
+		z-index: 2;
+		inset-block: calc(var(--hp) * var(--i)) calc(var(--hp) * (3 - var(--i)));
+		margin: 0;
+		border-top: 1px solid var(--old-strong);
+		background: var(--old-surface);
+	}
+	.section-row:first-child h2 {
+		border-top-color: transparent;
 	}
 	.section-head {
-		position: sticky;
-		top: 0;
-		z-index: 2;
-		flex: none;
 		width: 100%;
-		height: 56px;
 		min-height: 56px;
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 		padding: 0 16px;
 		border: 0;
-		border-bottom: 1px solid var(--old-border);
-		background: var(--old-surface);
+		background: transparent;
 		color: var(--old-text);
+		font: inherit;
 		cursor: pointer;
 		text-align: left;
 		box-sizing: border-box;
+		transition: background-color 150ms ease-out;
 	}
 	.section-head:hover {
 		background: var(--old-sunken);
-	}
-	.section-head[aria-expanded='true'] {
-		background: var(--old-sunken);
-		box-shadow: inset 6px 0 0 var(--old-selected);
-	}
-	.section-label {
-		flex: none;
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-	}
-	.section-summary {
-		margin-left: auto;
-		min-width: 0;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-		font-size: 12px;
-		color: var(--old-muted);
-		font-weight: 700;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 	.section-chevron {
 		flex: none;
 		display: grid;
 		place-items: center;
-		transition: transform 0.2s ease;
+		rotate: -90deg;
 	}
 	.section-chevron.open {
-		transform: rotate(180deg);
+		rotate: none;
+	}
+	.section-label {
+		flex: none;
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-wrap: balance;
+	}
+	.section-summary {
+		margin-left: auto;
+		min-width: 0;
+		font-size: 14px;
+		font-weight: 400;
+		color: var(--old-muted);
+		text-align: right;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.section-body {
-		flex: 1;
-		min-height: 0;
-		overflow-y: auto;
-		padding: 20px 16px 24px;
-		scrollbar-width: thin;
-		scrollbar-color: var(--old-strong) var(--old-sunken);
+		padding: 4px 16px 24px;
+	}
+	@media (max-height: 879px) {
+		.create-sections {
+			--hp: 49px;
+		}
+		.section-head {
+			min-height: 48px;
+		}
+		.section-body {
+			padding: 0 16px 12px;
+		}
+	}
+	@media (max-height: 699px) {
+		.create-sections {
+			--hp: 45px;
+		}
+		.section-head {
+			min-height: 44px;
+		}
 	}
 	/* FRAME kartu pola/palet/preset/ringkasan: siku, border hitam,
 	   terpilih kuning #feca57 (grape di gelap), bayangan keras. */
@@ -1326,19 +1399,15 @@
 		border-radius: 0;
 		background: var(--old-surface);
 		color: var(--old-text);
-		box-shadow: 4px 4px 0 var(--old-shadow);
 		cursor: pointer;
-		transition:
-			transform 0.12s ease,
-			box-shadow 0.12s ease,
-			background-color 0.12s ease;
+		font-family: inherit;
+		text-align: left;
 	}
 	.device-card:hover,
 	.pattern-card:hover,
 	.palette-card:hover,
 	.summary-card:hover {
-		transform: translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--old-shadow);
+		background: var(--old-sunken);
 	}
 	.device-card[aria-pressed='true'],
 	.pattern-card[aria-pressed='true'],
@@ -1346,8 +1415,7 @@
 	.summary-card[aria-expanded='true'] {
 		background: var(--old-selected);
 		color: var(--old-on-selected);
-		transform: translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--old-shadow);
+		border-width: 4px;
 	}
 	.device-card {
 		padding: 10px;
@@ -1420,8 +1488,8 @@
 	}
 	.pattern-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 10px;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px;
 	}
 	.pattern-card {
 		padding: 5px;
@@ -1449,8 +1517,7 @@
 		border: 2px solid var(--old-strong);
 		background: var(--old-surface);
 		color: var(--old-text);
-		box-shadow: 4px 4px 0 var(--old-shadow);
-		font-size: 12px;
+		font-size: 14px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -1459,86 +1526,37 @@
 	.see-all {
 		border-style: dashed;
 	}
-	.see-all:hover {
-		background: var(--old-mint);
-		color: #000;
-	}
+	.see-all:hover,
 	.wide-btn:hover {
-		background: var(--old-blue);
-		color: #000;
+		background: var(--old-sunken);
 	}
 	.param-row {
-		margin-top: 18px;
+		margin-top: 8px;
 	}
 	.param-row label,
 	.param-label {
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 10px;
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		gap: 8px;
+		font-size: 14px;
 		color: var(--old-text);
-		margin-bottom: 8px;
 	}
 	.param-row label b {
-		padding: 2px 8px;
-		border: 1px solid var(--old-border);
-		background: var(--old-sunken);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-		font-size: 12px;
-		letter-spacing: normal;
+		color: var(--old-muted);
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
 	}
-	/* Slider gaya lama: track hitam, thumb lingkaran hitam. */
 	.param-row input[type='range'] {
-		-webkit-appearance: none;
-		appearance: none;
 		width: 100%;
 		height: 44px;
 		margin: 0;
-		background: transparent;
+		accent-color: var(--old-strong);
 		cursor: pointer;
-	}
-	.param-row input[type='range']::-webkit-slider-runnable-track {
-		height: 4px;
-		background: var(--old-strong);
-		border-radius: 0;
-	}
-	.param-row input[type='range']::-webkit-slider-thumb {
-		-webkit-appearance: none;
-		appearance: none;
-		width: 22px;
-		height: 22px;
-		margin-top: -9px;
-		border: 3px solid var(--old-surface);
-		border-radius: 999px;
-		background: var(--old-strong);
-		box-shadow: 0 0 0 2px var(--old-strong);
-	}
-	.param-row input[type='range']::-moz-range-track {
-		height: 4px;
-		background: var(--old-strong);
-		border-radius: 0;
-	}
-	.param-row input[type='range']::-moz-range-progress {
-		height: 4px;
-		background: var(--old-strong);
-	}
-	.param-row input[type='range']::-moz-range-thumb {
-		width: 16px;
-		height: 16px;
-		border: 3px solid var(--old-surface);
-		border-radius: 999px;
-		background: var(--old-strong);
-		box-shadow: 0 0 0 2px var(--old-strong);
 	}
 	.segmented {
 		display: flex;
-		border: 2px solid var(--old-strong);
-		background: var(--old-surface);
-		box-shadow: 4px 4px 0 var(--old-shadow);
+		margin-top: 6px;
 	}
 	.segmented.wrap-seg {
 		flex-wrap: wrap;
@@ -1546,25 +1564,32 @@
 	.segmented button {
 		flex: 1;
 		min-height: 44px;
-		border: 0;
-		background: transparent;
+		padding: 0 8px;
+		border: 2px solid var(--old-strong);
+		background: var(--old-surface);
 		color: var(--old-text);
-		font-size: 12px;
+		font-family: inherit;
+		font-size: 14px;
 		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		line-height: 1.2;
 		cursor: pointer;
-		padding: 6px 4px;
 	}
 	.segmented button + button {
-		border-left: 1px solid var(--old-border);
+		border-left-width: 0;
+	}
+	.segmented.wrap-seg button + button {
+		border-left-width: 2px;
+		margin-left: -2px;
 	}
 	.segmented button:hover {
 		background: var(--old-sunken);
 	}
 	.segmented button[aria-pressed='true'] {
-		background: var(--old-selected);
-		color: var(--old-on-selected);
+		background: var(--old-strong);
+		color: var(--old-bg);
+	}
+	.segmented button:active {
+		translate: 2px 2px;
 	}
 	.seed-row {
 		display: flex;
@@ -1574,8 +1599,8 @@
 	}
 	.palette-grid {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
-		gap: 10px;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 8px;
 	}
 	.palette-card {
 		padding: 5px;
@@ -1623,8 +1648,7 @@
 		border: 2px solid var(--old-strong);
 		background: var(--old-surface);
 		color: var(--old-text);
-		box-shadow: 4px 4px 0 var(--old-shadow);
-		font-size: 12px;
+		font-size: 14px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -1637,14 +1661,12 @@
 	}
 	.random-palette {
 		flex: 1;
-		background: var(--old-blue);
-		color: #000;
 	}
 	.harmony-btn:hover {
 		background: var(--old-sunken);
 	}
 	.random-palette:hover {
-		background: var(--old-mint);
+		background: var(--old-sunken);
 	}
 	.harmony-list {
 		position: absolute;
@@ -1682,7 +1704,6 @@
 		display: flex;
 		margin-top: 18px;
 		border: 2px solid var(--old-strong);
-		box-shadow: 4px 4px 0 var(--old-shadow);
 		overflow: hidden;
 		background: var(--old-surface);
 	}
@@ -1737,8 +1758,7 @@
 		border: 2px solid var(--old-strong);
 		background: var(--old-coral);
 		color: #000;
-		box-shadow: 4px 4px 0 var(--old-shadow);
-		font-size: 12px;
+		font-size: 14px;
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -1814,61 +1834,70 @@
 	.manual-link input {
 		width: 100%;
 	}
-	/* Acak/Unduh: border 4px, tinggi 52, bayangan 4px. */
+	/* ActionBar lama: padding ruang bayangan, gap 16, border atas 2. */
 	.create-footer {
 		display: flex;
-		gap: 14px;
-		padding: 16px;
+		gap: 16px;
+		padding: 16px 20px 20px 16px;
 		border-top: 2px solid var(--old-strong);
 		background: var(--old-surface);
 	}
 	.btn-random,
 	.btn-download {
-		flex: 1;
+		flex: 1 1 0;
+		min-width: 0;
 		height: 52px;
-		min-height: 52px;
 		border: 4px solid var(--old-strong);
 		border-radius: 0;
-		font-size: 12px;
-		font-weight: 800;
+		box-shadow: 4px 4px 0 var(--old-shadow);
+		font-family: inherit;
+		font-size: 14px;
+		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
+		white-space: nowrap;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		box-shadow: 4px 4px 0 var(--old-shadow);
+		padding: 0;
 		transition:
-			transform 0.12s ease,
-			box-shadow 0.12s ease;
+			background-color 150ms ease-out,
+			box-shadow 150ms ease-out,
+			translate 150ms ease-out;
 	}
 	.btn-random {
-		background: var(--old-surface);
+		background: var(--old-bg);
 		color: var(--old-text);
-	}
-	.btn-random:hover {
-		background: var(--old-selected);
-		color: var(--old-on-selected);
 	}
 	.btn-download {
 		background: var(--old-coral);
 		color: #000;
 	}
+	.btn-random .key {
+		padding: 2px 8px;
+		border: 2px solid currentColor;
+		font-size: 12px;
+		letter-spacing: 0;
+	}
 	.btn-random:hover,
 	.btn-download:hover:not(:disabled) {
-		transform: translate(-2px, -2px);
-		box-shadow: 6px 6px 0 var(--old-shadow);
+		background: var(--old-selected);
+		color: #000;
+		box-shadow: 10px 10px 0 var(--old-shadow);
 	}
 	.btn-random:active,
 	.btn-download:active:not(:disabled) {
-		transform: translate(4px, 4px);
+		translate: 6px 6px;
 		box-shadow: none;
 	}
 	.btn-download:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
+		background: var(--old-sunken);
+		color: var(--old-muted);
+		border-color: var(--old-control);
 		box-shadow: none;
+		cursor: default;
 	}
 	.summary-bar,
 	.mobile-footer {
@@ -1881,6 +1910,16 @@
 		.create {
 			grid-template-columns: 1fr;
 			height: auto;
+			padding: 0;
+			gap: 0;
+		}
+		.create-toolbar {
+			padding: 12px 16px;
+		}
+		.create-canvas {
+			border: 0;
+			background: transparent;
+			padding: 8px 20px;
 		}
 		.create.sheet-open .create-canvas {
 			height: 34dvh;
@@ -1897,36 +1936,40 @@
 		}
 		.summary-bar {
 			display: grid;
-			grid-template-columns: repeat(4, 1fr);
-			gap: 10px;
-			padding: 14px;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 2px;
+			padding: 8px 4px;
 			background: var(--old-surface);
-			border-top: 2px solid var(--old-strong);
 		}
 		.summary-card {
-			padding: 8px 6px;
+			min-width: 0;
+			min-height: 96px;
+			padding: 8px 0;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
 			gap: 4px;
-			font-size: 11px;
-			min-height: 92px;
+			font-size: 12px;
 			text-align: center;
 		}
+		.summary-card:hover {
+			background: var(--old-sunken);
+		}
+		.summary-card[aria-expanded='true'] {
+			border-width: 2px;
+			background: var(--old-surface);
+		}
 		.summary-card > b {
-			font-size: 11px;
+			font-size: 12px;
 			font-weight: 700;
-			letter-spacing: 0.08em;
-			text-transform: uppercase;
 		}
 		.summary-card > span:last-child {
 			color: var(--old-muted);
-			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-			font-size: 11px;
-			font-weight: 700;
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
+			font-size: 12px;
+			line-height: 1.25;
+			text-align: center;
+			text-wrap: balance;
+			overflow-wrap: anywhere;
 			max-width: 100%;
 		}
 		.summary-card[aria-expanded='true'] > span:last-child {
@@ -1934,8 +1977,8 @@
 			opacity: 0.75;
 		}
 		.summary-visual {
-			width: 56px;
-			height: 34px;
+			width: 40px;
+			height: 28px;
 			display: grid;
 			place-items: center;
 			overflow: hidden;
@@ -1986,7 +2029,6 @@
 			color: var(--old-body);
 			font-family: Inter, Helvetica, Arial, sans-serif;
 			border-top: 4px solid var(--old-strong);
-			box-shadow: 0 -6px 0 var(--old-shadow);
 			display: flex;
 			flex-direction: column;
 		}
@@ -1997,9 +2039,9 @@
 			border-radius: 0;
 		}
 		.sheet-handle {
-			width: 48px;
-			height: 5px;
-			border-radius: 999px;
+			width: 36px;
+			height: 4px;
+			border-radius: 0;
 			background: var(--old-strong);
 			margin: 10px auto 4px;
 			flex: none;
@@ -2018,20 +2060,22 @@
 		}
 		.sheet-head button {
 			min-height: 44px;
-			border: 2px solid var(--old-strong);
-			background: var(--old-selected);
-			color: var(--old-on-selected);
-			box-shadow: 4px 4px 0 var(--old-shadow);
+			padding: 0 12px;
+			border: 0;
+			background: transparent;
+			color: var(--old-text);
 			font-size: 12px;
 			font-weight: 700;
 			letter-spacing: 0.08em;
 			text-transform: uppercase;
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 5px;
 			cursor: pointer;
-			padding: 0 14px;
 		}
 		.sheet-body {
 			overflow-y: auto;
-			padding: 16px 16px 24px;
+			padding: 4px 16px 16px;
 			scrollbar-width: thin;
 			scrollbar-color: var(--old-strong) var(--old-sunken);
 		}
@@ -2089,9 +2133,8 @@
 			grid-template-columns: repeat(4, 1fr);
 			padding: 12px;
 		}
-		.create-footer {
-			gap: 12px;
-			padding-inline: 12px;
+		.btn-random .key {
+			display: none;
 		}
 	}
 </style>
