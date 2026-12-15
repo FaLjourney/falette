@@ -2601,18 +2601,17 @@ body:has(.create) .skip-link {
 }
 /* Dialog pemilih pola di Create: frame siku, border hitam, bayangan keras. */
 body:has(.create) .picker {
-	border: 3px solid var(--old-strong);
+	border: 1px solid var(--old-strong);
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	box-shadow: 10px 10px 0 var(--old-shadow);
 	font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 }
 body:has(.create) .picker::backdrop {
 	background: rgba(0, 0, 0, 0.55);
 }
 body:has(.create) .picker .picker-head {
-	border-bottom: 2px solid var(--old-strong);
+	border-bottom: 1px solid var(--old-strong);
 	padding: 20px 24px 16px;
 }
 body:has(.create) .picker .picker-head h2 {
@@ -2629,11 +2628,10 @@ body:has(.create) .picker .picker-head p {
 	font-size: 12px;
 }
 body:has(.create) .picker .picker-close {
-	border: 2px solid var(--old-strong);
+	border: 1px solid var(--old-strong);
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	box-shadow: 4px 4px 0 var(--old-shadow);
 }
 body:has(.create) .picker .picker-close:hover {
 	background: var(--old-coral);
@@ -2648,14 +2646,14 @@ body:has(.create) .picker .picker-search {
 	letter-spacing: 0.08em;
 }
 body:has(.create) .picker .picker-search input {
-	border: 2px solid var(--old-control);
+	border: 1px solid var(--old-control);
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
 	font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 body:has(.create) .picker .fchip {
-	border: 2px solid var(--old-strong);
+	border: 1px solid var(--old-strong);
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
@@ -2663,7 +2661,6 @@ body:has(.create) .picker .fchip {
 	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	box-shadow: 4px 4px 0 var(--old-shadow);
 }
 body:has(.create) .picker .fchip:hover {
 	background: var(--old-sunken);
@@ -2680,22 +2677,18 @@ body:has(.create) .picker .picker-body h3 {
 }
 body:has(.create) .picker .picker-card,
 body:has(.create) .picker .picker-all {
-	border: 2px solid var(--old-strong);
+	border: 1px solid var(--old-strong);
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	box-shadow: 4px 4px 0 var(--old-shadow);
 }
 body:has(.create) .picker .picker-card:hover,
 body:has(.create) .picker .picker-all:hover {
-	transform: translate(-2px, -2px);
-	box-shadow: 6px 6px 0 var(--old-shadow);
 }
 body:has(.create) .picker .picker-card[aria-pressed='true'],
 body:has(.create) .picker .picker-all[aria-pressed='true'] {
 	background: var(--old-selected);
 	color: var(--old-on-selected);
-	box-shadow: 6px 6px 0 var(--old-shadow);
 }
 body:has(.create) .picker .picker-thumb {
 	border: 1px solid var(--old-border);
@@ -2703,7 +2696,7 @@ body:has(.create) .picker .picker-thumb {
 	background: var(--old-sunken);
 }
 body:has(.create) .picker .picker-active {
-	border: 2px solid var(--old-strong);
+	border: 1px solid var(--old-strong);
 	border-radius: 0;
 	background: var(--old-selected);
 	color: var(--old-on-selected);
@@ -2717,6 +2710,5 @@ body:has(.create) .picker .picker-empty {
 @media (max-width: 640px) {
 	body:has(.create) .picker {
 		border: 0;
-		box-shadow: none;
 	}
 }
