@@ -238,9 +238,7 @@ const id = {
 		harmonies: {
 			analogous: 'Analog',
 			complementary: 'Komplementer',
-			triadic: 'Triadik',
-			split: 'Split',
-			monochrome: 'Monokrom'
+			triadic: 'Triadik'
 		},
 		randomPalette: 'Acak palet',
 		customPalette: 'Palet kustom',
@@ -267,7 +265,36 @@ const id = {
 			angle: 'Sudut',
 			spread: 'Sebaran'
 		},
-		choices: { linear: 'Linear', radial: 'Radial' }
+		choices: { linear: 'Linear', radial: 'Radial' },
+		categories: { phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
+		detected: 'Terdeteksi',
+		thisScreen: 'Layar ini',
+		detectedHint: 'perkiraan',
+		swapOrientation: 'Tukar orientasi',
+		background: 'Latar',
+		bgAuto: 'Otomatis',
+		bgManual: 'Manual',
+		bgWarning: 'Latar terlalu mirip dengan warna pola, pola bisa sulit terlihat.',
+		addSlot: 'Tambah slot',
+		removeSlot: 'Hapus slot',
+		share: 'Bagikan',
+		copyLink: 'Salin link',
+		copied: 'Disalin',
+		copyLinkManual: 'Salin link ini secara manual:',
+		svgCode: 'Kode SVG',
+		copyCode: 'Salin kode',
+		pretty: 'Rapi',
+		compact: 'Ringkas',
+		processing: 'Membuat berkas…',
+		pngTooLarge: 'PNG {w} × {h} px terlalu besar',
+		pngTooLargeBody: 'Melebihi batas PNG di browser ini',
+		exportFailed: 'PNG gagal dibuat',
+		exportFailedBody:
+			'Browser kehabisan memori atau menolak ukuran ini. Coba ukuran lebih kecil atau unduh SVG.',
+		downloadSmaller: 'Unduh lebih kecil',
+		downloadSvg: 'Unduh SVG',
+		done: 'Selesai',
+		close: 'Tutup'
 	},
 	footer: {
 		made: 'Dibuat oleh FaL.',
@@ -512,9 +539,7 @@ const en: Dict = {
 		harmonies: {
 			analogous: 'Analogous',
 			complementary: 'Complementary',
-			triadic: 'Triadic',
-			split: 'Split',
-			monochrome: 'Monochrome'
+			triadic: 'Triadic'
 		},
 		randomPalette: 'Shuffle palette',
 		customPalette: 'Custom palette',
@@ -541,7 +566,36 @@ const en: Dict = {
 			angle: 'Angle',
 			spread: 'Spread'
 		},
-		choices: { linear: 'Linear', radial: 'Radial' }
+		choices: { linear: 'Linear', radial: 'Radial' },
+		categories: { phone: 'Phone', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
+		detected: 'Detected',
+		thisScreen: 'This screen',
+		detectedHint: 'estimate',
+		swapOrientation: 'Swap orientation',
+		background: 'Background',
+		bgAuto: 'Automatic',
+		bgManual: 'Manual',
+		bgWarning: 'The background is too close to a pattern color; the pattern may be hard to see.',
+		addSlot: 'Add slot',
+		removeSlot: 'Remove slot',
+		share: 'Share',
+		copyLink: 'Copy link',
+		copied: 'Copied',
+		copyLinkManual: 'Copy this link manually:',
+		svgCode: 'SVG code',
+		copyCode: 'Copy code',
+		pretty: 'Pretty',
+		compact: 'Compact',
+		processing: 'Creating file…',
+		pngTooLarge: 'PNG {w} × {h} px is too large',
+		pngTooLargeBody: "Exceeds this browser's PNG limit",
+		exportFailed: "Couldn't create the PNG",
+		exportFailedBody:
+			"The browser ran out of memory or couldn't handle this size. Try a smaller size or download the SVG.",
+		downloadSmaller: 'Download smaller',
+		downloadSvg: 'Download SVG',
+		done: 'Done',
+		close: 'Close'
 	},
 	footer: {
 		made: 'Made by FaL.',

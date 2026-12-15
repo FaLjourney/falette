@@ -4,12 +4,21 @@
 	import PatternPicker from '#lib/components/PatternPicker.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
 	import {
+		DEVICE_CATEGORIES,
 		DEVICE_PRESETS,
 		HARMONIES,
+		backgroundInfo,
 		clampSide,
 		createStateHash,
+		detectScreen,
 		harmonyColors,
+		overlayCategory,
 		parseCreateHash,
+		pngTooLarge,
+		slotPair,
+		smallerSize,
+		svgCode,
+		type DeviceCategory,
 		type Harmony
 	} from '#lib/create.ts';
 	import {
@@ -26,9 +35,12 @@
 	import type { Variant } from '#lib/engine/types.ts';
 
 	type Section = 'device' | 'pattern' | 'color' | 'export';
-
 	let openSection = $state<Section>('pattern');
-	let deviceId = $state('phone');
+	let sheetSection = $state<Section | null>(null);
+	let deviceId = $state('desk-fhd');
+	let deviceCategory = $state<DeviceCategory | 'custom'>('desktop');
+	let detectedId = $state<string | null>(null);
+	let thisScreen = $state<{ width: number; height: number } | null>(null);
 	let customWidth = $state(1170);
 	let customHeight = $state(2532);
 	let format = $state<'png' | 'svg'>('png');
@@ -42,16 +54,30 @@
 	let ready = $state(false);
 	let canvasW = $state(0);
 	let canvasH = $state(0);
+	let now = $state(new Date());
+	let codePretty = $state(true);
+	let copied = $state<'link' | 'code' | null>(null);
+	let manualLink = $state('');
+	let processing = $state(false);
+	let exportError = $state(false);
+	let failScale = $state(1);
 
 	const preset = $derived(DEVICE_PRESETS.find((d) => d.id === deviceId));
 	const size = $derived(
 		deviceId === 'custom'
 			? { width: clampSide(customWidth), height: clampSide(customHeight) }
-			: { width: preset?.width ?? 720, height: preset?.height ?? 1560 }
+			: deviceId === 'this-screen' && thisScreen
+				? thisScreen
+				: { width: preset?.width ?? 1920, height: preset?.height ?? 1080 }
 	);
 	const deviceLabel = $derived(
-		deviceId === 'custom' ? t().createPage.custom : (preset?.label[app.lang] ?? '')
+		deviceId === 'custom'
+			? t().createPage.custom
+			: deviceId === 'this-screen'
+				? t().createPage.thisScreen
+				: (preset?.label[app.lang] ?? '')
 	);
+	const category = $derived(preset?.category ?? overlayCategory(size.width, size.height));
 	const patternName = $derived(
 		PATTERN_LIST.find((p) => p.id === app.design.pattern)?.name ?? app.design.pattern
 	);
@@ -66,12 +92,35 @@
 	const modes: Mode[] = ['light', 'dark', 'compare'];
 	const modeLabel = (m: Mode) =>
 		m === 'light' ? t().studio.light : m === 'dark' ? t().studio.dark : t().studio.compare;
+	const bgMode = $derived(app.design.background ? 'manual' : 'auto');
+	const bgWarn = $derived(
+		bgMode === 'manual' &&
+			(backgroundInfo(colors, app.design.background!, 'light').tooSimilar ||
+				backgroundInfo(colors, app.design.background!, 'dark').tooSimilar)
+	);
+	const tooLarge = $derived(format === 'png' && pngTooLarge(size.width, size.height));
+	const codeText = $derived(
+		svgCode(renderDesign(app.design, exportVariant, size.width, size.height), codePretty)
+	);
+	const clock = $derived.by(() => {
+		const locale = app.lang === 'id' ? 'id-ID' : 'en-US';
+		const time = new Intl.DateTimeFormat(locale, {
+			hour: 'numeric',
+			minute: '2-digit',
+			hour12: false
+		}).format(now);
+		const date = new Intl.DateTimeFormat(locale, {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long'
+		}).format(now);
+		return { time, date };
+	});
 
-	// Ukuran tampil wallpaper: muat di kanvas dengan ruang label di bawahnya.
 	const sheet = $derived.by(() => {
-		const pad = canvasW < 560 ? 24 : 48;
+		const pad = 28;
 		const labelH = 28;
-		const gap = app.mode === 'compare' ? (canvasW < 560 ? 16 : 32) : 0;
+		const gap = app.mode === 'compare' ? 48 : 0;
 		const availW = Math.max(120, canvasW - pad * 2 - gap);
 		const availH = Math.max(120, canvasH - pad * 2 - labelH);
 		const eachW = app.mode === 'compare' ? availW / 2 : availW;
@@ -85,7 +134,7 @@
 		return { w: Math.round(w), h: Math.round(h) };
 	});
 
-	onMount(() => {
+	function applyHash() {
 		const parsed = parseCreateHash(window.location.hash);
 		if (parsed.pattern && PATTERNS[parsed.pattern]) app.design.pattern = parsed.pattern;
 		if (parsed.paletteId && PALETTES.some((p) => p.id === parsed.paletteId))
@@ -93,15 +142,67 @@
 		if (parsed.seed) app.design.seed = parsed.seed;
 		if (parsed.params) app.design.params = parsed.params;
 		if (parsed.colors) app.design.colors = parsed.colors;
+		if (parsed.background)
+			app.design.background = parsed.background === 'auto' ? undefined : parsed.background;
 		if (parsed.mode) app.mode = parsed.mode;
-		if (parsed.deviceId) deviceId = parsed.deviceId;
+		if (parsed.deviceId) {
+			deviceId = parsed.deviceId;
+			const p = DEVICE_PRESETS.find((d) => d.id === deviceId);
+			deviceCategory = p?.category ?? 'custom';
+		}
 		if (parsed.width) customWidth = parsed.width;
 		if (parsed.height) customHeight = parsed.height;
+		return parsed;
+	}
+
+	onMount(() => {
+		const hadHash = window.location.hash.length > 1;
+		const parsed = applyHash();
+		if (!hadHash) {
+			// Seed acak tiap kunjungan + deteksi layar (DEV-03, Lampiran B).
+			app.design.seed = String(Math.floor(10000 + Math.random() * 90000));
+		}
+		if (!parsed.deviceId) {
+			const det = detectScreen(
+				window.screen.width,
+				window.screen.height,
+				window.devicePixelRatio || 1
+			);
+			deviceCategory = det.category;
+			if (det.presetId) {
+				deviceId = det.presetId;
+				detectedId = det.presetId;
+			} else {
+				thisScreen = { width: det.width, height: det.height };
+				deviceId = 'this-screen';
+				detectedId = 'this-screen';
+			}
+		}
 		exportVariant = app.mode === 'dark' ? 'dark' : 'light';
 		ready = true;
+		const tick = () => {
+			now = new Date();
+		};
+		const timer = setInterval(tick, 1000);
+		const onHash = () => applyHash();
+		window.addEventListener('hashchange', onHash);
+		const onKey = (e: KeyboardEvent) => {
+			const el = e.target as HTMLElement;
+			if (
+				e.key.toLowerCase() === 'r' &&
+				!/INPUT|TEXTAREA|SELECT/.test(el.tagName) &&
+				!el.isContentEditable
+			)
+				randomSeed();
+		};
+		window.addEventListener('keydown', onKey);
+		return () => {
+			clearInterval(timer);
+			window.removeEventListener('hashchange', onHash);
+			window.removeEventListener('keydown', onKey);
+		};
 	});
 
-	// Keadaan selalu tercermin di hash supaya tautan bisa dibagikan.
 	$effect(() => {
 		const hash = createStateHash({
 			pattern: app.design.pattern,
@@ -109,6 +210,7 @@
 			seed: app.design.seed,
 			params: app.design.params,
 			colors: app.design.colors,
+			background: app.design.background,
 			mode: app.mode,
 			deviceId,
 			width: size.width,
@@ -138,9 +240,13 @@
 	}
 	function choosePalette(id: string) {
 		app.design = { ...app.design, paletteId: id, colors: undefined };
+		selectedSlot = 0;
 	}
 	function randomPalette() {
-		app.design = { ...app.design, colors: harmonyColors(harmony, Math.random() * 360) };
+		app.design = {
+			...app.design,
+			colors: harmonyColors(harmony, Math.random() * 360, colors.length)
+		};
 	}
 	function setSlotColor(hex: string) {
 		const clean = hex.replace('#', '').toLowerCase();
@@ -148,6 +254,21 @@
 		const next = [...colors];
 		next[selectedSlot] = clean;
 		app.design = { ...app.design, colors: next };
+	}
+	function addSlot() {
+		if (colors.length >= 5) return;
+		app.design = { ...app.design, colors: [...colors, colors[colors.length - 1]] };
+		selectedSlot = colors.length;
+	}
+	function removeSlot() {
+		if (colors.length <= 1) return;
+		const next = colors.filter((_, i) => i !== selectedSlot);
+		app.design = { ...app.design, colors: next };
+		selectedSlot = Math.min(selectedSlot, next.length - 1);
+	}
+	function setBackground(hex: string) {
+		const clean = hex.replace('#', '').toLowerCase();
+		if (/^[0-9a-f]{6}$/.test(clean)) app.design = { ...app.design, background: clean };
 	}
 	function setZoom(next: number) {
 		zoom = Math.min(3, Math.max(0.5, Math.round(next * 100) / 100));
@@ -175,36 +296,65 @@
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
-	async function download() {
-		const variant = exportVariant;
-		const svg = renderDesign(app.design, variant, size.width, size.height);
-		const name = downloadName(app.design, variant, size.width, size.height, format);
-		if (format === 'svg') {
-			saveBlob(new Blob([svg], { type: 'image/svg+xml' }), name);
-			return;
+	async function downloadPng(width: number, height: number) {
+		processing = true;
+		exportError = false;
+		try {
+			const svg = renderDesign(app.design, exportVariant, width, height);
+			const img = new Image();
+			const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+			await new Promise<void>((resolvePromise, reject) => {
+				img.onload = () => resolvePromise();
+				img.onerror = () => reject(new Error('svg load'));
+				img.src = url;
+			});
+			const canvas = document.createElement('canvas');
+			canvas.width = width;
+			canvas.height = height;
+			const ctx = canvas.getContext('2d');
+			if (!ctx) throw new Error('no ctx');
+			ctx.drawImage(img, 0, 0, width, height);
+			URL.revokeObjectURL(url);
+			const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+			if (!blob) throw new Error('toBlob null');
+			saveBlob(blob, downloadName(app.design, exportVariant, width, height, 'png'));
+		} catch {
+			exportError = true;
+			failScale *= Math.sqrt(0.5);
+		} finally {
+			processing = false;
 		}
-		const img = new Image();
-		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-		await new Promise<void>((resolvePromise, reject) => {
-			img.onload = () => resolvePromise();
-			img.onerror = () => reject(new Error('SVG gagal dimuat untuk PNG'));
-			img.src = url;
-		});
-		const canvas = document.createElement('canvas');
-		canvas.width = size.width;
-		canvas.height = size.height;
-		canvas.getContext('2d')?.drawImage(img, 0, 0, size.width, size.height);
-		URL.revokeObjectURL(url);
-		canvas.toBlob((blob) => {
-			if (blob) saveBlob(blob, name);
-		}, 'image/png');
 	}
-
+	function downloadSvg() {
+		const svg = renderDesign(app.design, exportVariant, size.width, size.height);
+		saveBlob(
+			new Blob([svg], { type: 'image/svg+xml' }),
+			downloadName(app.design, exportVariant, size.width, size.height, 'svg')
+		);
+	}
+	async function download() {
+		if (processing || tooLarge) return;
+		if (format === 'svg') downloadSvg();
+		else await downloadPng(size.width, size.height);
+	}
+	async function copyText(text: string, kind: 'link' | 'code') {
+		try {
+			await navigator.clipboard.writeText(text);
+			copied = kind;
+			manualLink = '';
+			setTimeout(() => (copied = null), 2000);
+		} catch {
+			if (kind === 'link') manualLink = text;
+		}
+	}
 	const sections = $derived([
 		{
 			id: 'device' as Section,
 			label: t().createPage.device,
-			summary: `${deviceLabel} · ${size.width}×${size.height}`
+			summary:
+				deviceId === 'custom' || deviceId === 'this-screen'
+					? `${size.width}×${size.height}`
+					: `${deviceLabel} · ${size.width}×${size.height}`
 		},
 		{ id: 'pattern' as Section, label: t().createPage.pattern, summary: patternName },
 		{ id: 'color' as Section, label: t().createPage.color, summary: paletteName },
@@ -216,12 +366,422 @@
 	]);
 </script>
 
+{#snippet clockOverlay(variant: Variant)}
+	<div class="clock clock-{category}" class:on-dark={variant === 'dark'} aria-hidden="true">
+		{#if category === 'phone' || category === 'tablet'}
+			<div class="clock-status"><span>{clock.time}</span><span class="clock-dots">●●●○</span></div>
+			<div class="clock-date">{clock.date}</div>
+			<div class="clock-time">{clock.time}</div>
+			<div class="clock-home"></div>
+		{:else}
+			<div class="clock-date">{clock.date}</div>
+			<div class="clock-time">{clock.time}</div>
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet sectionBody(id: Section)}
+	{#if id === 'device'}
+		<div class="segmented wrap-seg" role="group" aria-label={t().createPage.device}>
+			{#each DEVICE_CATEGORIES as c (c)}
+				<button
+					type="button"
+					aria-pressed={deviceCategory === c}
+					onclick={() => {
+						deviceCategory = c;
+						if (c === 'custom') deviceId = 'custom';
+					}}
+				>
+					{c === 'custom' ? t().createPage.custom : t().createPage.categories[c]}
+				</button>
+			{/each}
+		</div>
+		{#if deviceCategory === 'custom'}
+			<div class="custom-size">
+				<label>
+					{t().createPage.width}
+					<input
+						type="number"
+						min="320"
+						max="7680"
+						bind:value={customWidth}
+						onchange={() => (customWidth = clampSide(customWidth))}
+					/>
+				</label>
+				<button
+					type="button"
+					class="swap-btn"
+					aria-label={t().createPage.swapOrientation}
+					title={t().createPage.swapOrientation}
+					onclick={() => ([customWidth, customHeight] = [customHeight, customWidth])}
+				>
+					⇄
+				</button>
+				<label>
+					{t().createPage.height}
+					<input
+						type="number"
+						min="320"
+						max="7680"
+						bind:value={customHeight}
+						onchange={() => (customHeight = clampSide(customHeight))}
+					/>
+				</label>
+				<span>{t().createPage.px}</span>
+			</div>
+		{:else}
+			<div class="device-grid">
+				{#if detectedId === 'this-screen' && thisScreen}
+					<button
+						type="button"
+						class="device-card"
+						aria-pressed={deviceId === 'this-screen'}
+						onclick={() => (deviceId = 'this-screen')}
+					>
+						<b>{t().createPage.thisScreen} · {t().createPage.detected}</b>
+						<span title={t().createPage.detectedHint}>{thisScreen.width}×{thisScreen.height}</span>
+					</button>
+				{/if}
+				{#each DEVICE_PRESETS.filter((d) => d.category === deviceCategory) as d (d.id)}
+					<button
+						type="button"
+						class="device-card"
+						aria-pressed={deviceId === d.id}
+						onclick={() => (deviceId = d.id)}
+					>
+						<b>{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}</b>
+						<span title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
+							{d.width}×{d.height}
+						</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+	{:else if id === 'pattern'}
+		<div class="pattern-grid">
+			{#each featured as p (p.id)}
+				<button
+					type="button"
+					class="pattern-card"
+					aria-pressed={app.design.pattern === p.id}
+					onclick={() => choosePattern(p.id)}
+				>
+					<span class="pattern-thumb">
+						<Wallpaper
+							design={{ ...app.design, pattern: p.id, params: {} }}
+							variant="light"
+							width={240}
+							height={240}
+							cover
+						/>
+					</span>
+					<span>{p.name}</span>
+				</button>
+			{/each}
+		</div>
+		<button
+			class="see-all"
+			type="button"
+			aria-haspopup="dialog"
+			aria-expanded={pickerOpen}
+			onclick={() => (pickerOpen = true)}
+		>
+			{t().studio.picker.seeAll} ({PATTERN_LIST.length})
+		</button>
+		{#each Object.entries(schema) as [key, def] (key)}
+			{#if def.type === 'number'}
+				{@const value = Number(app.design.params[key] ?? def.default)}
+				<div class="param-row">
+					<label for="param-{key}">{paramLabel(key)}<b>{paramDisplay(key, value)}</b></label>
+					<input
+						id="param-{key}"
+						type="range"
+						min={def.min}
+						max={def.max}
+						step={def.step}
+						{value}
+						aria-label={paramLabel(key)}
+						oninput={(e) => setParam(key, Number(e.currentTarget.value))}
+					/>
+				</div>
+			{:else}
+				<div class="param-row">
+					<span class="param-label">{paramLabel(key)}</span>
+					<div class="segmented" role="group" aria-label={paramLabel(key)}>
+						{#each def.options as option (option)}
+							<button
+								type="button"
+								aria-pressed={(app.design.params[key] ?? def.default) === option}
+								onclick={() => setParam(key, option)}
+							>
+								{(t().createPage.choices as Record<string, string>)[option] ?? option}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
+		{/each}
+		<div class="seed-row">
+			<label for="seedInput">{t().studio.seedLabel}</label>
+			<input
+				id="seedInput"
+				type="text"
+				inputmode="numeric"
+				value={app.design.seed}
+				onchange={(e) =>
+					(app.design = { ...app.design, seed: e.currentTarget.value.trim() || app.design.seed })}
+			/>
+		</div>
+	{:else if id === 'color'}
+		<div class="palette-grid">
+			{#each PALETTES as pal (pal.id)}
+				<button
+					type="button"
+					class="palette-card"
+					aria-pressed={!app.design.colors && app.design.paletteId === pal.id}
+					aria-label={pal.name[app.lang]}
+					onclick={() => choosePalette(pal.id)}
+				>
+					<span class="palette-strip">
+						{#each pal.colors as c (c)}<i style="background:#{c}"></i>{/each}
+					</span>
+					<span>{pal.name[app.lang]}</span>
+				</button>
+			{/each}
+		</div>
+		<div class="harmony-row">
+			<div class="harmony-select">
+				<button
+					type="button"
+					class="harmony-btn"
+					aria-haspopup="listbox"
+					aria-expanded={harmonyOpen}
+					aria-label={t().createPage.harmony}
+					onclick={() => (harmonyOpen = !harmonyOpen)}
+				>
+					{t().createPage.harmonies[harmony]}
+					<Icon name="chevron-down" />
+				</button>
+				{#if harmonyOpen}
+					<div class="harmony-list" role="listbox" aria-label={t().createPage.harmony}>
+						{#each HARMONIES as h (h)}
+							<button
+								type="button"
+								role="option"
+								aria-selected={harmony === h}
+								onclick={() => {
+									harmony = h;
+									harmonyOpen = false;
+								}}
+							>
+								{t().createPage.harmonies[h]}
+							</button>
+						{/each}
+					</div>
+				{/if}
+			</div>
+			<button type="button" class="random-palette" onclick={randomPalette}>
+				<Icon name="shuffle" />
+				{t().createPage.randomPalette}
+			</button>
+		</div>
+		<div class="slots" role="group" aria-label={t().createPage.slots}>
+			{#each colors as c, i (i)}
+				{@const pair = slotPair(c)}
+				<button
+					type="button"
+					class="slot"
+					style="background:linear-gradient(to bottom right, {pair.light} 50%, {pair.dark} 50%)"
+					aria-pressed={selectedSlot === i}
+					aria-label="{t().createPage.slot} {i + 1}: #{c}"
+					onclick={() => (selectedSlot = i)}
+				></button>
+			{/each}
+			{#if colors.length < 5}
+				<button
+					type="button"
+					class="slot-add"
+					aria-label={t().createPage.addSlot}
+					onclick={addSlot}
+				>
+					<Icon name="plus" />
+				</button>
+			{/if}
+		</div>
+		<div class="slot-editor">
+			<input
+				type="color"
+				value="#{colors[selectedSlot]}"
+				aria-label="{t().createPage.slot} {selectedSlot + 1}"
+				oninput={(e) => setSlotColor(e.currentTarget.value)}
+			/>
+			<label>
+				{t().createPage.hex}
+				<input
+					type="text"
+					value={colors[selectedSlot]}
+					maxlength="6"
+					spellcheck="false"
+					onchange={(e) => setSlotColor(e.currentTarget.value)}
+				/>
+			</label>
+			{#if colors.length > 1}
+				<button type="button" class="remove-slot" onclick={removeSlot}>
+					{t().createPage.removeSlot}
+				</button>
+			{/if}
+		</div>
+		<div class="param-row">
+			<span class="param-label">{t().createPage.background}</span>
+			<div class="segmented" role="group" aria-label={t().createPage.background}>
+				<button
+					type="button"
+					aria-pressed={bgMode === 'auto'}
+					onclick={() => (app.design = { ...app.design, background: undefined })}
+				>
+					{t().createPage.bgAuto}
+				</button>
+				<button
+					type="button"
+					aria-pressed={bgMode === 'manual'}
+					onclick={() =>
+						(app.design = {
+							...app.design,
+							background: app.design.background ?? colors[0]
+						})}
+				>
+					{t().createPage.bgManual}
+				</button>
+			</div>
+		</div>
+		{#if bgMode === 'manual'}
+			<div class="slot-editor">
+				<input
+					type="color"
+					value="#{app.design.background}"
+					aria-label={t().createPage.background}
+					oninput={(e) => setBackground(e.currentTarget.value)}
+				/>
+				<label>
+					{t().createPage.hex}
+					<input
+						type="text"
+						value={app.design.background}
+						maxlength="6"
+						spellcheck="false"
+						onchange={(e) => setBackground(e.currentTarget.value)}
+					/>
+				</label>
+			</div>
+			{#if bgWarn}<p class="bg-warning" role="alert">{t().createPage.bgWarning}</p>{/if}
+		{/if}
+	{:else}
+		<div class="param-row">
+			<span class="param-label">{t().createPage.format}</span>
+			<div class="segmented" role="group" aria-label={t().createPage.format}>
+				{#each ['png', 'svg'] as f (f)}
+					<button
+						type="button"
+						aria-pressed={format === f}
+						onclick={() => {
+							format = f as 'png' | 'svg';
+							exportError = false;
+						}}
+					>
+						{f.toUpperCase()}
+					</button>
+				{/each}
+			</div>
+		</div>
+		<div class="param-row">
+			<span class="param-label">{t().createPage.variant}</span>
+			<div class="segmented" role="group" aria-label={t().createPage.variant}>
+				{#each ['light', 'dark'] as v (v)}
+					<button
+						type="button"
+						aria-pressed={exportVariant === v}
+						onclick={() => (exportVariant = v as Variant)}
+					>
+						{v === 'dark' ? t().studio.dark : t().studio.light}
+					</button>
+				{/each}
+			</div>
+		</div>
+		<p class="export-note">
+			{deviceLabel} · {size.width}×{size.height}
+			{t().createPage.px} · {format.toUpperCase()}
+		</p>
+		{#if tooLarge || exportError}
+			{@const small = exportError
+				? {
+						width: Math.floor(size.width * failScale),
+						height: Math.floor(size.height * failScale)
+					}
+				: smallerSize(size.width, size.height)}
+			<div class="export-alert" role="alert">
+				<b>
+					{exportError
+						? t().createPage.exportFailed
+						: t()
+								.createPage.pngTooLarge.replace('{w}', String(size.width))
+								.replace('{h}', String(size.height))}
+				</b>
+				<p>{exportError ? t().createPage.exportFailedBody : t().createPage.pngTooLargeBody}</p>
+				<div class="alert-actions">
+					{#if Math.min(small.width, small.height) >= 320}
+						<button type="button" onclick={() => downloadPng(small.width, small.height)}>
+							{t().createPage.downloadSmaller} ({small.width}×{small.height})
+						</button>
+					{/if}
+					<button type="button" onclick={downloadSvg}>{t().createPage.downloadSvg}</button>
+				</div>
+			</div>
+		{/if}
+		<div class="param-row">
+			<span class="param-label">{t().createPage.svgCode}</span>
+			<div class="segmented" role="group" aria-label={t().createPage.svgCode}>
+				<button type="button" aria-pressed={codePretty} onclick={() => (codePretty = true)}>
+					{t().createPage.pretty}
+				</button>
+				<button type="button" aria-pressed={!codePretty} onclick={() => (codePretty = false)}>
+					{t().createPage.compact}
+				</button>
+			</div>
+			<textarea class="code-box" readonly rows="5" value={codeText}></textarea>
+			<button type="button" class="wide-btn" onclick={() => copyText(codeText, 'code')}>
+				{copied === 'code' ? t().createPage.copied : t().createPage.copyCode}
+			</button>
+		</div>
+		<div class="param-row">
+			<span class="param-label">{t().createPage.share}</span>
+			<button
+				type="button"
+				class="wide-btn"
+				onclick={() => copyText(`${location.origin}${location.pathname}${location.hash}`, 'link')}
+			>
+				{copied === 'link' ? t().createPage.copied : t().createPage.copyLink}
+			</button>
+			{#if manualLink}
+				<label class="manual-link">
+					{t().createPage.copyLinkManual}
+					<input
+						type="text"
+						readonly
+						value={manualLink}
+						onfocus={(e) => e.currentTarget.select()}
+					/>
+				</label>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
 <svelte:head>
 	<title>{t().createPage.title}</title>
 	<meta name="description" content={t().createPage.description} />
 </svelte:head>
 
-<div class="create">
+<div class="create" class:sheet-open={sheetSection !== null}>
 	<section class="create-stage" aria-label="Create">
 		<div class="create-toolbar">
 			<div class="zoom-group" role="group" aria-label={t().studio.zoom}>
@@ -255,14 +815,10 @@
 						aria-pressed={app.mode === m}
 						onclick={() => {
 							app.mode = m;
-							if (m !== 'compare') exportVariant = m;
+							exportVariant = m === 'dark' ? 'dark' : 'light';
 						}}
 					>
-						{#if m === 'light'}
-							<Icon name="sun" />
-						{:else if m === 'dark'}
-							<Icon name="moon" />
-						{/if}
+						{#if m === 'light'}<Icon name="sun" />{:else if m === 'dark'}<Icon name="moon" />{/if}
 						{modeLabel(m)}
 					</button>
 				{/each}
@@ -280,48 +836,72 @@
 			role="presentation"
 		>
 			<div class="create-sheets" style="transform: translate({pan.x}px, {pan.y}px) scale({zoom})">
-				{#if app.mode === 'compare'}
-					{#each ['light', 'dark'] as variant (variant)}
-						<figure class="create-sheet">
-							<div class="sheet-frame" style="width:{sheet.w}px;height:{sheet.h}px">
-								<Wallpaper
-									design={app.design}
-									variant={variant as Variant}
-									width={size.width}
-									height={size.height}
-								/>
-							</div>
-							<figcaption>
-								{variant === 'dark' ? t().studio.dark : t().studio.light}
-							</figcaption>
-						</figure>
-					{/each}
-				{:else}
+				{#each app.mode === 'compare' ? (['light', 'dark'] as Variant[]) : [app.mode as Variant] as variant (variant)}
 					<figure class="create-sheet">
 						<div class="sheet-frame" style="width:{sheet.w}px;height:{sheet.h}px">
-							<Wallpaper
-								design={app.design}
-								variant={app.mode}
-								width={size.width}
-								height={size.height}
-							/>
+							<Wallpaper design={app.design} {variant} width={size.width} height={size.height} />
+							{@render clockOverlay(variant)}
 						</div>
-						<figcaption>{modeLabel(app.mode)}</figcaption>
+						<figcaption>{variant === 'dark' ? t().studio.dark : t().studio.light}</figcaption>
 					</figure>
-				{/if}
+				{/each}
 			</div>
-			{#if zoom > 1}
-				<p class="pan-hint">{t().createPage.panHint}</p>
-			{/if}
+			{#if zoom > 1}<p class="pan-hint">{t().createPage.panHint}</p>{/if}
+		</div>
+
+		<div class="summary-bar">
+			{#each sections as section (section.id)}
+				<button
+					type="button"
+					class="summary-card"
+					aria-haspopup="dialog"
+					aria-expanded={sheetSection === section.id}
+					onclick={() => (sheetSection = section.id)}
+				>
+					<span class="summary-visual">
+						{#if section.id === 'color'}
+							<span class="summary-strip">
+								{#each colors as c (c)}<i style="background:#{c}"></i>{/each}
+							</span>
+						{:else if section.id === 'pattern'}
+							<Wallpaper design={app.design} variant="light" width={120} height={120} cover />
+						{:else if section.id === 'device'}
+							<span class="summary-device" style="aspect-ratio:{size.width}/{size.height}"></span>
+						{:else}
+							<b>{format.toUpperCase()}</b>
+						{/if}
+					</span>
+					<b>{section.label}</b>
+					<span>{section.summary}</span>
+				</button>
+			{/each}
+		</div>
+		<div class="create-footer mobile-footer">
+			<button type="button" class="btn-random" onclick={randomSeed}>
+				<Icon name="shuffle" />{t().createPage.random}
+			</button>
+			<button
+				type="button"
+				class="btn-download"
+				disabled={processing || tooLarge}
+				aria-disabled={processing || tooLarge}
+				onclick={download}
+			>
+				<Icon name="download" />
+				{processing
+					? t().createPage.processing
+					: `${t().createPage.download} ${format.toUpperCase()}`}
+			</button>
 		</div>
 	</section>
 
 	<aside class="create-panel">
 		<div class="create-sections">
-			{#each sections as section (section.id)}
+			{#each sections as section, i (section.id)}
 				<div class="create-section" class:open={openSection === section.id}>
 					<button
 						class="section-head"
+						style="top:{i * 56}px"
 						type="button"
 						aria-expanded={openSection === section.id}
 						onclick={() => (openSection = section.id)}
@@ -332,273 +912,44 @@
 							<Icon name="chevron-down" />
 						</span>
 					</button>
-
 					{#if openSection === section.id}
-						<div class="section-body">
-							{#if section.id === 'device'}
-								<div class="device-grid">
-									{#each DEVICE_PRESETS as d (d.id)}
-										<button
-											type="button"
-											class="device-card"
-											aria-pressed={deviceId === d.id}
-											onclick={() => (deviceId = d.id)}
-										>
-											<b>{d.label[app.lang]}</b>
-											<span>{d.width}×{d.height}</span>
-										</button>
-									{/each}
-									<button
-										type="button"
-										class="device-card"
-										aria-pressed={deviceId === 'custom'}
-										onclick={() => (deviceId = 'custom')}
-									>
-										<b>{t().createPage.custom}</b>
-										<span>{clampSide(customWidth)}×{clampSide(customHeight)}</span>
-									</button>
-								</div>
-								{#if deviceId === 'custom'}
-									<div class="custom-size">
-										<label>
-											{t().createPage.width}
-											<input
-												type="number"
-												min="320"
-												max="7680"
-												bind:value={customWidth}
-												onchange={() => (customWidth = clampSide(customWidth))}
-											/>
-										</label>
-										<label>
-											{t().createPage.height}
-											<input
-												type="number"
-												min="320"
-												max="7680"
-												bind:value={customHeight}
-												onchange={() => (customHeight = clampSide(customHeight))}
-											/>
-										</label>
-										<span>{t().createPage.px}</span>
-									</div>
-								{/if}
-							{:else if section.id === 'pattern'}
-								<div class="pattern-grid">
-									{#each featured as p (p.id)}
-										<button
-											type="button"
-											class="pattern-card"
-											aria-pressed={app.design.pattern === p.id}
-											onclick={() => choosePattern(p.id)}
-										>
-											<span class="pattern-thumb">
-												<Wallpaper
-													design={{ ...app.design, pattern: p.id, params: {} }}
-													variant="light"
-													width={240}
-													height={240}
-													cover
-												/>
-											</span>
-											<span>{p.name}</span>
-										</button>
-									{/each}
-								</div>
-								<button
-									class="see-all"
-									type="button"
-									aria-haspopup="dialog"
-									aria-expanded={pickerOpen}
-									onclick={() => (pickerOpen = true)}
-								>
-									{t().studio.picker.seeAll} ({PATTERN_LIST.length})
-								</button>
-								{#each Object.entries(schema) as [key, def] (key)}
-									{#if def.type === 'number'}
-										{@const value = Number(app.design.params[key] ?? def.default)}
-										<div class="param-row">
-											<label for="param-{key}">
-												{paramLabel(key)}
-												<b>{paramDisplay(key, value)}</b>
-											</label>
-											<input
-												id="param-{key}"
-												type="range"
-												min={def.min}
-												max={def.max}
-												step={def.step}
-												{value}
-												aria-label={paramLabel(key)}
-												oninput={(e) => setParam(key, Number(e.currentTarget.value))}
-											/>
-										</div>
-									{:else}
-										<div class="param-row">
-											<span class="param-label">{paramLabel(key)}</span>
-											<div class="segmented" role="group" aria-label={paramLabel(key)}>
-												{#each def.options as option (option)}
-													<button
-														type="button"
-														aria-pressed={(app.design.params[key] ?? def.default) === option}
-														onclick={() => setParam(key, option)}
-													>
-														{(t().createPage.choices as Record<string, string>)[option] ?? option}
-													</button>
-												{/each}
-											</div>
-										</div>
-									{/if}
-								{/each}
-								<div class="seed-row">
-									<label for="seedInput">{t().studio.seedLabel}</label>
-									<input
-										id="seedInput"
-										type="text"
-										inputmode="numeric"
-										value={app.design.seed}
-										onchange={(e) =>
-											(app.design = {
-												...app.design,
-												seed: e.currentTarget.value.trim() || app.design.seed
-											})}
-									/>
-								</div>
-							{:else if section.id === 'color'}
-								<div class="palette-grid">
-									{#each PALETTES as pal (pal.id)}
-										<button
-											type="button"
-											class="palette-card"
-											aria-pressed={!app.design.colors && app.design.paletteId === pal.id}
-											aria-label={pal.name[app.lang]}
-											onclick={() => choosePalette(pal.id)}
-										>
-											<span class="palette-strip">
-												{#each pal.colors as c (c)}<i style="background:#{c}"></i>{/each}
-											</span>
-											<span>{pal.name[app.lang]}</span>
-										</button>
-									{/each}
-								</div>
-								<div class="harmony-row">
-									<div class="harmony-select">
-										<button
-											type="button"
-											class="harmony-btn"
-											aria-haspopup="listbox"
-											aria-expanded={harmonyOpen}
-											aria-label={t().createPage.harmony}
-											onclick={() => (harmonyOpen = !harmonyOpen)}
-										>
-											{t().createPage.harmonies[harmony]}
-											<Icon name="chevron-down" />
-										</button>
-										{#if harmonyOpen}
-											<div class="harmony-list" role="listbox" aria-label={t().createPage.harmony}>
-												{#each HARMONIES as h (h)}
-													<button
-														type="button"
-														role="option"
-														aria-selected={harmony === h}
-														onclick={() => {
-															harmony = h;
-															harmonyOpen = false;
-														}}
-													>
-														{t().createPage.harmonies[h]}
-													</button>
-												{/each}
-											</div>
-										{/if}
-									</div>
-									<button type="button" class="random-palette" onclick={randomPalette}>
-										<Icon name="shuffle" />
-										{t().createPage.randomPalette}
-									</button>
-								</div>
-								<div class="slots" role="group" aria-label={t().createPage.slots}>
-									{#each colors as c, i (i)}
-										<button
-											type="button"
-											class="slot"
-											style="background:#{c}"
-											aria-pressed={selectedSlot === i}
-											aria-label="{t().createPage.slot} {i + 1}: #{c}"
-											onclick={() => (selectedSlot = i)}
-										></button>
-									{/each}
-								</div>
-								<div class="slot-editor">
-									<input
-										type="color"
-										value="#{colors[selectedSlot]}"
-										aria-label="{t().createPage.slot} {selectedSlot + 1}"
-										oninput={(e) => setSlotColor(e.currentTarget.value)}
-									/>
-									<label>
-										{t().createPage.hex}
-										<input
-											type="text"
-											value={colors[selectedSlot]}
-											maxlength="6"
-											spellcheck="false"
-											onchange={(e) => setSlotColor(e.currentTarget.value)}
-										/>
-									</label>
-								</div>
-							{:else}
-								<div class="param-row">
-									<span class="param-label">{t().createPage.format}</span>
-									<div class="segmented" role="group" aria-label={t().createPage.format}>
-										{#each ['png', 'svg'] as f (f)}
-											<button
-												type="button"
-												aria-pressed={format === f}
-												onclick={() => (format = f as 'png' | 'svg')}
-											>
-												{f.toUpperCase()}
-											</button>
-										{/each}
-									</div>
-								</div>
-								<div class="param-row">
-									<span class="param-label">{t().createPage.variant}</span>
-									<div class="segmented" role="group" aria-label={t().createPage.variant}>
-										{#each ['light', 'dark'] as v (v)}
-											<button
-												type="button"
-												aria-pressed={exportVariant === v}
-												onclick={() => (exportVariant = v as Variant)}
-											>
-												{v === 'dark' ? t().studio.dark : t().studio.light}
-											</button>
-										{/each}
-									</div>
-								</div>
-								<p class="export-note">
-									{deviceLabel} · {size.width}×{size.height}
-									{t().createPage.px} · {format.toUpperCase()}
-								</p>
-							{/if}
-						</div>
+						<div class="section-body">{@render sectionBody(section.id)}</div>
 					{/if}
 				</div>
 			{/each}
 		</div>
 		<div class="create-footer">
 			<button type="button" class="btn-random" onclick={randomSeed}>
-				<Icon name="shuffle" />
-				{t().createPage.random}
+				<Icon name="shuffle" />{t().createPage.random}
 			</button>
-			<button type="button" class="btn-download" onclick={download}>
+			<button
+				type="button"
+				class="btn-download"
+				disabled={processing || tooLarge}
+				aria-disabled={processing || tooLarge}
+				onclick={download}
+			>
 				<Icon name="download" />
-				{t().createPage.download}
-				{format.toUpperCase()}
+				{processing
+					? t().createPage.processing
+					: `${t().createPage.download} ${format.toUpperCase()}`}
 			</button>
 		</div>
 	</aside>
 </div>
+
+{#if sheetSection}
+	{@const active = sections.find((s) => s.id === sheetSection)!}
+	<div class="sheet-backdrop" role="presentation" onclick={() => (sheetSection = null)}></div>
+	<div class="bottom-sheet" role="dialog" aria-modal="true" aria-label={active.label}>
+		<div class="sheet-handle"></div>
+		<div class="sheet-head">
+			<b>{active.label}</b>
+			<button type="button" onclick={() => (sheetSection = null)}>{t().createPage.done}</button>
+		</div>
+		<div class="sheet-body">{@render sectionBody(active.id)}</div>
+	</div>
+{/if}
 
 <PatternPicker
 	bind:open={pickerOpen}
@@ -609,12 +960,30 @@
 
 <style>
 	.create {
+		--old-bg: #fff;
+		--old-sunken: #f0f0f0;
+		--old-text: #000;
+		--old-muted: #555;
+		--old-border: #d4d4d4;
+		--old-strong: #000;
+		--old-selected: #feca57;
+		--old-coral: #ff6b6b;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 380px;
+		grid-template-columns: minmax(0, 1fr) 360px;
 		gap: 24px;
 		padding: 16px var(--gutter) 20px;
 		height: calc(100dvh - 84px);
 		box-sizing: border-box;
+		color: var(--old-text);
+	}
+	:global([data-theme='dark']) .create {
+		--old-bg: #000;
+		--old-sunken: #1c1c1c;
+		--old-text: #fff;
+		--old-muted: #c4c4c4;
+		--old-border: #4d4d4d;
+		--old-strong: #fff;
+		--old-selected: #5f27cd;
 	}
 	.create-stage {
 		display: flex;
@@ -634,8 +1003,8 @@
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		background: var(--surface);
-		border: 2px solid #14101f;
+		background: var(--old-bg);
+		border: 2px solid var(--old-strong);
 		padding: 3px;
 	}
 	.zoom-group button {
@@ -643,7 +1012,7 @@
 		min-height: 44px;
 		border: 0;
 		background: transparent;
-		color: var(--text);
+		color: var(--old-text);
 		font-weight: 800;
 		display: grid;
 		place-items: center;
@@ -660,20 +1029,18 @@
 		position: relative;
 		flex: 1;
 		min-height: 0;
-		background: #f0f0f0;
-		border: 2px solid #14101f;
+		background: var(--old-sunken);
+		border: 2px solid var(--old-strong);
 		overflow: hidden;
 		display: grid;
 		place-items: center;
+		padding: 28px;
+		box-sizing: border-box;
 		touch-action: pan-y;
-	}
-	:global([data-theme='dark']) .create-canvas {
-		background: #1c1a2b;
-		border-color: #fff6dc;
 	}
 	.create-sheets {
 		display: flex;
-		gap: 32px;
+		gap: 48px;
 		align-items: flex-start;
 		justify-content: center;
 		width: 100%;
@@ -693,51 +1060,102 @@
 		transform: translateX(-50%);
 		margin: 0;
 		padding: 8px 14px;
-		border: 2px solid #14101f;
-		background: #fff6dc;
-		color: #14101f;
+		border: 2px solid var(--old-strong);
+		background: var(--old-bg);
+		color: var(--old-text);
 		font-size: 12.5px;
 		font-weight: 800;
 		white-space: nowrap;
 		pointer-events: none;
-		box-shadow: 4px 4px 0 #14101f;
+		box-shadow: 4px 4px 0 var(--old-strong);
 	}
 	.create-sheet {
 		margin: 0;
 	}
 	.sheet-frame {
-		border: 3px solid #14101f;
-		box-shadow: 8px 8px 0 #14101f;
+		position: relative;
+		border: 3px solid var(--old-strong);
+		box-shadow: 10px 10px 0 var(--old-strong);
 		overflow: hidden;
 		background: #fff;
 	}
-	:global([data-theme='dark']) .sheet-frame {
-		border-color: #fff6dc;
-		box-shadow: 8px 8px 0 #fff6dc;
-	}
 	.create-sheet figcaption {
 		margin-top: 12px;
-		font-size: 11px;
-		font-weight: 800;
-		letter-spacing: 0.14em;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: #14101f;
+		color: var(--old-text);
 	}
-	:global([data-theme='dark']) .create-sheet figcaption {
+	.clock {
+		position: absolute;
+		inset: 0;
+		color: #14101f;
+		pointer-events: none;
+		font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
+	}
+	.clock.on-dark {
 		color: #fff6dc;
+	}
+	.clock-status {
+		display: flex;
+		justify-content: space-between;
+		padding: 4% 7%;
+		font-size: clamp(10px, 2.2cqw, 15px);
+		font-weight: 800;
+	}
+	.clock-phone .clock-date,
+	.clock-tablet .clock-date {
+		text-align: center;
+		margin-top: 8%;
+		font-weight: 700;
+		font-size: clamp(12px, 3cqw, 20px);
+	}
+	.clock-phone .clock-time,
+	.clock-tablet .clock-time {
+		text-align: center;
+		font-size: clamp(40px, 14cqw, 92px);
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.clock-home {
+		position: absolute;
+		left: 50%;
+		bottom: 2.5%;
+		transform: translateX(-50%);
+		width: 36%;
+		height: 5px;
+		border-radius: 999px;
+		background: currentColor;
+		opacity: 0.85;
+	}
+	.clock-laptop .clock-date,
+	.clock-desktop .clock-date {
+		position: absolute;
+		left: 6%;
+		bottom: 16%;
+		font-weight: 700;
+		font-size: clamp(12px, 2.4cqw, 22px);
+	}
+	.clock-laptop .clock-time,
+	.clock-desktop .clock-time {
+		position: absolute;
+		left: 6%;
+		bottom: 5%;
+		font-size: clamp(36px, 9cqw, 96px);
+		font-weight: 800;
+		line-height: 1;
+	}
+	.sheet-frame {
+		container-type: inline-size;
 	}
 	.create-panel {
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		background: #fff;
-		border: 2px solid #14101f;
-		color: #14101f;
-	}
-	:global([data-theme='dark']) .create-panel {
-		background: #17142a;
-		border-color: #fff6dc;
-		color: #fff6dc;
+		background: var(--old-bg);
+		border: 2px solid var(--old-strong);
 	}
 	.create-sections {
 		overflow-y: auto;
@@ -745,34 +1163,34 @@
 		min-height: 0;
 	}
 	.create-section + .create-section {
-		border-top: 1.5px solid #14101f;
-	}
-	:global([data-theme='dark']) .create-section + .create-section {
-		border-top-color: #fff6dc;
+		border-top: 1px solid var(--old-strong);
 	}
 	.section-head {
+		position: sticky;
+		z-index: 5;
 		width: 100%;
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		min-height: 56px;
-		padding: 10px 16px;
+		height: 56px;
+		padding: 0 16px;
 		border: 0;
-		background: transparent;
+		background: var(--old-bg);
 		color: inherit;
 		cursor: pointer;
 		text-align: left;
+		box-sizing: border-box;
 	}
 	.section-label {
 		font-size: 12px;
-		font-weight: 800;
-		letter-spacing: 0.14em;
+		font-weight: 700;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 	.section-summary {
 		margin-left: auto;
 		font-size: 13px;
-		color: #6d6884;
+		color: var(--old-muted);
 		font-weight: 700;
 		white-space: nowrap;
 		overflow: hidden;
@@ -789,18 +1207,27 @@
 	.section-body {
 		padding: 4px 16px 20px;
 	}
+	/* Frame kartu pilihan: gaya kita (membulat, bayangan lembut), bukan frame lama. */
 	.device-grid {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 8px;
+		margin-top: 12px;
+	}
+	.device-card,
+	.pattern-card,
+	.palette-card,
+	.summary-card {
+		border: 1.5px solid var(--line, #d4d4d4);
+		border-radius: 14px;
+		background: var(--surface, #fff);
+		color: var(--text, #14101f);
+		box-shadow: 0 4px 14px rgba(20, 16, 31, 0.08);
+		cursor: pointer;
 	}
 	.device-card {
-		border: 2px solid #14101f;
-		background: transparent;
-		color: inherit;
 		padding: 10px;
 		text-align: left;
-		cursor: pointer;
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
@@ -808,39 +1235,48 @@
 	}
 	.device-card span {
 		font-size: 12.5px;
-		color: #6d6884;
+		color: var(--old-muted);
 		font-weight: 700;
 	}
 	.device-card[aria-pressed='true'],
 	.pattern-card[aria-pressed='true'],
 	.palette-card[aria-pressed='true'] {
-		background: #f2cc8f;
-		box-shadow: 4px 4px 0 #14101f;
+		background: var(--old-selected);
+		border-color: var(--old-strong);
+		box-shadow: 0 8px 20px rgba(20, 16, 31, 0.16);
 		color: #14101f;
+	}
+	:global([data-theme='dark']) .device-card[aria-pressed='true'],
+	:global([data-theme='dark']) .pattern-card[aria-pressed='true'],
+	:global([data-theme='dark']) .palette-card[aria-pressed='true'] {
+		color: #fff;
 	}
 	.custom-size {
 		display: flex;
 		align-items: end;
 		gap: 10px;
 		margin-top: 14px;
+		flex-wrap: wrap;
 	}
 	.custom-size label,
 	.seed-row label,
-	.slot-editor label {
+	.slot-editor label,
+	.manual-link {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
 		font-size: 12px;
-		font-weight: 800;
+		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 	}
 	.custom-size input,
 	.seed-row input,
-	.slot-editor input[type='text'] {
+	.slot-editor input[type='text'],
+	.manual-link input {
 		width: 110px;
 		min-height: 44px;
-		border: 2px solid #14101f;
+		border: 2px solid var(--old-strong);
 		padding: 8px 10px;
 		font: inherit;
 		font-weight: 700;
@@ -848,17 +1284,22 @@
 		color: inherit;
 		box-sizing: border-box;
 	}
+	.swap-btn {
+		min-width: 44px;
+		min-height: 44px;
+		border: 2px solid var(--old-strong);
+		background: transparent;
+		color: inherit;
+		font-size: 18px;
+		cursor: pointer;
+	}
 	.pattern-grid {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
 		gap: 8px;
 	}
 	.pattern-card {
-		border: 2px solid #14101f;
-		background: transparent;
-		color: inherit;
 		padding: 6px;
-		cursor: pointer;
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
@@ -869,17 +1310,21 @@
 		display: block;
 		aspect-ratio: 1;
 		overflow: hidden;
-		border: 1.5px solid #14101f;
+		border-radius: 10px;
 	}
-	.see-all {
+	.see-all,
+	.wide-btn {
 		width: 100%;
 		margin-top: 10px;
 		min-height: 44px;
-		border: 2px dashed #14101f;
+		border: 2px dashed var(--old-strong);
 		background: transparent;
 		color: inherit;
 		font-weight: 800;
 		cursor: pointer;
+	}
+	.wide-btn {
+		border-style: solid;
 	}
 	.param-row {
 		margin-top: 16px;
@@ -894,12 +1339,15 @@
 	}
 	.param-row input[type='range'] {
 		width: 100%;
-		accent-color: #14101f;
+		accent-color: var(--old-strong);
 		min-height: 32px;
 	}
 	.segmented {
 		display: flex;
-		border: 2px solid #14101f;
+		border: 2px solid var(--old-strong);
+	}
+	.segmented.wrap-seg {
+		flex-wrap: wrap;
 	}
 	.segmented button {
 		flex: 1;
@@ -909,10 +1357,11 @@
 		color: inherit;
 		font-weight: 800;
 		cursor: pointer;
+		padding: 6px 4px;
 	}
 	.segmented button[aria-pressed='true'] {
-		background: #14101f;
-		color: #fff;
+		background: var(--old-strong);
+		color: var(--old-bg);
 	}
 	.seed-row {
 		display: flex;
@@ -926,11 +1375,7 @@
 		gap: 8px;
 	}
 	.palette-card {
-		border: 2px solid #14101f;
-		background: transparent;
-		color: inherit;
 		padding: 5px;
-		cursor: pointer;
 		display: flex;
 		flex-direction: column;
 		gap: 5px;
@@ -941,7 +1386,7 @@
 	.palette-strip {
 		display: flex;
 		height: 26px;
-		border: 1.5px solid #14101f;
+		border-radius: 8px;
 		overflow: hidden;
 	}
 	.palette-strip i {
@@ -960,7 +1405,7 @@
 	.random-palette {
 		width: 100%;
 		min-height: 44px;
-		border: 2px solid #14101f;
+		border: 2px solid var(--old-strong);
 		background: transparent;
 		color: inherit;
 		font-weight: 800;
@@ -980,9 +1425,9 @@
 		right: 0;
 		top: calc(100% + 6px);
 		z-index: 20;
-		background: #fff;
-		border: 2px solid #14101f;
-		box-shadow: 6px 6px 0 #14101f;
+		background: var(--old-bg);
+		border: 2px solid var(--old-strong);
+		box-shadow: 6px 6px 0 var(--old-strong);
 		display: flex;
 		flex-direction: column;
 	}
@@ -990,71 +1435,135 @@
 		min-height: 44px;
 		border: 0;
 		background: transparent;
-		color: #14101f;
+		color: inherit;
 		font-weight: 700;
 		text-align: left;
 		padding: 8px 12px;
 		cursor: pointer;
 	}
 	.harmony-list button[aria-selected='true'] {
-		background: #f2cc8f;
+		background: var(--old-selected);
 	}
 	.slots {
 		display: flex;
 		margin-top: 16px;
-		border: 2px solid #14101f;
+		border: 2px solid var(--old-strong);
 		overflow: hidden;
 	}
 	.slot {
 		flex: 1;
 		height: 48px;
 		border: 0;
-		border-right: 1.5px solid #14101f;
+		border-right: 1.5px solid var(--old-strong);
 		cursor: pointer;
 		padding: 0;
 	}
-	.slot:last-child {
-		border-right: 0;
+	.slot-add {
+		width: 48px;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		cursor: pointer;
+		display: grid;
+		place-items: center;
 	}
 	.slot[aria-pressed='true'] {
 		box-shadow:
 			inset 0 0 0 3px #fff,
-			inset 0 0 0 6px #14101f;
+			inset 0 0 0 6px #000;
 	}
 	.slot-editor {
 		display: flex;
 		align-items: end;
 		gap: 12px;
 		margin-top: 14px;
+		flex-wrap: wrap;
 	}
 	.slot-editor input[type='color'] {
 		width: 56px;
 		height: 44px;
-		border: 2px solid #14101f;
+		border: 2px solid var(--old-strong);
 		padding: 2px;
 		background: transparent;
 		cursor: pointer;
 	}
+	.remove-slot {
+		min-height: 44px;
+		border: 2px solid var(--old-strong);
+		background: transparent;
+		color: inherit;
+		font-weight: 800;
+		cursor: pointer;
+		padding: 8px 12px;
+	}
+	.bg-warning {
+		border: 2px solid var(--old-coral);
+		padding: 10px 12px;
+		font-size: 13px;
+		font-weight: 700;
+	}
 	.export-note {
 		font-size: 13px;
 		font-weight: 700;
-		color: #6d6884;
+		color: var(--old-muted);
 		margin: 16px 0 0;
+	}
+	.export-alert {
+		border: 3px solid var(--old-strong);
+		box-shadow: 6px 6px 0 var(--old-strong);
+		padding: 14px;
+		margin-top: 16px;
+		background: var(--old-bg);
+	}
+	.export-alert p {
+		margin: 6px 0 12px;
+		font-size: 13.5px;
+	}
+	.alert-actions {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.alert-actions button {
+		flex: 1;
+		min-height: 44px;
+		border: 2px solid var(--old-strong);
+		background: var(--old-selected);
+		color: #14101f;
+		font-weight: 800;
+		cursor: pointer;
+		padding: 8px;
+	}
+	.code-box {
+		width: 100%;
+		box-sizing: border-box;
+		border: 2px solid var(--old-strong);
+		background: var(--old-sunken);
+		color: inherit;
+		font-family: ui-monospace, Menlo, Consolas, monospace;
+		font-size: 11px;
+		padding: 10px;
+		margin-top: 8px;
+		resize: vertical;
+	}
+	.manual-link {
+		margin-top: 10px;
+	}
+	.manual-link input {
+		width: 100%;
 	}
 	.create-footer {
 		display: flex;
 		gap: 12px;
 		padding: 14px 16px;
-		border-top: 2px solid #14101f;
-	}
-	:global([data-theme='dark']) .create-footer {
-		border-top-color: #fff6dc;
+		border-top: 2px solid var(--old-strong);
+		background: var(--old-bg);
 	}
 	.btn-random,
 	.btn-download {
 		flex: 1;
-		min-height: 52px;
-		border: 2px solid #14101f;
+		height: 52px;
+		border: 4px solid var(--old-strong);
 		font-weight: 800;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -1063,54 +1572,164 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
+		box-shadow: 4px 4px 0 var(--old-strong);
 	}
 	.btn-random {
-		background: #fff;
-		color: #14101f;
-		box-shadow: 5px 5px 0 #14101f;
+		background: var(--old-bg);
+		color: var(--old-text);
 	}
 	.btn-download {
-		background: #f2787a;
-		color: #14101f;
-		box-shadow: 5px 5px 0 #14101f;
+		background: var(--old-coral);
+		color: #000;
 	}
-	:global([data-theme='dark']) .device-card,
-	:global([data-theme='dark']) .pattern-card,
-	:global([data-theme='dark']) .palette-card,
-	:global([data-theme='dark']) .see-all,
-	:global([data-theme='dark']) .segmented,
-	:global([data-theme='dark']) .harmony-btn,
-	:global([data-theme='dark']) .random-palette,
-	:global([data-theme='dark']) .slots,
-	:global([data-theme='dark']) .custom-size input,
-	:global([data-theme='dark']) .seed-row input,
-	:global([data-theme='dark']) .slot-editor input {
-		border-color: #fff6dc;
+	.btn-download:disabled {
+		opacity: 0.45;
+		cursor: not-allowed;
+		box-shadow: none;
 	}
-	:global([data-theme='dark']) .segmented button[aria-pressed='true'] {
-		background: #fff6dc;
-		color: #14101f;
+	.summary-bar,
+	.mobile-footer {
+		display: none;
 	}
-	@media (max-width: 900px) {
+	.sheet-backdrop {
+		display: none;
+	}
+	@media (max-width: 1023px) {
 		.create {
 			grid-template-columns: 1fr;
 			height: auto;
-			padding-bottom: 28px;
+			padding-bottom: 20px;
+		}
+		.create.sheet-open .create-canvas {
+			height: 34dvh;
 		}
 		.create-canvas {
-			height: 54dvh;
+			height: 52dvh;
 			flex: none;
+			padding: 16px;
+		}
+		.create-sheets {
+			gap: 24px;
 		}
 		.create-panel {
-			min-height: 0;
+			display: none;
 		}
-		.create-sections {
-			overflow: visible;
+		.summary-bar {
+			display: grid;
+			grid-template-columns: repeat(4, 1fr);
+			gap: 8px;
 		}
-		.create-footer {
+		.summary-card {
+			padding: 8px 6px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 4px;
+			font-size: 11px;
+			min-height: 88px;
+			text-align: center;
+		}
+		.summary-card > span:last-child {
+			color: var(--old-muted);
+			font-weight: 700;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			max-width: 100%;
+		}
+		.summary-visual {
+			height: 34px;
+			display: grid;
+			place-items: center;
+			overflow: hidden;
+			border-radius: 8px;
+		}
+		.summary-strip {
+			display: flex;
+			width: 52px;
+			height: 20px;
+			border-radius: 6px;
+			overflow: hidden;
+		}
+		.summary-strip i {
+			flex: 1;
+		}
+		.summary-device {
+			display: block;
+			height: 30px;
+			border: 2px solid currentColor;
+			border-radius: 4px;
+		}
+		.mobile-footer {
+			display: flex;
 			position: sticky;
 			bottom: 0;
-			background: inherit;
+			border: 2px solid var(--old-strong);
+			z-index: 30;
+		}
+		.sheet-backdrop {
+			display: block;
+			position: fixed;
+			inset: 0;
+			background: rgba(0, 0, 0, 0.35);
+			z-index: 40;
+		}
+		.bottom-sheet {
+			position: fixed;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			max-height: 62dvh;
+			z-index: 41;
+			background: var(--old-bg);
+			color: var(--old-text);
+			border-top: 4px solid var(--old-strong);
+			display: flex;
+			flex-direction: column;
+			--old-bg: #fff;
+			--old-sunken: #f0f0f0;
+			--old-text: #000;
+			--old-muted: #555;
+			--old-strong: #000;
+			--old-selected: #feca57;
+			--old-coral: #ff6b6b;
+		}
+		:global([data-theme='dark']) .bottom-sheet {
+			--old-bg: #000;
+			--old-sunken: #1c1c1c;
+			--old-text: #fff;
+			--old-muted: #c4c4c4;
+			--old-strong: #fff;
+			--old-selected: #5f27cd;
+		}
+		.sheet-handle {
+			width: 48px;
+			height: 5px;
+			border-radius: 999px;
+			background: var(--old-muted);
+			margin: 10px auto 4px;
+		}
+		.sheet-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 8px 16px;
+			text-transform: uppercase;
+			letter-spacing: 0.08em;
+			font-size: 12px;
+		}
+		.sheet-head button {
+			min-height: 44px;
+			border: 0;
+			background: transparent;
+			color: inherit;
+			font-weight: 800;
+			text-decoration: underline;
+			cursor: pointer;
+		}
+		.sheet-body {
+			overflow-y: auto;
+			padding: 4px 16px 24px;
 		}
 	}
 	@media (max-width: 480px) {
@@ -1134,8 +1753,8 @@
 		.create-sheets {
 			gap: 16px;
 		}
-		.custom-size {
-			flex-wrap: wrap;
+		.summary-bar {
+			grid-template-columns: repeat(4, 1fr);
 		}
 	}
 </style>

@@ -29,6 +29,8 @@ export interface Design {
 	params: Params;
 	/** Warna kustom (harmoni/slot Create); bila ada, mengalahkan palet kurasi. */
 	colors?: string[];
+	/** Latar manual HEX tanpa # (COL-05); kosong berarti Otomatis. */
+	background?: string;
 }
 
 export function paletteColors(paletteId: string): string[] {
@@ -52,7 +54,7 @@ export function renderDesign(
 			pattern: design.pattern,
 			seed: design.seed,
 			palette: designColors(design),
-			background: 'auto',
+			background: design.background ?? 'auto',
 			size: { width, height },
 			params: design.params,
 			variant
@@ -74,12 +76,13 @@ export function downloadName(
 
 /** Hash untuk tautan Studio → Create: desain ikut, ukuran dan mode tidak (Q17). */
 export function createHash(design: Design): string {
-	const q = new URLSearchParams({
-		pattern: design.pattern,
-		palette: design.paletteId,
-		seed: design.seed
-	});
-	for (const [key, value] of Object.entries(design.params)) q.set(`p.${key}`, String(value));
-	if (design.colors?.length) q.set('colors', design.colors.join('.'));
+	const q = new URLSearchParams({ v: '1', p: design.pattern, s: design.seed });
+	if (design.colors?.length) q.set('pal', design.colors.join('.'));
+	else q.set('palette', design.paletteId);
+	q.set('bg', design.background ?? 'auto');
+	const x = Object.entries(design.params)
+		.map(([k, v]) => `${k}:${v}`)
+		.join(',');
+	if (x) q.set('x', x);
 	return `#${q.toString()}`;
 }
