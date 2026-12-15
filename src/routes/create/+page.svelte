@@ -50,7 +50,7 @@
 	let customWidth = $state(1170);
 	let customHeight = $state(2532);
 	let format = $state<'png' | 'svg'>('png');
-	let exportVariant = $state<Variant>('light');
+	let exportVariant = $state<Variant | 'both'>('light');
 	let harmony = $state<Harmony>('analogous');
 	let harmonyOpen = $state(false);
 	let selectedSlot = $state(0);
@@ -62,7 +62,7 @@
 	let canvasH = $state(0);
 	let now = $state(new Date());
 	let codePretty = $state(true);
-	let copied = $state<'link' | 'code' | null>(null);
+	let copied = $state<string | null>(null);
 	let manualLink = $state('');
 	let processing = $state(false);
 	let exportError = $state(false);
@@ -104,9 +104,26 @@
 			(backgroundInfo(colors, app.design.background!, 'light').tooSimilar ||
 				backgroundInfo(colors, app.design.background!, 'dark').tooSimilar)
 	);
+	const formatLabel = $derived(format.toUpperCase());
+	const variantLabel = $derived(
+		exportVariant === 'both'
+			? t().createPage.both
+			: exportVariant === 'dark'
+				? t().studio.dark
+				: t().studio.light
+	);
+	const chosenVariants = $derived<Variant[]>(
+		exportVariant === 'both' ? ['light', 'dark'] : [exportVariant]
+	);
+	const downloadLabel = $derived(
+		`${t().createPage.download} ${formatLabel}${exportVariant === 'both' ? ` · ${t().createPage.both}` : ''}`
+	);
 	const tooLarge = $derived(format === 'png' && pngTooLarge(size.width, size.height));
-	const codeText = $derived(
-		svgCode(renderDesign(app.design, exportVariant, size.width, size.height), codePretty)
+	const codeTexts = $derived(
+		chosenVariants.map((variant) => ({
+			variant,
+			text: svgCode(renderDesign(app.design, variant, size.width, size.height), codePretty)
+		}))
 	);
 	const clock = $derived.by(() => {
 		const locale = app.lang === 'id' ? 'id-ID' : 'en-US';
@@ -303,11 +320,11 @@
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(url), 1000);
 	}
-	async function downloadPng(width: number, height: number) {
+	async function downloadPng(width: number, height: number, variant: Variant) {
 		processing = true;
 		exportError = false;
 		try {
-			const svg = renderDesign(app.design, exportVariant, width, height);
+			const svg = renderDesign(app.design, variant, width, height);
 			const img = new Image();
 			const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
 			await new Promise<void>((resolvePromise, reject) => {
@@ -324,7 +341,7 @@
 			URL.revokeObjectURL(url);
 			const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
 			if (!blob) throw new Error('toBlob null');
-			saveBlob(blob, downloadName(app.design, exportVariant, width, height, 'png'));
+			saveBlob(blob, downloadName(app.design, variant, width, height, 'png'));
 		} catch {
 			exportError = true;
 			failScale *= Math.sqrt(0.5);
@@ -332,19 +349,25 @@
 			processing = false;
 		}
 	}
-	function downloadSvg() {
-		const svg = renderDesign(app.design, exportVariant, size.width, size.height);
+	function downloadSvg(variant: Variant) {
+		const svg = renderDesign(app.design, variant, size.width, size.height);
 		saveBlob(
 			new Blob([svg], { type: 'image/svg+xml' }),
-			downloadName(app.design, exportVariant, size.width, size.height, 'svg')
+			downloadName(app.design, variant, size.width, size.height, 'svg')
 		);
+	}
+	function downloadSvgAll() {
+		for (const variant of chosenVariants) downloadSvg(variant);
 	}
 	async function download() {
 		if (processing || tooLarge) return;
-		if (format === 'svg') downloadSvg();
-		else await downloadPng(size.width, size.height);
+		if (format === 'svg') downloadSvgAll();
+		else for (const variant of chosenVariants) await downloadPng(size.width, size.height, variant);
 	}
-	async function copyText(text: string, kind: 'link' | 'code') {
+	async function downloadSmaller(width: number, height: number) {
+		for (const variant of chosenVariants) await downloadPng(width, height, variant);
+	}
+	async function copyText(text: string, kind: string) {
 		try {
 			await navigator.clipboard.writeText(text);
 			copied = kind;
@@ -365,7 +388,7 @@
 		{
 			id: 'export' as Section,
 			label: t().createPage.export,
-			summary: `${format.toUpperCase()}, ${exportVariant === 'dark' ? t().studio.dark : t().studio.light}`
+			summary: `${formatLabel}, ${variantLabel}`
 		}
 	]);
 </script>
@@ -685,7 +708,7 @@
 	{:else}
 		<div class="param-row">
 			<span class="param-label">{t().createPage.format}</span>
-			<div class="segmented" role="group" aria-label={t().createPage.format}>
+			<div class="segmented format-seg" role="group" aria-label={t().createPage.format}>
 				{#each ['png', 'svg'] as f (f)}
 					<button
 						type="button"
@@ -702,21 +725,21 @@
 		</div>
 		<div class="param-row">
 			<span class="param-label">{t().createPage.variant}</span>
-			<div class="segmented" role="group" aria-label={t().createPage.variant}>
-				{#each ['light', 'dark'] as v (v)}
+			<div class="segmented variant-seg" role="group" aria-label={t().createPage.variant}>
+				{#each ['light', 'dark', 'both'] as v (v)}
 					<button
 						type="button"
 						aria-pressed={exportVariant === v}
-						onclick={() => (exportVariant = v as Variant)}
+						onclick={() => (exportVariant = v as Variant | 'both')}
 					>
-						{v === 'dark' ? t().studio.dark : t().studio.light}
+						{v === 'both' ? t().createPage.both : v === 'dark' ? t().studio.dark : t().studio.light}
 					</button>
 				{/each}
 			</div>
 		</div>
 		<p class="export-note">
 			{deviceLabel} · {size.width}×{size.height}
-			{t().createPage.px} · {format.toUpperCase()}
+			{t().createPage.px} · {formatLabel} · {variantLabel}
 		</p>
 		{#if tooLarge || exportError}
 			{@const small = exportError
@@ -736,29 +759,42 @@
 				<p>{exportError ? t().createPage.exportFailedBody : t().createPage.pngTooLargeBody}</p>
 				<div class="alert-actions">
 					{#if Math.min(small.width, small.height) >= 320}
-						<button type="button" onclick={() => downloadPng(small.width, small.height)}>
+						<button type="button" onclick={() => downloadSmaller(small.width, small.height)}>
 							{t().createPage.downloadSmaller} ({small.width}×{small.height})
 						</button>
 					{/if}
-					<button type="button" onclick={downloadSvg}>{t().createPage.downloadSvg}</button>
+					<button type="button" onclick={downloadSvgAll}>{t().createPage.downloadSvg}</button>
 				</div>
 			</div>
 		{/if}
-		<div class="param-row">
-			<span class="param-label">{t().createPage.svgCode}</span>
-			<div class="segmented" role="group" aria-label={t().createPage.svgCode}>
-				<button type="button" aria-pressed={codePretty} onclick={() => (codePretty = true)}>
-					{t().createPage.pretty}
-				</button>
-				<button type="button" aria-pressed={!codePretty} onclick={() => (codePretty = false)}>
-					{t().createPage.compact}
-				</button>
+		{#if format === 'svg'}
+			<div class="param-row">
+				<span class="param-label">{t().createPage.svgCode}</span>
+				<div class="segmented" role="group" aria-label={t().createPage.svgCode}>
+					<button type="button" aria-pressed={codePretty} onclick={() => (codePretty = true)}>
+						{t().createPage.pretty}
+					</button>
+					<button type="button" aria-pressed={!codePretty} onclick={() => (codePretty = false)}>
+						{t().createPage.compact}
+					</button>
+				</div>
+				{#each codeTexts as code (code.variant)}
+					{#if exportVariant === 'both'}
+						<span class="param-label">
+							{code.variant === 'dark' ? t().studio.dark : t().studio.light}
+						</span>
+					{/if}
+					<textarea class="code-box" readonly rows="5" value={code.text}></textarea>
+					<button
+						type="button"
+						class="wide-btn"
+						onclick={() => copyText(code.text, `code-${code.variant}`)}
+					>
+						{copied === `code-${code.variant}` ? t().createPage.copied : t().createPage.copyCode}
+					</button>
+				{/each}
 			</div>
-			<textarea class="code-box" readonly rows="5" value={codeText}></textarea>
-			<button type="button" class="wide-btn" onclick={() => copyText(codeText, 'code')}>
-				{copied === 'code' ? t().createPage.copied : t().createPage.copyCode}
-			</button>
-		</div>
+		{/if}
 		<div class="param-row">
 			<span class="param-label">{t().createPage.share}</span>
 			<button
@@ -895,7 +931,7 @@
 						{:else if section.id === 'device'}
 							<span class="summary-device" style="aspect-ratio:{size.width}/{size.height}"></span>
 						{:else}
-							<b>{format.toUpperCase()}</b>
+							<b>{formatLabel}</b>
 						{/if}
 					</span>
 					<b>{section.label}</b>
@@ -915,9 +951,7 @@
 				onclick={download}
 			>
 				<Icon name="download" />
-				{processing
-					? t().createPage.processing
-					: `${t().createPage.download} ${format.toUpperCase()}`}
+				{processing ? t().createPage.processing : downloadLabel}
 			</button>
 		</div>
 	</section>
@@ -973,7 +1007,7 @@
 				onclick={download}
 			>
 				{#if processing}{t().createPage.processing}{:else}<Icon name="download" /><span>
-						{`${t().createPage.download} ${format.toUpperCase()}`}
+						{downloadLabel}
 					</span>{/if}
 			</button>
 		</div>
@@ -1608,6 +1642,12 @@
 	.segmented button[aria-pressed='true'] {
 		background: var(--old-strong);
 		color: var(--old-bg);
+	}
+	.format-seg button[aria-pressed='true'],
+	.variant-seg button[aria-pressed='true'] {
+		position: relative;
+		z-index: 1;
+		box-shadow: 4px 4px 0 var(--old-shadow);
 	}
 	.seed-row {
 		display: flex;
