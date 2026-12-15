@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	clampSide,
+	DEVICE_PRESETS,
 	createStateHash,
 	detectScreen,
 	harmonyColors,
@@ -31,6 +32,13 @@ describe('Create hash', () => {
 		expect(hash).toContain('v=1');
 		expect(hash).toContain('m=pair');
 		expect(parseCreateHash(hash)).toEqual(state);
+	});
+
+	it('maps retired preset ids in old hashes to their nearest replacement', () => {
+		expect(parseCreateHash('#d=desk-5k').deviceId).toBe('desk-4k');
+		expect(parseCreateHash('#d=and-qhd').deviceId).toBe('and-fhd');
+		expect(parseCreateHash('#d=ipad-pro-13').deviceId).toBe('ipad-11');
+		expect(parseCreateHash('#d=mbp-16').deviceId).toBe('mba-13');
 	});
 
 	it('ignores invalid values instead of guessing', () => {
@@ -65,12 +73,28 @@ describe('Create helpers', () => {
 describe('Create rancangan lama', () => {
 	it('detects screen size and matches a preset within 1%', () => {
 		expect(detectScreen(393, 852, 3)).toMatchObject({
-			width: 1179,
-			height: 2556,
+			width: 1170,
+			height: 2532,
+			presetId: 'ios-61',
 			category: 'phone'
 		});
 		expect(detectScreen(1920, 1080, 1).presetId).toBe('desk-fhd');
 		expect(detectScreen(800, 1280, 1).category).toBe('tablet');
+	});
+	it('preset list stays lean: 12 presets, no duplicate size', () => {
+		expect(DEVICE_PRESETS).toHaveLength(12);
+		const sizes = DEVICE_PRESETS.map((d) => `${d.width}x${d.height}`);
+		expect(new Set(sizes).size).toBe(12);
+		for (const category of ['phone', 'tablet', 'laptop', 'desktop'])
+			expect(DEVICE_PRESETS.some((d) => d.category === category)).toBe(true);
+	});
+	it('detection always yields a usable size, matched or not', () => {
+		// Cocok preset: terpilih sebagai preset itu.
+		expect(detectScreen(440, 956, 3).presetId).toBe('ios-69');
+		// Tidak cocok: ukuran layar sendiri tetap dipakai (baris Layar ini).
+		const own = detectScreen(390, 700, 2);
+		expect(own.presetId).toBeUndefined();
+		expect(own).toMatchObject({ width: 780, height: 1400, category: 'phone' });
 	});
 	it('overlay category follows ratio', () => {
 		expect(overlayCategory(1170, 2532)).toBe('phone');

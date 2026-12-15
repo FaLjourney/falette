@@ -3,7 +3,11 @@ import { resolveColors } from './engine/palette';
 import type { Mode } from './design';
 import type { Params, Variant } from './engine/types';
 
-/** Preset perangkat Create persis presets.json repo lama (DEV-01/02). */
+/**
+ * Preset perangkat Create, dioptimalkan 2026-12-16: 12 preset mewakili rasio
+ * yang benar-benar beredar, tanpa duplikat rasio yang mubazir. Deteksi layar
+ * dan Custom menutup ukuran persis di luar daftar ini.
+ */
 export type DeviceCategory = 'phone' | 'tablet' | 'laptop' | 'desktop';
 export interface DevicePreset {
 	id: string;
@@ -21,21 +25,30 @@ const preset = (
 ): DevicePreset => ({ id, category, label: { id: label, en: label }, width, height });
 
 export const DEVICE_PRESETS: DevicePreset[] = [
+	// Ponsel: tiga ukuran iPhone yang beredar + Android 19,5:9 dan 20:9 yang lebih panjang.
 	preset('ios-69', 'phone', 'iPhone 6,9″', 1320, 2868),
 	preset('ios-63', 'phone', 'iPhone 6,3″', 1206, 2622),
-	preset('and-qhd', 'phone', 'Android QHD+', 1440, 3120),
+	preset('ios-61', 'phone', 'iPhone 6,1″', 1170, 2532),
+	preset('and-fhd', 'phone', 'Android FHD+', 1080, 2340),
 	preset('and-fhd20', 'phone', 'Android FHD+ 20:9', 1080, 2400),
-	preset('ipad-pro-13', 'tablet', 'iPad Pro 13″', 2064, 2752),
+	// Tablet: rasio iPad dan rasio Android 16:10.
 	preset('ipad-11', 'tablet', 'iPad 11″', 1640, 2360),
 	preset('tab-wqxga', 'tablet', 'Tablet WQXGA', 1600, 2560),
-	preset('mbp-16', 'laptop', 'MacBook Pro 16″', 3456, 2234),
+	// Laptop: MacBook Air dan Windows 16:10.
 	preset('mba-13', 'laptop', 'MacBook Air 13″', 2560, 1664),
 	preset('lap-wuxga', 'laptop', 'Laptop WUXGA', 1920, 1200),
-	preset('desk-5k', 'desktop', 'Desktop 5K', 5120, 2880),
+	// Desktop: 4K, FHD, dan ultrawide 21:9.
 	preset('desk-4k', 'desktop', 'Desktop 4K', 3840, 2160),
 	preset('desk-uw', 'desktop', 'Desktop Ultrawide', 3440, 1440),
 	preset('desk-fhd', 'desktop', 'Desktop FHD', 1920, 1080)
 ];
+/** Id preset lama yang diganti saat optimalisasi, dipetakan ke pengganti terdekat agar hash lama tetap bekerja. */
+const LEGACY_DEVICE_IDS: Record<string, string> = {
+	'and-qhd': 'and-fhd',
+	'ipad-pro-13': 'ipad-11',
+	'mbp-16': 'mba-13',
+	'desk-5k': 'desk-4k'
+};
 export const DEVICE_CATEGORIES: (DeviceCategory | 'custom')[] = [
 	'phone',
 	'tablet',
@@ -186,7 +199,8 @@ export function parseCreateHash(hash: string): Partial<CreateState> {
 	if (mode === 'pair' || mode === 'compare') out.mode = 'compare';
 	else if (mode === 'light' || mode === 'dark') out.mode = mode;
 	const device = q.get('d') ?? q.get('device');
-	if (device && DEVICE_PRESETS.some((d) => d.id === device)) out.deviceId = device;
+	const deviceId = device ? (LEGACY_DEVICE_IDS[device] ?? device) : device;
+	if (deviceId && DEVICE_PRESETS.some((d) => d.id === deviceId)) out.deviceId = deviceId;
 	else if (device === 'custom') out.deviceId = 'custom';
 	if (q.get('w')) out.width = clampSide(Number(q.get('w')));
 	if (q.get('h')) out.height = clampSide(Number(q.get('h')));
