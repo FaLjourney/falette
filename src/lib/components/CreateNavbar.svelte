@@ -100,6 +100,7 @@
 	.create-nav-active {
 		background: var(--yellow, #ffc94a);
 		color: #14101f;
+		padding-inline: 14px;
 	}
 	.create-nav-right {
 		margin-left: auto;
@@ -141,7 +142,7 @@
 			display: none;
 		}
 		.create-nav-active {
-			padding: 10px;
+			padding: 10px 12px;
 			min-height: 44px;
 			display: inline-flex;
 			align-items: center;
