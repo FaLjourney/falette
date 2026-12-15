@@ -2606,7 +2606,7 @@ body:has(.create) .picker {
 	background: var(--old-surface);
 	color: var(--old-text);
 	box-shadow: 10px 10px 0 var(--old-shadow);
-	font-family: Inter, Helvetica, Arial, sans-serif;
+	font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 }
 body:has(.create) .picker::backdrop {
 	background: rgba(0, 0, 0, 0.55);
@@ -2616,7 +2616,7 @@ body:has(.create) .picker .picker-head {
 	padding: 20px 24px 16px;
 }
 body:has(.create) .picker .picker-head h2 {
-	font-family: Inter, Helvetica, Arial, sans-serif;
+	font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 	font-size: 20px;
 	font-weight: 800;
 	letter-spacing: 0.08em;
@@ -2625,7 +2625,7 @@ body:has(.create) .picker .picker-head h2 {
 }
 body:has(.create) .picker .picker-head p {
 	color: var(--old-muted);
-	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 	font-size: 12px;
 }
 body:has(.create) .picker .picker-close {
@@ -2652,7 +2652,7 @@ body:has(.create) .picker .picker-search input {
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 }
 body:has(.create) .picker .fchip {
 	border: 2px solid var(--old-strong);

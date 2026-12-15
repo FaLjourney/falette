@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import '@fontsource-variable/inter';
 	import Icon from '#lib/components/Icon.svelte';
 	import PatternPicker from '#lib/components/PatternPicker.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
@@ -1013,7 +1014,7 @@
 		box-sizing: border-box;
 		background: var(--old-bg);
 		color: var(--old-body);
-		font-family: Inter, Helvetica, Arial, sans-serif;
+		font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 	}
 	.create button,
 	.create input,
@@ -1061,7 +1062,7 @@
 	.zoom-group .zoom-value {
 		min-width: 64px;
 		border-inline: 1px solid var(--old-border);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 13px;
 		font-variant-numeric: tabular-nums;
 	}
@@ -1208,7 +1209,7 @@
 		inset: 0;
 		color: #000;
 		pointer-events: none;
-		font-family: Inter, Helvetica, Arial, sans-serif;
+		font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 	}
 	.clock.on-dark {
 		color: #fff;
@@ -1427,7 +1428,7 @@
 		font-size: 13px;
 	}
 	.device-card span {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 12px;
 		color: var(--old-muted);
 		font-weight: 700;
@@ -1465,7 +1466,7 @@
 		border: 2px solid var(--old-control);
 		border-radius: 0;
 		padding: 8px 10px;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 14px;
 		font-weight: 700;
 		background: var(--old-surface);
@@ -1775,7 +1776,7 @@
 		font-weight: 700;
 	}
 	.export-note {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 12px;
 		font-weight: 700;
 		color: var(--old-muted);
@@ -1822,7 +1823,7 @@
 		border-radius: 0;
 		background: var(--old-sunken);
 		color: var(--old-text);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 11px;
 		padding: 10px;
 		margin-top: 10px;
@@ -1985,7 +1986,7 @@
 			border: 1px solid var(--old-border);
 			border-radius: 0;
 			background: var(--old-sunken);
-			font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+			font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		}
 		.summary-strip {
 			display: flex;
@@ -2027,7 +2028,7 @@
 			z-index: 41;
 			background: var(--old-surface);
 			color: var(--old-body);
-			font-family: Inter, Helvetica, Arial, sans-serif;
+			font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
 			border-top: 4px solid var(--old-strong);
 			display: flex;
 			flex-direction: column;
