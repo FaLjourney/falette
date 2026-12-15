@@ -1941,7 +1941,10 @@
 		justify-content: center;
 		gap: 8px;
 		padding: 0 10px;
-		transition: background-color 150ms ease-out;
+		transition:
+			background-color 150ms ease-out,
+			box-shadow 150ms ease-out,
+			transform 150ms ease-out;
 	}
 	.btn-random :global(.icon),
 	.btn-download :global(.icon) {
@@ -1969,14 +1972,25 @@
 		letter-spacing: 0;
 	}
 	.btn-random:hover,
-	.btn-download:hover:not(:disabled) {
+	.btn-random:focus-visible,
+	.btn-download:hover:not(:disabled),
+	.btn-download:focus-visible:not(:disabled) {
 		background: var(--old-selected);
 		color: #000;
+		box-shadow: 4px 4px 0 var(--old-shadow);
+		transform: translate(-2px, -2px);
+	}
+	.btn-random:active,
+	.btn-download:active:not(:disabled) {
+		box-shadow: 0 0 0 var(--old-shadow);
+		transform: translate(2px, 2px);
 	}
 	.btn-download:disabled {
 		background: var(--old-sunken);
 		color: var(--old-muted);
 		border-color: var(--old-control);
+		box-shadow: none;
+		transform: none;
 		cursor: default;
 	}
 	.summary-bar,

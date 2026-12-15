@@ -223,8 +223,7 @@ const id = {
 	},
 	createPage: {
 		title: 'Create — Falette',
-		description:
-			'Buat wallpaper algoritmikmu: pilih perangkat, pola, dan warna, lalu unduh PNG atau SVG.',
+		description: 'Pilih perangkat, pola, dan warna, lalu unduh wallpapernya sebagai PNG atau SVG.',
 		home: 'Beranda',
 		device: 'Perangkat',
 		pattern: 'Pola',
@@ -274,11 +273,11 @@ const id = {
 		swapOrientation: 'Tukar orientasi',
 		customSizeHint: 'Minimal 320 px, maksimal 7.680 px per sisi.',
 		customSizeWarning:
-			'Ukuran di luar batas. Lebar dan tinggi harus 320–7.680 px per sisi; pratinjau tetap memakai ukuran valid terakhir dan ekspor menunggu sampai diperbaiki.',
+			'Lebar dan tinggi harus antara 320 dan 7.680 px. Selama belum diperbaiki, pratinjau memakai ukuran valid terakhir dan ekspor belum bisa jalan.',
 		background: 'Latar',
 		bgAuto: 'Otomatis',
 		bgManual: 'Manual',
-		bgWarning: 'Latar terlalu mirip dengan warna pola, pola bisa sulit terlihat.',
+		bgWarning: 'Warna latar terlalu dekat dengan warna pola. Polanya bisa sulit terlihat.',
 		addSlot: 'Tambah slot',
 		removeSlot: 'Hapus slot',
 		copied: 'Disalin',
@@ -286,10 +285,10 @@ const id = {
 		copyCode: 'Salin kode',
 		processing: 'Membuat berkas…',
 		pngTooLarge: 'PNG {w} × {h} px terlalu besar',
-		pngTooLargeBody: 'Melebihi batas PNG di browser ini',
+		pngTooLargeBody: 'Ukurannya melewati batas PNG browser ini.',
 		exportFailed: 'PNG gagal dibuat',
 		exportFailedBody:
-			'Browser kehabisan memori atau menolak ukuran ini. Coba ukuran lebih kecil atau unduh SVG.',
+			'Browser kehabisan memori atau tidak sanggup membuat ukuran ini. Coba ukuran yang lebih kecil, atau unduh SVG-nya.',
 		downloadSmaller: 'Unduh lebih kecil',
 		downloadSvg: 'Unduh SVG',
 		done: 'Selesai',
@@ -524,7 +523,7 @@ const en: Dict = {
 	createPage: {
 		title: 'Create — Falette',
 		description:
-			'Make your algorithmic wallpaper: choose a device, pattern, and colors, then download PNG or SVG.',
+			'Pick a device, pattern, and colors, then download your wallpaper as a PNG or SVG.',
 		home: 'Home',
 		device: 'Device',
 		pattern: 'Pattern',
@@ -574,11 +573,12 @@ const en: Dict = {
 		swapOrientation: 'Swap orientation',
 		customSizeHint: 'Minimum 320 px, maximum 7,680 px per side.',
 		customSizeWarning:
-			'Size out of range. Width and height must be 320–7,680 px per side; the preview keeps the last valid size and export waits until you fix it.',
+			'Width and height need to be between 320 and 7,680 px. Until you fix them, the preview keeps the last valid size and export stays off.',
 		background: 'Background',
 		bgAuto: 'Automatic',
 		bgManual: 'Manual',
-		bgWarning: 'The background is too close to a pattern color; the pattern may be hard to see.',
+		bgWarning:
+			'The background color is too close to a pattern color. The pattern may be hard to see.',
 		addSlot: 'Add slot',
 		removeSlot: 'Remove slot',
 		copied: 'Copied',
@@ -586,10 +586,10 @@ const en: Dict = {
 		copyCode: 'Copy code',
 		processing: 'Creating file…',
 		pngTooLarge: 'PNG {w} × {h} px is too large',
-		pngTooLargeBody: "Exceeds this browser's PNG limit",
+		pngTooLargeBody: "It's over this browser's PNG limit.",
 		exportFailed: "Couldn't create the PNG",
 		exportFailedBody:
-			"The browser ran out of memory or couldn't handle this size. Try a smaller size or download the SVG.",
+			"The browser ran out of memory or couldn't make a PNG this size. Try a smaller size, or download the SVG instead.",
 		downloadSmaller: 'Download smaller',
 		downloadSvg: 'Download SVG',
 		done: 'Done',
