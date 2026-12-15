@@ -8,7 +8,9 @@ export default defineConfig({
 		sveltekit({
 			adapter: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
 			// BASE_PATH=/falette saat deploy GitHub Pages; kosong di Vercel/lokal.
-			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` }
+			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` },
+			// Hash tautan Studio → Create berisi keadaan desain, bukan id elemen.
+			prerender: { handleMissingId: 'ignore' }
 		})
 	],
 	test: {

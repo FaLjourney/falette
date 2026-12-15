@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { paletteColors, renderDesign, type Design } from '#lib/design.ts';
+	import { designColors, renderDesign, type Design } from '#lib/design.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
 	let {
@@ -34,7 +34,7 @@
 				)
 			: ''
 	);
-	const placeholder = $derived(`#${paletteColors(design.paletteId)[0]}`);
+	const placeholder = $derived(`#${designColors(design)[0]}`);
 
 	$effect(() => {
 		if (ready || !el) return;

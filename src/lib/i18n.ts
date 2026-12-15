@@ -221,6 +221,53 @@ const id = {
 		lead: 'Pilih pola dan palet, acak seed-nya, lalu unduh. Gratis, tanpa akun.',
 		button: 'Create — gratis'
 	},
+	createPage: {
+		title: 'Create — Falette',
+		description:
+			'Buat wallpaper algoritmikmu: pilih perangkat, pola, dan warna, lalu unduh PNG atau SVG.',
+		home: 'Beranda',
+		device: 'Perangkat',
+		pattern: 'Pola',
+		color: 'Warna',
+		export: 'Ekspor',
+		custom: 'Custom',
+		width: 'Lebar',
+		height: 'Tinggi',
+		px: 'px',
+		harmony: 'Harmoni',
+		harmonies: {
+			analogous: 'Analog',
+			complementary: 'Komplementer',
+			triadic: 'Triadik',
+			split: 'Split',
+			monochrome: 'Monokrom'
+		},
+		randomPalette: 'Acak palet',
+		customPalette: 'Palet kustom',
+		slots: 'Slot warna',
+		slot: 'Slot',
+		hex: 'Kode HEX',
+		format: 'Format',
+		variant: 'Varian',
+		random: 'Acak',
+		download: 'Unduh',
+		zoomIn: 'Perbesar',
+		zoomOut: 'Perkecil',
+		zoomReset: 'Atur ulang zoom',
+		params: {
+			layers: 'Lapisan',
+			curve: 'Kelengkungan',
+			focus: 'Titik fokus',
+			height: 'Tinggi',
+			softness: 'Kelembutan',
+			amplitude: 'Amplitudo',
+			frequency: 'Frekuensi',
+			type: 'Jenis',
+			angle: 'Sudut',
+			spread: 'Sebaran'
+		},
+		choices: { linear: 'Linear', radial: 'Radial' }
+	},
 	footer: {
 		made: 'Dibuat oleh FaL.',
 		license: 'Lisensi MIT'
@@ -446,6 +493,53 @@ const en: Dict = {
 		title: 'Ready to make your wallpaper?',
 		lead: 'Pick a pattern and palette, shuffle the seed, then download. Free, no account.',
 		button: 'Create — free'
+	},
+	createPage: {
+		title: 'Create — Falette',
+		description:
+			'Make your algorithmic wallpaper: choose a device, pattern, and colors, then download PNG or SVG.',
+		home: 'Home',
+		device: 'Device',
+		pattern: 'Pattern',
+		color: 'Color',
+		export: 'Export',
+		custom: 'Custom',
+		width: 'Width',
+		height: 'Height',
+		px: 'px',
+		harmony: 'Harmony',
+		harmonies: {
+			analogous: 'Analogous',
+			complementary: 'Complementary',
+			triadic: 'Triadic',
+			split: 'Split',
+			monochrome: 'Monochrome'
+		},
+		randomPalette: 'Shuffle palette',
+		customPalette: 'Custom palette',
+		slots: 'Color slots',
+		slot: 'Slot',
+		hex: 'HEX code',
+		format: 'Format',
+		variant: 'Variant',
+		random: 'Shuffle',
+		download: 'Download',
+		zoomIn: 'Zoom in',
+		zoomOut: 'Zoom out',
+		zoomReset: 'Reset zoom',
+		params: {
+			layers: 'Layers',
+			curve: 'Curvature',
+			focus: 'Focal point',
+			height: 'Height',
+			softness: 'Softness',
+			amplitude: 'Amplitude',
+			frequency: 'Frequency',
+			type: 'Type',
+			angle: 'Angle',
+			spread: 'Spread'
+		},
+		choices: { linear: 'Linear', radial: 'Radial' }
 	},
 	footer: {
 		made: 'Made by FaL.',

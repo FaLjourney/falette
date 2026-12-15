@@ -27,10 +27,16 @@ export interface Design {
 	paletteId: string;
 	seed: string;
 	params: Params;
+	/** Warna kustom (harmoni/slot Create); bila ada, mengalahkan palet kurasi. */
+	colors?: string[];
 }
 
 export function paletteColors(paletteId: string): string[] {
 	return (PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0]).colors;
+}
+
+export function designColors(design: Design): string[] {
+	return design.colors?.length ? design.colors : paletteColors(design.paletteId);
 }
 
 /** Render satu varian desain sebagai string SVG mandiri dari engine resmi. */
@@ -45,7 +51,7 @@ export function renderDesign(
 			version: ENGINE_VERSION,
 			pattern: design.pattern,
 			seed: design.seed,
-			palette: paletteColors(design.paletteId),
+			palette: designColors(design),
 			background: 'auto',
 			size: { width, height },
 			params: design.params,
@@ -60,9 +66,10 @@ export function downloadName(
 	design: Design,
 	variant: Variant,
 	width: number,
-	height: number
+	height: number,
+	ext: 'svg' | 'png' = 'svg'
 ): string {
-	return `falette-${design.pattern}-${variant}-${width}x${height}-${design.seed}.svg`;
+	return `falette-${design.pattern}-${variant}-${width}x${height}-${design.seed}.${ext}`;
 }
 
 /** Hash untuk tautan Studio → Create: desain ikut, ukuran dan mode tidak (Q17). */
@@ -73,5 +80,6 @@ export function createHash(design: Design): string {
 		seed: design.seed
 	});
 	for (const [key, value] of Object.entries(design.params)) q.set(`p.${key}`, String(value));
+	if (design.colors?.length) q.set('colors', design.colors.join('.'));
 	return `#${q.toString()}`;
 }

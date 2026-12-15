@@ -5,6 +5,7 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Studio from '#lib/components/Studio.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
+	import { resolve } from '$app/paths';
 	import { PATTERN_LIST, createHash } from '#lib/design.ts';
 	import { app, t } from '#lib/state.svelte.ts';
 
@@ -490,7 +491,7 @@
 			<h2>{t().cta.title}</h2>
 			<p>{t().cta.lead}</p>
 		</div>
-		<a class="btn" href="https://falette.vercel.app/create/{createHash(app.design)}">
+		<a class="btn" href="{resolve('/create')}{createHash(app.design)}">
 			{t().cta.button}
 			<Icon name="arrow-right" />
 		</a>
