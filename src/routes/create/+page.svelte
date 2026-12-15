@@ -471,7 +471,7 @@
 							design={{ ...app.design, pattern: p.id, params: {} }}
 							variant="light"
 							width={240}
-							height={240}
+							height={300}
 							cover
 						/>
 					</span>
@@ -842,11 +842,20 @@
 							<Wallpaper design={app.design} {variant} width={size.width} height={size.height} />
 							{@render clockOverlay(variant)}
 						</div>
-						<figcaption>{variant === 'dark' ? t().studio.dark : t().studio.light}</figcaption>
+						<figcaption class:hidden={zoom > 1}>
+							{variant === 'dark' ? t().studio.dark : t().studio.light}
+						</figcaption>
 					</figure>
 				{/each}
 			</div>
-			{#if zoom > 1}<p class="pan-hint">{t().createPage.panHint}</p>{/if}
+			{#if zoom > 1}
+				{#each app.mode === 'compare' ? (['light', 'dark'] as Variant[]) : [app.mode as Variant] as variant (variant)}
+					<span class="zoom-label" class:right={variant === 'dark'}>
+						{variant === 'dark' ? t().studio.dark : t().studio.light}
+					</span>
+				{/each}
+				<p class="pan-hint">{t().createPage.panHint}</p>
+			{/if}
 		</div>
 
 		<div class="summary-bar">
@@ -864,7 +873,14 @@
 								{#each colors as c (c)}<i style="background:#{c}"></i>{/each}
 							</span>
 						{:else if section.id === 'pattern'}
-							<Wallpaper design={app.design} variant="light" width={120} height={120} cover />
+							<Wallpaper
+								design={app.design}
+								variant="light"
+								width={168}
+								height={102}
+								cover
+								align="bottom"
+							/>
 						{:else if section.id === 'device'}
 							<span class="summary-device" style="aspect-ratio:{size.width}/{size.height}"></span>
 						{:else}
@@ -897,26 +913,21 @@
 
 	<aside class="create-panel">
 		<div class="create-sections">
-			{#each sections as section, i (section.id)}
-				<div class="create-section" class:open={openSection === section.id}>
-					<button
-						class="section-head"
-						style="top:{i * 56}px"
-						type="button"
-						aria-expanded={openSection === section.id}
-						onclick={() => (openSection = section.id)}
-					>
-						<span class="section-label">{section.label}</span>
-						<span class="section-summary">{section.summary}</span>
-						<span class="section-chevron" class:open={openSection === section.id}>
-							<Icon name="chevron-down" />
-						</span>
-					</button>
-					{#if openSection === section.id}
-						<div class="section-body">{@render sectionBody(section.id)}</div>
-					{/if}
-				</div>
+			{#each sections as section (section.id)}
+				<button
+					class="section-head"
+					type="button"
+					aria-expanded={openSection === section.id}
+					onclick={() => (openSection = section.id)}
+				>
+					<span class="section-label">{section.label}</span>
+					<span class="section-summary">{section.summary}</span>
+					<span class="section-chevron" class:open={openSection === section.id}>
+						<Icon name="chevron-down" />
+					</span>
+				</button>
 			{/each}
+			<div class="section-body">{@render sectionBody(openSection)}</div>
 		</div>
 		<div class="create-footer">
 			<button type="button" class="btn-random" onclick={randomSeed}>
@@ -1056,7 +1067,7 @@
 	.pan-hint {
 		position: absolute;
 		left: 50%;
-		bottom: 14px;
+		top: 14px;
 		transform: translateX(-50%);
 		margin: 0;
 		padding: 8px 14px;
@@ -1078,6 +1089,28 @@
 		box-shadow: 10px 10px 0 var(--old-strong);
 		overflow: hidden;
 		background: #fff;
+	}
+	.create-sheet figcaption.hidden {
+		visibility: hidden;
+	}
+	.zoom-label {
+		position: absolute;
+		left: 16px;
+		bottom: 14px;
+		z-index: 2;
+		padding: 6px 10px;
+		border: 2px solid var(--old-strong);
+		background: var(--old-bg);
+		color: var(--old-text);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		pointer-events: none;
+	}
+	.zoom-label.right {
+		left: auto;
+		right: 16px;
 	}
 	.create-sheet figcaption {
 		margin-top: 12px;
@@ -1108,8 +1141,12 @@
 	.clock-tablet .clock-date {
 		text-align: center;
 		margin-top: 8%;
+		padding-inline: 4%;
 		font-weight: 700;
-		font-size: clamp(12px, 3cqw, 20px);
+		font-size: clamp(9px, 3cqw, 20px);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.clock-phone .clock-time,
 	.clock-tablet .clock-time {
@@ -1135,8 +1172,12 @@
 		position: absolute;
 		left: 6%;
 		bottom: 16%;
+		max-width: 88%;
 		font-weight: 700;
-		font-size: clamp(12px, 2.4cqw, 22px);
+		font-size: clamp(10px, 2.4cqw, 22px);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.clock-laptop .clock-time,
 	.clock-desktop .clock-time {
@@ -1158,16 +1199,15 @@
 		border: 2px solid var(--old-strong);
 	}
 	.create-sections {
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
 		flex: 1;
 		min-height: 0;
-	}
-	.create-section + .create-section {
-		border-top: 1px solid var(--old-strong);
+		overflow: hidden;
 	}
 	.section-head {
-		position: sticky;
-		z-index: 5;
+		flex: none;
+		border-bottom: 1px solid var(--old-strong);
 		width: 100%;
 		display: flex;
 		align-items: center;
@@ -1205,7 +1245,10 @@
 		transform: rotate(180deg);
 	}
 	.section-body {
-		padding: 4px 16px 20px;
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 16px 16px 20px;
 	}
 	/* Frame kartu pilihan: gaya kita (membulat, bayangan lembut), bukan frame lama. */
 	.device-grid {
@@ -1323,9 +1366,11 @@
 	}
 	.pattern-thumb {
 		display: block;
-		aspect-ratio: 1;
+		width: 100%;
+		aspect-ratio: 4 / 5;
 		overflow: hidden;
 		border-radius: 10px;
+		background: var(--old-sunken);
 	}
 	.see-all,
 	.wide-btn {
@@ -1653,6 +1698,7 @@
 			max-width: 100%;
 		}
 		.summary-visual {
+			width: 56px;
 			height: 34px;
 			display: grid;
 			place-items: center;
@@ -1745,6 +1791,15 @@
 		.sheet-body {
 			overflow-y: auto;
 			padding: 4px 16px 24px;
+		}
+	}
+	@media (max-width: 640px) {
+		.create-canvas {
+			height: 38dvh;
+			padding: 12px;
+		}
+		.create.sheet-open .create-canvas {
+			height: 30dvh;
 		}
 	}
 	@media (max-width: 480px) {

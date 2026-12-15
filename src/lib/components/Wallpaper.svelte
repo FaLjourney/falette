@@ -9,7 +9,8 @@
 		width = 720,
 		height = 1280,
 		defer = false,
-		cover = false
+		cover = false,
+		align = 'center'
 	}: {
 		design: Design;
 		variant?: Variant;
@@ -19,6 +20,8 @@
 		defer?: boolean;
 		/** Isi wadah penuh (crop) alih-alih letterbox bila rasio wadah beda dari pola. */
 		cover?: boolean;
+		/** Jangkar crop saat cover: 'bottom' menjaga motif di tepi bawah tetap terlihat. */
+		align?: 'center' | 'bottom';
 	} = $props();
 
 	let el: HTMLDivElement | undefined = $state();
@@ -30,7 +33,9 @@
 		ready
 			? renderDesign(design, variant, width, height).replace(
 					'<svg ',
-					cover ? '<svg preserveAspectRatio="xMidYMid slice" ' : '<svg '
+					cover
+						? `<svg preserveAspectRatio="xMidY${align === 'bottom' ? 'Max' : 'Mid'} slice" `
+						: '<svg '
 				)
 			: ''
 	);
