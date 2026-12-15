@@ -2541,6 +2541,9 @@ section .wrap {
    di bawah hanya berlaku bila .create ada di halaman. Dialog pemilih pola
    ikut di sini karena ia dirender di luar .create. */
 body:has(.create) {
+	/* Satu warna latar halaman Create: tanpa ini tepi di luar .create
+	   (max-width 1440px) memperlihatkan krem Home dari body. */
+	background: var(--old-bg);
 	--old-bg: #fff;
 	--old-surface: #fff;
 	--old-sunken: #f0f0f0;
