@@ -1643,12 +1643,6 @@
 		background: var(--old-strong);
 		color: var(--old-bg);
 	}
-	.format-seg button[aria-pressed='true'],
-	.variant-seg button[aria-pressed='true'] {
-		position: relative;
-		z-index: 1;
-		box-shadow: 4px 4px 0 var(--old-shadow);
-	}
 	.seed-row {
 		display: flex;
 		align-items: end;
