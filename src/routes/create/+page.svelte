@@ -358,10 +358,7 @@
 		{
 			id: 'device' as Section,
 			label: t().createPage.device,
-			summary:
-				deviceId === 'custom' || deviceId === 'this-screen'
-					? `${size.width}×${size.height}`
-					: `${deviceLabel} · ${size.width}×${size.height}`
+			summary: deviceId === 'custom' ? `${size.width}×${size.height}` : deviceLabel
 		},
 		{ id: 'pattern' as Section, label: t().createPage.pattern, summary: patternName },
 		{ id: 'color' as Section, label: t().createPage.color, summary: paletteName },
@@ -437,7 +434,7 @@
 				<span>{t().createPage.px}</span>
 			</div>
 		{:else}
-			<div class="device-grid">
+			<div class="device-list">
 				{#if detectedId === 'this-screen' && thisScreen}
 					<button
 						type="button"
@@ -445,8 +442,9 @@
 						aria-pressed={deviceId === 'this-screen'}
 						onclick={() => (deviceId = 'this-screen')}
 					>
-						<b>{t().createPage.thisScreen} · {t().createPage.detected}</b>
-						<span title={t().createPage.detectedHint}>{thisScreen.width}×{thisScreen.height}</span>
+						<b title={t().createPage.detectedHint}>
+							{t().createPage.thisScreen} · {t().createPage.detected}
+						</b>
 					</button>
 				{/if}
 				{#each DEVICE_PRESETS.filter((d) => d.category === deviceCategory) as d (d.id)}
@@ -456,10 +454,9 @@
 						aria-pressed={deviceId === d.id}
 						onclick={() => (deviceId = d.id)}
 					>
-						<b>{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}</b>
-						<span title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
-							{d.width}×{d.height}
-						</span>
+						<b title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
+							{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}
+						</b>
 					</button>
 				{/each}
 			</div>
@@ -1388,10 +1385,10 @@
 	}
 	/* FRAME kartu pola/palet/preset/ringkasan: siku, border hitam,
 	   terpilih kuning #feca57 (grape di gelap), bayangan keras. */
-	.device-grid {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 10px;
+	.device-list {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 		margin-top: 14px;
 	}
 	.device-card,
@@ -1421,23 +1418,12 @@
 		border-width: 4px;
 	}
 	.device-card {
-		padding: 10px;
+		padding: 10px 12px;
 		text-align: left;
 		display: flex;
-		flex-direction: column;
-		gap: 2px;
-		min-height: 56px;
-		font-size: 13px;
-	}
-	.device-card span {
-		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-		font-size: 12px;
-		color: var(--old-muted);
-		font-weight: 700;
-	}
-	.device-card[aria-pressed='true'] span {
-		color: inherit;
-		opacity: 0.75;
+		align-items: center;
+		min-height: 44px;
+		font-size: 14px;
 	}
 	.custom-size {
 		display: flex;
