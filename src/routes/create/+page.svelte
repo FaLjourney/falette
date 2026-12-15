@@ -814,9 +814,26 @@
 <svelte:head>
 	<title>{t().createPage.title}</title>
 	<meta name="description" content={t().createPage.description} />
+	<!-- Domain final belum diputuskan (Q7); canonical/OG memakai URL GitHub Pages saat ini. -->
+	<link rel="canonical" href="https://faljourney.github.io/falette/create/" />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content="Falette" />
+	<meta property="og:title" content={t().createPage.title} />
+	<meta property="og:description" content={t().createPage.description} />
+	<meta property="og:url" content="https://faljourney.github.io/falette/create/" />
+	<meta property="og:image" content="https://faljourney.github.io/falette/og.svg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
+	<meta property="og:locale:alternate" content={app.lang === 'id' ? 'en_US' : 'id_ID'} />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content={t().createPage.title} />
+	<meta name="twitter:description" content={t().createPage.description} />
+	<meta name="twitter:image" content="https://faljourney.github.io/falette/og.svg" />
 </svelte:head>
 
 <div class="create" class:sheet-open={sheetSection !== null}>
+	<h1 class="sr-only">{t().createPage.title}</h1>
 	<section class="create-stage" aria-label="Create">
 		<div class="create-toolbar">
 			<div class="zoom-group" role="group" aria-label={t().studio.zoom}>
@@ -1053,6 +1070,14 @@
 	.create textarea {
 		font-family: inherit;
 		border-radius: 0;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	.create-stage {
 		display: flex;
@@ -2016,10 +2041,10 @@
 			padding: 8px 20px;
 		}
 		.create.sheet-open .create-canvas {
-			height: 34dvh;
+			height: 30dvh;
 		}
 		.create-canvas {
-			height: 52dvh;
+			height: 38dvh;
 			flex: none;
 		}
 		.create-sheets {
