@@ -114,7 +114,7 @@
 		exportVariant === 'both' ? ['light', 'dark'] : [exportVariant]
 	);
 	const downloadLabel = $derived(
-		`${t().createPage.download} ${formatLabel}${exportVariant === 'both' ? ` · ${t().createPage.both}` : ''}`
+		`${t().createPage.download} ${formatLabel}${exportVariant === 'both' ? ' ×2' : ''}`
 	);
 	const tooLarge = $derived(format === 'png' && pngTooLarge(size.width, size.height));
 	const codeTexts = $derived(
@@ -765,22 +765,24 @@
 			</div>
 		{/if}
 		{#if format === 'svg'}
-			<div class="param-row">
-				<span class="param-label">{t().createPage.svgCode}</span>
+			<div class="code-group">
+				<span class="code-title">{t().createPage.svgCode}</span>
 				{#each codeTexts as code (code.variant)}
-					{#if exportVariant === 'both'}
-						<span class="param-label">
-							{code.variant === 'dark' ? t().studio.dark : t().studio.light}
-						</span>
-					{/if}
-					<textarea class="code-box" readonly rows="5" value={code.text}></textarea>
-					<button
-						type="button"
-						class="wide-btn"
-						onclick={() => copyText(code.text, `code-${code.variant}`)}
-					>
-						{copied === `code-${code.variant}` ? t().createPage.copied : t().createPage.copyCode}
-					</button>
+					<div class="code-item">
+						{#if exportVariant === 'both'}
+							<span class="code-variant">
+								{code.variant === 'dark' ? t().studio.dark : t().studio.light}
+							</span>
+						{/if}
+						<textarea class="code-box" readonly rows="6" value={code.text}></textarea>
+						<button
+							type="button"
+							class="wide-btn code-copy"
+							onclick={() => copyText(code.text, `code-${code.variant}`)}
+						>
+							{copied === `code-${code.variant}` ? t().createPage.copied : t().createPage.copyCode}
+						</button>
+					</div>
 				{/each}
 			</div>
 		{/if}
@@ -918,8 +920,11 @@
 				aria-disabled={processing || tooLarge}
 				onclick={download}
 			>
-				<Icon name="download" />
-				{processing ? t().createPage.processing : downloadLabel}
+				{#if processing}<span>{t().createPage.processing}</span>{:else}<Icon
+						name="download"
+					/><span>
+						{downloadLabel}
+					</span>{/if}
 			</button>
 		</div>
 	</section>
@@ -974,7 +979,9 @@
 				aria-disabled={processing || tooLarge}
 				onclick={download}
 			>
-				{#if processing}{t().createPage.processing}{:else}<Icon name="download" /><span>
+				{#if processing}<span>{t().createPage.processing}</span>{:else}<Icon
+						name="download"
+					/><span>
 						{downloadLabel}
 					</span>{/if}
 			</button>
@@ -1128,16 +1135,14 @@
 	}
 	.create-sheets {
 		display: flex;
+		align-items: center;
+		justify-content: center;
 		gap: 48px;
+		margin: auto;
 	}
 	.create-sheets.stacked {
 		flex-direction: column;
-		align-items: center;
 		gap: 32px;
-		align-items: flex-start;
-		justify-content: center;
-		width: 100%;
-		margin-inline: auto;
 	}
 	.create-canvas.zoomed {
 		cursor: grab;
@@ -1832,7 +1837,35 @@
 	.alert-actions button:last-child {
 		background: #48dbfb;
 	}
+	.code-group {
+		margin-top: 16px;
+		border: 1px solid var(--old-strong);
+		background: var(--old-surface);
+		padding: 12px;
+	}
+	.code-title {
+		display: block;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--old-text);
+	}
+	.code-item {
+		margin-top: 12px;
+	}
+	.code-variant {
+		display: block;
+		margin-bottom: 6px;
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--old-muted);
+	}
 	.code-box {
+		display: block;
 		width: 100%;
 		box-sizing: border-box;
 		border: 1px solid var(--old-control);
@@ -1841,9 +1874,14 @@
 		color: var(--old-text);
 		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		font-size: 11px;
-		padding: 10px;
-		margin-top: 10px;
+		line-height: 1.55;
+		padding: 12px;
 		resize: vertical;
+		overflow: auto;
+		white-space: pre;
+	}
+	.code-copy {
+		margin-top: 8px;
 	}
 	/* ActionBar lama: padding ruang bayangan, gap 16, border atas 2. */
 	.create-footer {
@@ -1857,6 +1895,7 @@
 	.btn-download {
 		flex: 1 1 0;
 		min-width: 0;
+		overflow: hidden;
 		height: 52px;
 		border: 1px solid var(--old-strong);
 		border-radius: 0;
@@ -1871,14 +1910,25 @@
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		padding: 0;
+		padding: 0 10px;
 		transition: background-color 150ms ease-out;
+	}
+	.btn-random :global(.icon),
+	.btn-download :global(.icon) {
+		flex: none;
+	}
+	.btn-random > span,
+	.btn-download > span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.btn-random {
 		background: var(--old-bg);
 		color: var(--old-text);
 	}
 	.btn-download {
+		flex: 1.25 1 0;
 		background: var(--old-coral);
 		color: #000;
 	}
