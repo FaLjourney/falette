@@ -1726,16 +1726,26 @@
 		border: 1px solid var(--old-strong);
 		background: var(--old-surface);
 		color: var(--old-text);
-		font-size: 14px;
+		font-size: 12px;
 		font-weight: 700;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.02em;
 		text-transform: uppercase;
+		white-space: nowrap;
 		cursor: pointer;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
-		padding: 8px 10px;
+		gap: 6px;
+		padding: 8px;
+	}
+	.harmony-btn :global(.icon),
+	.random-palette :global(.icon) {
+		flex: none;
+	}
+	@media (max-width: 380px) {
+		.harmony-row {
+			flex-direction: column;
+		}
 	}
 	.random-palette {
 		flex: 1;
