@@ -61,9 +61,7 @@
 	let canvasW = $state(0);
 	let canvasH = $state(0);
 	let now = $state(new Date());
-	let codePretty = $state(true);
 	let copied = $state<string | null>(null);
-	let manualLink = $state('');
 	let processing = $state(false);
 	let exportError = $state(false);
 	let failScale = $state(1);
@@ -122,7 +120,7 @@
 	const codeTexts = $derived(
 		chosenVariants.map((variant) => ({
 			variant,
-			text: svgCode(renderDesign(app.design, variant, size.width, size.height), codePretty)
+			text: svgCode(renderDesign(app.design, variant, size.width, size.height))
 		}))
 	);
 	const clock = $derived.by(() => {
@@ -371,10 +369,9 @@
 		try {
 			await navigator.clipboard.writeText(text);
 			copied = kind;
-			manualLink = '';
 			setTimeout(() => (copied = null), 2000);
 		} catch {
-			if (kind === 'link') manualLink = text;
+			// Clipboard ditolak: kode tetap bisa disalin manual dari kotak kode.
 		}
 	}
 	const sections = $derived([
@@ -770,14 +767,6 @@
 		{#if format === 'svg'}
 			<div class="param-row">
 				<span class="param-label">{t().createPage.svgCode}</span>
-				<div class="segmented" role="group" aria-label={t().createPage.svgCode}>
-					<button type="button" aria-pressed={codePretty} onclick={() => (codePretty = true)}>
-						{t().createPage.pretty}
-					</button>
-					<button type="button" aria-pressed={!codePretty} onclick={() => (codePretty = false)}>
-						{t().createPage.compact}
-					</button>
-				</div>
 				{#each codeTexts as code (code.variant)}
 					{#if exportVariant === 'both'}
 						<span class="param-label">
@@ -795,27 +784,6 @@
 				{/each}
 			</div>
 		{/if}
-		<div class="param-row">
-			<span class="param-label">{t().createPage.share}</span>
-			<button
-				type="button"
-				class="wide-btn"
-				onclick={() => copyText(`${location.origin}${location.pathname}${location.hash}`, 'link')}
-			>
-				{copied === 'link' ? t().createPage.copied : t().createPage.copyLink}
-			</button>
-			{#if manualLink}
-				<label class="manual-link">
-					{t().createPage.copyLinkManual}
-					<input
-						type="text"
-						readonly
-						value={manualLink}
-						onfocus={(e) => e.currentTarget.select()}
-					/>
-				</label>
-			{/if}
-		</div>
 	{/if}
 {/snippet}
 
@@ -1501,8 +1469,7 @@
 	}
 	.custom-size label,
 	.seed-row label,
-	.slot-editor label,
-	.manual-link {
+	.slot-editor label {
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
@@ -1514,8 +1481,7 @@
 	}
 	.custom-size input,
 	.seed-row input,
-	.slot-editor input[type='text'],
-	.manual-link input {
+	.slot-editor input[type='text'] {
 		width: 110px;
 		min-height: 44px;
 		border: 1px solid var(--old-control);
@@ -1878,12 +1844,6 @@
 		padding: 10px;
 		margin-top: 10px;
 		resize: vertical;
-	}
-	.manual-link {
-		margin-top: 12px;
-	}
-	.manual-link input {
-		width: 100%;
 	}
 	/* ActionBar lama: padding ruang bayangan, gap 16, border atas 2. */
 	.create-footer {

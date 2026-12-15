@@ -108,11 +108,10 @@ describe('Create rancangan lama', () => {
 		expect(s.width * s.height).toBeLessThanOrEqual(16_700_000);
 		expect(smallerSize(2000, 1000, true)).toEqual({ width: 1414, height: 707 });
 	});
-	it('slot pair and svg code forms', () => {
+	it('slot pair and svg code form', () => {
 		const pair = slotPair('ff6b6b');
 		expect(pair.light).toBe('#ff6b6b');
 		expect(pair.dark).toMatch(/^#[0-9a-f]{6}$/);
-		expect(svgCode('<svg><rect/></svg>', false)).toBe('<svg><rect/></svg>');
-		expect(svgCode('<svg><rect/></svg>', true)).toContain('\n');
+		expect(svgCode('<svg><rect/></svg>')).toContain('\n');
 	});
 });

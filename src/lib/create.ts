@@ -145,9 +145,8 @@ export function smallerSize(width: number, height: number, halfArea = false) {
 		height: Math.max(1, Math.floor(height * scale))
 	};
 }
-/** Kode SVG Rapi (indentasi) atau Ringkas (minify) untuk panel kode (EXP-03). */
-export function svgCode(svg: string, pretty: boolean): string {
-	if (!pretty) return svg.replace(/>\s+</g, '><').trim();
+/** Kode SVG rapi (indentasi) untuk panel kode (EXP-03). */
+export function svgCode(svg: string): string {
 	return svg.replace(/></g, '>\n<');
 }
 
