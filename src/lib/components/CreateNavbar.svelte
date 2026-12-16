@@ -126,13 +126,15 @@
 			gap: 4px;
 		}
 		.create-nav .logo {
-			padding-left: 4px;
+			padding-left: 8px;
 			gap: 6px;
 			font-size: 15px;
 			margin-right: 0;
 		}
 		.create-nav-link {
-			display: none;
+			padding: 10px 8px;
+			font-size: 14px;
+			white-space: nowrap;
 		}
 		.create-nav-right {
 			gap: 4px;
