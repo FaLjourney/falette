@@ -19,8 +19,8 @@ const PORTRAIT_FLOOR = 0.3;
 const SIZE_MIN = 0.4;
 /** Height / half-width of the arch at curve 0 (curve 1 is a semicircle, ratio 1): the flattest arch. */
 const FLAT = 0.4;
-/** Largest background share of each band: from fine keylines up to thin line art. */
-const GAP_MAX = 0.8;
+/** Largest background share of each band: at most half, so a gap is never wider than its colored stripe. */
+const GAP_MAX = 0.5;
 /** Thinnest stripe (band, gap or pinched side) at LAYERS.max and curve 0, as a share of the arch unit. */
 const MIN_LINE = 0.005;
 /** Share of seeds without gaps (tight bands); the rest are spaced with background between bands. */
@@ -88,7 +88,7 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 	// The gap takes its share first; lean and taper split the rest, so |lean| < 1 and |taper| < 1.
 	const lowest = portrait ? portraitApex : size * Math.sqrt(FLAT);
 	const need = (MIN_LINE * unit * LAYERS.max) / lowest;
-	const gap = gapDraw < 0 ? 0 : Math.min(1 - need, Math.max(need, GAP_MAX * gapDraw));
+	const gap = gapDraw < 0 ? 0 : Math.min(GAP_MAX, 1 - need, Math.max(need, GAP_MAX * gapDraw));
 	const stripe = gap > 0 ? Math.min(gap, 1 - gap) : 1;
 	const slack = 1 - Math.sqrt(need / stripe);
 	const lean = leanDraw * slack;

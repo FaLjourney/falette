@@ -78,6 +78,12 @@ describe('engine Falette', () => {
 				spaced++;
 				// Celah latar di antara setiap pita, bukan rongga di tengah.
 				expect(gaps.length).toBe(params.layers - 1);
+				// Celah tidak pernah lebih lebar dari pita warna di atasnya.
+				for (let i = 0; i < discs.length - 2; i += 2) {
+					const colored = discs[i].r - discs[i + 1].r;
+					const gapWidth = discs[i + 1].r - discs[i + 2].r;
+					expect(gapWidth).toBeLessThanOrEqual(colored + 1e-9);
+				}
 			} else {
 				tight++;
 			}
