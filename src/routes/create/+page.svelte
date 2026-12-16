@@ -1314,7 +1314,11 @@
 	}
 	.clock-phone .clock-group,
 	.clock-tablet .clock-group {
-		margin-top: 8%;
+		/* Tanggal + jam di sepertiga atas seperti lock screen sungguhan;
+		   patokannya tinggi layar, bukan lebar, agar tidak mepet tepi atas. */
+		position: absolute;
+		top: 13%;
+		left: 0;
 		width: 100%;
 		padding-inline: 6%;
 		box-sizing: border-box;
