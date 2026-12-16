@@ -2227,10 +2227,6 @@
 		}
 		.create-toolbar {
 			padding: 12px;
-		}
-	}
-	@media (max-width: 480px) {
-		.create-toolbar {
 			flex-wrap: nowrap;
 			gap: 8px;
 		}
@@ -2257,6 +2253,8 @@
 		.create .mode-switch button :global(.icon) {
 			display: none;
 		}
+	}
+	@media (max-width: 480px) {
 		.palette-grid {
 			grid-template-columns: repeat(3, 1fr);
 		}
