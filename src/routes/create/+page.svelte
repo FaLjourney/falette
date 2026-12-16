@@ -2078,9 +2078,9 @@
 		}
 		.summary-bar {
 			/* Menempel di dasar layar bersama Acak/Unduh: bilah ringkasan
-			   sticky tepat di atas footer (tinggi footer 68px + safe-area). */
+			   sticky tepat di atas footer (tinggi footer 117px + safe-area). */
 			position: sticky;
-			bottom: calc(68px + max(16px, env(safe-area-inset-bottom, 0px)));
+			bottom: calc(117px + env(safe-area-inset-bottom, 0px));
 			z-index: 29;
 			flex: none;
 			margin-top: auto;
@@ -2158,7 +2158,9 @@
 			bottom: 0;
 			z-index: 30;
 			flex: none;
-			padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+			/* Ruang bawah 48px + safe-area agar Acak/Unduh utuh,
+			   tidak terpotong sudut layar melengkung. */
+			padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
 		}
 		.sheet-backdrop {
 			display: block;
