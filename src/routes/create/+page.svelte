@@ -2091,6 +2091,9 @@
 			background: var(--old-surface);
 		}
 		.summary-card {
+			/* Empat kotak panel sama lebar: masing-masing 25%. */
+			width: 100%;
+			box-sizing: border-box;
 			min-width: 0;
 			min-height: 96px;
 			padding: 8px 0;
@@ -2151,6 +2154,11 @@
 			height: 30px;
 			border: 1px solid currentColor;
 			border-radius: 0;
+		}
+		.mobile-footer .btn-random,
+		.mobile-footer .btn-download {
+			/* Acak dan Unduh sama lebar: masing-masing 50%. */
+			flex: 1 1 0;
 		}
 		.mobile-footer {
 			display: flex;
@@ -2289,7 +2297,7 @@
 			gap: 16px;
 		}
 		.summary-bar {
-			grid-template-columns: repeat(4, 1fr);
+			grid-template-columns: repeat(4, minmax(0, 1fr));
 			padding: 12px;
 		}
 		.btn-random .key {
