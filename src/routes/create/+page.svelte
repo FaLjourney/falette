@@ -441,77 +441,79 @@
 				</button>
 			{/each}
 		</div>
-		{#if deviceCategory === 'custom'}
-			<div class="custom-size">
-				<label>
-					{t().createPage.width}
-					<input
-						type="number"
-						min={MIN_SIDE}
-						max={MAX_SIDE}
-						step="1"
-						bind:value={customWidth}
-						aria-invalid={!validSide(customWidth)}
-					/>
-				</label>
-				<button
-					type="button"
-					class="swap-btn"
-					aria-label={t().createPage.swapOrientation}
-					title={t().createPage.swapOrientation}
-					onclick={() => ([customWidth, customHeight] = [customHeight, customWidth])}
-				>
-					⇄
-				</button>
-				<label>
-					{t().createPage.height}
-					<input
-						type="number"
-						min={MIN_SIDE}
-						max={MAX_SIDE}
-						step="1"
-						bind:value={customHeight}
-						aria-invalid={!validSide(customHeight)}
-					/>
-				</label>
-				<span>{t().createPage.px}</span>
-			</div>
-			<p class="custom-size-hint">{t().createPage.customSizeHint}</p>
-			{#if !customValid}
-				<p class="bg-warning custom-size-warning" role="alert">
-					{t().createPage.customSizeWarning}
-				</p>
-			{/if}
-		{:else}
-			<div class="device-list">
-				{#if detectedId === 'this-screen' && thisScreen}
+		<div class="device-content">
+			{#if deviceCategory === 'custom'}
+				<div class="custom-size">
+					<label>
+						{t().createPage.width}
+						<input
+							type="number"
+							min={MIN_SIDE}
+							max={MAX_SIDE}
+							step="1"
+							bind:value={customWidth}
+							aria-invalid={!validSide(customWidth)}
+						/>
+					</label>
 					<button
 						type="button"
-						class="device-card"
-						aria-pressed={deviceId === 'this-screen'}
-						onclick={() => (deviceId = 'this-screen')}
+						class="swap-btn"
+						aria-label={t().createPage.swapOrientation}
+						title={t().createPage.swapOrientation}
+						onclick={() => ([customWidth, customHeight] = [customHeight, customWidth])}
 					>
-						<b title={t().createPage.detectedHint}>
-							{t().createPage.thisScreen} · {t().createPage.detected}
-						</b>
-						<span class="device-size">{thisScreen.width}×{thisScreen.height}</span>
+						⇄
 					</button>
+					<label>
+						{t().createPage.height}
+						<input
+							type="number"
+							min={MIN_SIDE}
+							max={MAX_SIDE}
+							step="1"
+							bind:value={customHeight}
+							aria-invalid={!validSide(customHeight)}
+						/>
+					</label>
+					<span>{t().createPage.px}</span>
+				</div>
+				<p class="custom-size-hint">{t().createPage.customSizeHint}</p>
+				{#if !customValid}
+					<p class="bg-warning custom-size-warning" role="alert">
+						{t().createPage.customSizeWarning}
+					</p>
 				{/if}
-				{#each DEVICE_PRESETS.filter((d) => d.category === deviceCategory) as d (d.id)}
-					<button
-						type="button"
-						class="device-card"
-						aria-pressed={deviceId === d.id}
-						onclick={() => (deviceId = d.id)}
-					>
-						<b title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
-							{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}
-						</b>
-						<span class="device-size">{d.width}×{d.height}</span>
-					</button>
-				{/each}
-			</div>
-		{/if}
+			{:else}
+				<div class="device-list">
+					{#if detectedId === 'this-screen' && thisScreen}
+						<button
+							type="button"
+							class="device-card"
+							aria-pressed={deviceId === 'this-screen'}
+							onclick={() => (deviceId = 'this-screen')}
+						>
+							<b title={t().createPage.detectedHint}>
+								{t().createPage.thisScreen} · {t().createPage.detected}
+							</b>
+							<span class="device-size">{thisScreen.width}×{thisScreen.height}</span>
+						</button>
+					{/if}
+					{#each DEVICE_PRESETS.filter((d) => d.category === deviceCategory) as d (d.id)}
+						<button
+							type="button"
+							class="device-card"
+							aria-pressed={deviceId === d.id}
+							onclick={() => (deviceId = d.id)}
+						>
+							<b title={detectedId === d.id ? t().createPage.detectedHint : undefined}>
+								{d.label[app.lang]}{detectedId === d.id ? ` · ${t().createPage.detected}` : ''}
+							</b>
+							<span class="device-size">{d.width}×{d.height}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	{:else if id === 'pattern'}
 		<div class="pattern-grid">
 			{#each featured as p (p.id)}
@@ -1477,6 +1479,14 @@
 	}
 	/* FRAME kartu pola/palet/preset/ringkasan: siku, border hitam,
 	   terpilih kuning #feca57 (grape di gelap), bayangan keras. */
+	/* Tinggi isi Perangkat tetap di semua kategori: setara daftar
+	   terpanjang (margin 14 + 6 baris 44 + 5 celah 8, termasuk baris
+	   "Layar ini"), jadi Custom yang pendek tidak mengubah tinggi
+	   panel/sheet saat ganti kategori. */
+	.device-content {
+		display: flow-root;
+		min-height: calc(14px + 6 * 44px + 5 * 8px);
+	}
 	.device-list {
 		display: flex;
 		flex-direction: column;
@@ -1522,8 +1532,14 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
-		min-height: 44px;
+		height: 44px;
 		font-size: 14px;
+	}
+	.device-card b {
+		min-width: 0;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	.device-size {
 		color: var(--old-muted);
