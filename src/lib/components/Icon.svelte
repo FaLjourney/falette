@@ -33,7 +33,27 @@
 			'M20 12h2',
 			'm6.34 17.66-1.41 1.41',
 			'm19.07 4.93-1.41 1.41'
+		],
+		smartphone: ['M12 18h.01'],
+		tablet: ['M12 18h.01'],
+		laptop: [
+			'M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16'
+		],
+		monitor: ['M8 21h8', 'M12 17v4'],
+		ruler: [
+			'M21.3 15.3a2.41 2.41 0 0 1 0 3.4l-2.6 2.6a2.41 2.41 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z',
+			'm14.5 12.5 2-2',
+			'm11.5 9.5 2-2',
+			'm8.5 6.5 2-2',
+			'm17.5 15.5 2-2'
 		]
+	};
+
+	// Badan ikon perangkat Lucide berbentuk rect: [x, y, width, height, rx].
+	const rects: Record<string, [number, number, number, number, number][]> = {
+		smartphone: [[7, 2, 10, 20, 2]],
+		tablet: [[5, 2, 14, 20, 2]],
+		monitor: [[2, 3, 20, 14, 2]]
 	};
 
 	let { name }: { name: string } = $props();
@@ -56,6 +76,9 @@
 		<circle cx="12" cy="12" r="4" />
 		{#each paths.sun as d (d)}<path {d} />{/each}
 	{:else}
+		{#each rects[name] ?? [] as [x, y, width, height, rx] (x)}
+			<rect {x} {y} {width} {height} {rx} />
+		{/each}
 		{#each paths[name] ?? [] as d (d)}<path {d} />{/each}
 	{/if}
 </svg>

@@ -94,6 +94,12 @@
 				: (preset?.label[app.lang] ?? '')
 	);
 	const category = $derived(preset?.category ?? overlayCategory(size.width, size.height));
+	// Ikon kotak Perangkat di bilah ringkasan mengikuti pilihan device.
+	const deviceIcon = $derived(
+		deviceId === 'custom'
+			? 'ruler'
+			: { phone: 'smartphone', tablet: 'tablet', laptop: 'laptop', desktop: 'monitor' }[category]
+	);
 	const patternName = $derived(
 		PATTERN_LIST.find((p) => p.id === app.design.pattern)?.name ?? app.design.pattern
 	);
@@ -938,9 +944,9 @@
 								align="bottom"
 							/>
 						{:else if section.id === 'device'}
-							<span class="summary-device" style="aspect-ratio:{size.width}/{size.height}"></span>
+							<span class="summary-icon"><Icon name={deviceIcon} /></span>
 						{:else}
-							<b>{formatLabel}</b>
+							<span class="summary-icon"><Icon name="download" /></span>
 						{/if}
 					</span>
 					<b>{section.label}</b>
@@ -2151,11 +2157,11 @@
 		.summary-strip i {
 			flex: 1;
 		}
-		.summary-device {
-			display: block;
-			height: 30px;
-			border: 1px solid currentColor;
-			border-radius: 0;
+		.summary-icon {
+			display: grid;
+			place-items: center;
+			font-size: 20px;
+			line-height: 0;
 		}
 		.mobile-footer .btn-random,
 		.mobile-footer .btn-download {
