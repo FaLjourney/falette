@@ -2086,8 +2086,10 @@
 			margin-top: auto;
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-			gap: 2px;
-			padding: 8px 4px;
+			/* Padding samping dan gap sama dengan baris Acak/Unduh:
+			   tepi kedua baris sejajar, celah tengah sejajar. */
+			gap: 8px;
+			padding: 8px 16px;
 			background: var(--old-surface);
 		}
 		.summary-card {
@@ -2166,6 +2168,9 @@
 			bottom: 0;
 			z-index: 30;
 			flex: none;
+			/* Padding samping dan gap sama dengan bilah ringkasan. */
+			gap: 8px;
+			padding-inline: 16px;
 			/* Ruang bawah 48px + safe-area agar Acak/Unduh utuh,
 			   tidak terpotong sudut layar melengkung. */
 			padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
@@ -2298,7 +2303,8 @@
 		}
 		.summary-bar {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
-			padding: 12px;
+			/* Samping tetap 16px agar sejajar baris Acak/Unduh. */
+			padding: 12px 16px;
 		}
 		.btn-random .key {
 			display: none;
