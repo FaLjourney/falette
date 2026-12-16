@@ -2076,6 +2076,12 @@
 			display: none;
 		}
 		.summary-bar {
+			/* Menempel di dasar layar bersama Acak/Unduh: bilah ringkasan
+			   sticky tepat di atas footer (tinggi footer 68px + safe-area). */
+			position: sticky;
+			bottom: calc(68px + max(16px, env(safe-area-inset-bottom, 0px)));
+			z-index: 29;
+			flex: none;
 			margin-top: auto;
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2150,6 +2156,7 @@
 			position: sticky;
 			bottom: 0;
 			z-index: 30;
+			flex: none;
 			padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
 		}
 		.sheet-backdrop {
