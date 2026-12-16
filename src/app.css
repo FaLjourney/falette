@@ -2543,6 +2543,9 @@ body:has(.create) {
 	/* Satu warna latar halaman Create: tanpa ini tepi di luar .create
 	   (max-width 1440px) memperlihatkan krem Home dari body. */
 	background: var(--old-bg);
+	/* Safe-area sudah dihitung footer Create; padding body ini
+	   menambah tinggi halaman melewati satu layar. */
+	padding-bottom: 0;
 	--old-bg: #fff;
 	--old-surface: #fff;
 	--old-sunken: #f0f0f0;

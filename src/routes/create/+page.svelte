@@ -1058,7 +1058,9 @@
 		gap: 24px;
 		max-width: 1440px;
 		margin-inline: auto;
-		height: calc(100dvh - 72px);
+		/* Header Create 74px (padding atas 12 + navbar 62): sisa viewport
+		   persis, tanpa scroll halaman. */
+		height: calc(100dvh - 74px);
 		padding: 24px 32px 32px;
 		box-sizing: border-box;
 		background: var(--old-bg);
@@ -2047,8 +2049,9 @@
 		.create {
 			grid-template-columns: 1fr;
 			grid-template-rows: minmax(0, 1fr);
-			height: auto;
-			min-height: calc(100dvh - 72px);
+			/* Satu layar persis: kanvas menyusut, panel+Acak/Unduh
+			   menempel di dasar, tanpa scroll halaman. */
+			height: calc(100dvh - 74px);
 			padding: 0;
 			gap: 0;
 		}
@@ -2061,13 +2064,11 @@
 			padding: 8px 20px;
 		}
 		.create.sheet-open .create-canvas {
-			height: 30dvh;
-			flex: none;
-			min-height: 0;
+			max-height: 30dvh;
 		}
 		.create-canvas {
 			flex: 1;
-			min-height: 38dvh;
+			min-height: 0;
 		}
 		.create-sheets {
 			gap: 24px;
