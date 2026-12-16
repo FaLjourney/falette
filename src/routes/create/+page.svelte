@@ -1955,21 +1955,14 @@
 		font-size: 13px;
 		font-weight: 700;
 	}
-	/* Tinggi isi Warna tetap antara Latar Otomatis dan Manual: ruang
-	   editor manual + peringatan kontras selalu dicadangkan (editor
-	   margin 16 + label 19,2 + celah 6 + input 44; peringatan margin
-	   13 + border/padding 24 + 2 baris 41,6 + margin 13), jadi memilih
-	   Manual atau peringatan muncul tidak mengubah tinggi panel/sheet.
-	   Di ponsel sempit peringatan bisa 3 baris, cadangannya ditambah
-	   satu baris. */
+	/* Cadangan ruang bawah Warna dipotong separuh (178/199px jadi 89px)
+	   atas permintaan Naufal: cukup untuk editor Latar Manual, ruang
+	   kosong saat Otomatis tidak lagi selebar sebelumnya. Peringatan
+	   kontras yang muncul boleh menambah tinggi — ruang kosongnya yang
+	   dipotong, bukan kontrolnya. */
 	.bg-manual {
 		display: flow-root;
-		min-height: 178px;
-	}
-	@media (max-width: 480px) {
-		.bg-manual {
-			min-height: 199px;
-		}
+		min-height: 89px;
 	}
 	.export-note {
 		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
@@ -2373,6 +2366,10 @@
 			bottom: calc(100% + 8px);
 		}
 		.sheet-body {
+			/* Flex item tanpa min-height:0 tidak mau menyusut di bawah
+			   tinggi isinya: panel terpanjang (Warna/Ekspor) melewati
+			   batas sheet dan memicu scroll yang tidak diperlukan. */
+			min-height: 0;
 			overflow-y: auto;
 			/* Ruang bawah 32px + safe-area agar isi terakhir tidak terpotong sudut layar melengkung. */
 			padding: 4px 16px calc(48px + env(safe-area-inset-bottom, 0px));
