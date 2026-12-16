@@ -711,27 +711,29 @@
 				</button>
 			</div>
 		</div>
-		{#if bgMode === 'manual'}
-			<div class="slot-editor">
-				<input
-					type="color"
-					value="#{app.design.background}"
-					aria-label={t().createPage.background}
-					oninput={(e) => setBackground(e.currentTarget.value)}
-				/>
-				<label>
-					{t().createPage.hex}
+		<div class="bg-manual">
+			{#if bgMode === 'manual'}
+				<div class="slot-editor">
 					<input
-						type="text"
-						value={app.design.background}
-						maxlength="6"
-						spellcheck="false"
-						onchange={(e) => setBackground(e.currentTarget.value)}
+						type="color"
+						value="#{app.design.background}"
+						aria-label={t().createPage.background}
+						oninput={(e) => setBackground(e.currentTarget.value)}
 					/>
-				</label>
-			</div>
-			{#if bgWarn}<p class="bg-warning" role="alert">{t().createPage.bgWarning}</p>{/if}
-		{/if}
+					<label>
+						{t().createPage.hex}
+						<input
+							type="text"
+							value={app.design.background}
+							maxlength="6"
+							spellcheck="false"
+							onchange={(e) => setBackground(e.currentTarget.value)}
+						/>
+					</label>
+				</div>
+				{#if bgWarn}<p class="bg-warning" role="alert">{t().createPage.bgWarning}</p>{/if}
+			{/if}
+		</div>
 	{:else}
 		<div class="param-row">
 			<span class="param-label">{t().createPage.format}</span>
@@ -1866,9 +1868,19 @@
 		align-items: end;
 		gap: 12px;
 		margin-top: 16px;
-		flex-wrap: wrap;
+		/* Tidak membungkus: tombol Hapus slot muncul/hilang mengikuti
+		   jumlah slot, tinggi editor tidak boleh ikut berubah. */
+		flex-wrap: nowrap;
+	}
+	.slot-editor label {
+		flex: 0 1 110px;
+		min-width: 0;
+	}
+	.slot-editor input[type='text'] {
+		width: 100%;
 	}
 	.slot-editor input[type='color'] {
+		flex: none;
 		width: 56px;
 		height: 44px;
 		border: 1px solid var(--old-strong);
@@ -1878,6 +1890,8 @@
 		cursor: pointer;
 	}
 	.remove-slot {
+		flex: none;
+		white-space: nowrap;
 		min-height: 44px;
 		border: 1px solid var(--old-strong);
 		background: var(--old-coral);
@@ -1897,6 +1911,22 @@
 		padding: 10px 12px;
 		font-size: 13px;
 		font-weight: 700;
+	}
+	/* Tinggi isi Warna tetap antara Latar Otomatis dan Manual: ruang
+	   editor manual + peringatan kontras selalu dicadangkan (editor
+	   margin 16 + label 19,2 + celah 6 + input 44; peringatan margin
+	   13 + border/padding 24 + 2 baris 41,6 + margin 13), jadi memilih
+	   Manual atau peringatan muncul tidak mengubah tinggi panel/sheet.
+	   Di ponsel sempit peringatan bisa 3 baris, cadangannya ditambah
+	   satu baris. */
+	.bg-manual {
+		display: flow-root;
+		min-height: 178px;
+	}
+	@media (max-width: 480px) {
+		.bg-manual {
+			min-height: 199px;
+		}
 	}
 	.export-note {
 		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
