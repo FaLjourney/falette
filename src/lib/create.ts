@@ -4,9 +4,9 @@ import type { Mode } from './design';
 import type { Params, Variant } from './engine/types';
 
 /**
- * Preset perangkat Create, dioptimalkan 2026-12-16: 12 preset mewakili rasio
- * yang benar-benar beredar, tanpa duplikat rasio yang mubazir. Deteksi layar
- * dan Custom menutup ukuran persis di luar daftar ini.
+ * Preset perangkat Create: 5 pilihan tiap kategori mewakili ukuran nyata
+ * yang beredar, tanpa duplikat ukuran. Deteksi layar dan Custom menutup
+ * ukuran persis di luar daftar ini.
  */
 export type DeviceCategory = 'phone' | 'tablet' | 'laptop' | 'desktop';
 export interface DevicePreset {
@@ -31,23 +31,28 @@ export const DEVICE_PRESETS: DevicePreset[] = [
 	preset('ios-61', 'phone', 'iPhone 6,1″', 1170, 2532),
 	preset('and-fhd', 'phone', 'Android FHD+', 1080, 2340),
 	preset('and-fhd20', 'phone', 'Android FHD+ 20:9', 1080, 2400),
-	// Tablet: rasio iPad dan rasio Android 16:10.
+	// Tablet: tiga ukuran iPad dan Android 16:10 dua kelas resolusi.
+	preset('ipad-pro-13', 'tablet', 'iPad Pro 13″', 2064, 2752),
 	preset('ipad-11', 'tablet', 'iPad 11″', 1640, 2360),
+	preset('ipad-mini', 'tablet', 'iPad mini', 1488, 2266),
 	preset('tab-wqxga', 'tablet', 'Tablet WQXGA', 1600, 2560),
-	// Laptop: MacBook Air dan Windows 16:10.
+	preset('tab-fhd', 'tablet', 'Tablet FHD', 1200, 1920),
+	// Laptop: tiga MacBook dan Windows 16:10 dua kelas resolusi.
+	preset('mbp-16', 'laptop', 'MacBook Pro 16″', 3456, 2234),
+	preset('mbp-14', 'laptop', 'MacBook Pro 14″', 3024, 1964),
 	preset('mba-13', 'laptop', 'MacBook Air 13″', 2560, 1664),
+	preset('lap-wqxga', 'laptop', 'Laptop WQXGA', 2560, 1600),
 	preset('lap-wuxga', 'laptop', 'Laptop WUXGA', 1920, 1200),
-	// Desktop: 4K, FHD, dan ultrawide 21:9.
+	// Desktop: 5K sampai FHD 16:9, plus ultrawide 21:9.
+	preset('desk-5k', 'desktop', 'Desktop 5K', 5120, 2880),
 	preset('desk-4k', 'desktop', 'Desktop 4K', 3840, 2160),
-	preset('desk-uw', 'desktop', 'Desktop Ultrawide', 3440, 1440),
-	preset('desk-fhd', 'desktop', 'Desktop FHD', 1920, 1080)
+	preset('desk-qhd', 'desktop', 'Desktop QHD', 2560, 1440),
+	preset('desk-fhd', 'desktop', 'Desktop FHD', 1920, 1080),
+	preset('desk-uw', 'desktop', 'Desktop Ultrawide', 3440, 1440)
 ];
 /** Id preset lama yang diganti saat optimalisasi, dipetakan ke pengganti terdekat agar hash lama tetap bekerja. */
 const LEGACY_DEVICE_IDS: Record<string, string> = {
-	'and-qhd': 'and-fhd',
-	'ipad-pro-13': 'ipad-11',
-	'mbp-16': 'mba-13',
-	'desk-5k': 'desk-4k'
+	'and-qhd': 'and-fhd'
 };
 export const DEVICE_CATEGORIES: (DeviceCategory | 'custom')[] = [
 	'phone',

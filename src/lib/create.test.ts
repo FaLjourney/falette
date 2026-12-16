@@ -35,10 +35,11 @@ describe('Create hash', () => {
 	});
 
 	it('maps retired preset ids in old hashes to their nearest replacement', () => {
-		expect(parseCreateHash('#d=desk-5k').deviceId).toBe('desk-4k');
 		expect(parseCreateHash('#d=and-qhd').deviceId).toBe('and-fhd');
-		expect(parseCreateHash('#d=ipad-pro-13').deviceId).toBe('ipad-11');
-		expect(parseCreateHash('#d=mbp-16').deviceId).toBe('mba-13');
+		// Id yang kembali jadi preset sungguhan terbaca persis dirinya.
+		expect(parseCreateHash('#d=desk-5k').deviceId).toBe('desk-5k');
+		expect(parseCreateHash('#d=ipad-pro-13').deviceId).toBe('ipad-pro-13');
+		expect(parseCreateHash('#d=mbp-16').deviceId).toBe('mbp-16');
 	});
 
 	it('ignores invalid values instead of guessing', () => {
@@ -81,12 +82,12 @@ describe('Create rancangan lama', () => {
 		expect(detectScreen(1920, 1080, 1).presetId).toBe('desk-fhd');
 		expect(detectScreen(800, 1280, 1).category).toBe('tablet');
 	});
-	it('preset list stays lean: 12 presets, no duplicate size', () => {
-		expect(DEVICE_PRESETS).toHaveLength(12);
+	it('preset list: five per category, no duplicate size', () => {
+		expect(DEVICE_PRESETS).toHaveLength(20);
 		const sizes = DEVICE_PRESETS.map((d) => `${d.width}x${d.height}`);
-		expect(new Set(sizes).size).toBe(12);
+		expect(new Set(sizes).size).toBe(20);
 		for (const category of ['phone', 'tablet', 'laptop', 'desktop'])
-			expect(DEVICE_PRESETS.some((d) => d.category === category)).toBe(true);
+			expect(DEVICE_PRESETS.filter((d) => d.category === category)).toHaveLength(5);
 	});
 	it('detection always yields a usable size, matched or not', () => {
 		// Cocok preset: terpilih sebagai preset itu.
