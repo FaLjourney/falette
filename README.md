@@ -41,7 +41,7 @@ ke Google Fonts.
 src/lib/engine/    Engine render SVG murni (seed deterministik, OKLCH)
 src/lib/patterns/  Empat pola MVP: Arcs, Hills, Waves, Gradient
 src/lib/components/ Navbar, Studio, Jelajahi, Galeri, Logo, Wallpaper
-src/lib/palettes.ts 12 palet kurasi
+src/lib/palettes.ts 36 palet kurasi
 src/lib/catalog.ts  100 variasi katalog (deterministik)
 src/lib/i18n.ts     Teks Bahasa Indonesia dan English
 src/routes/         Home page

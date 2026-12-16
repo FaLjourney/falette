@@ -2,10 +2,11 @@
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
 	import PatternPicker from './PatternPicker.svelte';
+	import PalettePicker from './PalettePicker.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
 	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
 	import { featuredPatterns } from '#lib/pattern-picker.ts';
-	import { PALETTES } from '#lib/palettes.ts';
+	import { PALETTES, featuredPalettes } from '#lib/palettes.ts';
 
 	const DEVICES = {
 		phone: { width: 720, height: 1560 },
@@ -17,6 +18,7 @@
 	let zoom = $state(100);
 	let copied = $state(false);
 	let pickerOpen = $state(false);
+	let palettePickerOpen = $state(false);
 	let clockDate = $state('');
 	let clockTime = $state('');
 	let tilt = $state('');
@@ -43,7 +45,7 @@
 
 	$effect(() => {
 		const onKey = (e: KeyboardEvent) => {
-			if (pickerOpen) return;
+			if (pickerOpen || palettePickerOpen) return;
 			const el = e.target as HTMLElement;
 			if (el.closest('input,textarea,select,[contenteditable]')) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -73,6 +75,12 @@
 
 	// Panel kiri selalu 4 baris: pola unggulan, pola terpilih selalu ikut.
 	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern));
+	// Panel menampilkan 12 palet; terpilih di luar 12 tetap ikut tampil.
+	const shownPalettes = $derived(featuredPalettes(app.design.paletteId));
+	function choosePalette(id: string) {
+		app.design = { ...app.design, paletteId: id };
+		palettePickerOpen = false;
+	}
 	function choosePattern(id: string) {
 		app.design = { ...app.design, pattern: id, params: {} };
 		pickerOpen = false;
@@ -216,12 +224,12 @@
 			</div>
 			<h4 style="margin-top:20px">{t().studio.palette}</h4>
 			<div class="pal-list">
-				{#each PALETTES as pal (pal.id)}
+				{#each shownPalettes as pal (pal.id)}
 					<button
 						class="pal-btn"
 						type="button"
 						aria-pressed={app.design.paletteId === pal.id}
-						onclick={() => (app.design = { ...app.design, paletteId: pal.id })}
+						onclick={() => choosePalette(pal.id)}
 					>
 						<span class="bars">
 							{#each pal.colors as c (c)}<i style="background:#{c}"></i>{/each}
@@ -230,6 +238,15 @@
 					</button>
 				{/each}
 			</div>
+			<button
+				class="pat-all pal-all"
+				type="button"
+				aria-haspopup="dialog"
+				aria-expanded={palettePickerOpen}
+				onclick={() => (palettePickerOpen = true)}
+			>
+				{t().studio.palettePicker.seeAll} ({PALETTES.length})
+			</button>
 		</div>
 
 		<div class="stage-panel">
@@ -344,6 +361,12 @@
 	onselect={choosePattern}
 />
 
+<PalettePicker
+	bind:open={palettePickerOpen}
+	selected={app.design.paletteId}
+	onselect={choosePalette}
+/>
+
 <style>
 	.pat-all {
 		width: 100%;
@@ -354,6 +377,9 @@
 		color: var(--text);
 		font-weight: 800;
 		font-size: 14px;
+	}
+	.pal-all {
+		margin-top: 8px;
 	}
 	.pal-list {
 		max-height: 300px; /* 7 baris utuh: 7×36 + 6×8 celah */

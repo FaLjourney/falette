@@ -3,6 +3,7 @@
 	import '@fontsource-variable/inter';
 	import Icon from '#lib/components/Icon.svelte';
 	import PatternPicker from '#lib/components/PatternPicker.svelte';
+	import PalettePicker from '#lib/components/PalettePicker.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
 	import {
 		DEVICE_CATEGORIES,
@@ -32,7 +33,7 @@
 		type Mode
 	} from '#lib/design.ts';
 	import { featuredPatterns } from '#lib/pattern-picker.ts';
-	import { PALETTES } from '#lib/palettes.ts';
+	import { PALETTES, featuredPalettes } from '#lib/palettes.ts';
 	import { app, t } from '#lib/state.svelte.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
@@ -57,6 +58,7 @@
 	let harmonyOpen = $state(false);
 	let selectedSlot = $state(0);
 	let pickerOpen = $state(false);
+	let palettePickerOpen = $state(false);
 	let zoom = $state(1);
 	let pan = $state({ x: 0, y: 0 });
 	let ready = $state(false);
@@ -111,6 +113,8 @@
 	const colors = $derived(designColors(app.design));
 	const schema = $derived(PATTERNS[app.design.pattern].params);
 	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern));
+	// Panel Warna menampilkan 12 palet; terpilih di luar 12 tetap ikut tampil.
+	const shownPalettes = $derived(featuredPalettes(app.design.paletteId));
 	const modes: Mode[] = ['light', 'dark', 'compare'];
 	const modeLabel = (m: Mode) =>
 		m === 'light' ? t().studio.light : m === 'dark' ? t().studio.dark : t().studio.compare;
@@ -281,6 +285,7 @@
 	function choosePalette(id: string) {
 		app.design = { ...app.design, paletteId: id, colors: undefined };
 		selectedSlot = 0;
+		palettePickerOpen = false;
 	}
 	function randomPalette() {
 		app.design = {
@@ -591,7 +596,7 @@
 		</div>
 	{:else if id === 'color'}
 		<div class="palette-grid">
-			{#each PALETTES as pal (pal.id)}
+			{#each shownPalettes as pal (pal.id)}
 				<button
 					type="button"
 					class="palette-card"
@@ -606,6 +611,15 @@
 				</button>
 			{/each}
 		</div>
+		<button
+			class="see-all"
+			type="button"
+			aria-haspopup="dialog"
+			aria-expanded={palettePickerOpen}
+			onclick={() => (palettePickerOpen = true)}
+		>
+			{t().studio.palettePicker.seeAll} ({PALETTES.length})
+		</button>
 		<div class="harmony-row">
 			<div class="harmony-select">
 				<button
@@ -1065,6 +1079,12 @@
 	patterns={PATTERN_LIST}
 	design={app.design}
 	onselect={choosePattern}
+/>
+
+<PalettePicker
+	bind:open={palettePickerOpen}
+	selected={app.design.colors?.length ? undefined : app.design.paletteId}
+	onselect={choosePalette}
 />
 
 <style>

@@ -45,7 +45,7 @@ const id = {
 		exploreGallery: 'Jelajahi 100 variasi',
 		stats: [
 			['100', 'Variasi di galeri'],
-			['12', 'Palet warna'],
+			['36', 'Palet warna'],
 			['3', 'Preset perangkat'],
 			['0', 'Akun dibutuhkan']
 		]
@@ -73,6 +73,15 @@ const id = {
 		zoomAria: 'Zoom pola di dalam perangkat',
 		random: 'Acak',
 		download: 'Unduh SVG',
+		palettePicker: {
+			seeAll: 'Lihat semua palet',
+			title: 'Pilih palet',
+			close: 'Tutup pemilih palet',
+			searchLabel: 'Cari nama palet',
+			searchPlaceholder: 'Cari palet…',
+			count: 'palet',
+			empty: 'Tidak ada palet yang cocok. Coba kata lain.'
+		},
 		picker: {
 			seeAll: 'Lihat semua pola',
 			title: 'Pilih pola',
@@ -345,7 +354,7 @@ const en: Dict = {
 		exploreGallery: 'Explore 100 variations',
 		stats: [
 			['100', 'Variations in the gallery'],
-			['12', 'Color palettes'],
+			['36', 'Color palettes'],
 			['3', 'Device presets'],
 			['0', 'Accounts needed']
 		]
@@ -372,6 +381,15 @@ const en: Dict = {
 		zoomAria: 'Pattern zoom inside the device',
 		random: 'Shuffle',
 		download: 'Download SVG',
+		palettePicker: {
+			seeAll: 'See all palettes',
+			title: 'Choose a palette',
+			close: 'Close palette picker',
+			searchLabel: 'Search palette names',
+			searchPlaceholder: 'Search palettes…',
+			count: 'palettes',
+			empty: 'No palettes match. Try another word.'
+		},
 		picker: {
 			seeAll: 'See all patterns',
 			title: 'Choose a pattern',
