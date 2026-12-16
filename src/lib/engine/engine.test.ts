@@ -67,42 +67,34 @@ describe('engine Falette', () => {
 		expect(svg).toContain('viewBox="0 0 1920 1200"');
 	});
 
-	it('Arcs tanpa celah latar antarbusur di semua seed', () => {
-		for (const seed of ['5384', '3192', '1', '42137', '99999']) {
-			const svg = render(config('arcs', { seed }), arcs);
-			const bg = svg.match(/fill="#fdebea"/g) ?? [];
-			// Rect latar + paling banyak satu bukaan tengah; tidak ada celah antarbusur.
-			expect(bg.length).toBeLessThanOrEqual(2);
-		}
-	});
-
-	it('Arcs sebagian seed berongga, warna terbawah selalu sampai dasar', () => {
+	it('Arcs sebagian seed berjarak, sebagian rapat, tanpa rongga tengah', () => {
 		const params = { layers: 5, curve: 0.6, focus: 0.5 };
-		let hollow = 0;
-		let solid = 0;
+		let spaced = 0;
+		let tight = 0;
 		for (let seed = 1; seed <= 40; seed++) {
 			const discs = layout(5120, 2880, params, createRng(String(seed)));
-			const hole = discs.find((d) => d.band < 0);
-			if (hole) {
-				hollow++;
-				// Rongga berhenti di atas dasar: strip warna terbawah tetap terlihat.
-				expect(hole.base).toBeGreaterThan(0);
-				const svg = render(
-					config('arcs', { seed: String(seed), size: { width: 5120, height: 2880 } }),
-					arcs
-				);
-				const holePath = svg.match(/<path d="([^"]+)" fill="#fdebea"\/>/)?.[1] ?? '';
-				const ys = [...holePath.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => Number(m[2]));
-				expect(Math.max(...ys)).toBeLessThan(2880);
+			const gaps = discs.filter((d) => d.band < 0);
+			if (gaps.length > 0) {
+				spaced++;
+				// Celah latar di antara setiap pita, bukan rongga di tengah.
+				expect(gaps.length).toBe(params.layers - 1);
 			} else {
-				solid++;
+				tight++;
 			}
-			// Cakram warna terbawah selalu berdiri di tepi bawah (cy - r di atas, kaki di dasar).
-			const innermost = discs.filter((d) => d.band >= 0).at(-1);
-			expect(innermost?.cy).toBeGreaterThan(2880);
+			// Pita terbawah selalu inti solid terakhir: tidak ada bukaan latar sesudahnya,
+			// jadi warna terbawah sampai ke dasar wallpaper.
+			expect(discs.at(-1)?.band).toBe(params.layers - 1);
+			const svg = render(
+				config('arcs', { seed: String(seed), size: { width: 5120, height: 2880 } }),
+				arcs
+			);
+			const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+			// Setiap cakram, termasuk inti terbawah, berdiri di tepi bawah (2880):
+			// tidak ada rongga berdasar rata yang berhenti di atas dasar.
+			for (const d of paths) expect(d).toContain(' 2880');
 		}
-		expect(hollow).toBeGreaterThan(0);
-		expect(solid).toBeGreaterThan(0);
+		expect(spaced).toBeGreaterThan(0);
+		expect(tight).toBeGreaterThan(0);
 	});
 
 	it('menolak modul pola yang tidak cocok dengan config', () => {

@@ -19,11 +19,11 @@ const PORTRAIT_FLOOR = 0.3;
 const SIZE_MIN = 0.4;
 /** Height / half-width of the arch at curve 0 (curve 1 is a semicircle, ratio 1): the flattest arch. */
 const FLAT = 0.4;
-/** Largest opening under the innermost band, as a share of the arch height; when present it is at least half of this. */
-const HOLE_MAX = 0.5;
-/** Thinnest stripe (band or pinched side) at LAYERS.max and curve 0, as a share of the arch unit. */
+/** Largest background share of each band: from fine keylines up to thin line art. */
+const GAP_MAX = 0.8;
+/** Thinnest stripe (band, gap or pinched side) at LAYERS.max and curve 0, as a share of the arch unit. */
 const MIN_LINE = 0.005;
-/** Share of seeds without an opening. */
+/** Share of seeds without gaps (tight bands); the rest are spaced with background between bands. */
 const STYLE_SPLIT = 0.5;
 
 /** One disc of the arch, painted in order. `band` indexes the pattern colors; -1 is the background. */
@@ -32,8 +32,6 @@ export interface Disc {
 	cy: number;
 	r: number;
 	band: number;
-	/** Hollow only: height of the innermost band left below the opening, so that color reaches the bottom edge. */
-	base?: number;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -72,11 +70,10 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 	// Seed: exactly five draws, in this order, before anything the params touch.
 	const unit = archUnit(width, height);
 	const sizeDraw = rng();
-	const hole = style(rng());
-	const holeShare = hole < 0 ? 0 : (HOLE_MAX * (1 + hole)) / 2;
+	rng(); // Draw kept so seed axes stay in order; there is no centre opening.
 	const leanDraw = 2 * rng() - 1;
 	const taperDraw = 2 * rng() - 1;
-	rng(); // Draw kept so seed axes stay in order; the spaced style was removed 2026-12-14.
+	const gapDraw = style(rng());
 
 	// Outer apex. Landscape: the seed sets sqrt(apex · half-width) to `size`, so a flatter arch
 	// gets lower as it gets wider. Portrait: the seed sets the apex itself, from PORTRAIT_FLOOR
@@ -88,39 +85,37 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 
 	// Stripe budget, from the seed only: at LAYERS.max and the lowest apex this seed can get
 	// (curve 0, or any curve on portrait) every stripe, pinched side included, stays >= MIN_LINE.
-	// Lean and taper split the slack, so |lean| < 1 and |taper| < 1.
-	// The budget always fits while need < 0.5 (portrait apexes are at least 0.625 units):
-	// MIN_LINE · LAYERS.max < (1 - HOLE_MAX) · sqrt(FLAT) · SIZE_MIN / 2.
+	// The gap takes its share first; lean and taper split the rest, so |lean| < 1 and |taper| < 1.
 	const lowest = portrait ? portraitApex : size * Math.sqrt(FLAT);
-	const need = (MIN_LINE * unit * LAYERS.max) / ((1 - holeShare) * lowest);
-	const slack = 1 - Math.sqrt(need);
+	const need = (MIN_LINE * unit * LAYERS.max) / lowest;
+	const gap = gapDraw < 0 ? 0 : Math.min(1 - need, Math.max(need, GAP_MAX * gapDraw));
+	const stripe = gap > 0 ? Math.min(gap, 1 - gap) : 1;
+	const slack = 1 - Math.sqrt(need / stripe);
 	const lean = leanDraw * slack;
 	const taper = taperDraw * slack;
 
 	const ratio = lerp(FLAT, 1, curve);
 	const apex = portrait ? portraitApex : size * Math.sqrt(ratio);
 	const depth = depthOf(apex, ratio);
-	const holeTop = holeShare * apex;
 
-	// n bands fill the span from the opening up to the apex, edge to edge with no
-	// background gaps; the last one borders the opening, or is a full solid core without one. The linear
-	// taper sums to n, from outer-heavy (taper > 0) to inner-heavy (taper < 0).
+	// n bands fill the span from the bottom edge up to the apex. About half the
+	// seeds are spaced: each band but the last ends in a background gap, so the
+	// arcs stand apart like a rainbow. The rest are tight, edge to edge. Either
+	// way the innermost band is a full solid core, so the lowest color always
+	// reaches the base of the wallpaper. The linear taper sums to n, from
+	// outer-heavy (taper > 0) to inner-heavy (taper < 0).
 	const weight = (i: number) => 1 + taper * (1 - (2 * i) / (n - 1));
-	const bandUnit = (apex - holeTop) / n;
+	const bandUnit = apex / n;
 	const tops: [number, number][] = [];
 	let top = apex;
 	for (let i = 0; i < n; i++) {
 		tops.push([top, i]);
 		if (i < n - 1) {
 			const band = bandUnit * weight(i);
+			if (gap > 0) tops.push([top - band * (1 - gap), -1]);
 			top -= band;
 		}
 	}
-	// About half the seeds are hollow. The opening stops above the bottom edge,
-	// leaving a strip of the innermost band under it: that lowest color always
-	// reaches the base of the wallpaper, hollow or solid.
-	const base = holeTop > 0 ? Math.min(bandUnit, holeTop * 0.4) : 0;
-	if (holeTop > 0) tops.push([holeTop, -1]);
 
 	// The outer arc stands centred on focus; lean shifts each inner centre by less than its
 	// radius change (|lean| < 1), so discs stay nested and the bands crowd towards one side.
@@ -129,8 +124,7 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 		cx: width * focus + lean * (apex - h),
 		cy,
 		r: depth + h,
-		band,
-		...(band < 0 ? { base } : {})
+		band
 	}));
 }
 
@@ -143,17 +137,14 @@ export function layout(width: number, height: number, params: Params, rng: () =>
  * near-diameter chord would let renderers place its centre several pixels off.
  * Returns '' when the disc lies entirely beside the canvas.
  */
-function discPath({ cx, cy, r, base = 0 }: Disc, width: number, height: number): string {
-	// The hollow opening closes flat at `height - base` instead of the bottom
-	// edge, so the innermost band stays visible below it down to the base.
-	const floor = height - base;
-	const depth = cy - floor;
+function discPath({ cx, cy, r }: Disc, width: number, height: number): string {
+	const depth = cy - height;
 	const half = Math.sqrt(Math.max(0, (r - depth) * (r + depth)));
 	const left = cx - half;
 	const right = cx + half;
 	if (right <= 0 || left >= width) return '';
 	const edgeY = (x: number) => cy - Math.sqrt((r - (x - cx)) * (r + (x - cx)));
-	const bottom = num(floor);
+	const bottom = num(height);
 	const start = left >= 0 ? `M${num(left)} ${bottom}` : `M0 ${bottom}L0 ${num(edgeY(0))}`;
 	const arc = `A${num(r)} ${num(r)} 0 0 1`;
 	const apex = cx > 0 && cx < width ? `${arc} ${num(cx)} ${num(cy - r)}` : '';
