@@ -1058,9 +1058,9 @@
 		gap: 24px;
 		max-width: 1440px;
 		margin-inline: auto;
-		/* Header Create 74px (padding atas 12 + navbar 62): sisa viewport
-		   persis, tanpa scroll halaman. */
-		height: calc(100dvh - 74px);
+		/* Header Create 76px di >640px (padding atas 12 + navbar 64):
+		   sisa viewport persis, tanpa scroll halaman. */
+		height: calc(100dvh - 76px);
 		padding: 24px 32px 32px;
 		box-sizing: border-box;
 		background: var(--old-bg);
@@ -2051,7 +2051,7 @@
 			grid-template-rows: minmax(0, 1fr);
 			/* Satu layar persis: kanvas menyusut, panel+Acak/Unduh
 			   menempel di dasar, tanpa scroll halaman. */
-			height: calc(100dvh - 74px);
+			height: calc(100dvh - 76px);
 			padding: 0;
 			gap: 0;
 		}
@@ -2235,6 +2235,10 @@
 		}
 	}
 	@media (max-width: 640px) {
+		.create {
+			/* Header ponsel 74px (navbar 62px). */
+			height: calc(100dvh - 74px);
+		}
 		.create-canvas {
 			min-height: 38dvh;
 			padding: 20px;
