@@ -1738,12 +1738,19 @@
 		gap: 10px;
 		margin-top: 18px;
 	}
+	/* Semua baris panel Warna satu tepi kiri/kanan: grid palet, tombol
+	   Lihat semua, Analog/Acak, strip slot, dan editor HEX sama-sama
+	   lebar penuh wadahnya dengan celah 8px yang sama. */
 	.palette-grid {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 8px;
+		width: 100%;
+		box-sizing: border-box;
 	}
 	.palette-card {
+		width: 100%;
+		box-sizing: border-box;
 		padding: 5px;
 		display: flex;
 		flex-direction: column;
@@ -1761,21 +1768,26 @@
 	}
 	.palette-strip {
 		display: flex;
+		width: 100%;
+		box-sizing: border-box;
 		height: 26px;
 		border: 1px solid var(--old-border);
 		border-radius: 0;
 		overflow: hidden;
 	}
+	/* Tiap warna tepat seperlima lebar strip: tanpa garis pemisah yang
+	   memakan 1px dari warna sesudahnya, jadi tidak ada ruang kosong
+	   atau warna yang lebih sempit di kanan/kiri. */
 	.palette-strip i {
-		flex: 1;
-	}
-	.palette-strip i + i {
-		border-left: 1px solid var(--old-border);
+		flex: 1 1 0;
+		min-width: 0;
 	}
 	.harmony-row {
 		display: flex;
-		gap: 10px;
+		gap: 8px;
 		margin-top: 16px;
+		width: 100%;
+		box-sizing: border-box;
 	}
 	.harmony-select {
 		position: relative;
@@ -1852,13 +1864,16 @@
 	}
 	.slots {
 		display: flex;
+		width: 100%;
+		box-sizing: border-box;
 		margin-top: 18px;
 		border: 1px solid var(--old-strong);
 		overflow: hidden;
 		background: var(--old-surface);
 	}
 	.slot {
-		flex: 1;
+		flex: 1 1 0;
+		min-width: 0;
 		height: 48px;
 		min-height: 48px;
 		border: 0;
@@ -1890,14 +1905,18 @@
 	.slot-editor {
 		display: flex;
 		align-items: end;
-		gap: 12px;
+		gap: 8px;
+		width: 100%;
+		box-sizing: border-box;
 		margin-top: 16px;
 		/* Tidak membungkus: tombol Hapus slot muncul/hilang mengikuti
 		   jumlah slot, tinggi editor tidak boleh ikut berubah. */
 		flex-wrap: nowrap;
 	}
+	/* Label HEX mengisi sisa lebar agar tombol Hapus slot menempel di
+	   tepi kanan yang sama dengan baris lain di panel Warna. */
 	.slot-editor label {
-		flex: 0 1 110px;
+		flex: 1 1 110px;
 		min-width: 0;
 	}
 	.slot-editor input[type='text'] {
