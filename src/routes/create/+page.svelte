@@ -929,7 +929,10 @@
 					aria-expanded={sheetSection === section.id}
 					onclick={() => (sheetSection = section.id)}
 				>
-					<span class="summary-visual">
+					<span
+						class="summary-visual"
+						class:summary-visual-bare={section.id === 'device' || section.id === 'export'}
+					>
 						{#if section.id === 'color'}
 							<span class="summary-strip">
 								{#each colors as c (c)}<i style="background:#{c}"></i>{/each}
@@ -2147,10 +2150,16 @@
 			background: var(--old-sunken);
 			font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 		}
+		/* Ikon Perangkat dan Ekspor tanpa frame dan latar. */
+		.summary-visual-bare {
+			border: 0;
+			background: none;
+		}
+		/* Strip Warna memenuhi kotak visual, tanpa latar atas-bawah. */
 		.summary-strip {
 			display: flex;
-			width: 52px;
-			height: 20px;
+			width: 100%;
+			height: 100%;
 			border-radius: 0;
 			overflow: hidden;
 		}
