@@ -3,7 +3,7 @@ import { createRng } from './prng';
 import { el, num } from './svg';
 import type { Params, PatternModule, RenderConfig } from './types';
 
-export const ENGINE_VERSION = 1;
+export const ENGINE_VERSION = 2;
 
 function withDefaults(pattern: PatternModule, params: Params): Params {
 	const resolved: Params = {};

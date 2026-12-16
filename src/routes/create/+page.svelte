@@ -938,14 +938,16 @@
 								{#each colors as c (c)}<i style="background:#{c}"></i>{/each}
 							</span>
 						{:else if section.id === 'pattern'}
-							<Wallpaper
-								design={app.design}
-								variant="light"
-								width={168}
-								height={102}
-								cover
-								align="bottom"
-							/>
+							<span class="summary-pattern">
+								<Wallpaper
+									design={app.design}
+									variant="light"
+									width={168}
+									height={102}
+									cover
+									align="bottom"
+								/>
+							</span>
 						{:else if section.id === 'device'}
 							<span class="summary-icon"><Icon name={deviceIcon} /></span>
 						{:else}
@@ -2165,6 +2167,16 @@
 		}
 		.summary-strip i {
 			flex: 1;
+		}
+		/* Thumbnail pola diperbesar dari tepi bawah agar motif memenuhi kotak
+		   visual seperti strip Warna; engine-nya tidak rusak, motif Arcs pada
+		   seed/landscape memang kecil di tengah latar. */
+		.summary-pattern {
+			display: block;
+			width: 100%;
+			height: 100%;
+			transform: scale(1.9);
+			transform-origin: 50% 100%;
 		}
 		.summary-icon {
 			display: grid;

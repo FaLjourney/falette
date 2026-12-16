@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { render, ENGINE_VERSION } from './render';
 import type { RenderConfig } from './types';
-import arcs from '../patterns/arcs';
+import arcs, { layout } from '../patterns/arcs';
+import { createRng } from './prng';
 import gradient from '../patterns/gradient';
 import hills from '../patterns/hills';
 import waves from '../patterns/waves';
@@ -73,6 +74,35 @@ describe('engine Falette', () => {
 			// Rect latar + paling banyak satu bukaan tengah; tidak ada celah antarbusur.
 			expect(bg.length).toBeLessThanOrEqual(2);
 		}
+	});
+
+	it('Arcs sebagian seed berongga, warna terbawah selalu sampai dasar', () => {
+		const params = { layers: 5, curve: 0.6, focus: 0.5 };
+		let hollow = 0;
+		let solid = 0;
+		for (let seed = 1; seed <= 40; seed++) {
+			const discs = layout(5120, 2880, params, createRng(String(seed)));
+			const hole = discs.find((d) => d.band < 0);
+			if (hole) {
+				hollow++;
+				// Rongga berhenti di atas dasar: strip warna terbawah tetap terlihat.
+				expect(hole.base).toBeGreaterThan(0);
+				const svg = render(
+					config('arcs', { seed: String(seed), size: { width: 5120, height: 2880 } }),
+					arcs
+				);
+				const holePath = svg.match(/<path d="([^"]+)" fill="#fdebea"\/>/)?.[1] ?? '';
+				const ys = [...holePath.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map((m) => Number(m[2]));
+				expect(Math.max(...ys)).toBeLessThan(2880);
+			} else {
+				solid++;
+			}
+			// Cakram warna terbawah selalu berdiri di tepi bawah (cy - r di atas, kaki di dasar).
+			const innermost = discs.filter((d) => d.band >= 0).at(-1);
+			expect(innermost?.cy).toBeGreaterThan(2880);
+		}
+		expect(hollow).toBeGreaterThan(0);
+		expect(solid).toBeGreaterThan(0);
 	});
 
 	it('menolak modul pola yang tidak cocok dengan config', () => {

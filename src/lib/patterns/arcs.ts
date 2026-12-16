@@ -32,6 +32,8 @@ export interface Disc {
 	cy: number;
 	r: number;
 	band: number;
+	/** Hollow only: height of the innermost band left below the opening, so that color reaches the bottom edge. */
+	base?: number;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -114,6 +116,10 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 			top -= band;
 		}
 	}
+	// About half the seeds are hollow. The opening stops above the bottom edge,
+	// leaving a strip of the innermost band under it: that lowest color always
+	// reaches the base of the wallpaper, hollow or solid.
+	const base = holeTop > 0 ? Math.min(bandUnit, holeTop * 0.4) : 0;
 	if (holeTop > 0) tops.push([holeTop, -1]);
 
 	// The outer arc stands centred on focus; lean shifts each inner centre by less than its
@@ -123,7 +129,8 @@ export function layout(width: number, height: number, params: Params, rng: () =>
 		cx: width * focus + lean * (apex - h),
 		cy,
 		r: depth + h,
-		band
+		band,
+		...(band < 0 ? { base } : {})
 	}));
 }
 
@@ -136,14 +143,17 @@ export function layout(width: number, height: number, params: Params, rng: () =>
  * near-diameter chord would let renderers place its centre several pixels off.
  * Returns '' when the disc lies entirely beside the canvas.
  */
-function discPath({ cx, cy, r }: Disc, width: number, height: number): string {
-	const depth = cy - height;
-	const half = Math.sqrt((r - depth) * (r + depth));
+function discPath({ cx, cy, r, base = 0 }: Disc, width: number, height: number): string {
+	// The hollow opening closes flat at `height - base` instead of the bottom
+	// edge, so the innermost band stays visible below it down to the base.
+	const floor = height - base;
+	const depth = cy - floor;
+	const half = Math.sqrt(Math.max(0, (r - depth) * (r + depth)));
 	const left = cx - half;
 	const right = cx + half;
 	if (right <= 0 || left >= width) return '';
 	const edgeY = (x: number) => cy - Math.sqrt((r - (x - cx)) * (r + (x - cx)));
-	const bottom = num(height);
+	const bottom = num(floor);
 	const start = left >= 0 ? `M${num(left)} ${bottom}` : `M0 ${bottom}L0 ${num(edgeY(0))}`;
 	const arc = `A${num(r)} ${num(r)} 0 0 1`;
 	const apex = cx > 0 && cx < width ? `${arc} ${num(cx)} ${num(cy - r)}` : '';
