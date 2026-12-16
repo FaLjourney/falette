@@ -770,54 +770,58 @@
 			{deviceLabel} · {size.width}×{size.height}
 			{t().createPage.px} · {formatLabel} · {variantLabel}
 		</p>
-		{#if tooLarge || exportError}
-			{@const small = exportError
-				? {
-						width: Math.floor(size.width * failScale),
-						height: Math.floor(size.height * failScale)
-					}
-				: smallerSize(size.width, size.height)}
-			<div class="export-alert" role="alert">
-				<b>
-					{exportError
-						? t().createPage.exportFailed
-						: t()
-								.createPage.pngTooLarge.replace('{w}', String(size.width))
-								.replace('{h}', String(size.height))}
-				</b>
-				<p>{exportError ? t().createPage.exportFailedBody : t().createPage.pngTooLargeBody}</p>
-				<div class="alert-actions">
-					{#if Math.min(small.width, small.height) >= 320}
-						<button type="button" onclick={() => downloadSmaller(small.width, small.height)}>
-							{t().createPage.downloadSmaller} ({small.width}×{small.height})
-						</button>
-					{/if}
-					<button type="button" onclick={downloadSvgAll}>{t().createPage.downloadSvg}</button>
-				</div>
-			</div>
-		{/if}
-		{#if format === 'svg'}
-			<div class="code-group">
-				<span class="code-title">{t().createPage.svgCode}</span>
-				{#each codeTexts as code (code.variant)}
-					<div class="code-item">
-						{#if exportVariant === 'both'}
-							<span class="code-variant">
-								{code.variant === 'dark' ? t().studio.dark : t().studio.light}
-							</span>
+		<div class="export-extra">
+			{#if tooLarge || exportError}
+				{@const small = exportError
+					? {
+							width: Math.floor(size.width * failScale),
+							height: Math.floor(size.height * failScale)
+						}
+					: smallerSize(size.width, size.height)}
+				<div class="export-alert" role="alert">
+					<b>
+						{exportError
+							? t().createPage.exportFailed
+							: t()
+									.createPage.pngTooLarge.replace('{w}', String(size.width))
+									.replace('{h}', String(size.height))}
+					</b>
+					<p>{exportError ? t().createPage.exportFailedBody : t().createPage.pngTooLargeBody}</p>
+					<div class="alert-actions">
+						{#if Math.min(small.width, small.height) >= 320}
+							<button type="button" onclick={() => downloadSmaller(small.width, small.height)}>
+								{t().createPage.downloadSmaller} ({small.width}×{small.height})
+							</button>
 						{/if}
-						<textarea class="code-box" readonly rows="6" value={code.text}></textarea>
-						<button
-							type="button"
-							class="wide-btn code-copy"
-							onclick={() => copyText(code.text, `code-${code.variant}`)}
-						>
-							{copied === `code-${code.variant}` ? t().createPage.copied : t().createPage.copyCode}
-						</button>
+						<button type="button" onclick={downloadSvgAll}>{t().createPage.downloadSvg}</button>
 					</div>
-				{/each}
-			</div>
-		{/if}
+				</div>
+			{/if}
+			{#if format === 'svg'}
+				<div class="code-group">
+					<span class="code-title">{t().createPage.svgCode}</span>
+					{#each codeTexts as code (code.variant)}
+						<div class="code-item">
+							{#if exportVariant === 'both'}
+								<span class="code-variant">
+									{code.variant === 'dark' ? t().studio.dark : t().studio.light}
+								</span>
+							{/if}
+							<textarea class="code-box" readonly rows="6" value={code.text}></textarea>
+							<button
+								type="button"
+								class="wide-btn code-copy"
+								onclick={() => copyText(code.text, `code-${code.variant}`)}
+							>
+								{copied === `code-${code.variant}`
+									? t().createPage.copied
+									: t().createPage.copyCode}
+							</button>
+						</div>
+					{/each}
+				</div>
+			{/if}
+		</div>
 	{/if}
 {/snippet}
 
@@ -1934,6 +1938,20 @@
 		font-weight: 700;
 		color: var(--old-muted);
 		margin: 16px 0 0;
+		/* Dua baris selalu dicadangkan: label varian Keduanya yang lebih
+		   panjang tidak menambah tinggi saat catatan membungkus. */
+		min-height: calc(2 * 1.6em);
+	}
+	/* Tinggi isi Ekspor tetap di semua format/varian: ruang setinggi
+	   pilihan tertinggi (SVG + Keduanya, dua kotak kode) selalu
+	   dicadangkan — margin 16 + border 2 + padding 24 + judul 19,2 +
+	   2 × (margin 12 + label varian 19,2 + celah 6 + kotak kode
+	   128,3 + celah 8 + tombol salin 44) = 496,2, dibulatkan 497.
+	   Peringatan PNG terlalu besar/gagal lebih pendek dari itu, jadi
+	   PNG atau SVG satu varian tidak mengubah tinggi panel/sheet. */
+	.export-extra {
+		display: flow-root;
+		min-height: 497px;
 	}
 	.export-alert {
 		border: 3px solid var(--old-strong);
