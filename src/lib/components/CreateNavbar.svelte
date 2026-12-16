@@ -28,7 +28,6 @@
 			<Logo size={26} />Falette
 		</a>
 		<a class="create-nav-link" href={resolve('/')}>{t().createPage.home}</a>
-		<span class="create-nav-active" aria-current="page">Create</span>
 		<div class="create-nav-right">
 			<div class="lang-select">
 				<button
@@ -89,18 +88,12 @@
 	.create-nav {
 		max-width: none;
 	}
-	.create-nav-link,
-	.create-nav-active {
+	.create-nav-link {
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--text);
 		padding: 10px 12px;
 		border-radius: 999px;
-	}
-	.create-nav-active {
-		background: var(--yellow, #ffc94a);
-		color: #14101f;
-		padding-inline: 14px;
 	}
 	.create-nav-right {
 		margin-left: auto;
@@ -140,12 +133,6 @@
 		}
 		.create-nav-link {
 			display: none;
-		}
-		.create-nav-active {
-			padding: 10px 12px;
-			min-height: 44px;
-			display: inline-flex;
-			align-items: center;
 		}
 		.create-nav-right {
 			gap: 4px;

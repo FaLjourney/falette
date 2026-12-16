@@ -1279,7 +1279,7 @@
 		display: flex;
 		justify-content: space-between;
 		padding: 4% 7%;
-		font-size: clamp(8px, 3.5cqw, 15px);
+		font-size: min(15px, 3.5cqw);
 		font-weight: 800;
 	}
 	.clock-group {
@@ -1300,7 +1300,7 @@
 		max-width: 100%;
 		text-align: center;
 		font-weight: 700;
-		font-size: clamp(6px, 4.5cqw, 20px);
+		font-size: min(20px, 4.5cqw);
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
@@ -1309,7 +1309,7 @@
 	.clock-phone .clock-time,
 	.clock-tablet .clock-time {
 		text-align: center;
-		font-size: clamp(18px, 16cqw, 92px);
+		font-size: min(92px, 16cqw);
 		font-weight: 800;
 		line-height: 1.05;
 		letter-spacing: -0.02em;
@@ -1338,7 +1338,7 @@
 	.clock-desktop .clock-date {
 		max-width: 100%;
 		font-weight: 700;
-		font-size: clamp(8px, 2.4cqw, 22px);
+		font-size: min(22px, 2.4cqw);
 		line-height: 1.2;
 		white-space: nowrap;
 		overflow: hidden;
@@ -1346,7 +1346,7 @@
 	}
 	.clock-laptop .clock-time,
 	.clock-desktop .clock-time {
-		font-size: clamp(24px, 9cqw, 96px);
+		font-size: min(96px, 9cqw);
 		font-weight: 800;
 		line-height: 1;
 	}
@@ -2046,7 +2046,9 @@
 	@media (max-width: 1023px) {
 		.create {
 			grid-template-columns: 1fr;
+			grid-template-rows: minmax(0, 1fr);
 			height: auto;
+			min-height: calc(100dvh - 72px);
 			padding: 0;
 			gap: 0;
 		}
@@ -2060,10 +2062,12 @@
 		}
 		.create.sheet-open .create-canvas {
 			height: 30dvh;
+			flex: none;
+			min-height: 0;
 		}
 		.create-canvas {
-			height: 38dvh;
-			flex: none;
+			flex: 1;
+			min-height: 38dvh;
 		}
 		.create-sheets {
 			gap: 24px;
@@ -2072,6 +2076,7 @@
 			display: none;
 		}
 		.summary-bar {
+			margin-top: auto;
 			display: grid;
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			gap: 2px;
@@ -2210,6 +2215,10 @@
 			text-underline-offset: 5px;
 			cursor: pointer;
 		}
+		.bottom-sheet .harmony-list {
+			top: auto;
+			bottom: calc(100% + 8px);
+		}
 		.sheet-body {
 			overflow-y: auto;
 			padding: 4px 16px 16px;
@@ -2219,7 +2228,7 @@
 	}
 	@media (max-width: 640px) {
 		.create-canvas {
-			height: 38dvh;
+			min-height: 38dvh;
 			padding: 20px;
 		}
 		.create.sheet-open .create-canvas {
