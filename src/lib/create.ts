@@ -38,9 +38,9 @@ export const DEVICE_PRESETS: DevicePreset[] = [
 	preset('tab-wqxga', 'tablet', 'Tablet WQXGA', 1600, 2560),
 	preset('tab-fhd', 'tablet', 'Tablet FHD', 1200, 1920),
 	// Laptop: tiga MacBook dan Windows 16:10 dua kelas resolusi.
-	preset('mbp-16', 'laptop', 'MacBook Pro 16″', 3456, 2234),
-	preset('mbp-14', 'laptop', 'MacBook Pro 14″', 3024, 1964),
-	preset('mba-13', 'laptop', 'MacBook Air 13″', 2560, 1664),
+	preset('mbp-16', 'laptop', 'MacBook 16″', 3456, 2234),
+	preset('mbp-14', 'laptop', 'MacBook 14″', 3024, 1964),
+	preset('mba-13', 'laptop', 'MacBook 13″', 2560, 1664),
 	preset('lap-wqxga', 'laptop', 'Laptop WQXGA', 2560, 1600),
 	preset('lap-wuxga', 'laptop', 'Laptop WUXGA', 1920, 1200),
 	// Desktop: 5K sampai FHD 16:9, plus ultrawide 21:9.
