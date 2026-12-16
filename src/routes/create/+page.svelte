@@ -1037,12 +1037,7 @@
 				title={t().createPage.random}
 				aria-keyshortcuts="R"
 			>
-				<Icon name="shuffle" /><span>{t().createPage.random}</span><span
-					class="key"
-					aria-hidden="true"
-				>
-					R
-				</span>
+				<Icon name="shuffle" /><span>{t().createPage.random}</span>
 			</button>
 			<button
 				type="button"
@@ -2117,11 +2112,15 @@
 		background: var(--old-coral);
 		color: #000;
 	}
-	.btn-random .key {
-		padding: 2px 8px;
-		border: 1px solid currentColor;
-		font-size: 12px;
-		letter-spacing: 0;
+	/* Footer panel desktop saja: label Inggris terpanjang
+	   ("DOWNLOAD SVG ×2") utuh di panel 380px. Footer ponsel/tablet
+	   di luar .create-panel, jadi rasio 50/50-nya tidak berubah. */
+	.create-panel .create-footer .btn-random,
+	.create-panel .create-footer .btn-download {
+		font-size: 13px;
+		letter-spacing: 0.06em;
+		gap: 6px;
+		padding: 0 8px;
 	}
 	.btn-random:hover,
 	.btn-random:focus-visible,
@@ -2432,9 +2431,6 @@
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 			/* Samping tetap 16px agar sejajar baris Acak/Unduh. */
 			padding: 12px 16px;
-		}
-		.btn-random .key {
-			display: none;
 		}
 	}
 </style>
