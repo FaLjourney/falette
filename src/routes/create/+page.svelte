@@ -2230,7 +2230,7 @@
 		.sheet-body {
 			overflow-y: auto;
 			/* Ruang bawah 32px + safe-area agar isi terakhir tidak terpotong sudut layar melengkung. */
-			padding: 4px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+			padding: 4px 16px calc(48px + env(safe-area-inset-bottom, 0px));
 			scrollbar-width: thin;
 			scrollbar-color: var(--old-strong) var(--old-sunken);
 		}
