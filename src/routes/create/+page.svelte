@@ -417,9 +417,6 @@
 
 {#snippet clockOverlay(variant: Variant)}
 	<div class="clock clock-{category}" class:on-dark={variant === 'dark'} aria-hidden="true">
-		{#if category === 'phone' || category === 'tablet'}
-			<div class="clock-status"><span>{clock.time}</span><span class="clock-dots">●●●○</span></div>
-		{/if}
 		<div class="clock-group">
 			<div class="clock-date">{clock.date}</div>
 			<div class="clock-time">{clock.time}</div>
@@ -1310,13 +1307,6 @@
 	}
 	.clock.on-dark {
 		color: #fff;
-	}
-	.clock-status {
-		display: flex;
-		justify-content: space-between;
-		padding: 4% 7%;
-		font-size: min(15px, 3.5cqw);
-		font-weight: 800;
 	}
 	.clock-group {
 		display: flex;
