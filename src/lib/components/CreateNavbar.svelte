@@ -27,8 +27,8 @@
 		<a class="logo" href={resolve('/')} aria-label="Falette — {t().createPage.home}">
 			<Logo size={26} />Falette
 		</a>
-		<a class="create-nav-link" href={resolve('/')}>{t().createPage.home}</a>
 		<div class="create-nav-right">
+			<a class="create-nav-link" href={resolve('/')}>{t().createPage.home}</a>
 			<div class="lang-select">
 				<button
 					class="lang-select-btn"
@@ -83,6 +83,8 @@
 
 <style>
 	.create-nav-wrap {
+		position: relative;
+		z-index: 100;
 		padding: 12px var(--gutter) 0;
 	}
 	.create-nav {
@@ -92,8 +94,9 @@
 		font-weight: 700;
 		text-decoration: none;
 		color: var(--text);
-		padding: 10px 12px;
+		padding: 10px 8px 10px 12px;
 		border-radius: 999px;
+		white-space: nowrap;
 	}
 	.create-nav-right {
 		margin-left: auto;
@@ -113,7 +116,7 @@
 		top: calc(100% + 8px);
 		right: 0;
 		min-width: 168px;
-		z-index: 95;
+		z-index: 101;
 		margin-top: 0;
 		box-shadow: 0 16px 40px rgba(20, 16, 31, 0.18);
 	}
