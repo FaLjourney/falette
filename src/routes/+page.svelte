@@ -491,7 +491,7 @@
 			<h2>{t().cta.title}</h2>
 			<p>{t().cta.lead}</p>
 		</div>
-		<a class="btn" href="{resolve('/create')}{createHash(app.design)}">
+		<a class="btn" href="{resolve('/create')}/{createHash(app.design)}">
 			{t().cta.button}
 			<Icon name="arrow-right" />
 		</a>

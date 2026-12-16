@@ -198,7 +198,7 @@
 				<Icon name="moon" />
 			{/if}
 		</button>
-		<a class="nav-cta" href={resolve('/create')} aria-label={t().nav.create}>
+		<a class="nav-cta" href="{resolve('/create')}/" aria-label={t().nav.create}>
 			<span class="nav-cta-label">{t().nav.create}</span><Icon name="arrow-right" />
 		</a>
 		<button
