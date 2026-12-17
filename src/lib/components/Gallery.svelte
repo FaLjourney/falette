@@ -18,7 +18,7 @@
 	const visible = $derived(filtered.slice(0, shown));
 	const paletteName = (id: string) =>
 		(PALETTES.find((p) => p.id === id) ?? PALETTES[0]).name[app.lang];
-	const patternName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+	const patternName = (id: string) => PATTERN_LIST.find((p) => p.id === id)?.name ?? id;
 
 	function setFamily(f: string) {
 		family = f;

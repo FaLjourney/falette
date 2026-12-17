@@ -41,16 +41,9 @@ const pineForest: PatternModule = {
 				d += ` L${num(cx + step / 2)} ${num(baseY)}`;
 			}
 			d += ` L${num(width)} ${num(baseY)} L${num(width)} ${num(height)} Z`;
-			out += el('path', { d, fill: colors[i] });
-			if (mist > 0.02 && i < n - 1)
-				out += el('rect', {
-					x: 0,
-					y: baseY - treeH * 0.35,
-					width,
-					height: treeH * 0.5,
-					fill: background,
-					opacity: mist * (1 - depth * 0.6)
-				});
+			// Kabut: lapisan jauh memudar ke latar, tanpa pita horizontal
+			// bertepi keras melintasi pohon.
+			out += el('path', { d, fill: colors[i], 'fill-opacity': 1 - mist * (1 - depth) });
 		}
 		return out;
 	}

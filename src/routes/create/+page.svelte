@@ -543,7 +543,7 @@
 				>
 					<span class="pattern-thumb">
 						<Wallpaper
-							design={{ ...app.design, pattern: p.id, params: {} }}
+							design={{ ...app.design, pattern: p.id, params: p.thumbParams ?? {} }}
 							variant="light"
 							width={240}
 							height={300}

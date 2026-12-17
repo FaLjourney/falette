@@ -1,10 +1,11 @@
-import type { Category } from './engine/types';
+import type { Category, Params } from './engine/types';
 
 /** Metadata pola yang dibutuhkan pemilih; modul pola baru cukup menyediakan ini. */
 export interface PatternMeta {
 	id: string;
 	name: string;
 	category: Category;
+	thumbParams?: Params;
 }
 
 export interface PatternGroup<T extends PatternMeta> {

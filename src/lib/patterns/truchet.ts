@@ -19,6 +19,8 @@ const truchet: PatternModule = {
 	name: 'Truchet',
 	category: 'tiles-textiles',
 	params: { type: TYPE, density: DENSITY, thickness: THICKNESS },
+	// Ubin besar di thumbnail supaya lengkungnya terbaca, bukan coretan rapat.
+	thumbParams: { density: 3, thickness: 0.16 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const cols = Number(params.density);

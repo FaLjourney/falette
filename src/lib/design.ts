@@ -87,10 +87,11 @@ export const PATTERN_LIST = [
 	mondrian,
 	conicGradient,
 	pineForest
-].map(({ id, name, category }) => ({
+].map(({ id, name, category, thumbParams }) => ({
 	id,
 	name,
-	category
+	category,
+	thumbParams
 }));
 
 export type Mode = Variant | 'compare';

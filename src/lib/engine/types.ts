@@ -76,6 +76,8 @@ export interface PatternModule {
 	name: string;
 	category: Category;
 	params: ParamSchema;
+	/** Parameter khusus thumbnail pemilih bila skala bawaan tak terbaca kecil. */
+	thumbParams?: Params;
 	/** How many pattern colors `generate()` uses for these params (ENG-11). */
 	colorCount(params: Params): number;
 	/** Returns the SVG elements that go inside the root `<svg>`. */

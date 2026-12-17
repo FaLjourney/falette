@@ -3,6 +3,7 @@
 	import Icon from './Icon.svelte';
 	import { SHOWCASE } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
+	import { PATTERN_LIST } from '#lib/design.ts';
 	import { app, loadVariation, t } from '#lib/state.svelte.ts';
 
 	let sec: HTMLElement | undefined = $state();
@@ -18,7 +19,7 @@
 
 	const paletteName = (id: string) =>
 		(PALETTES.find((p) => p.id === id) ?? PALETTES[0]).name[app.lang];
-	const patternName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+	const patternName = (id: string) => PATTERN_LIST.find((p) => p.id === id)?.name ?? id;
 
 	function travel() {
 		if (!track || !viewport) return 0;

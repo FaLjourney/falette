@@ -1,8 +1,8 @@
 import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
-const DENSITY: NumberParamDef = { type: 'number', min: 4, max: 20, step: 1, default: 12 };
-const SIZE: NumberParamDef = { type: 'number', min: 0.1, max: 1, step: 0.05, default: 0.5 };
+const DENSITY: NumberParamDef = { type: 'number', min: 4, max: 20, step: 1, default: 9 };
+const SIZE: NumberParamDef = { type: 'number', min: 0.1, max: 1, step: 0.05, default: 0.4 };
 const FOCUS: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.5 };
 
 const COLORS = 5;
@@ -19,7 +19,7 @@ const phyllotaxis: PatternModule = {
 	generate({ width, height, params, rng, background, colors }) {
 		const rings = Number(params.density);
 		const size = Number(params.size);
-		const count = rings * rings * 4;
+		const count = rings * rings * 3;
 		// Seed: centre height, spin direction, and starting angle.
 		const cy = height * lerp(0.36, 0.6, rng());
 		const spin = rng() < 0.5 ? 1 : -1;
@@ -34,8 +34,11 @@ const phyllotaxis: PatternModule = {
 			const x = cx + Math.cos(angle) * r;
 			const y = cy + Math.sin(angle) * r;
 			if (x < -spacing || x > width + spacing || y < -spacing || y > height + spacing) continue;
-			const dot = Math.max(0.6, spacing * size * lerp(0.35, 1, r / maxR));
-			out += el('circle', { cx: x, cy: y, r: dot, fill: colors[i % COLORS] });
+			const dot = Math.max(0.6, spacing * size * lerp(0.45, 1, r / maxR));
+			// Warna mengikuti pita radius, bukan bergilir per titik, supaya
+			// spiral sudut emas terbaca dan tidak terasa confetti.
+			const band = Math.min(COLORS - 1, Math.floor((r / maxR) * COLORS));
+			out += el('circle', { cx: x, cy: y, r: dot, fill: colors[band] });
 		}
 		return out;
 	}
