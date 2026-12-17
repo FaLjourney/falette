@@ -68,6 +68,8 @@ html.theme-anim *::after {
 }
 html {
 	scroll-behavior: smooth;
+	/* offset jangkar di bawah navbar sticky (atas 12px + tinggi ±62px) */
+	scroll-padding-top: 96px;
 }
 /* overflow-x:clip (bukan hidden) supaya tidak membuat scroll container baru yang mematikan position:sticky section horizontal di Safari */
 body {
@@ -1854,7 +1856,7 @@ section .wrap {
 	min-height: 100svh;
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	justify-content: flex-start;
 	padding: 96px 0 40px;
 	overflow: hidden;
 	overflow: clip;
@@ -1899,6 +1901,10 @@ section .wrap {
 }
 .hscroll-viewport.dragging {
 	cursor: grabbing;
+	scroll-snap-type: none;
+}
+.hscroll-viewport.dragging .hcard {
+	transition: none;
 }
 .hscroll-track {
 	display: flex;
@@ -1908,7 +1914,7 @@ section .wrap {
 	will-change: transform;
 }
 .hcard {
-	flex: 0 0 272px;
+	flex: 0 0 clamp(272px, 31vh, 324px);
 	scroll-snap-align: start;
 	border: 0;
 	padding: 0;
@@ -1954,8 +1960,8 @@ section .wrap {
 }
 .hscroll-meta {
 	max-width: 1200px;
-	margin: 8px auto 0;
-	padding: 0 var(--gutter);
+	margin: auto auto 0;
+	padding: 8px var(--gutter) 0;
 	width: 100%;
 	display: flex;
 	align-items: center;
@@ -2014,6 +2020,17 @@ section .wrap {
 	background: transparent;
 	color: var(--cream);
 	border-color: rgba(255, 246, 220, 0.3);
+}
+@media (max-height: 900px) and (min-width: 901px) {
+	.hscroll-pin {
+		padding: 88px 0 28px;
+	}
+	.hcard {
+		flex-basis: 248px;
+	}
+	.hscroll-viewport {
+		margin-top: 20px;
+	}
 }
 @media (max-height: 780px) and (min-width: 901px) {
 	.hscroll-pin {
@@ -2125,10 +2142,8 @@ section .wrap {
 	}
 }
 
-/* --- perapihan: jangkar tidak tertutup navbar, fokus terlihat di semua tema --- */
-[id] {
-	scroll-margin-top: 96px;
-}
+/* --- perapihan: jangkar tidak tertutup navbar (scroll-padding-top di html),
+   fokus terlihat di semua tema --- */
 [data-theme='dark'] :focus-visible,
 .preview-sec :focus-visible,
 .hscroll-sec :focus-visible {

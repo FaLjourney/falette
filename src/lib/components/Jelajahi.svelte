@@ -69,6 +69,45 @@
 		else window.scrollBy({ top: dir * window.innerHeight * 0.6, behavior: 'smooth' });
 	}
 
+	// Drag mouse menggeser deretan (native: scrollLeft; pin: scroll halaman
+	// sebanding jarak kartu). Sentuh tetap swipe native, tapi gerakannya
+	// dicatat agar klik sesudah drag tidak mengaktifkan kartu.
+	let drag: { x: number; left: number; top: number; moved: boolean } | undefined;
+	let suppressClick = false;
+	function onPointerDown(e: PointerEvent) {
+		if (!viewport || (e.pointerType === 'mouse' && e.button !== 0)) return;
+		drag = { x: e.clientX, left: viewport.scrollLeft, top: window.scrollY, moved: false };
+		if (e.pointerType === 'mouse') viewport.setPointerCapture(e.pointerId);
+	}
+	function onPointerMove(e: PointerEvent) {
+		if (!drag || !viewport) return;
+		const dx = e.clientX - drag.x;
+		if (Math.abs(dx) > 6) {
+			drag.moved = true;
+			viewport.classList.add('dragging');
+		}
+		if (!drag.moved || e.pointerType !== 'mouse') return;
+		if (native) viewport.scrollLeft = drag.left - dx;
+		else if (sec && travel() > 0)
+			window.scrollTo({
+				top: drag.top - (dx * (sec.offsetHeight - window.innerHeight)) / travel()
+			});
+	}
+	function onPointerEnd() {
+		if (drag?.moved) {
+			suppressClick = true;
+			setTimeout(() => (suppressClick = false), 350);
+		}
+		drag = undefined;
+		viewport?.classList.remove('dragging');
+	}
+	function onClickCapture(e: MouseEvent) {
+		if (!suppressClick) return;
+		suppressClick = false;
+		e.preventDefault();
+		e.stopPropagation();
+	}
+
 	$effect(() => {
 		measure();
 		window.addEventListener('scroll', measure, { passive: true });
@@ -103,6 +142,11 @@
 			role="region"
 			aria-label={t().explore.region}
 			onscroll={onNativeScroll}
+			onpointerdown={onPointerDown}
+			onpointermove={onPointerMove}
+			onpointerup={onPointerEnd}
+			onpointercancel={onPointerEnd}
+			onclickcapture={onClickCapture}
 		>
 			<div
 				class="hscroll-track"

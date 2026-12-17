@@ -384,7 +384,19 @@
 	.pal-list {
 		max-height: 300px; /* 7 baris utuh: 7×36 + 6×8 celah */
 		overflow-y: auto;
-		padding-right: 2px;
+		padding-right: 6px;
+		scrollbar-width: thin;
+		scrollbar-color: var(--line) transparent;
+	}
+	.pal-list::-webkit-scrollbar {
+		width: 6px;
+	}
+	.pal-list::-webkit-scrollbar-thumb {
+		background: var(--line);
+		border-radius: 99px;
+	}
+	.pal-list::-webkit-scrollbar-track {
+		background: transparent;
 	}
 	.wall-zoom {
 		position: absolute;
