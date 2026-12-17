@@ -26,6 +26,63 @@ import wavyStripes from '../patterns/wavy-stripes';
 import mondrian from '../patterns/mondrian';
 import conicGradient from '../patterns/conic-gradient';
 import pineForest from '../patterns/pine-forest';
+import halftone from '../patterns/halftone';
+import flowField from '../patterns/flow-field';
+import clouds from '../patterns/clouds';
+import fractal from '../patterns/fractal';
+import chevron from '../patterns/chevron';
+import isometricCubes from '../patterns/isometric-cubes';
+import argyle from '../patterns/argyle';
+import plaid from '../patterns/plaid';
+import scales from '../patterns/scales';
+import memphis from '../patterns/memphis';
+import terrazzo from '../patterns/terrazzo';
+import moire from '../patterns/moire';
+import spirograph from '../patterns/spirograph';
+import roseCurves from '../patterns/rose-curves';
+import circlePacking from '../patterns/circle-packing';
+import ripple from '../patterns/ripple';
+import plexus from '../patterns/plexus';
+import maze from '../patterns/maze';
+import cellularAutomata from '../patterns/cellular-automata';
+import starfield from '../patterns/starfield';
+import penrose from '../patterns/penrose';
+import kaleidoscope from '../patterns/kaleidoscope';
+import opArt from '../patterns/op-art';
+import houndstooth from '../patterns/houndstooth';
+import herringbone from '../patterns/herringbone';
+import overlappingCircles from '../patterns/overlapping-circles';
+import metaballs from '../patterns/metaballs';
+import lSystem from '../patterns/l-system';
+import stippling from '../patterns/stippling';
+import crosshatch from '../patterns/crosshatch';
+import mosaic from '../patterns/mosaic';
+import circuit from '../patterns/circuit';
+import ribbons from '../patterns/ribbons';
+import synthwave from '../patterns/synthwave';
+import wireframeTerrain from '../patterns/wireframe-terrain';
+import origami from '../patterns/origami';
+import crackle from '../patterns/crackle';
+import agate from '../patterns/agate';
+import stringArt from '../patterns/string-art';
+import waveform from '../patterns/waveform';
+import holographic from '../patterns/holographic';
+import goldenSpiral from '../patterns/golden-spiral';
+import hyperbolic from '../patterns/hyperbolic';
+import chladni from '../patterns/chladni';
+import tunnel from '../patterns/tunnel';
+import camouflage from '../patterns/camouflage';
+import woodGrain from '../patterns/wood-grain';
+import brick from '../patterns/brick';
+import knit from '../patterns/knit';
+import twill from '../patterns/twill';
+import lightning from '../patterns/lightning';
+import rainSnow from '../patterns/rain-snow';
+import skyline from '../patterns/skyline';
+import fantasyMap from '../patterns/fantasy-map';
+import streetMap from '../patterns/street-map';
+import graphPaper from '../patterns/graph-paper';
+import hudRadar from '../patterns/hud-radar';
 
 const PATTERNS = [
 	arcs,
@@ -51,7 +108,64 @@ const PATTERNS = [
 	wavyStripes,
 	mondrian,
 	conicGradient,
-	pineForest
+	pineForest,
+	halftone,
+	flowField,
+	clouds,
+	fractal,
+	chevron,
+	isometricCubes,
+	argyle,
+	plaid,
+	scales,
+	memphis,
+	terrazzo,
+	moire,
+	spirograph,
+	roseCurves,
+	circlePacking,
+	ripple,
+	plexus,
+	maze,
+	cellularAutomata,
+	starfield,
+	penrose,
+	kaleidoscope,
+	opArt,
+	houndstooth,
+	herringbone,
+	overlappingCircles,
+	metaballs,
+	lSystem,
+	stippling,
+	crosshatch,
+	mosaic,
+	circuit,
+	ribbons,
+	synthwave,
+	wireframeTerrain,
+	origami,
+	crackle,
+	agate,
+	stringArt,
+	waveform,
+	holographic,
+	goldenSpiral,
+	hyperbolic,
+	chladni,
+	tunnel,
+	camouflage,
+	woodGrain,
+	brick,
+	knit,
+	twill,
+	lightning,
+	rainSnow,
+	skyline,
+	fantasyMap,
+	streetMap,
+	graphPaper,
+	hudRadar
 ];
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
@@ -85,7 +199,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('ke-24 pola render SVG mandiri yang valid bentuknya', () => {
+	it('ke-81 pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -150,7 +264,7 @@ describe('engine Falette', () => {
 
 	it('semua pola: parameter mengubah keluaran dan id unik', () => {
 		const ids = PATTERNS.map((p) => p.id);
-		expect(new Set(ids).size).toBe(24);
+		expect(new Set(ids).size).toBe(81);
 		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
