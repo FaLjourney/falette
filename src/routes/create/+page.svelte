@@ -64,6 +64,7 @@
 	let ready = $state(false);
 	let canvasW = $state(0);
 	let canvasH = $state(0);
+	let viewportW = $state(0);
 	let now = $state(new Date());
 	let copied = $state<string | null>(null);
 	let processing = $state(false);
@@ -163,15 +164,22 @@
 	const sheet = $derived.by(() => {
 		const ratio = size.width / size.height;
 		const compare = app.mode === 'compare';
-		const gap = compare ? 48 : 0;
-		const stageW = Math.max(0, canvasW - 56);
-		const stageH = Math.max(0, canvasH - 56);
+		// Cadangan mengikuti padding kanvas di CSS per breakpoint
+		// (desktop 28, tablet 8/20, ponsel 20) + frame 12 + label 26;
+		// sebelumnya cadangan desktop dipakai di semua lebar, jadi
+		// pratinjau tablet/ponsel lebih kecil dari ruang yang ada.
+		// Cadangan tinggi desktop dipertahankan apa adanya.
+		const desktop = viewportW > 1023;
+		const padX = desktop ? 56 : 40;
+		const padY = desktop ? 56 : viewportW > 640 ? 16 : 40;
+		const gap = compare ? (desktop ? 48 : viewportW > 640 ? 24 : 16) : 0;
+		const reserveH = desktop ? 132 : padY + 38;
 		const side = Math.min(
-			(stageW - gap - 8) / (compare ? 2 : 1) - 12,
-			(stageH - 56 - 8 - 12) * ratio
+			(canvasW - padX - gap) / (compare ? 2 : 1) - 18,
+			(canvasH - reserveH) * ratio
 		);
 		const stacked = compare
-			? Math.min(stageW - 8 - 12, ((stageH - 132 - 8 - 24) / 2) * ratio)
+			? Math.min(canvasW - padX - 18, ((canvasH - (desktop ? 220 : padY + 108)) / 2) * ratio)
 			: side;
 		const stackedMode = compare && (stacked > side || (stacked === side && ratio > 1));
 		const w = Math.max(40, Math.round(stackedMode ? stacked : side));
@@ -856,6 +864,8 @@
 	<meta name="twitter:description" content={t().createPage.description} />
 	<meta name="twitter:image" content="https://faljourney.github.io/falette/og.svg" />
 </svelte:head>
+
+<svelte:window bind:innerWidth={viewportW} />
 
 <div class="create" class:sheet-open={sheetSection !== null}>
 	<h1 class="sr-only">{t().createPage.title}</h1>
