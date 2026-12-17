@@ -39,7 +39,7 @@ ke Google Fonts.
 
 ```
 src/lib/engine/    Engine render SVG murni (seed deterministik, OKLCH)
-src/lib/patterns/  Delapan pola: Arcs, Hills, Waves, Gradient, Rings, Dots, Diagonals, Diamonds
+src/lib/patterns/  24 pola (MVP + Fase 2): Arcs, Hills, Waves, Gradient, Mesh Gradient, Blobs, Dots, Stripes, Circles, Low Poly, Truchet, Radial Burst, Ridge Lines, Topography, Duotone Shapes, Voronoi, Hexagon, Bauhaus, Phyllotaxis, Papercut, Wavy Stripes, Mondrian, Conic Gradient, Pine Forest
 src/lib/components/ Navbar, Studio, Jelajahi, Galeri, Logo, Wallpaper
 src/lib/palettes.ts 36 palet kurasi
 src/lib/catalog.ts  100 variasi katalog (deterministik)

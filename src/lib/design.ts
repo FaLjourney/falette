@@ -1,12 +1,29 @@
 import { render, ENGINE_VERSION } from './engine/render';
 import type { Params, PatternModule, Variant } from './engine/types';
 import arcs from './patterns/arcs';
-import gradient from './patterns/gradient';
 import hills from './patterns/hills';
 import waves from './patterns/waves';
-import rings from './patterns/rings';
+import gradient from './patterns/gradient';
+import meshGradient from './patterns/mesh-gradient';
+import blobs from './patterns/blobs';
 import dots from './patterns/dots';
-import diagonals from './patterns/diagonals';
+import stripes from './patterns/stripes';
+import circles from './patterns/circles';
+import lowPoly from './patterns/low-poly';
+import truchet from './patterns/truchet';
+import radialBurst from './patterns/radial-burst';
+import ridgeLines from './patterns/ridge-lines';
+import topography from './patterns/topography';
+import duotoneShapes from './patterns/duotone-shapes';
+import voronoi from './patterns/voronoi';
+import hexagon from './patterns/hexagon';
+import bauhaus from './patterns/bauhaus';
+import phyllotaxis from './patterns/phyllotaxis';
+import papercut from './patterns/papercut';
+import wavyStripes from './patterns/wavy-stripes';
+import mondrian from './patterns/mondrian';
+import conicGradient from './patterns/conic-gradient';
+import pineForest from './patterns/pine-forest';
 import diamonds from './patterns/diamonds';
 import { PALETTES } from './palettes';
 
@@ -15,9 +32,27 @@ export const PATTERNS: Record<string, PatternModule> = {
 	hills,
 	waves,
 	gradient,
-	rings,
+	'mesh-gradient': meshGradient,
+	blobs,
 	dots,
-	diagonals,
+	stripes,
+	circles,
+	'low-poly': lowPoly,
+	truchet,
+	'radial-burst': radialBurst,
+	'ridge-lines': ridgeLines,
+	topography,
+	'duotone-shapes': duotoneShapes,
+	voronoi,
+	hexagon,
+	bauhaus,
+	phyllotaxis,
+	papercut,
+	'wavy-stripes': wavyStripes,
+	mondrian,
+	'conic-gradient': conicGradient,
+	'pine-forest': pineForest,
+	// Legacy tersembunyi: Diamonds keluar dari daftar Fase 2, hash lama tetap persis.
 	diamonds
 };
 
@@ -27,13 +62,36 @@ export const PATTERNS: Record<string, PatternModule> = {
  * dynamic import engine) tidak ikut bundle Home — satu jalur impor saja,
  * tanpa peringatan INEFFECTIVE_DYNAMIC_IMPORT.
  */
-export const PATTERN_LIST = [arcs, hills, waves, gradient, rings, dots, diagonals, diamonds].map(
-	({ id, name, category }) => ({
-		id,
-		name,
-		category
-	})
-);
+export const PATTERN_LIST = [
+	arcs,
+	hills,
+	waves,
+	gradient,
+	meshGradient,
+	blobs,
+	dots,
+	stripes,
+	circles,
+	lowPoly,
+	truchet,
+	radialBurst,
+	ridgeLines,
+	topography,
+	duotoneShapes,
+	voronoi,
+	hexagon,
+	bauhaus,
+	phyllotaxis,
+	papercut,
+	wavyStripes,
+	mondrian,
+	conicGradient,
+	pineForest
+].map(({ id, name, category }) => ({
+	id,
+	name,
+	category
+}));
 
 export type Mode = Variant | 'compare';
 

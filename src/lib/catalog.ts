@@ -12,7 +12,7 @@ export interface Variation {
 }
 
 /**
- * 100 variasi dari 8 pola, deterministik: urutan yang sama di setiap
+ * 100 variasi dari 24 pola, deterministik: urutan yang sama di setiap
  * build dan kunjungan. Bukan 100 pola.
  */
 export const CATALOG: Variation[] = Array.from({ length: 100 }, (_, i) => ({

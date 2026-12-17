@@ -3,15 +3,56 @@ import { render, ENGINE_VERSION } from './render';
 import type { RenderConfig } from './types';
 import arcs, { layout } from '../patterns/arcs';
 import { createRng } from './prng';
-import gradient from '../patterns/gradient';
 import hills from '../patterns/hills';
 import waves from '../patterns/waves';
-import rings from '../patterns/rings';
+import gradient from '../patterns/gradient';
+import meshGradient from '../patterns/mesh-gradient';
+import blobs from '../patterns/blobs';
 import dots from '../patterns/dots';
-import diagonals from '../patterns/diagonals';
-import diamonds from '../patterns/diamonds';
+import stripes from '../patterns/stripes';
+import circles from '../patterns/circles';
+import lowPoly from '../patterns/low-poly';
+import truchet from '../patterns/truchet';
+import radialBurst from '../patterns/radial-burst';
+import ridgeLines from '../patterns/ridge-lines';
+import topography from '../patterns/topography';
+import duotoneShapes from '../patterns/duotone-shapes';
+import voronoi from '../patterns/voronoi';
+import hexagon from '../patterns/hexagon';
+import bauhaus from '../patterns/bauhaus';
+import phyllotaxis from '../patterns/phyllotaxis';
+import papercut from '../patterns/papercut';
+import wavyStripes from '../patterns/wavy-stripes';
+import mondrian from '../patterns/mondrian';
+import conicGradient from '../patterns/conic-gradient';
+import pineForest from '../patterns/pine-forest';
 
-const PATTERNS = [arcs, hills, waves, gradient, rings, dots, diagonals, diamonds];
+const PATTERNS = [
+	arcs,
+	hills,
+	waves,
+	gradient,
+	meshGradient,
+	blobs,
+	dots,
+	stripes,
+	circles,
+	lowPoly,
+	truchet,
+	radialBurst,
+	ridgeLines,
+	topography,
+	duotoneShapes,
+	voronoi,
+	hexagon,
+	bauhaus,
+	phyllotaxis,
+	papercut,
+	wavyStripes,
+	mondrian,
+	conicGradient,
+	pineForest
+];
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
 	return {
@@ -44,7 +85,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('kedelapan pola render SVG mandiri yang valid bentuknya', () => {
+	it('ke-24 pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -107,14 +148,14 @@ describe('engine Falette', () => {
 		expect(tight).toBeGreaterThan(0);
 	});
 
-	it('pola baru: parameter mengubah keluaran dan id unik', () => {
+	it('semua pola: parameter mengubah keluaran dan id unik', () => {
 		const ids = PATTERNS.map((p) => p.id);
-		expect(new Set(ids).size).toBe(8);
-		for (const pattern of [rings, dots, diagonals, diamonds]) {
+		expect(new Set(ids).size).toBe(24);
+		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
-				if (def.type !== 'number') continue;
-				const changed = render(config(pattern.id, { params: { [key]: def.max } }), pattern);
+				const value = def.type === 'number' ? def.max : def.options[def.options.length - 1];
+				const changed = render(config(pattern.id, { params: { [key]: value } }), pattern);
 				expect(changed, `${pattern.id}.${key}`).not.toBe(base);
 			}
 		}

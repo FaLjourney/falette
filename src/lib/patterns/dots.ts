@@ -12,7 +12,7 @@ const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
 const dots: PatternModule = {
 	id: 'dots',
 	name: 'Dots',
-	category: 'tiles-textiles',
+	category: 'geometry',
 	params: { density: DENSITY, size: SIZE, drift: DRIFT },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {

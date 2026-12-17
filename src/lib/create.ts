@@ -189,12 +189,15 @@ export function createStateHash(state: CreateState): string {
 	return `#${q.toString()}`;
 }
 
+/** Id pola lama sebelum daftar Fase 2; hash lama tetap terbaca. */
+const LEGACY_PATTERN_IDS: Record<string, string> = { rings: 'circles', diagonals: 'stripes' };
 const HEX = /^[0-9a-f]{6}$/i;
 /** Baca hash gaya lama; format lama kita (pattern=…) tetap diterima agar tautan Studio lama bekerja. */
 export function parseCreateHash(hash: string): Partial<CreateState> {
 	const q = new URLSearchParams(hash.replace(/^#/, ''));
 	const out: Partial<CreateState> = {};
-	const pattern = q.get('p') ?? q.get('pattern');
+	const rawPattern = q.get('p') ?? q.get('pattern');
+	const pattern = rawPattern ? (LEGACY_PATTERN_IDS[rawPattern] ?? rawPattern) : rawPattern;
 	if (pattern) out.pattern = pattern;
 	if (q.get('palette')) out.paletteId = q.get('palette')!;
 	const seed = q.get('s') ?? q.get('seed');

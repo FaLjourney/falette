@@ -40,6 +40,9 @@ describe('Create hash', () => {
 		expect(parseCreateHash('#d=desk-5k').deviceId).toBe('desk-5k');
 		expect(parseCreateHash('#d=ipad-pro-13').deviceId).toBe('ipad-pro-13');
 		expect(parseCreateHash('#d=mbp-16').deviceId).toBe('mbp-16');
+		expect(parseCreateHash('#p=rings').pattern).toBe('circles');
+		expect(parseCreateHash('#p=diagonals').pattern).toBe('stripes');
+		expect(parseCreateHash('#p=diamonds').pattern).toBe('diamonds');
 	});
 
 	it('ignores invalid values instead of guessing', () => {

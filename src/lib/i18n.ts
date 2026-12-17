@@ -46,7 +46,7 @@ const id = {
 		stats: [
 			['100', 'Variasi di galeri'],
 			['36', 'Palet warna'],
-			['8', 'Pola'],
+			['24', 'Pola'],
 			['0', 'Akun dibutuhkan']
 		]
 	},
@@ -279,7 +279,7 @@ const id = {
 			drift: 'Geser',
 			stretch: 'Regangan'
 		},
-		choices: { linear: 'Linear', radial: 'Radial' },
+		choices: { linear: 'Linear', radial: 'Radial', curve: 'Lengkung', diagonal: 'Diagonal' },
 		categories: { phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
 		detected: 'Terdeteksi',
 		thisScreen: 'Layar ini',
@@ -360,7 +360,7 @@ const en: Dict = {
 		stats: [
 			['100', 'Variations in the gallery'],
 			['36', 'Color palettes'],
-			['8', 'Patterns'],
+			['24', 'Patterns'],
 			['0', 'Accounts needed']
 		]
 	},
@@ -593,7 +593,7 @@ const en: Dict = {
 			drift: 'Drift',
 			stretch: 'Stretch'
 		},
-		choices: { linear: 'Linear', radial: 'Radial' },
+		choices: { linear: 'Linear', radial: 'Radial', curve: 'Curve', diagonal: 'Diagonal' },
 		categories: { phone: 'Phone', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
 		detected: 'Detected',
 		thisScreen: 'This screen',
