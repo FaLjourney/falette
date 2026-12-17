@@ -172,50 +172,92 @@ function contourPath(
 	return d;
 }
 
-/** Bola-bola meleleh menyatu saat berdekatan, seperti lampu lava. */
+/**
+ * Bola-bola meleleh menyatu saat berdekatan, seperti lampu lava.
+ *
+ * Bola disebar sebagai koloni-koloni kecil, bukan satu gugus per warna:
+ * tiap koloni berisi satu bola utama plus bola pendamping yang ditaruh di
+ * sekitar jarak ambang penyatuan dari induknya. Sebagian pendamping menyatu
+ * penuh, sebagian membentuk leher sempit khas metaballs, sebagian lepas
+ * jadi gumpalan sendiri — jadi jumlah gumpalan berubah antar-seed dan
+ * antar-nilai softness, bukan selalu lima lingkaran.
+ */
 const metaballs: PatternModule = {
 	id: 'metaballs',
 	name: 'Metaballs',
 	category: 'organic',
 	params: { density: DENSITY, size: SIZE, softness: SOFTNESS },
+	thumbParams: { density: 12, size: 1.1 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const density = Math.round(Number(params.density));
+		const size = Number(params.size);
 		const minDim = Math.min(width, height);
-		const baseRadius = minDim * 0.055 * Number(params.size);
+		const unit = minDim * 0.052;
 		// Softness menurunkan ambang medan: gumpalan membengkak sedikit dan
 		// leher antarbola terbentuk dari jarak yang lebih jauh.
 		const threshold = lerp(0.42, 0.12, Number(params.softness));
 
-		// Seed: putaran warna, letak lima gugus, lalu bola di tiap gugus.
-		const colorOffset = Math.floor(rng() * COLORS);
-		const counts = new Array<number>(COLORS).fill(Math.floor(density / COLORS));
-		for (let k = 0; k < density % COLORS; k++) counts[(colorOffset + k) % COLORS]++;
+		// Density menentukan jumlah koloni sekaligus jumlah bola: kira-kira
+		// dua bola per koloni, sisanya dibagikan acak (maksimal empat bola
+		// per koloni) supaya ukuran koloni ikut bervariasi antar-seed.
+		const colonyCount = Math.max(4, Math.round(density / 2));
+		const counts = new Array<number>(colonyCount).fill(1);
+		for (let rest = density - colonyCount; rest > 0; rest--) {
+			let slot = Math.floor(rng() * colonyCount);
+			while (counts[slot] >= 4) slot = (slot + 1) % colonyCount;
+			counts[slot]++;
+		}
 
-		const landscape = width >= height;
-		const clusters: { color: string; balls: Ball[] }[] = [];
-		for (let slot = 0; slot < COLORS; slot++) {
-			// Gugus berjajar di sepanjang sumbu panjang, berselang-seling
-			// melintang, supaya potret dan lanskap sama-sama terisi.
-			const along = (slot + 0.5) / COLORS + (rng() - 0.5) * 0.07;
-			const across = (slot % 2 === 0 ? 0.34 : 0.66) + (rng() - 0.5) * 0.14;
-			const cx = (landscape ? along : across) * width;
-			const cy = (landscape ? across : along) * height;
-			const count = counts[slot];
-			const spread = baseRadius * 1.05 * Math.sqrt(count / 3);
-			const balls: Ball[] = [];
-			for (let k = 0; k < count; k++) {
-				const angle = rng() * Math.PI * 2;
-				const dist = k === 0 ? 0 : Math.sqrt(rng()) * spread;
-				if (k === 0) rng();
-				const radius = baseRadius * (0.75 + rng() * 0.6);
+		// Pusat koloni di grid bergeser acak (jitter) yang mengikuti aspek
+		// kanvas; sel dipilih acak sehingga ada ruang kosong yang berpindah
+		// antar-seed, bukan zigzag tetap.
+		const cols = Math.max(1, Math.round(Math.sqrt((colonyCount * width) / height)));
+		const rows = Math.ceil(colonyCount / cols);
+		const cells = Array.from({ length: cols * rows }, (_, i) => i);
+		for (let i = cells.length - 1; i > 0; i--) {
+			const j = Math.floor(rng() * (i + 1));
+			[cells[i], cells[j]] = [cells[j], cells[i]];
+		}
+		const colorOffset = Math.floor(rng() * COLORS);
+
+		// Jarak antarbola diskalakan akar size, bukan size penuh: menaikkan
+		// size membesarkan bola lebih cepat daripada menjauhkan pusatnya,
+		// jadi gumpalan ikut makin menyatu, dan sebaliknya saat size kecil.
+		const spreadScale = Math.sqrt(size);
+		const byColor: Ball[][] = Array.from({ length: COLORS }, () => []);
+		for (let colony = 0; colony < colonyCount; colony++) {
+			const cellIndex = cells[colony];
+			const cx = (((cellIndex % cols) + 0.5 + (rng() - 0.5) * 0.46) / cols) * width;
+			const cy = ((Math.floor(cellIndex / cols) + 0.5 + (rng() - 0.5) * 0.46) / rows) * height;
+			const balls: (Ball & { radius: number; dir: number })[] = [];
+			for (let k = 0; k < counts[colony]; k++) {
+				// Bola utama paling besar; pendamping lebih kecil seperti satelit.
+				const radius = unit * size * (k === 0 ? 0.9 + rng() * 0.45 : 0.55 + rng() * 0.55);
+				if (k === 0) {
+					balls.push({ x: cx, y: cy, radius, dir: rng() * Math.PI * 2, reach: radius * 2 });
+					continue;
+				}
+				// Pendamping menempel pada bola terakhir (rantai memanjang)
+				// atau kembali ke bola utama (cabang baru).
+				const parent = rng() < 0.6 ? balls[balls.length - 1] : balls[0];
+				const dir =
+					parent === balls[0] && balls.length > 1
+						? rng() * Math.PI * 2
+						: parent.dir + (rng() - 0.5) * 1.9;
+				// Faktor jarak terhadap jumlah jari-jari: di bawah ~1,35 bola
+				// menyatu penuh, ~1,4–1,6 membentuk leher, di atasnya lepas.
+				// Rentang acak melewati ketiganya; softness menggeser ambangnya.
+				const dist = ((parent.radius + radius) / size) * spreadScale * (1.12 + rng() * 0.6);
 				balls.push({
-					x: cx + Math.cos(angle) * dist,
-					y: cy + Math.sin(angle) * dist,
+					x: parent.x + Math.cos(dir) * dist,
+					y: parent.y + Math.sin(dir) * dist,
+					radius,
+					dir,
 					reach: radius * 2
 				});
 			}
-			clusters.push({ color: colors[(slot + colorOffset) % COLORS], balls });
+			byColor[(colony + colorOffset) % COLORS].push(...balls);
 		}
 
 		const cell = minDim / 110;
@@ -223,9 +265,10 @@ const metaballs: PatternModule = {
 		const nx = Math.ceil((width + pad * 2) / cell);
 		const ny = Math.ceil((height + pad * 2) / cell);
 		let out = el('rect', { width, height, fill: background });
-		for (const { color, balls } of clusters) {
-			const d = contourPath(balls, threshold, -pad, -pad, cell, nx, ny);
-			if (d) out += el('path', { d, fill: color, 'fill-rule': 'evenodd' });
+		for (let slot = 0; slot < COLORS; slot++) {
+			if (byColor[slot].length === 0) continue;
+			const d = contourPath(byColor[slot], threshold, -pad, -pad, cell, nx, ny);
+			if (d) out += el('path', { d, fill: colors[slot], 'fill-rule': 'evenodd' });
 		}
 		return out;
 	}

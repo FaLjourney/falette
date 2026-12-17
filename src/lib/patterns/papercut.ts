@@ -17,14 +17,21 @@ const papercut: PatternModule = {
 	generate({ width, height, params, rng, background, colors }) {
 		const n = Number(params.layers);
 		const amplitude = Number(params.amplitude);
-		const shadow = Number(params.softness) * 0.35;
+		const softness = Number(params.softness);
+		// Softness widens and diffuses the shadow each sheet casts on the sheet
+		// behind it: 0 is a thin crisp line above the torn edge, 1 a wide fade.
+		const shadowDepth = height * lerp(0.006, 0.035, softness);
+		const shadowPeak = lerp(0.3, 0.22, softness);
+		const shadowSteps = 10;
 		const steps = 36;
 		let out = el('rect', { width, height, fill: background });
 		for (let i = 0; i < n; i++) {
 			// Seed: torn edge phase and roughness of every layer.
 			const phase = rng() * Math.PI * 2;
 			const rough = lerp(0.4, 1, rng());
-			const baseY = height * lerp(0.22, 1.02, n === 1 ? 1 : i / (n - 1));
+			// Last sheet's edge sits at 0.9 of the height so its colour band
+			// always shows, even at amplitude 0.
+			const baseY = height * lerp(0.22, 0.9, n === 1 ? 1 : i / (n - 1));
 			const amp = height * 0.05 * lerp(0.3, 1.6, amplitude);
 			const pts: [number, number][] = [];
 			for (let s = 0; s <= steps; s++) {
@@ -36,13 +43,18 @@ const papercut: PatternModule = {
 			}
 			const edge = pts.map(([x, y], s) => `${s ? 'L' : 'M'}${num(x)} ${num(y)}`).join(' ');
 			const d = `${edge} L${num(width)} ${num(height)} L0 ${num(height)} Z`;
-			if (shadow > 0.01 && i > 0)
-				out += el('path', {
-					d,
-					fill: '#000000',
-					opacity: shadow,
-					transform: `translate(0 ${num(height * 0.012)})`
-				});
+			// Shadow strip above this sheet's edge, on the sheet behind it:
+			// copies of the sheet shifted up in steps, each faint, so they
+			// stack darkest at the edge and fade upward. The sheet itself,
+			// drawn next, covers everything below its edge.
+			if (i > 0)
+				for (let s = shadowSteps; s >= 1; s--)
+					out += el('path', {
+						d,
+						fill: '#000000',
+						opacity: shadowPeak / shadowSteps,
+						transform: `translate(0 ${num((-shadowDepth * s) / shadowSteps)})`
+					});
 			out += el('path', { d, fill: colors[i] });
 		}
 		return out;

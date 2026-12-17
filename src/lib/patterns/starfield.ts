@@ -23,8 +23,12 @@ const starfield: PatternModule = {
 	name: 'Starfield',
 	category: 'sky-weather',
 	params: { density: DENSITY, size: SIZE, softness: SOFTNESS },
-	// Bintang diperbesar di thumbnail supaya titik kecilnya tetap terbaca.
-	thumbParams: { density: 7, size: 2, softness: 0.65 },
+	// Bintang sedikit diperbesar supaya titik kecilnya terbaca di thumbnail.
+	// Kenaikannya dijaga kecil: size juga menskalakan radius bokeh, jadi
+	// size besar membuat gelembung pastel menutupi bidang (cakupan thumbnail
+	// berkali lipat hasil sebenarnya). Density dan softness sama dengan
+	// bawaan supaya jumlah bintang dan glow-nya tetap jujur.
+	thumbParams: { density: 5, size: 1.2, softness: 0.5 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const density = Number(params.density);
