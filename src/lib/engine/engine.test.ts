@@ -83,6 +83,26 @@ import fantasyMap from '../patterns/fantasy-map';
 import streetMap from '../patterns/street-map';
 import graphPaper from '../patterns/graph-paper';
 import hudRadar from '../patterns/hud-radar';
+import marbling from '../patterns/marbling';
+import reactionDiffusion from '../patterns/reaction-diffusion';
+import dithering from '../patterns/dithering';
+import glitch from '../patterns/glitch';
+import mandelbrot from '../patterns/mandelbrot';
+import domainWarp from '../patterns/domain-warp';
+import dla from '../patterns/dla';
+import digitalRain from '../patterns/digital-rain';
+import strangeAttractor from '../patterns/strange-attractor';
+import plasma from '../patterns/plasma';
+import tieDye from '../patterns/tie-dye';
+import watercolor from '../patterns/watercolor';
+import pixelSort from '../patterns/pixel-sort';
+import ascii from '../patterns/ascii';
+import fractalFlame from '../patterns/fractal-flame';
+import newtonFractal from '../patterns/newton-fractal';
+import grain from '../effects/grain';
+import scanlines from '../effects/scanlines';
+import reededGlass from '../effects/reeded-glass';
+import lightLeaks from '../effects/light-leaks';
 
 const PATTERNS = [
 	arcs,
@@ -165,7 +185,23 @@ const PATTERNS = [
 	fantasyMap,
 	streetMap,
 	graphPaper,
-	hudRadar
+	hudRadar,
+	marbling,
+	reactionDiffusion,
+	dithering,
+	glitch,
+	mandelbrot,
+	domainWarp,
+	dla,
+	digitalRain,
+	strangeAttractor,
+	plasma,
+	tieDye,
+	watercolor,
+	pixelSort,
+	ascii,
+	fractalFlame,
+	newtonFractal
 ];
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
@@ -199,7 +235,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('ke-81 pola render SVG mandiri yang valid bentuknya', () => {
+	it('ke-97 pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -264,7 +300,7 @@ describe('engine Falette', () => {
 
 	it('semua pola: parameter mengubah keluaran dan id unik', () => {
 		const ids = PATTERNS.map((p) => p.id);
-		expect(new Set(ids).size).toBe(81);
+		expect(new Set(ids).size).toBe(97);
 		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
@@ -273,6 +309,26 @@ describe('engine Falette', () => {
 				expect(changed, `${pattern.id}.${key}`).not.toBe(base);
 			}
 		}
+	});
+
+	it('efek lapisan: deterministik, mengubah keluaran, kekuatan 0 tanpa efek', () => {
+		const base = render(config('hills'), hills);
+		for (const module of [grain, scanlines, reededGlass, lightLeaks]) {
+			const a = render(config('hills'), hills, [{ module, strength: 0.5 }]);
+			const b = render(config('hills'), hills, [{ module, strength: 0.5 }]);
+			expect(a, module.id).toBe(b);
+			expect(a, module.id).not.toBe(base);
+			expect(render(config('hills'), hills, [{ module, strength: 0 }])).toBe(base);
+			const dark = render(config('hills', { variant: 'dark' }), hills, [{ module, strength: 0.5 }]);
+			expect(dark, module.id).not.toBe(a);
+		}
+		const all = render(config('hills'), hills, [
+			{ module: grain, strength: 0.4 },
+			{ module: scanlines, strength: 0.4 },
+			{ module: reededGlass, strength: 0.4 },
+			{ module: lightLeaks, strength: 0.4 }
+		]);
+		expect(all).not.toBe(base);
 	});
 
 	it('menolak modul pola yang tidak cocok dengan config', () => {

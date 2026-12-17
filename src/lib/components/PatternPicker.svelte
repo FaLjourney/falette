@@ -158,7 +158,12 @@
 							>
 								<span class="picker-thumb">
 									<Wallpaper
-										design={{ ...design, pattern: p.id, params: p.thumbParams ?? {} }}
+										design={{
+											...design,
+											pattern: p.id,
+											params: p.thumbParams ?? {},
+											effects: undefined
+										}}
 										variant="light"
 										width={240}
 										height={300}

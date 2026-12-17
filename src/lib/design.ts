@@ -81,7 +81,28 @@ import fantasyMap from './patterns/fantasy-map';
 import streetMap from './patterns/street-map';
 import graphPaper from './patterns/graph-paper';
 import hudRadar from './patterns/hud-radar';
+import marbling from './patterns/marbling';
+import reactionDiffusion from './patterns/reaction-diffusion';
+import dithering from './patterns/dithering';
+import glitch from './patterns/glitch';
+import mandelbrot from './patterns/mandelbrot';
+import domainWarp from './patterns/domain-warp';
+import dla from './patterns/dla';
+import digitalRain from './patterns/digital-rain';
+import strangeAttractor from './patterns/strange-attractor';
+import plasma from './patterns/plasma';
+import tieDye from './patterns/tie-dye';
+import watercolor from './patterns/watercolor';
+import pixelSort from './patterns/pixel-sort';
+import ascii from './patterns/ascii';
+import fractalFlame from './patterns/fractal-flame';
+import newtonFractal from './patterns/newton-fractal';
 import diamonds from './patterns/diamonds';
+import grain from './effects/grain';
+import scanlines from './effects/scanlines';
+import reededGlass from './effects/reeded-glass';
+import lightLeaks from './effects/light-leaks';
+import type { EffectModule } from './effects/types';
 import { PALETTES } from './palettes';
 
 export const PATTERNS: Record<string, PatternModule> = {
@@ -166,6 +187,22 @@ export const PATTERNS: Record<string, PatternModule> = {
 	'street-map': streetMap,
 	'graph-paper': graphPaper,
 	'hud-radar': hudRadar,
+	marbling: marbling,
+	'reaction-diffusion': reactionDiffusion,
+	dithering: dithering,
+	glitch: glitch,
+	mandelbrot: mandelbrot,
+	'domain-warp': domainWarp,
+	dla: dla,
+	'digital-rain': digitalRain,
+	'strange-attractor': strangeAttractor,
+	plasma: plasma,
+	'tie-dye': tieDye,
+	watercolor: watercolor,
+	'pixel-sort': pixelSort,
+	ascii: ascii,
+	'fractal-flame': fractalFlame,
+	'newton-fractal': newtonFractal,
 	// Legacy tersembunyi: Diamonds keluar dari daftar Fase 2, hash lama tetap persis.
 	diamonds
 };
@@ -257,13 +294,32 @@ export const PATTERN_LIST = [
 	fantasyMap,
 	streetMap,
 	graphPaper,
-	hudRadar
+	hudRadar,
+	marbling,
+	reactionDiffusion,
+	dithering,
+	glitch,
+	mandelbrot,
+	domainWarp,
+	dla,
+	digitalRain,
+	strangeAttractor,
+	plasma,
+	tieDye,
+	watercolor,
+	pixelSort,
+	ascii,
+	fractalFlame,
+	newtonFractal
 ].map(({ id, name, category, thumbParams }) => ({
 	id,
 	name,
 	category,
 	thumbParams
 }));
+
+/** Efek lapisan opsional di atas pola apa pun, urutan katalog. */
+export const EFFECTS: readonly EffectModule[] = [grain, scanlines, reededGlass, lightLeaks];
 
 export type Mode = Variant | 'compare';
 
@@ -276,6 +332,8 @@ export interface Design {
 	colors?: string[];
 	/** Latar manual HEX tanpa # (COL-05); kosong berarti Otomatis. */
 	background?: string;
+	/** Efek lapisan aktif: id efek -> kekuatan 0–1. Kosong berarti tanpa efek. */
+	effects?: Record<string, number>;
 }
 
 export function paletteColors(paletteId: string): string[] {
@@ -304,7 +362,11 @@ export function renderDesign(
 			params: design.params,
 			variant
 		},
-		PATTERNS[design.pattern]
+		PATTERNS[design.pattern],
+		EFFECTS.filter((m) => (design.effects?.[m.id] ?? 0) > 0).map((m) => ({
+			module: m,
+			strength: design.effects![m.id]
+		}))
 	);
 }
 
@@ -329,5 +391,9 @@ export function createHash(design: Design): string {
 		.map(([k, v]) => `${k}:${v}`)
 		.join(',');
 	if (x) q.set('x', x);
+	const fx = EFFECTS.filter((m) => (design.effects?.[m.id] ?? 0) > 0)
+		.map((m) => `${m.id}:${design.effects![m.id]}`)
+		.join(',');
+	if (fx) q.set('fx', fx);
 	return `#${q.toString()}`;
 }

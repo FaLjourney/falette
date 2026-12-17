@@ -46,7 +46,7 @@ const id = {
 		stats: [
 			['100', 'Variasi di galeri'],
 			['36', 'Palet warna'],
-			['81', 'Pola'],
+			['97', 'Pola'],
 			['0', 'Akun dibutuhkan']
 		]
 	},
@@ -280,6 +280,16 @@ const id = {
 			stretch: 'Regangan'
 		},
 		choices: { linear: 'Linear', radial: 'Radial', curve: 'Lengkung', diagonal: 'Diagonal' },
+		effects: {
+			title: 'Efek lapisan',
+			strength: 'Kekuatan',
+			names: {
+				grain: 'Grain',
+				scanlines: 'Scanlines',
+				'reeded-glass': 'Kaca bergaris',
+				'light-leaks': 'Bocoran cahaya'
+			}
+		},
 		categories: { phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
 		detected: 'Terdeteksi',
 		thisScreen: 'Layar ini',
@@ -360,7 +370,7 @@ const en: Dict = {
 		stats: [
 			['100', 'Variations in the gallery'],
 			['36', 'Color palettes'],
-			['81', 'Patterns'],
+			['97', 'Patterns'],
 			['0', 'Accounts needed']
 		]
 	},
@@ -594,6 +604,16 @@ const en: Dict = {
 			stretch: 'Stretch'
 		},
 		choices: { linear: 'Linear', radial: 'Radial', curve: 'Curve', diagonal: 'Diagonal' },
+		effects: {
+			title: 'Layer effects',
+			strength: 'Strength',
+			names: {
+				grain: 'Grain',
+				scanlines: 'Scanlines',
+				'reeded-glass': 'Reeded glass',
+				'light-leaks': 'Light leaks'
+			}
+		},
 		categories: { phone: 'Phone', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
 		detected: 'Detected',
 		thisScreen: 'This screen',

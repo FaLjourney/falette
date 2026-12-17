@@ -160,6 +160,7 @@ export interface CreateState {
 	paletteId: string;
 	seed: string;
 	params: Params;
+	effects?: Record<string, number>;
 	colors?: string[];
 	background?: string;
 	mode: Mode;
@@ -186,6 +187,11 @@ export function createStateHash(state: CreateState): string {
 		.map(([k, v]) => `${k}:${v}`)
 		.join(',');
 	if (x) q.set('x', x);
+	const fx = Object.entries(state.effects ?? {})
+		.filter(([, v]) => v > 0)
+		.map(([k, v]) => `${k}:${v}`)
+		.join(',');
+	if (fx) q.set('fx', fx);
 	return `#${q.toString()}`;
 }
 
@@ -232,5 +238,15 @@ export function parseCreateHash(hash: string): Partial<CreateState> {
 		params[key.slice(2)] = value.trim() !== '' && Number.isFinite(num) ? num : value;
 	}
 	if (Object.keys(params).length) out.params = params;
+	const fx = q.get('fx');
+	if (fx) {
+		const effects: Record<string, number> = {};
+		for (const pair of fx.split(',')) {
+			const [key, value] = pair.split(':');
+			const num = Number(value);
+			if (key && Number.isFinite(num) && num > 0) effects[key] = Math.min(1, num);
+		}
+		if (Object.keys(effects).length) out.effects = effects;
+	}
 	return out;
 }

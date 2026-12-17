@@ -25,6 +25,7 @@
 		type Harmony
 	} from '#lib/create.ts';
 	import {
+		EFFECTS,
 		PATTERN_LIST,
 		PATTERNS,
 		designColors,
@@ -201,6 +202,7 @@
 			app.design.paletteId = parsed.paletteId;
 		if (parsed.seed) app.design.seed = parsed.seed;
 		if (parsed.params) app.design.params = parsed.params;
+		if (parsed.effects) app.design.effects = parsed.effects;
 		if (parsed.colors) app.design.colors = parsed.colors;
 		if (parsed.background)
 			app.design.background = parsed.background === 'auto' ? undefined : parsed.background;
@@ -269,6 +271,7 @@
 			paletteId: app.design.paletteId,
 			seed: app.design.seed,
 			params: app.design.params,
+			effects: app.design.effects,
 			colors: app.design.colors,
 			background: app.design.background,
 			mode: app.mode,
@@ -285,6 +288,15 @@
 	}
 	function randomSeed() {
 		app.design = { ...app.design, seed: String(Math.floor(10000 + Math.random() * 90000)) };
+	}
+	function toggleEffect(id: string) {
+		const effects = { ...app.design.effects };
+		if (effects[id]) delete effects[id];
+		else effects[id] = 0.5;
+		app.design = { ...app.design, effects };
+	}
+	function setEffect(id: string, strength: number) {
+		app.design = { ...app.design, effects: { ...app.design.effects, [id]: strength } };
 	}
 	function setParam(key: string, value: number | string) {
 		app.design = { ...app.design, params: { ...app.design.params, [key]: value } };
@@ -543,7 +555,12 @@
 				>
 					<span class="pattern-thumb">
 						<Wallpaper
-							design={{ ...app.design, pattern: p.id, params: p.thumbParams ?? {} }}
+							design={{
+								...app.design,
+								pattern: p.id,
+								params: p.thumbParams ?? {},
+								effects: undefined
+							}}
 							variant="light"
 							width={240}
 							height={300}
@@ -606,6 +623,33 @@
 				onchange={(e) =>
 					(app.design = { ...app.design, seed: e.currentTarget.value.trim() || app.design.seed })}
 			/>
+		</div>
+		<div class="effects">
+			<span class="param-label">{t().createPage.effects.title}</span>
+			{#each EFFECTS as fx (fx.id)}
+				{@const strength = app.design.effects?.[fx.id]}
+				<div class="effect-row">
+					<button
+						type="button"
+						aria-pressed={strength !== undefined}
+						onclick={() => toggleEffect(fx.id)}
+					>
+						{(t().createPage.effects.names as Record<string, string>)[fx.id] ?? fx.name}
+					</button>
+					{#if strength !== undefined}
+						<input
+							type="range"
+							min="0.05"
+							max="1"
+							step="0.05"
+							value={strength}
+							aria-label="{t().createPage.effects.strength} {fx.name}"
+							oninput={(e) => setEffect(fx.id, Number(e.currentTarget.value))}
+						/>
+						<b>{Math.round(strength * 100)}%</b>
+					{/if}
+				</div>
+			{/each}
 		</div>
 	{:else if id === 'color'}
 		<div class="palette-grid">
@@ -1744,6 +1788,44 @@
 		align-items: end;
 		gap: 10px;
 		margin-top: 18px;
+	}
+	.effects {
+		margin-top: 18px;
+	}
+	.effect-row {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		margin-top: 6px;
+	}
+	.effect-row button {
+		flex: 0 0 42%;
+		min-height: 44px;
+		padding: 0 8px;
+		border: 1px solid var(--old-strong);
+		background: var(--old-surface);
+		color: var(--old-text);
+		font-family: inherit;
+		font-size: 14px;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.effect-row button[aria-pressed='true'] {
+		background: var(--old-strong);
+		color: var(--old-bg);
+	}
+	.effect-row input[type='range'] {
+		flex: 1;
+		min-width: 0;
+		height: 44px;
+		margin: 0;
+		accent-color: var(--old-strong);
+		cursor: pointer;
+	}
+	.effect-row b {
+		color: var(--old-muted);
+		font-weight: 400;
+		font-variant-numeric: tabular-nums;
 	}
 	/* Semua baris panel Warna satu tepi kiri/kanan: grid palet, tombol
 	   Lihat semua, Analog/Acak, strip slot, dan editor HEX sama-sama

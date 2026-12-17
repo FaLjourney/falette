@@ -2,6 +2,7 @@ import { resolveColors } from './palette';
 import { createRng } from './prng';
 import { el, num } from './svg';
 import type { Params, PatternModule, RenderConfig } from './types';
+import type { EffectModule } from '../effects/types';
 
 export const ENGINE_VERSION = 5;
 
@@ -17,7 +18,17 @@ function withDefaults(pattern: PatternModule, params: Params): Params {
  * Renders one wallpaper variant as a self-contained SVG string (ENG-01).
  * Pure: the caller loads the pattern module (ENG-10) and passes it in.
  */
-export function render(config: RenderConfig, pattern: PatternModule): string {
+/** Satu efek lapisan aktif beserta kekuatannya 0–1. */
+export interface ActiveEffect {
+	module: EffectModule;
+	strength: number;
+}
+
+export function render(
+	config: RenderConfig,
+	pattern: PatternModule,
+	effects: readonly ActiveEffect[] = []
+): string {
 	if (pattern.id !== config.pattern) {
 		throw new Error(
 			`Pattern module "${pattern.id}" does not match config pattern "${config.pattern}"`
@@ -31,7 +42,7 @@ export function render(config: RenderConfig, pattern: PatternModule): string {
 		config.variant,
 		pattern.colorCount(params)
 	);
-	const body = pattern.generate({
+	let body = pattern.generate({
 		width,
 		height,
 		params,
@@ -39,6 +50,18 @@ export function render(config: RenderConfig, pattern: PatternModule): string {
 		background,
 		colors
 	});
+	for (const { module, strength } of effects) {
+		if (strength <= 0) continue;
+		body += module.generate({
+			width,
+			height,
+			strength: Math.min(1, strength),
+			rng: createRng(`${config.seed}:${module.id}`),
+			background,
+			colors,
+			variant: config.variant
+		});
+	}
 	return el(
 		'svg',
 		{

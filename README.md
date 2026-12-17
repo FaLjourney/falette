@@ -39,7 +39,7 @@ ke Google Fonts.
 
 ```
 src/lib/engine/    Engine render SVG murni (seed deterministik, OKLCH)
-src/lib/patterns/  81 pola (MVP + Fase 2 + Fase 3)
+src/lib/patterns/  97 pola (MVP + Fase 2 + Fase 3 + perlu keputusan) + 4 efek lapisan
 src/lib/components/ Navbar, Studio, Jelajahi, Galeri, Logo, Wallpaper
 src/lib/palettes.ts 36 palet kurasi
 src/lib/catalog.ts  100 variasi katalog (deterministik)

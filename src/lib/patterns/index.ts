@@ -7,7 +7,7 @@ export interface PatternInfo {
 	category: Category;
 }
 
-/** Light list of the MVP, phase 2 and phase 3 patterns, in the order Create shows them. IDs are permanent (PAT-09). */
+/** Light list of the MVP, phase 2, phase 3 and decision patterns, in the order Create shows them. IDs are permanent (PAT-09). */
 export const PATTERN_LIST: readonly PatternInfo[] = [
 	{ id: 'arcs', name: 'Arcs', category: 'landscape' },
 	{ id: 'hills', name: 'Hills', category: 'landscape' },
@@ -89,7 +89,23 @@ export const PATTERN_LIST: readonly PatternInfo[] = [
 	{ id: 'fantasy-map', name: 'Fantasy Map', category: 'landscape' },
 	{ id: 'street-map', name: 'Street Map', category: 'landscape' },
 	{ id: 'graph-paper', name: 'Graph Paper', category: 'retro-digital' },
-	{ id: 'hud-radar', name: 'HUD Radar', category: 'retro-digital' }
+	{ id: 'hud-radar', name: 'HUD Radar', category: 'retro-digital' },
+	{ id: 'marbling', name: 'Marbling', category: 'organic' },
+	{ id: 'reaction-diffusion', name: 'Reaction Diffusion', category: 'organic' },
+	{ id: 'dithering', name: 'Dithering', category: 'retro-digital' },
+	{ id: 'glitch', name: 'Glitch', category: 'retro-digital' },
+	{ id: 'mandelbrot', name: 'Mandelbrot', category: 'math' },
+	{ id: 'domain-warp', name: 'Domain Warp', category: 'organic' },
+	{ id: 'dla', name: 'DLA', category: 'organic' },
+	{ id: 'digital-rain', name: 'Digital Rain', category: 'retro-digital' },
+	{ id: 'strange-attractor', name: 'Strange Attractor', category: 'math' },
+	{ id: 'plasma', name: 'Plasma', category: 'gradient' },
+	{ id: 'tie-dye', name: 'Tie-Dye', category: 'organic' },
+	{ id: 'watercolor', name: 'Watercolor', category: 'organic' },
+	{ id: 'pixel-sort', name: 'Pixel Sort', category: 'retro-digital' },
+	{ id: 'ascii', name: 'ASCII', category: 'retro-digital' },
+	{ id: 'fractal-flame', name: 'Fractal Flame', category: 'math' },
+	{ id: 'newton-fractal', name: 'Newton Fractal', category: 'math' }
 ];
 
 // One chunk per pattern module (ENG-10). Create loads all of them after mount until lazy loading
@@ -175,7 +191,23 @@ const modules: Record<string, () => Promise<{ default: PatternModule }>> = {
 	'fantasy-map': () => import('./fantasy-map'),
 	'street-map': () => import('./street-map'),
 	'graph-paper': () => import('./graph-paper'),
-	'hud-radar': () => import('./hud-radar')
+	'hud-radar': () => import('./hud-radar'),
+	marbling: () => import('./marbling'),
+	'reaction-diffusion': () => import('./reaction-diffusion'),
+	dithering: () => import('./dithering'),
+	glitch: () => import('./glitch'),
+	mandelbrot: () => import('./mandelbrot'),
+	'domain-warp': () => import('./domain-warp'),
+	dla: () => import('./dla'),
+	'digital-rain': () => import('./digital-rain'),
+	'strange-attractor': () => import('./strange-attractor'),
+	plasma: () => import('./plasma'),
+	'tie-dye': () => import('./tie-dye'),
+	watercolor: () => import('./watercolor'),
+	'pixel-sort': () => import('./pixel-sort'),
+	ascii: () => import('./ascii'),
+	'fractal-flame': () => import('./fractal-flame'),
+	'newton-fractal': () => import('./newton-fractal')
 };
 
 /** Loads the module of one pattern. Rejects for an ID that is not in `PATTERN_LIST`. */

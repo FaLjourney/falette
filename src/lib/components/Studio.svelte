@@ -203,7 +203,12 @@
 					>
 						<span class="mini">
 							<Wallpaper
-								design={{ ...app.design, pattern: p.id, params: p.thumbParams ?? {} }}
+								design={{
+									...app.design,
+									pattern: p.id,
+									params: p.thumbParams ?? {},
+									effects: undefined
+								}}
 								variant="light"
 								width={152}
 								height={152}
