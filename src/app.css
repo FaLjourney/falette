@@ -1461,7 +1461,7 @@ section {
 	border: 3px solid #fff;
 	transform: translateY(var(--spread-y)) rotate(var(--spread-r));
 	transform-origin: 50% 85%;
-	animation: cta-card-shuffle 7.2s ease-in-out infinite;
+	animation: cta-card-shuffle 3s ease-in-out infinite;
 }
 .cta-stack .mini svg {
 	width: 100%;
