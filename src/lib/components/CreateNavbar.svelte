@@ -120,12 +120,28 @@
 		margin-top: 0;
 		box-shadow: 0 16px 40px rgba(20, 16, 31, 0.18);
 	}
-	@media (max-width: 640px) {
+	/* Tablet/ponsel: navbar kotak penuh membentang selebar layar, bukan kapsul
+	   melayang. Tinggi total dipertahankan (76px, ponsel 74px) agar hitungan
+	   tinggi halaman Create tidak berubah. */
+	@media (max-width: 1023px) {
 		.create-nav-wrap {
-			padding-inline: 12px;
+			padding: 0;
 		}
 		.create-nav {
-			padding: 8px;
+			min-height: 76px;
+			box-sizing: border-box;
+			padding: 8px 16px;
+			border-top: 0;
+			border-inline: 0;
+			border-radius: 0;
+			background: var(--surface);
+			backdrop-filter: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.create-nav {
+			min-height: 74px;
+			padding: 8px 12px;
 			gap: 4px;
 		}
 		.create-nav .logo {
