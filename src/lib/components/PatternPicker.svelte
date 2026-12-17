@@ -272,6 +272,11 @@
 		overflow-y: auto;
 		padding: 8px 24px 24px;
 	}
+	/* Kelompok kategori bukan section halaman: tanpa padding section
+	   global (88px), jarak antar kelompok hanya margin judulnya. */
+	.picker-body section {
+		padding: 0;
+	}
 	.picker-body h3 {
 		margin: 20px 0 12px;
 		font-size: 12px;
