@@ -625,7 +625,6 @@ h1 .chip-word svg {
 	background: var(--surface);
 	border: 1px solid var(--line);
 	border-radius: 32px;
-	box-shadow: var(--card-shadow);
 	padding: 16px;
 }
 .studio-top {
@@ -816,7 +815,6 @@ h1 .chip-word svg {
 	background: #0b0b14;
 	border-radius: 28px;
 	padding: 10px;
-	box-shadow: 0 30px 60px rgba(20, 16, 31, 0.28);
 	transition: width 0.5s cubic-bezier(0.6, 0, 0.2, 1);
 	will-change: transform;
 }
