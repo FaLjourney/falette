@@ -5,6 +5,7 @@ import {
 	filterPatterns,
 	groupPatterns,
 	patternCategories,
+	pickRandomPatternIds,
 	type PatternMeta
 } from './pattern-picker';
 
@@ -71,5 +72,38 @@ describe('pemilih pola pada 100 pola dummy', () => {
 		expect(withLate).toHaveLength(4);
 		expect(withLate.map((p) => p.id)).toContain('dummy-100');
 		expect(featuredPatterns(DUMMY_100, 'tidak-ada')).toHaveLength(4);
+	});
+
+	it('unggulan acak sesi: 4 id unik dari daftar, undian berbeda memberi hasil berbeda', () => {
+		// RNG semu deterministik agar tes tidak bergantung keberuntungan.
+		const seeded = (seed: number) => () => {
+			seed = (seed * 1103515245 + 12345) % 2147483648;
+			return seed / 2147483648;
+		};
+		const first = pickRandomPatternIds(DUMMY_100, 4, seeded(42));
+		const second = pickRandomPatternIds(DUMMY_100, 4, seeded(7));
+		expect(first).toHaveLength(4);
+		expect(new Set(first).size).toBe(4);
+		expect(first.every((id) => DUMMY_100.some((p) => p.id === id))).toBe(true);
+		expect(second).not.toEqual(first);
+	});
+
+	it('unggulan mengikuti acakan sesi dan pola terpilih selalu ikut', () => {
+		const base = ['dummy-50', 'dummy-60', 'dummy-70', 'dummy-80'];
+		// Terpilih di luar acakan menggantikan unggulan terakhir; tiga lainnya tetap.
+		expect(featuredPatterns(DUMMY_100, 'dummy-100', 4, base).map((p) => p.id)).toEqual([
+			'dummy-50',
+			'dummy-60',
+			'dummy-70',
+			'dummy-100'
+		]);
+		// Terpilih termasuk acakan: tampil apa adanya.
+		expect(featuredPatterns(DUMMY_100, 'dummy-60', 4, base).map((p) => p.id)).toEqual(base);
+		// Acakan berisi id tak dikenal/duplikat dilengkapi dari awal daftar.
+		expect(
+			featuredPatterns(DUMMY_100, 'dummy-1', 4, ['tidak-ada', 'dummy-50', 'dummy-50']).map(
+				(p) => p.id
+			)
+		).toEqual(['dummy-50', 'dummy-1', 'dummy-2', 'dummy-3']);
 	});
 });

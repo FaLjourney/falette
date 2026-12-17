@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
 	import PatternPicker from './PatternPicker.svelte';
 	import PalettePicker from './PalettePicker.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
 	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
-	import { featuredPatterns } from '#lib/pattern-picker.ts';
+	import { featuredIdsForSession, featuredPatterns } from '#lib/pattern-picker.ts';
 	import { PALETTES, featuredPalettes } from '#lib/palettes.ts';
 
 	const DEVICES = {
@@ -73,8 +74,14 @@
 	);
 	const layerMax = $derived(layerDef?.type === 'number' ? layerDef.max : 0);
 
-	// Panel kiri selalu 4 baris: pola unggulan, pola terpilih selalu ikut.
-	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern));
+	// Panel kiri selalu 4 baris: unggulan diundi acak sekali per sesi (di
+	// klien, sesudah mount, agar tidak bentrok dengan hasil prerender) dan
+	// sama dengan unggulan Create; pola terpilih selalu ikut.
+	let featuredBase = $state<string[] | undefined>(undefined);
+	onMount(() => {
+		featuredBase = featuredIdsForSession(PATTERN_LIST);
+	});
+	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern, 4, featuredBase));
 	// Panel menampilkan 12 palet; terpilih di luar 12 tetap ikut tampil.
 	const shownPalettes = $derived(featuredPalettes(app.design.paletteId));
 	function choosePalette(id: string) {

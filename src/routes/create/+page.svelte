@@ -33,7 +33,7 @@
 		renderDesign,
 		type Mode
 	} from '#lib/design.ts';
-	import { featuredPatterns } from '#lib/pattern-picker.ts';
+	import { featuredIdsForSession, featuredPatterns } from '#lib/pattern-picker.ts';
 	import { PALETTES, featuredPalettes } from '#lib/palettes.ts';
 	import { app, t } from '#lib/state.svelte.ts';
 	import type { Variant } from '#lib/engine/types.ts';
@@ -120,7 +120,10 @@
 	);
 	const colors = $derived(designColors(app.design));
 	const schema = $derived(PATTERNS[app.design.pattern].params);
-	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern));
+	// Unggulan diundi acak sekali per sesi (di klien, sesudah mount, agar
+	// tidak bentrok dengan hasil prerender); pola terpilih selalu ikut tampil.
+	let featuredBase = $state<string[] | undefined>(undefined);
+	const featured = $derived(featuredPatterns(PATTERN_LIST, app.design.pattern, 4, featuredBase));
 	// Panel Warna menampilkan 12 palet; terpilih di luar 12 tetap ikut tampil.
 	const shownPalettes = $derived(featuredPalettes(app.design.paletteId));
 	const modes: Mode[] = ['light', 'dark', 'compare'];
@@ -218,6 +221,7 @@
 	}
 
 	onMount(() => {
+		featuredBase = featuredIdsForSession(PATTERN_LIST);
 		const hadHash = window.location.hash.length > 1;
 		const parsed = applyHash();
 		if (!hadHash) {
