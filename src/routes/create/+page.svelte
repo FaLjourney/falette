@@ -165,13 +165,15 @@
 		const ratio = size.width / size.height;
 		const compare = app.mode === 'compare';
 		// Cadangan mengikuti padding kanvas di CSS per breakpoint
-		// (desktop 28, tablet 8/20, ponsel 20) + frame 12 + label 26;
+		// (desktop 28, tablet 8/20, ponsel 20/8/8) + frame 12 + label 26;
 		// sebelumnya cadangan desktop dipakai di semua lebar, jadi
 		// pratinjau tablet/ponsel lebih kecil dari ruang yang ada.
+		// Padding ponsel diperkecil agar ruang kosong di bawah label
+		// dipakai memperbesar pratinjau, celahnya sekecil tablet.
 		// Cadangan tinggi desktop dipertahankan apa adanya.
 		const desktop = viewportW > 1023;
-		const padX = desktop ? 56 : 40;
-		const padY = desktop ? 56 : viewportW > 640 ? 16 : 40;
+		const padX = desktop ? 56 : viewportW > 640 ? 40 : 16;
+		const padY = desktop ? 56 : viewportW > 640 ? 16 : 28;
 		const gap = compare ? (desktop ? 48 : viewportW > 640 ? 24 : 16) : 0;
 		const reserveH = desktop ? 132 : padY + 38;
 		const side = Math.min(
@@ -2387,7 +2389,10 @@
 		}
 		.create-canvas {
 			min-height: 38dvh;
-			padding: 20px;
+			/* Padding kecil agar pratinjau memakai ruang kosong di bawah
+			   label; bawah 8px supaya celah ke bilah ringkasan sekecil
+			   tablet. Rumus ukuran lembar mengikuti angka ini. */
+			padding: 20px 8px 8px;
 		}
 		.create.sheet-open .create-canvas {
 			height: 30dvh;
