@@ -1447,15 +1447,21 @@ section {
 	font-size: 16.5px;
 }
 .cta-stack {
+	--cta-card-step: 58px;
 	display: flex;
+	isolation: isolate;
 }
 .cta-stack .mini {
+	position: relative;
 	width: 72px;
 	aspect-ratio: 3/4;
 	border-radius: 14px;
 	overflow: hidden;
 	box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
 	border: 3px solid #fff;
+	transform: translateY(var(--spread-y)) rotate(var(--spread-r));
+	transform-origin: 50% 85%;
+	animation: cta-card-shuffle 7.2s ease-in-out infinite;
 }
 .cta-stack .mini svg {
 	width: 100%;
@@ -1463,15 +1469,66 @@ section {
 	display: block;
 }
 .cta-stack .mini:nth-child(1) {
-	transform: rotate(-9deg);
+	--spread-y: 0px;
+	--spread-r: -9deg;
+	--gather-x: var(--cta-card-step);
+	--gather-r: -3deg;
+	--shuffle-x: -9px;
+	--shuffle-y: -5px;
+	--shuffle-r: -7deg;
+	--z-spread: 1;
+	--z-shuffle: 3;
 }
 .cta-stack .mini:nth-child(2) {
-	transform: rotate(2deg) translateY(8px);
+	--spread-y: 8px;
+	--spread-r: 2deg;
+	--gather-x: 0px;
+	--gather-r: 0deg;
+	--shuffle-x: 8px;
+	--shuffle-y: 4px;
+	--shuffle-r: 5deg;
+	--z-spread: 2;
+	--z-shuffle: 1;
 	margin-left: -14px;
 }
 .cta-stack .mini:nth-child(3) {
-	transform: rotate(10deg);
+	--spread-y: 0px;
+	--spread-r: 10deg;
+	--gather-x: calc(var(--cta-card-step) * -1);
+	--gather-r: 3deg;
+	--shuffle-x: 9px;
+	--shuffle-y: -5px;
+	--shuffle-r: 7deg;
+	--z-spread: 3;
+	--z-shuffle: 2;
 	margin-left: -14px;
+}
+/* Kartu berkumpul ke tengah, terkocok sebentar, lalu menyebar lagi.
+   Transform saja: teks dan tombol CTA tidak ikut bergeser. */
+@keyframes cta-card-shuffle {
+	0%,
+	22%,
+	74%,
+	100% {
+		transform: translateY(var(--spread-y)) rotate(var(--spread-r));
+		z-index: var(--z-spread);
+	}
+	34%,
+	62% {
+		transform: translate(var(--gather-x), 0) rotate(var(--gather-r));
+		z-index: var(--z-spread);
+	}
+	42%,
+	58% {
+		transform: translate(calc(var(--gather-x) + var(--shuffle-x)), var(--shuffle-y))
+			rotate(calc(var(--gather-r) + var(--shuffle-r)));
+		z-index: var(--z-shuffle);
+	}
+	50% {
+		transform: translate(calc(var(--gather-x) - var(--shuffle-x)), calc(var(--shuffle-y) * -1))
+			rotate(calc(var(--gather-r) - var(--shuffle-r)));
+		z-index: var(--z-shuffle);
+	}
 }
 .cta .btn {
 	background: #fff;
@@ -2250,6 +2307,9 @@ section .wrap {
 	}
 	.compare .lockmini .t {
 		font-size: 30px;
+	}
+	.cta-stack {
+		--cta-card-step: 46px;
 	}
 	.cta-stack .mini {
 		width: 60px;
