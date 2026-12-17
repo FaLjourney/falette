@@ -4,9 +4,22 @@ import arcs from './patterns/arcs';
 import gradient from './patterns/gradient';
 import hills from './patterns/hills';
 import waves from './patterns/waves';
+import rings from './patterns/rings';
+import dots from './patterns/dots';
+import diagonals from './patterns/diagonals';
+import diamonds from './patterns/diamonds';
 import { PALETTES } from './palettes';
 
-export const PATTERNS: Record<string, PatternModule> = { arcs, hills, waves, gradient };
+export const PATTERNS: Record<string, PatternModule> = {
+	arcs,
+	hills,
+	waves,
+	gradient,
+	rings,
+	dots,
+	diagonals,
+	diamonds
+};
 
 /**
  * Daftar pola untuk UI, urutan sama seperti PATTERN_LIST engine. Diambil dari
@@ -14,11 +27,13 @@ export const PATTERNS: Record<string, PatternModule> = { arcs, hills, waves, gra
  * dynamic import engine) tidak ikut bundle Home — satu jalur impor saja,
  * tanpa peringatan INEFFECTIVE_DYNAMIC_IMPORT.
  */
-export const PATTERN_LIST = [arcs, hills, waves, gradient].map(({ id, name, category }) => ({
-	id,
-	name,
-	category
-}));
+export const PATTERN_LIST = [arcs, hills, waves, gradient, rings, dots, diagonals, diamonds].map(
+	({ id, name, category }) => ({
+		id,
+		name,
+		category
+	})
+);
 
 export type Mode = Variant | 'compare';
 

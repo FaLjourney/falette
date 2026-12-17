@@ -46,7 +46,7 @@ const id = {
 		stats: [
 			['100', 'Variasi di galeri'],
 			['36', 'Palet warna'],
-			['3', 'Preset perangkat'],
+			['8', 'Pola'],
 			['0', 'Akun dibutuhkan']
 		]
 	},
@@ -272,7 +272,12 @@ const id = {
 			frequency: 'Frekuensi',
 			type: 'Jenis',
 			angle: 'Sudut',
-			spread: 'Sebaran'
+			spread: 'Sebaran',
+			thickness: 'Ketebalan',
+			density: 'Kerapatan',
+			size: 'Ukuran',
+			drift: 'Geser',
+			stretch: 'Regangan'
 		},
 		choices: { linear: 'Linear', radial: 'Radial' },
 		categories: { phone: 'Ponsel', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },
@@ -355,7 +360,7 @@ const en: Dict = {
 		stats: [
 			['100', 'Variations in the gallery'],
 			['36', 'Color palettes'],
-			['3', 'Device presets'],
+			['8', 'Patterns'],
 			['0', 'Accounts needed']
 		]
 	},
@@ -581,7 +586,12 @@ const en: Dict = {
 			frequency: 'Frequency',
 			type: 'Type',
 			angle: 'Angle',
-			spread: 'Spread'
+			spread: 'Spread',
+			thickness: 'Thickness',
+			density: 'Density',
+			size: 'Size',
+			drift: 'Drift',
+			stretch: 'Stretch'
 		},
 		choices: { linear: 'Linear', radial: 'Radial' },
 		categories: { phone: 'Phone', tablet: 'Tablet', laptop: 'Laptop', desktop: 'Desktop' },

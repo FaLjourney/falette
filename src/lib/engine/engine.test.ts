@@ -6,8 +6,12 @@ import { createRng } from './prng';
 import gradient from '../patterns/gradient';
 import hills from '../patterns/hills';
 import waves from '../patterns/waves';
+import rings from '../patterns/rings';
+import dots from '../patterns/dots';
+import diagonals from '../patterns/diagonals';
+import diamonds from '../patterns/diamonds';
 
-const PATTERNS = [arcs, hills, waves, gradient];
+const PATTERNS = [arcs, hills, waves, gradient, rings, dots, diagonals, diamonds];
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
 	return {
@@ -40,7 +44,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('keempat pola render SVG mandiri yang valid bentuknya', () => {
+	it('kedelapan pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -101,6 +105,19 @@ describe('engine Falette', () => {
 		}
 		expect(spaced).toBeGreaterThan(0);
 		expect(tight).toBeGreaterThan(0);
+	});
+
+	it('pola baru: parameter mengubah keluaran dan id unik', () => {
+		const ids = PATTERNS.map((p) => p.id);
+		expect(new Set(ids).size).toBe(8);
+		for (const pattern of [rings, dots, diagonals, diamonds]) {
+			const base = render(config(pattern.id), pattern);
+			for (const [key, def] of Object.entries(pattern.params)) {
+				if (def.type !== 'number') continue;
+				const changed = render(config(pattern.id, { params: { [key]: def.max } }), pattern);
+				expect(changed, `${pattern.id}.${key}`).not.toBe(base);
+			}
+		}
 	});
 
 	it('menolak modul pola yang tidak cocok dengan config', () => {

@@ -12,16 +12,24 @@ export const PATTERN_LIST: readonly PatternInfo[] = [
 	{ id: 'arcs', name: 'Arcs', category: 'landscape' },
 	{ id: 'hills', name: 'Hills', category: 'landscape' },
 	{ id: 'waves', name: 'Waves', category: 'landscape' },
-	{ id: 'gradient', name: 'Gradient', category: 'gradient' }
+	{ id: 'gradient', name: 'Gradient', category: 'gradient' },
+	{ id: 'rings', name: 'Rings', category: 'geometry' },
+	{ id: 'dots', name: 'Dots', category: 'tiles-textiles' },
+	{ id: 'diagonals', name: 'Diagonals', category: 'lines-flow' },
+	{ id: 'diamonds', name: 'Diamonds', category: 'tiles-textiles' }
 ];
 
-// One chunk per pattern module (ENG-10). Create loads all four after mount until lazy loading
+// One chunk per pattern module (ENG-10). Create loads all eight after mount until lazy loading
 // per pattern arrives in phase 2.
 const modules: Record<string, () => Promise<{ default: PatternModule }>> = {
 	arcs: () => import('./arcs'),
 	hills: () => import('./hills'),
 	waves: () => import('./waves'),
-	gradient: () => import('./gradient')
+	gradient: () => import('./gradient'),
+	rings: () => import('./rings'),
+	dots: () => import('./dots'),
+	diagonals: () => import('./diagonals'),
+	diamonds: () => import('./diamonds')
 };
 
 /** Loads the module of one pattern. Rejects for an ID that is not in `PATTERN_LIST`. */
