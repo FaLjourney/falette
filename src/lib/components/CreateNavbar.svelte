@@ -22,7 +22,7 @@
 	}}
 />
 
-<header class="create-nav-wrap">
+<header class="create-nav-wrap" class:capsule={app.createSheetOpen}>
 	<nav class="create-nav" aria-label={t().nav.main} bind:this={navEl}>
 		<a class="logo" href={resolve('/')} aria-label="Falette — {t().createPage.home}">
 			<Logo size={26} />Falette
@@ -137,12 +137,29 @@
 			background: var(--surface);
 			backdrop-filter: none;
 		}
+		/* Panel/bottom sheet terbuka: navbar kembali kapsul melayang seperti
+		   semula, tinggi total tetap 76px (padding atas 12 + kapsul 64). */
+		.create-nav-wrap.capsule {
+			padding: 12px var(--gutter) 0;
+		}
+		.capsule .create-nav {
+			min-height: 64px;
+			padding: 8px 8px 8px 18px;
+			border: 1px solid var(--line);
+			border-radius: 999px;
+			background: color-mix(in srgb, var(--surface) 86%, transparent);
+			backdrop-filter: blur(16px);
+		}
 	}
 	@media (max-width: 640px) {
 		.create-nav {
 			min-height: 74px;
 			padding: 8px 12px;
 			gap: 4px;
+		}
+		.capsule .create-nav {
+			min-height: 62px;
+			padding: 8px 8px 8px 12px;
 		}
 		.create-nav .logo {
 			padding-left: 8px;

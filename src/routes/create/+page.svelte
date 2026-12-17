@@ -45,6 +45,12 @@
 		if (panelScroll) panelScroll.scrollTop = 0;
 	}
 	let sheetSection = $state<Section | null>(null);
+	$effect(() => {
+		app.createSheetOpen = sheetSection !== null;
+		return () => {
+			app.createSheetOpen = false;
+		};
+	});
 	let deviceId = $state('desk-fhd');
 	let deviceCategory = $state<DeviceCategory | 'custom'>('desktop');
 	let detectedId = $state<string | null>(null);

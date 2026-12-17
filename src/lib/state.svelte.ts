@@ -6,6 +6,7 @@ export const app = $state({
 	lang: 'id' as Lang,
 	theme: 'light' as 'light' | 'dark',
 	themeManual: false,
+	createSheetOpen: false,
 	mode: 'light' as Mode,
 	design: {
 		pattern: 'hills',
