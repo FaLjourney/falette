@@ -46,7 +46,7 @@ const id = {
 		stats: [
 			['100', 'Variasi di galeri'],
 			['36', 'Palet warna'],
-			['97', 'Pola'],
+			['150', 'Pola'],
 			['0', 'Akun dibutuhkan']
 		]
 	},
@@ -370,7 +370,7 @@ const en: Dict = {
 		stats: [
 			['100', 'Variations in the gallery'],
 			['36', 'Color palettes'],
-			['97', 'Patterns'],
+			['150', 'Patterns'],
 			['0', 'Accounts needed']
 		]
 	},

@@ -99,6 +99,59 @@ import pixelSort from '../patterns/pixel-sort';
 import ascii from '../patterns/ascii';
 import fractalFlame from '../patterns/fractal-flame';
 import newtonFractal from '../patterns/newton-fractal';
+import batikKawung from '../patterns/batik-kawung';
+import moonPhases from '../patterns/moon-phases';
+import riceTerraces from '../patterns/rice-terraces';
+import bambooGrove from '../patterns/bamboo-grove';
+import volcano from '../patterns/volcano';
+import monsteraLeaves from '../patterns/monstera-leaves';
+import coralReef from '../patterns/coral-reef';
+import waterfall from '../patterns/waterfall';
+import desertDunes from '../patterns/desert-dunes';
+import roseWindow from '../patterns/rose-window';
+import zellige from '../patterns/zellige';
+import spiralStaircase from '../patterns/spiral-staircase';
+import toriiGates from '../patterns/torii-gates';
+import bridgeTruss from '../patterns/bridge-truss';
+import pagoda from '../patterns/pagoda';
+import megaMendung from '../patterns/mega-mendung';
+import batikParang from '../patterns/batik-parang';
+import tenunIkat from '../patterns/tenun-ikat';
+import songket from '../patterns/songket';
+import ulos from '../patterns/ulos';
+import kente from '../patterns/kente';
+import sashiko from '../patterns/sashiko';
+import kilim from '../patterns/kilim';
+import orbits from '../patterns/orbits';
+import eclipse from '../patterns/eclipse';
+import comets from '../patterns/comets';
+import zodiacWheel from '../patterns/zodiac-wheel';
+import globeGraticule from '../patterns/globe-graticule';
+import bigGlyph from '../patterns/big-glyph';
+import alphabetGrid from '../patterns/alphabet-grid';
+import morseCode from '../patterns/morse-code';
+import ampersand from '../patterns/ampersand';
+import calligraphyStrokes from '../patterns/calligraphy-strokes';
+import tangram from '../patterns/tangram';
+import gears from '../patterns/gears';
+import pianoKeys from '../patterns/piano-keys';
+import hotAirBalloons from '../patterns/hot-air-balloons';
+import paperPlanes from '../patterns/paper-planes';
+import knightTour from '../patterns/knight-tour';
+import fingerprint from '../patterns/fingerprint';
+import rumahGadang from '../patterns/rumah-gadang';
+import stupaTerraces from '../patterns/stupa-terraces';
+import wayangKulit from '../patterns/wayang-kulit';
+import koiPond from '../patterns/koi-pond';
+import peacockFeathers from '../patterns/peacock-feathers';
+import murmuration from '../patterns/murmuration';
+import jellyfish from '../patterns/jellyfish';
+import dnaHelix from '../patterns/dna-helix';
+import subwayMap from '../patterns/subway-map';
+import greekKey from '../patterns/greek-key';
+import paisley from '../patterns/paisley';
+import braille from '../patterns/braille';
+import apollonianGasket from '../patterns/apollonian-gasket';
 import grain from '../effects/grain';
 import scanlines from '../effects/scanlines';
 import reededGlass from '../effects/reeded-glass';
@@ -201,7 +254,60 @@ const PATTERNS = [
 	pixelSort,
 	ascii,
 	fractalFlame,
-	newtonFractal
+	newtonFractal,
+	batikKawung,
+	moonPhases,
+	riceTerraces,
+	bambooGrove,
+	volcano,
+	monsteraLeaves,
+	coralReef,
+	waterfall,
+	desertDunes,
+	roseWindow,
+	zellige,
+	spiralStaircase,
+	toriiGates,
+	bridgeTruss,
+	pagoda,
+	megaMendung,
+	batikParang,
+	tenunIkat,
+	songket,
+	ulos,
+	kente,
+	sashiko,
+	kilim,
+	orbits,
+	eclipse,
+	comets,
+	zodiacWheel,
+	globeGraticule,
+	bigGlyph,
+	alphabetGrid,
+	morseCode,
+	ampersand,
+	calligraphyStrokes,
+	tangram,
+	gears,
+	pianoKeys,
+	hotAirBalloons,
+	paperPlanes,
+	knightTour,
+	fingerprint,
+	rumahGadang,
+	stupaTerraces,
+	wayangKulit,
+	koiPond,
+	peacockFeathers,
+	murmuration,
+	jellyfish,
+	dnaHelix,
+	subwayMap,
+	greekKey,
+	paisley,
+	braille,
+	apollonianGasket
 ];
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
@@ -235,7 +341,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('ke-97 pola render SVG mandiri yang valid bentuknya', () => {
+	it('ke-150 pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -300,7 +406,7 @@ describe('engine Falette', () => {
 
 	it('semua pola: parameter mengubah keluaran dan id unik', () => {
 		const ids = PATTERNS.map((p) => p.id);
-		expect(new Set(ids).size).toBe(97);
+		expect(new Set(ids).size).toBe(150);
 		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
