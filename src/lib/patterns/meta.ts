@@ -14,7 +14,7 @@ export interface PatternMeta {
 	thumbParams?: Params;
 }
 
-/** 150 pola untuk UI, urutan sama seperti yang ditampilkan Create. ID permanen (PAT-09). */
+/** 200 pola untuk UI, urutan sama seperti yang ditampilkan Create. ID permanen (PAT-09). */
 export const PATTERN_META: readonly PatternMeta[] = [
 	{
 		id: 'arcs',
@@ -4757,6 +4757,1652 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		thumbParams: {
 			layers: 5,
 			thickness: 2.25
+		}
+	},
+	{
+		id: 'vinyl-grooves',
+		name: 'Vinyl Grooves',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 16,
+				max: 64,
+				step: 2,
+				default: 36
+			},
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1.45,
+				step: 0.05,
+				default: 1
+			},
+			angle: {
+				type: 'number',
+				min: -90,
+				max: 90,
+				step: 5,
+				default: -35
+			}
+		},
+		thumbParams: {
+			density: 18,
+			size: 1.08,
+			angle: -35
+		}
+	},
+	{
+		id: 'sheet-music',
+		name: 'Sheet Music',
+		category: 'lines-flow',
+		params: {
+			density: {
+				type: 'number',
+				min: 4,
+				max: 10,
+				step: 1,
+				default: 6
+			},
+			size: {
+				type: 'number',
+				min: 0.7,
+				max: 1.3,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.55,
+				max: 0.98,
+				step: 0.01,
+				default: 0.86
+			}
+		},
+		thumbParams: {
+			density: 4,
+			size: 1.15,
+			spread: 0.92
+		}
+	},
+	{
+		id: 'cassette-tape',
+		name: 'Cassette Tape',
+		category: 'retro-digital',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1,
+				step: 0.05,
+				default: 0.88
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			drift: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.35
+			}
+		},
+		thumbParams: {
+			size: 1,
+			spread: 0.8,
+			drift: 0.5
+		}
+	},
+	{
+		id: 'guitar-strings',
+		name: 'Guitar Strings',
+		category: 'lines-flow',
+		params: {
+			amplitude: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			frequency: {
+				type: 'number',
+				min: 1,
+				max: 5,
+				step: 0.5,
+				default: 2
+			},
+			thickness: {
+				type: 'number',
+				min: 0.4,
+				max: 2.4,
+				step: 0.1,
+				default: 1
+			}
+		},
+		thumbParams: {
+			amplitude: 0.8,
+			frequency: 1.5,
+			thickness: 1.6
+		}
+	},
+	{
+		id: 'drum-kit',
+		name: 'Drum Kit',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 5,
+				max: 10,
+				step: 1,
+				default: 8
+			},
+			size: {
+				type: 'number',
+				min: 0.7,
+				max: 1.25,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.75,
+				max: 1.2,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 8,
+			size: 1.1,
+			spread: 0.95
+		}
+	},
+	{
+		id: 'metronome',
+		name: 'Metronome',
+		category: 'geometry',
+		params: {
+			angle: {
+				type: 'number',
+				min: 0,
+				max: 35,
+				step: 1,
+				default: 18
+			},
+			size: {
+				type: 'number',
+				min: 0.45,
+				max: 1,
+				step: 0.05,
+				default: 0.78
+			},
+			spread: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			angle: 24,
+			size: 0.9,
+			spread: 0.8
+		}
+	},
+	{
+		id: 'running-track',
+		name: 'Running Track',
+		category: 'geometry',
+		params: {
+			layers: {
+				type: 'number',
+				min: 4,
+				max: 9,
+				step: 1,
+				default: 6
+			},
+			thickness: {
+				type: 'number',
+				min: 0.45,
+				max: 1.7,
+				step: 0.05,
+				default: 1.15
+			},
+			angle: {
+				type: 'number',
+				min: -30,
+				max: 30,
+				step: 1,
+				default: -5
+			}
+		},
+		thumbParams: {
+			layers: 4,
+			thickness: 1.5,
+			angle: -10
+		}
+	},
+	{
+		id: 'climbing-holds',
+		name: 'Climbing Holds',
+		category: 'organic',
+		params: {
+			density: {
+				type: 'number',
+				min: 6,
+				max: 36,
+				step: 1,
+				default: 18
+			},
+			size: {
+				type: 'number',
+				min: 0.5,
+				max: 1.8,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 12,
+			size: 1.15,
+			spread: 0.7
+		}
+	},
+	{
+		id: 'tennis-court',
+		name: 'Tennis Court',
+		category: 'geometry',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1.25,
+				step: 0.05,
+				default: 0.9
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			drift: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.45
+			}
+		},
+		thumbParams: {
+			size: 1.05,
+			spread: 0.65,
+			drift: 0.35
+		}
+	},
+	{
+		id: 'swimming-lanes',
+		name: 'Swimming Lanes',
+		category: 'lines-flow',
+		params: {
+			layers: {
+				type: 'number',
+				min: 3,
+				max: 9,
+				step: 1,
+				default: 5
+			},
+			density: {
+				type: 'number',
+				min: 6,
+				max: 40,
+				step: 1,
+				default: 18
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.45
+			}
+		},
+		thumbParams: {
+			layers: 4,
+			density: 10,
+			softness: 0.4
+		}
+	},
+	{
+		id: 'archery-target',
+		name: 'Archery Target',
+		category: 'geometry',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1.35,
+				step: 0.05,
+				default: 1
+			},
+			density: {
+				type: 'number',
+				min: 1,
+				max: 9,
+				step: 1,
+				default: 5
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.3
+			}
+		},
+		thumbParams: {
+			size: 1.1,
+			density: 4,
+			spread: 0.4
+		}
+	},
+	{
+		id: 'skate-ramp',
+		name: 'Skate Ramp',
+		category: 'landscape',
+		params: {
+			height: {
+				type: 'number',
+				min: 0.3,
+				max: 0.75,
+				step: 0.05,
+				default: 0.52
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			height: 0.62,
+			curve: 0.65,
+			spread: 0.85
+		}
+	},
+	{
+		id: 'coffee-beans',
+		name: 'Coffee Beans',
+		category: 'organic',
+		params: {
+			density: {
+				type: 'number',
+				min: 4,
+				max: 16,
+				step: 1,
+				default: 9
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 6,
+			size: 1.25,
+			spread: 0.65
+		}
+	},
+	{
+		id: 'citrus-slices',
+		name: 'Citrus Slices',
+		category: 'organic',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 14,
+				step: 1,
+				default: 7
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.45
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.15,
+			spread: 0.5
+		}
+	},
+	{
+		id: 'ramen-bowl',
+		name: 'Ramen Bowl',
+		category: 'organic',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.7,
+				max: 1.3,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			size: 1.15,
+			spread: 0.55,
+			curve: 0.65
+		}
+	},
+	{
+		id: 'sushi-rolls',
+		name: 'Sushi Rolls',
+		category: 'organic',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 9,
+				step: 1,
+				default: 5
+			},
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1.1,
+				step: 0.05,
+				default: 0.9
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.35
+			}
+		},
+		thumbParams: {
+			density: 4,
+			size: 1,
+			spread: 0.25
+		}
+	},
+	{
+		id: 'chili-peppers',
+		name: 'Chili Peppers',
+		category: 'organic',
+		params: {
+			density: {
+				type: 'number',
+				min: 4,
+				max: 18,
+				step: 1,
+				default: 9
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 6,
+			size: 1.1,
+			curve: 0.6
+		}
+	},
+	{
+		id: 'mushroom-caps',
+		name: 'Mushroom Caps',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 14,
+				step: 1,
+				default: 7
+			},
+			height: {
+				type: 'number',
+				min: 0.2,
+				max: 0.9,
+				step: 0.05,
+				default: 0.5
+			},
+			spread: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 5,
+			height: 0.62,
+			spread: 1.15
+		}
+	},
+	{
+		id: 'train-tracks',
+		name: 'Train Tracks',
+		category: 'lines-flow',
+		params: {
+			curve: {
+				type: 'number',
+				min: -1,
+				max: 1,
+				step: 0.05,
+				default: 0.4
+			},
+			density: {
+				type: 'number',
+				min: 0.5,
+				max: 2,
+				step: 0.1,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			curve: 0.5,
+			density: 0.8,
+			spread: 1.25
+		}
+	},
+	{
+		id: 'sailboats',
+		name: 'Sailboats',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 14,
+				step: 1,
+				default: 7
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.1,
+				default: 1
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.25,
+			softness: 0.45
+		}
+	},
+	{
+		id: 'airplane-windows',
+		name: 'Airplane Windows',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 2,
+				max: 6,
+				step: 1,
+				default: 3
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			density: 3,
+			size: 1.2,
+			spread: 0.35
+		}
+	},
+	{
+		id: 'rocket-launch',
+		name: 'Rocket Launch',
+		category: 'sky-weather',
+		params: {
+			height: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			spread: {
+				type: 'number',
+				min: 0.4,
+				max: 1.8,
+				step: 0.1,
+				default: 1
+			}
+		},
+		thumbParams: {
+			height: 0.72,
+			softness: 0.3,
+			spread: 1.3
+		}
+	},
+	{
+		id: 'tram-lines',
+		name: 'Tram Lines',
+		category: 'lines-flow',
+		params: {
+			density: {
+				type: 'number',
+				min: 2,
+				max: 8,
+				step: 1,
+				default: 4
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			thickness: {
+				type: 'number',
+				min: 0.5,
+				max: 2.2,
+				step: 0.1,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 3,
+			curve: 0.7,
+			thickness: 1.7
+		}
+	},
+	{
+		id: 'paper-boats',
+		name: 'Paper Boats',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 16,
+				step: 1,
+				default: 8
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.1,
+				default: 1
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.3,
+			softness: 0.35
+		}
+	},
+	{
+		id: 'batik-truntum',
+		name: 'Batik Truntum',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 5,
+				max: 16,
+				step: 1,
+				default: 10
+			},
+			size: {
+				type: 'number',
+				min: 0.55,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			}
+		},
+		thumbParams: {
+			density: 6,
+			size: 1.15,
+			spread: 0.6
+		}
+	},
+	{
+		id: 'anyaman-pandan',
+		name: 'Anyaman Pandan',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 4,
+				max: 14,
+				step: 1,
+				default: 7
+			},
+			thickness: {
+				type: 'number',
+				min: 0.6,
+				max: 1,
+				step: 0.05,
+				default: 0.9
+			},
+			angle: {
+				type: 'number',
+				min: -45,
+				max: 45,
+				step: 1,
+				default: 0
+			}
+		},
+		thumbParams: {
+			density: 4,
+			thickness: 0.92
+		}
+	},
+	{
+		id: 'ukiran-toraja',
+		name: 'Ukiran Toraja',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 2,
+				max: 6,
+				step: 1,
+				default: 3
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.3,
+				step: 0.05,
+				default: 1
+			},
+			thickness: {
+				type: 'number',
+				min: 0.02,
+				max: 0.1,
+				step: 0.005,
+				default: 0.05
+			}
+		},
+		thumbParams: {
+			density: 2,
+			size: 1,
+			thickness: 0.07
+		}
+	},
+	{
+		id: 'motif-dayak',
+		name: 'Motif Dayak',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 2,
+				max: 8,
+				step: 1,
+				default: 4
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.65
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.3,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 2,
+			curve: 0.75,
+			size: 1.05
+		}
+	},
+	{
+		id: 'tapis-lampung',
+		name: 'Tapis Lampung',
+		category: 'tiles-textiles',
+		params: {
+			layers: {
+				type: 'number',
+				min: 3,
+				max: 7,
+				step: 1,
+				default: 5
+			},
+			density: {
+				type: 'number',
+				min: 2,
+				max: 6,
+				step: 1,
+				default: 3
+			},
+			thickness: {
+				type: 'number',
+				min: 0.6,
+				max: 1.8,
+				step: 0.1,
+				default: 1
+			}
+		},
+		thumbParams: {
+			layers: 3,
+			density: 2,
+			thickness: 1.5
+		}
+	},
+	{
+		id: 'sasirangan',
+		name: 'Sasirangan',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 9,
+				step: 1,
+				default: 5
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			spread: {
+				type: 'number',
+				min: 0.65,
+				max: 1.35,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 3,
+			curve: 0.7,
+			spread: 1.15
+		}
+	},
+	{
+		id: 'gringsing',
+		name: 'Gringsing',
+		category: 'tiles-textiles',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 12,
+				step: 1,
+				default: 6
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.2,
+				step: 0.05,
+				default: 1
+			},
+			thickness: {
+				type: 'number',
+				min: 0.01,
+				max: 0.09,
+				step: 0.005,
+				default: 0.035
+			}
+		},
+		thumbParams: {
+			density: 4,
+			size: 1.05,
+			thickness: 0.05
+		}
+	},
+	{
+		id: 'tenun-sumba',
+		name: 'Tenun Sumba',
+		category: 'tiles-textiles',
+		params: {
+			layers: {
+				type: 'number',
+				min: 3,
+				max: 8,
+				step: 1,
+				default: 5
+			},
+			density: {
+				type: 'number',
+				min: 3,
+				max: 10,
+				step: 1,
+				default: 6
+			},
+			size: {
+				type: 'number',
+				min: 0.65,
+				max: 1.2,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			layers: 4,
+			density: 4,
+			size: 1.1
+		}
+	},
+	{
+		id: 'southern-cross',
+		name: 'Southern Cross',
+		category: 'sky-weather',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.5,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.3,
+				max: 1,
+				step: 0.05,
+				default: 0.65
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			size: 1.25,
+			spread: 0.8,
+			softness: 0.45
+		}
+	},
+	{
+		id: 'milky-way-core',
+		name: 'Milky Way Core',
+		category: 'sky-weather',
+		params: {
+			angle: {
+				type: 'number',
+				min: -60,
+				max: 60,
+				step: 1,
+				default: -32
+			},
+			density: {
+				type: 'number',
+				min: 2,
+				max: 10,
+				step: 1,
+				default: 6
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 5,
+			softness: 0.75
+		}
+	},
+	{
+		id: 'magellanic-clouds',
+		name: 'Magellanic Clouds',
+		category: 'sky-weather',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.5,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			}
+		},
+		thumbParams: {
+			size: 1.15,
+			spread: 0.65,
+			softness: 0.4
+		}
+	},
+	{
+		id: 'aurora-australis',
+		name: 'Aurora Australis',
+		category: 'sky-weather',
+		params: {
+			amplitude: {
+				type: 'number',
+				min: 0.2,
+				max: 2,
+				step: 0.1,
+				default: 1
+			},
+			layers: {
+				type: 'number',
+				min: 1,
+				max: 6,
+				step: 1,
+				default: 3
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			amplitude: 1.4,
+			layers: 3,
+			softness: 0.3
+		}
+	},
+	{
+		id: 'carina-nebula',
+		name: 'Carina Nebula',
+		category: 'sky-weather',
+		params: {
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			},
+			density: {
+				type: 'number',
+				min: 3,
+				max: 10,
+				step: 1,
+				default: 6
+			}
+		},
+		thumbParams: {
+			spread: 0.72,
+			softness: 0.4
+		}
+	},
+	{
+		id: 'dominoes',
+		name: 'Dominoes',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 5,
+				max: 14,
+				step: 1,
+				default: 8
+			},
+			size: {
+				type: 'number',
+				min: 0.65,
+				max: 1.35,
+				step: 0.05,
+				default: 1
+			},
+			angle: {
+				type: 'number',
+				min: 0,
+				max: 60,
+				step: 2,
+				default: 36
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.1,
+			angle: 42
+		}
+	},
+	{
+		id: 'kites',
+		name: 'Kites',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 14,
+				step: 1,
+				default: 7
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.1,
+				default: 1
+			},
+			curve: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.25,
+			curve: 0.7
+		}
+	},
+	{
+		id: 'snowflakes',
+		name: 'Snowflakes',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 12,
+				step: 1,
+				default: 6
+			},
+			size: {
+				type: 'number',
+				min: 0.25,
+				max: 1.3,
+				step: 0.05,
+				default: 0.9
+			},
+			thickness: {
+				type: 'number',
+				min: 0.2,
+				max: 1,
+				step: 0.05,
+				default: 0.45
+			}
+		},
+		thumbParams: {
+			density: 4,
+			size: 1.05,
+			thickness: 0.7
+		}
+	},
+	{
+		id: 'spider-web',
+		name: 'Spider Web',
+		category: 'lines-flow',
+		params: {
+			density: {
+				type: 'number',
+				min: 5,
+				max: 16,
+				step: 1,
+				default: 10
+			},
+			thickness: {
+				type: 'number',
+				min: 0.4,
+				max: 2.4,
+				step: 0.1,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.6,
+				max: 1.4,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			density: 7,
+			thickness: 1.6,
+			spread: 1.05
+		}
+	},
+	{
+		id: 'abacus',
+		name: 'Abacus',
+		category: 'geometry',
+		params: {
+			layers: {
+				type: 'number',
+				min: 3,
+				max: 10,
+				step: 1,
+				default: 6
+			},
+			density: {
+				type: 'number',
+				min: 4,
+				max: 12,
+				step: 1,
+				default: 10
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.4,
+				step: 0.05,
+				default: 1
+			}
+		},
+		thumbParams: {
+			layers: 5,
+			density: 7,
+			size: 1.15
+		}
+	},
+	{
+		id: 'library-shelves',
+		name: 'Library Shelves',
+		category: 'geometry',
+		params: {
+			layers: {
+				type: 'number',
+				min: 2,
+				max: 7,
+				step: 1,
+				default: 4
+			},
+			density: {
+				type: 'number',
+				min: 6,
+				max: 30,
+				step: 1,
+				default: 16
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			}
+		},
+		thumbParams: {
+			layers: 3,
+			density: 10,
+			spread: 0.65
+		}
+	},
+	{
+		id: 'playing-cards',
+		name: 'Playing Cards',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 8,
+				step: 1,
+				default: 5
+			},
+			size: {
+				type: 'number',
+				min: 0.7,
+				max: 1.3,
+				step: 0.05,
+				default: 1
+			},
+			angle: {
+				type: 'number',
+				min: 0,
+				max: 32,
+				step: 1,
+				default: 14
+			}
+		},
+		thumbParams: {
+			density: 3,
+			size: 1.15,
+			angle: 18
+		}
+	},
+	{
+		id: 'lanterns',
+		name: 'Lanterns',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 16,
+				step: 1,
+				default: 8
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.05,
+				default: 1
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.25
+		}
+	},
+	{
+		id: 'fireflies',
+		name: 'Fireflies',
+		category: 'sky-weather',
+		params: {
+			density: {
+				type: 'number',
+				min: 2,
+				max: 10,
+				step: 1,
+				default: 5
+			},
+			size: {
+				type: 'number',
+				min: 0.4,
+				max: 2.2,
+				step: 0.1,
+				default: 1
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			}
+		},
+		thumbParams: {
+			density: 6,
+			size: 1.8,
+			softness: 0.55
+		}
+	},
+	{
+		id: 'hourglass',
+		name: 'Hourglass',
+		category: 'geometry',
+		params: {
+			size: {
+				type: 'number',
+				min: 0.45,
+				max: 1,
+				step: 0.05,
+				default: 0.8
+			},
+			spread: {
+				type: 'number',
+				min: 0.6,
+				max: 1.6,
+				step: 0.05,
+				default: 1
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			size: 0.95,
+			spread: 1.35,
+			softness: 0.65
+		}
+	},
+	{
+		id: 'chess-pieces',
+		name: 'Chess Pieces',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 4,
+				max: 10,
+				step: 1,
+				default: 7
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.4,
+				step: 0.05,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0.4,
+				max: 1,
+				step: 0.05,
+				default: 0.72
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.05,
+			spread: 0.8
+		}
+	},
+	{
+		id: 'umbrellas',
+		name: 'Umbrellas',
+		category: 'landscape',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 14,
+				step: 1,
+				default: 8
+			},
+			size: {
+				type: 'number',
+				min: 0.6,
+				max: 1.5,
+				step: 0.1,
+				default: 1
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.75
+			}
+		},
+		thumbParams: {
+			density: 5,
+			size: 1.15,
+			spread: 0.9
+		}
+	},
+	{
+		id: 'keyholes',
+		name: 'Keyholes',
+		category: 'geometry',
+		params: {
+			density: {
+				type: 'number',
+				min: 3,
+				max: 9,
+				step: 1,
+				default: 5
+			},
+			size: {
+				type: 'number',
+				min: 0.45,
+				max: 1.25,
+				step: 0.05,
+				default: 0.85
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.55
+			}
+		},
+		thumbParams: {
+			density: 4,
+			size: 1.05,
+			spread: 0.65
 		}
 	}
 ];

@@ -3,9 +3,9 @@ import { INITIAL_PATTERNS, PATTERN_LIST, loadPattern } from './index';
 import { DIAMONDS_META, PATTERN_META, patternMeta } from './meta';
 
 describe('metadata pola ringan', () => {
-	it('150 pola, id unik, urutan sama dengan PATTERN_LIST', () => {
-		expect(PATTERN_META).toHaveLength(150);
-		expect(new Set(PATTERN_META.map((p) => p.id)).size).toBe(150);
+	it('200 pola, id unik, urutan sama dengan PATTERN_LIST', () => {
+		expect(PATTERN_META).toHaveLength(200);
+		expect(new Set(PATTERN_META.map((p) => p.id)).size).toBe(200);
 		expect(PATTERN_LIST.map((p) => p.id)).toEqual(PATTERN_META.map((p) => p.id));
 		expect(PATTERN_LIST.some((p) => p.id === 'diamonds')).toBe(false);
 	});

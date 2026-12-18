@@ -5,7 +5,7 @@ import { PATTERN_META, type PatternMeta } from './meta';
 export type { PatternMeta };
 
 /**
- * Daftar ringan 150 pola untuk UI (id, nama, kategori, parameter,
+ * Daftar ringan 200 pola untuk UI (id, nama, kategori, parameter,
  * thumbParams) tanpa memuat modul polanya. Modul dimuat per kebutuhan
  * lewat loadPattern() — satu chunk per pola (ENG-10).
  */
@@ -14,7 +14,7 @@ export const PATTERN_LIST: readonly PatternMeta[] = PATTERN_META;
 /**
  * Pola awal kedua halaman (desain bawaan Studio/Create) diimpor statis
  * supaya hasil prerender Home dan Create tetap membawa SVG-nya persis
- * seperti sebelumnya, tanpa menunggu chunk. 149 pola lain + Diamonds
+ * seperti sebelumnya, tanpa menunggu chunk. 199 pola lain + Diamonds
  * tersembunyi dimuat per kebutuhan.
  */
 export const INITIAL_PATTERNS: Record<string, PatternModule> = { hills };
@@ -171,6 +171,56 @@ const modules: Record<string, () => Promise<{ default: PatternModule }>> = {
 	paisley: () => import('./paisley'),
 	braille: () => import('./braille'),
 	'apollonian-gasket': () => import('./apollonian-gasket'),
+	'vinyl-grooves': () => import('./vinyl-grooves'),
+	'sheet-music': () => import('./sheet-music'),
+	'cassette-tape': () => import('./cassette-tape'),
+	'guitar-strings': () => import('./guitar-strings'),
+	'drum-kit': () => import('./drum-kit'),
+	metronome: () => import('./metronome'),
+	'running-track': () => import('./running-track'),
+	'climbing-holds': () => import('./climbing-holds'),
+	'tennis-court': () => import('./tennis-court'),
+	'swimming-lanes': () => import('./swimming-lanes'),
+	'archery-target': () => import('./archery-target'),
+	'skate-ramp': () => import('./skate-ramp'),
+	'coffee-beans': () => import('./coffee-beans'),
+	'citrus-slices': () => import('./citrus-slices'),
+	'ramen-bowl': () => import('./ramen-bowl'),
+	'sushi-rolls': () => import('./sushi-rolls'),
+	'chili-peppers': () => import('./chili-peppers'),
+	'mushroom-caps': () => import('./mushroom-caps'),
+	'train-tracks': () => import('./train-tracks'),
+	sailboats: () => import('./sailboats'),
+	'airplane-windows': () => import('./airplane-windows'),
+	'rocket-launch': () => import('./rocket-launch'),
+	'tram-lines': () => import('./tram-lines'),
+	'paper-boats': () => import('./paper-boats'),
+	'batik-truntum': () => import('./batik-truntum'),
+	'anyaman-pandan': () => import('./anyaman-pandan'),
+	'ukiran-toraja': () => import('./ukiran-toraja'),
+	'motif-dayak': () => import('./motif-dayak'),
+	'tapis-lampung': () => import('./tapis-lampung'),
+	sasirangan: () => import('./sasirangan'),
+	gringsing: () => import('./gringsing'),
+	'tenun-sumba': () => import('./tenun-sumba'),
+	'southern-cross': () => import('./southern-cross'),
+	'milky-way-core': () => import('./milky-way-core'),
+	'magellanic-clouds': () => import('./magellanic-clouds'),
+	'aurora-australis': () => import('./aurora-australis'),
+	'carina-nebula': () => import('./carina-nebula'),
+	dominoes: () => import('./dominoes'),
+	kites: () => import('./kites'),
+	snowflakes: () => import('./snowflakes'),
+	'spider-web': () => import('./spider-web'),
+	abacus: () => import('./abacus'),
+	'library-shelves': () => import('./library-shelves'),
+	'playing-cards': () => import('./playing-cards'),
+	lanterns: () => import('./lanterns'),
+	fireflies: () => import('./fireflies'),
+	hourglass: () => import('./hourglass'),
+	'chess-pieces': () => import('./chess-pieces'),
+	umbrellas: () => import('./umbrellas'),
+	keyholes: () => import('./keyholes'),
 	// Legacy tersembunyi agar loadPattern('diamonds') tetap jalan untuk hash lama.
 	diamonds: () => import('./diamonds')
 };
