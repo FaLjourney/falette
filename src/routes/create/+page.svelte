@@ -59,6 +59,9 @@
 	let customWidth = $state<number | null>(1170);
 	let customHeight = $state<number | null>(2532);
 	let appliedCustom = $state({ width: 1170, height: 2532 });
+	// Selama Custom belum diubah manual (atau diisi hash), kolomnya
+	// mengikuti ukuran layar terdeteksi; sesudah diubah, tidak ditimpa.
+	let customTouched = $state(false);
 	let format = $state<'png' | 'svg'>('png');
 	let exportVariant = $state<Variant | 'both'>('light');
 	let harmony = $state<Harmony>('analogous');
@@ -217,7 +220,34 @@
 		}
 		if (parsed.width) customWidth = parsed.width;
 		if (parsed.height) customHeight = parsed.height;
+		if (parsed.width || parsed.height) customTouched = true;
 		return parsed;
+	}
+
+	// Deteksi layar selalu berjalan (label Terdeteksi + isian Custom),
+	// tetapi hanya memilih otomatis bila hash tidak menentukan device.
+	// Dipanggil ulang saat ukuran layar berubah dan saat tab Custom
+	// dibuka, supaya isian Custom mengikuti layar yang sedang dipakai.
+	function refreshDetection(autoSelect = false) {
+		const det = detectScreen(
+			window.screen.width,
+			window.screen.height,
+			window.devicePixelRatio || 1
+		);
+		if (thisScreen?.width !== det.width || thisScreen?.height !== det.height)
+			thisScreen = { width: det.width, height: det.height };
+		detectedId = det.presetId ?? 'this-screen';
+		if (!customTouched) {
+			customWidth = det.width;
+			customHeight = det.height;
+		}
+		if (autoSelect) {
+			deviceCategory = det.category;
+			deviceId = det.presetId ?? 'this-screen';
+		} else if (deviceId === 'this-screen' && det.presetId) {
+			// Layar berubah jadi cocok preset: pilihan tetap terlihat.
+			deviceId = det.presetId;
+		}
 	}
 
 	onMount(() => {
@@ -228,22 +258,7 @@
 			// Seed acak tiap kunjungan + deteksi layar (DEV-03, Lampiran B).
 			app.design.seed = String(Math.floor(10000 + Math.random() * 90000));
 		}
-		if (!parsed.deviceId) {
-			const det = detectScreen(
-				window.screen.width,
-				window.screen.height,
-				window.devicePixelRatio || 1
-			);
-			deviceCategory = det.category;
-			if (det.presetId) {
-				deviceId = det.presetId;
-				detectedId = det.presetId;
-			} else {
-				thisScreen = { width: det.width, height: det.height };
-				deviceId = 'this-screen';
-				detectedId = 'this-screen';
-			}
-		}
+		refreshDetection(!parsed.deviceId);
 		exportVariant = app.mode === 'dark' ? 'dark' : 'light';
 		ready = true;
 		const tick = () => {
@@ -252,6 +267,10 @@
 		const timer = setInterval(tick, 1000);
 		const onHash = () => applyHash();
 		window.addEventListener('hashchange', onHash);
+		// Rotasi / pindah monitor / ubah skala: deteksi mengikuti,
+		// tanpa merebut pilihan device yang sudah ditentukan pengguna.
+		const onResize = () => refreshDetection();
+		window.addEventListener('resize', onResize);
 		const onKey = (e: KeyboardEvent) => {
 			const el = e.target as HTMLElement;
 			if (
@@ -265,6 +284,7 @@
 		return () => {
 			clearInterval(timer);
 			window.removeEventListener('hashchange', onHash);
+			window.removeEventListener('resize', onResize);
 			window.removeEventListener('keydown', onKey);
 		};
 	});
@@ -468,7 +488,11 @@
 					aria-pressed={deviceCategory === c}
 					onclick={() => {
 						deviceCategory = c;
-						if (c === 'custom') deviceId = 'custom';
+						if (c === 'custom') {
+							// Isi dari layar saat ini; ubahan manual tidak ditimpa.
+							refreshDetection();
+							deviceId = 'custom';
+						}
 					}}
 				>
 					{c === 'custom' ? t().createPage.custom : t().createPage.categories[c]}
@@ -486,6 +510,7 @@
 							max={MAX_SIDE}
 							step="1"
 							bind:value={customWidth}
+							oninput={() => (customTouched = true)}
 							aria-invalid={!validSide(customWidth)}
 						/>
 					</label>
@@ -494,7 +519,10 @@
 						class="swap-btn"
 						aria-label={t().createPage.swapOrientation}
 						title={t().createPage.swapOrientation}
-						onclick={() => ([customWidth, customHeight] = [customHeight, customWidth])}
+						onclick={() => {
+							customTouched = true;
+							[customWidth, customHeight] = [customHeight, customWidth];
+						}}
 					>
 						⇄
 					</button>
@@ -506,6 +534,7 @@
 							max={MAX_SIDE}
 							step="1"
 							bind:value={customHeight}
+							oninput={() => (customTouched = true)}
 							aria-invalid={!validSide(customHeight)}
 						/>
 					</label>

@@ -99,6 +99,9 @@ describe('Create rancangan lama', () => {
 		const own = detectScreen(390, 700, 2);
 		expect(own.presetId).toBeUndefined();
 		expect(own).toMatchObject({ width: 780, height: 1400, category: 'phone' });
+		// Hasil deteksi selalu sah jadi isian Custom (320–7680 per sisi).
+		expect(detectScreen(100, 100, 1)).toMatchObject({ width: 320, height: 320 });
+		expect(detectScreen(8000, 4000, 2)).toMatchObject({ width: 7680, height: 7680 });
 	});
 	it('overlay category follows ratio', () => {
 		expect(overlayCategory(1170, 2532)).toBe('phone');
