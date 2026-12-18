@@ -2202,12 +2202,12 @@
 	.code-copy {
 		margin-top: 8px;
 	}
-	/* ActionBar lama: padding ruang bayangan, gap 16, border atas 2. */
+	/* ActionBar lama: padding ruang bayangan, gap 16, tanpa garis pemisah
+	   dari panel/bilah ringkasan di atasnya. */
 	.create-footer {
 		display: flex;
 		gap: 16px;
 		padding: 16px 20px 20px 16px;
-		border-top: 1px solid var(--old-strong);
 		background: var(--old-surface);
 	}
 	.btn-random,
@@ -2326,9 +2326,9 @@
 		}
 		.summary-bar {
 			/* Menempel di dasar layar bersama Acak/Unduh: bilah ringkasan
-			   sticky tepat di atas footer (tinggi footer 85px + safe-area). */
+			   sticky tepat di atas footer (tinggi footer 84px + safe-area). */
 			position: sticky;
-			bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+			bottom: calc(84px + env(safe-area-inset-bottom, 0px));
 			z-index: 29;
 			flex: none;
 			margin-top: auto;
