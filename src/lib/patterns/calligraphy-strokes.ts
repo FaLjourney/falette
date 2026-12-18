@@ -35,6 +35,8 @@ function cubic(p0: Pt, p1: Pt, p2: Pt, p3: Pt, t: number): { point: Pt; velocity
  * slows and presses on a downstroke, and tapers to a flick at both ends, so
  * the thick-thin rhythm comes from the curve's own velocity. Ragged ink
  * edges, dry-brush streaks and a few splatter drops at the tail finish it.
+ * Every stroke is fitted inside the canvas afterwards, so its tapered ends
+ * and splatter are never clipped by an edge.
  */
 const calligraphyStrokes: PatternModule = {
 	id: 'calligraphy-strokes',
@@ -60,6 +62,16 @@ const calligraphyStrokes: PatternModule = {
 		let strokeIndex = 0;
 
 		const drawStroke = (rowY: number, lengthScale: number, widthScale: number) => {
+			// Sapuan dibangun terpisah sambil mencatat kotak pembatasnya, supaya
+			// di akhir bisa digeser/dikecilkan utuh ke dalam kanvas.
+			let parts = '';
+			const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+			const track = (x: number, y: number, pad = 0) => {
+				bounds.minX = Math.min(bounds.minX, x - pad);
+				bounds.minY = Math.min(bounds.minY, y - pad);
+				bounds.maxX = Math.max(bounds.maxX, x + pad);
+				bounds.maxY = Math.max(bounds.maxY, y + pad);
+			};
 			const centreY = clamp(rowY, unit * 0.1, height - unit * 0.1);
 			// Seed: letak, panjang, arah gerak, dan bentuk lengkung sapuan ini.
 			// Sebagian sapuan menyapu mendatar, sebagian menukik diagonal
@@ -133,36 +145,40 @@ const calligraphyStrokes: PatternModule = {
 					const p = spine[s];
 					const half =
 						p.half * scale + edgeNoise(p.t, 0) * ragged * (p.half * 0.09 + unit * 0.0012);
+					track(p.x + p.nx * half, p.y + p.ny * half);
 					d += `${s === 0 ? 'M' : 'L'}${num(p.x + p.nx * half)} ${num(p.y + p.ny * half)}`;
 				}
 				for (let s = SAMPLES; s >= 0; s--) {
 					const p = spine[s];
 					const half =
 						p.half * scale + edgeNoise(p.t, 1) * ragged * (p.half * 0.09 + unit * 0.0012);
+					track(p.x - p.nx * half, p.y - p.ny * half);
 					d += `L${num(p.x - p.nx * half)} ${num(p.y - p.ny * half)}`;
 				}
 				return `${d}Z`;
 			};
 
-			out += el('path', { d: outline(1, 1), fill: color, 'fill-opacity': opacity });
+			parts += el('path', { d: outline(1, 1), fill: color, 'fill-opacity': opacity });
 			// Inti tinta yang lebih pekat di tengah sapuan.
-			out += el('path', { d: outline(0.62, 0.4), fill: color, 'fill-opacity': opacity * 0.16 });
+			parts += el('path', { d: outline(0.62, 0.4), fill: color, 'fill-opacity': opacity * 0.16 });
 
 			// Serat kuas kering: garis putus-putus sewarna latar mengikuti
 			// sapuan, hanya di bagian tengah tempat kuas mulai kehabisan tinta.
+			const streakWidth = Math.max(0.8, unit * 0.004);
 			for (let streak = 0; streak < 2; streak++) {
 				const offset = lerp(-0.48, 0.48, rng());
 				let d = '';
 				for (let s = 0; s <= SAMPLES; s += 2) {
 					const p = spine[s];
 					if (p.t < 0.14 || p.t > 0.88) continue;
+					track(p.x + p.nx * p.half * offset, p.y + p.ny * p.half * offset, streakWidth / 2);
 					d += `${d === '' ? 'M' : 'L'}${num(p.x + p.nx * p.half * offset)} ${num(p.y + p.ny * p.half * offset)}`;
 				}
-				out += el('path', {
+				parts += el('path', {
 					d,
 					fill: 'none',
 					stroke: background,
-					'stroke-width': Math.max(0.8, unit * 0.004),
+					'stroke-width': streakWidth,
 					'stroke-linecap': 'round',
 					'stroke-dasharray': `${num(unit * 0.032)} ${num(unit * 0.02)}`,
 					'stroke-opacity': 0.2
@@ -178,14 +194,40 @@ const calligraphyStrokes: PatternModule = {
 				for (let i = 0; i < drops; i++) {
 					const along = rng() ** 2 * unit * 0.13;
 					const aside = (rng() - 0.5) * unit * 0.07;
-					out += el('circle', {
-						cx: tail.x + dirX * along + tail.nx * aside,
-						cy: tail.y + dirY * along + tail.ny * aside,
-						r: unit * lerp(0.002, 0.0085, rng()),
+					const cx = tail.x + dirX * along + tail.nx * aside;
+					const cy = tail.y + dirY * along + tail.ny * aside;
+					const r = unit * lerp(0.002, 0.0085, rng());
+					track(cx, cy, r);
+					parts += el('circle', {
+						cx,
+						cy,
+						r,
 						fill: color,
 						'fill-opacity': lerp(0.45, 0.85, rng())
 					});
 				}
+			}
+
+			// Pasang sapuan utuh ke dalam kanvas: geser seminimal mungkin, dan
+			// kecilkan hanya bila sapuannya sendiri lebih besar dari kanvas.
+			// Margin kecil menyisakan napas di ujung runcingnya.
+			const margin = Math.min(Math.max(1.5, unit * 0.02), width / 4, height / 4);
+			const fitScale = Math.min(
+				1,
+				(width - margin * 2) / (bounds.maxX - bounds.minX),
+				(height - margin * 2) / (bounds.maxY - bounds.minY)
+			);
+			const tx = clamp(0, margin - bounds.minX * fitScale, width - margin - bounds.maxX * fitScale);
+			const ty = clamp(
+				0,
+				margin - bounds.minY * fitScale,
+				height - margin - bounds.maxY * fitScale
+			);
+			if (fitScale === 1 && tx === 0 && ty === 0) {
+				out += parts;
+			} else {
+				const f = (n: number) => Number(n.toFixed(4));
+				out += el('g', { transform: `translate(${f(tx)} ${f(ty)}) scale(${f(fitScale)})` }, parts);
 			}
 		};
 

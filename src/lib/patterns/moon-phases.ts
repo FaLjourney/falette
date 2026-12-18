@@ -60,13 +60,28 @@ const moonPhases: PatternModule = {
 
 		// Radius mengikuti jarak terdekat antarbulan, jadi bulan tetap besar
 		// tanpa saling menimpa berapa pun jumlahnya; ukuran menskalakannya.
+		// Radius juga dibatasi jarak pusat terdekat ke tepi kanvas: bulan
+		// ujung pada lapisan sedikit dan sebaran lebar bisa sangat dekat ke
+		// tepi, dan cakramnya tidak boleh terpotong. Batasnya dibagi 1,1
+		// (faktor ukuran acak terbesar per bulan di bawah) dan dikurangi
+		// setengah piksel supaya pembulatan koordinat SVG tidak menggeser
+		// cakram melewati tepi. Batas tepi ini tidak ikut diskalakan ukuran,
+		// jadi ukuran besar pun tetap muat; semua bulan menyusut seragam
+		// supaya bulan purnama terakhir tidak kalah besar dari bulan tengah.
 		let nearest = Infinity;
 		for (let i = 1; i < count; i++) {
 			const dx = centers[i].x - centers[i - 1].x;
 			const dy = centers[i].y - centers[i - 1].y;
 			nearest = Math.min(nearest, Math.hypot(dx, dy));
 		}
-		const baseRadius = Math.min(nearest * 0.42, unit * 0.16) * size;
+		let edge = Infinity;
+		for (const c of centers) {
+			edge = Math.min(edge, c.x, width - c.x, c.y, height - c.y);
+		}
+		const baseRadius = Math.min(
+			Math.min(nearest * 0.42, unit * 0.16) * size,
+			Math.max(0, edge - 0.5) / 1.1
+		);
 
 		let out = el('rect', { width, height, fill: background });
 

@@ -1,4 +1,4 @@
-import { el } from '../engine/svg';
+import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 7, max: 16, step: 1, default: 11 };
@@ -6,9 +6,11 @@ const SIZE: NumberParamDef = { type: 'number', min: 0.6, max: 1.35, step: 0.05, 
 const SPREAD: NumberParamDef = { type: 'number', min: 0.85, max: 1.6, step: 0.05, default: 1.15 };
 
 const COLORS = 4;
-// Sel terbanyak: tiap sel paling ramai 5 titik aktif (bayangan + titik +
-// kilau) dan 1 titik nonaktif, jadi 170 sel selalu di bawah 3000 elemen.
-const MAX_CELLS = 170;
+// Anggaran sel: titik aktif tetap <circle> (paling banyak 5 per sel),
+// sedangkan titik nonaktif, bayangan, dan kilau digabung menjadi path
+// per warna. Jadi 560 sel selalu di bawah 3000 elemen, dan kerapatan
+// maksimum di rasio perangkat mana pun tidak lagi terpotong anggaran.
+const MAX_CELLS = 560;
 // Huruf braille a–z sebagai nomor titik: 1–3 kolom kiri atas–bawah,
 // 4–6 kolom kanan atas–bawah.
 const LETTERS: Record<string, string> = {
@@ -42,12 +44,7 @@ const LETTERS: Record<string, string> = {
 // Urutan frekuensi huruf, supaya teks tersembunyinya terasa seperti bahasa.
 const FREQUENCY = 'etaoinshrdlcumwfgypbvkjxqz';
 
-interface Cell {
-	mask: number;
-	color: number;
-}
-
-/** Baris teks braille timbul: kata-kata tersembunyi dari seed, titik aktif menonjol. */
+/** Baris teks braille timbul: kata-kata tersembunyi dari seed, tiap baris penuh sampai tepi, titik aktif menonjol. */
 const braille: PatternModule = {
 	id: 'braille',
 	name: 'Braille',
@@ -69,88 +66,86 @@ const braille: PatternModule = {
 		const lineFactor = 1.25 + 0.45 * spread;
 		let cols = Math.max(2, Math.round((width * density) / unit));
 		let rows = Math.max(1, Math.ceil(height / ((width / cols) * lineFactor)));
-		// Rasio ekstrem: sel diperbesar (jumlahnya dikurangi) sampai muat
-		// anggaran elemen, bukan dipotong meninggalkan bidang kosong.
-		while (cols * rows > MAX_CELLS) {
-			if (rows >= cols && rows > 1) rows--;
-			else if (cols > 2) cols--;
-			else rows--;
+		// Rasio ekstrem: grid diperbesar selnya (jumlahnya dikurangi merata
+		// dua sumbu) sampai muat anggaran elemen, bukan dipotong meninggalkan
+		// bidang kosong. Gugus titik ikut mengecil sebanding akar skala itu,
+		// supaya kerapatan tetap mengubah keluaran walau jumlah sel mentok.
+		let capScale = 1;
+		if (cols * rows > MAX_CELLS) {
+			const scale = Math.sqrt((cols * rows) / MAX_CELLS);
+			capScale = 1 / Math.sqrt(scale);
+			cols = Math.max(2, Math.floor(cols / scale));
+			rows = Math.max(1, Math.floor(rows / scale));
 		}
 		const pitchX = width / cols;
 		const pitchY = height / rows;
-		const dotPitch = Math.min(pitchX, pitchY / lineFactor) * (0.55 / spread);
-		const radius = dotPitch * 0.3 * size;
+		// Jarak titik dalam sel paling besar 0,42 pitch sel (spread minimum),
+		// turun ke 0,30 di spread maksimum. Dengan begitu jarak antar-sel
+		// (pitch dikurangi jarak dalam sel) selalu lebih lebar daripada jarak
+		// dalam sel, jadi pengelompokan 2x3 terbaca di seluruh rentang spread
+		// dan titik tepi tidak terkliping keluar kanvas.
+		const spreadT = (spread - SPREAD.min) / (SPREAD.max - SPREAD.min);
+		const dotPitch = Math.min(pitchX, pitchY / lineFactor) * (0.42 - 0.12 * spreadT) * capScale;
+		const radius = dotPitch * 0.36 * size;
+
+		// Satu cakram sebagai dua busur path, untuk lapisan yang digabung.
+		const disc = (x: number, y: number, r: number) =>
+			`M${num(x - r)} ${num(y)}a${num(r)} ${num(r)} 0 1 0 ${num(2 * r)} 0a${num(r)} ${num(r)} 0 1 0 ${num(-2 * r)} 0`;
+		const inactive = Array.from({ length: COLORS }, () => '');
+		let shadow = '';
+		let highlight = '';
+		let active = '';
 
 		let wordIndex = 0;
-		let pending: Cell[] = [];
-		const nextWord = (): Cell[] => {
-			const color = (wordIndex++ + colorOffset) % COLORS;
-			const length = 2 + Math.floor(rng() * 6);
-			const word: Cell[] = [];
-			for (let i = 0; i < length; i++) {
-				const letter = FREQUENCY[Math.floor(rng() ** 1.4 * FREQUENCY.length)];
-				let mask = 0;
-				for (const digit of LETTERS[letter]) mask |= 1 << (Number(digit) - 1);
-				word.push({ mask, color });
-			}
-			word.push({ mask: 0, color }); // spasi antar kata
-			return word;
-		};
-
-		let out = el('rect', { width, height, fill: background });
 		for (let row = 0; row < rows; row++) {
+			const cy = (row + 0.5) * pitchY;
 			let col = 0;
+			// Tiap baris diisi kata utuh sampai kolom terakhir: kata penutup
+			// dipanjangkan secukupnya mengisi sisa baris, jadi tepi kanan
+			// tidak pernah kosong seperti teks yang membungkus biasa.
 			while (col < cols) {
-				if (pending.length === 0) {
-					pending = nextWord();
-					// Kata yang tak muat di sisa baris pindah utuh ke baris
-					// berikutnya, seperti teks yang membungkus.
-					if (pending.length - 1 > cols - col && col > 0) break;
-				}
-				const cell = pending.shift()!;
-				if (cell.mask === 0 && col === 0) continue; // spasi di awal baris dibuang
-				const cx = (col + 0.5) * pitchX;
-				const cy = (row + 0.5) * pitchY;
-				col++;
-				if (cell.mask === 0) continue;
-				const fill = colors[cell.color];
-				const dot = (index: number) => ({
-					x: cx + (index < 3 ? -0.5 : 0.5) * dotPitch,
-					y: cy + ((index % 3) - 1) * dotPitch
-				});
-				// Titik nonaktif: bekas lubang samar, supaya kisi 2x3 tetap terbaca.
-				for (let i = 0; i < 6; i++) {
-					if (cell.mask & (1 << i)) continue;
-					const p = dot(i);
-					out += el('circle', { cx: p.x, cy: p.y, r: radius * 0.5, fill, 'fill-opacity': 0.13 });
-				}
-				// Bayangan halus kanan-bawah, lalu titiknya, lalu kilau kiri-atas:
-				// tiga lapis itu yang membuat titik aktif terasa timbul.
-				for (let i = 0; i < 6; i++) {
-					if (!(cell.mask & (1 << i))) continue;
-					const p = dot(i);
-					out += el('circle', {
-						cx: p.x + radius * 0.38,
-						cy: p.y + radius * 0.45,
-						r: radius * 1.02,
-						fill: '#000000',
-						'fill-opacity': 0.16
+				const remaining = cols - col;
+				const color = (wordIndex++ + colorOffset) % COLORS;
+				const drawn = 2 + Math.floor(rng() * 6);
+				const length = drawn >= remaining - 2 ? remaining : drawn;
+				for (let i = 0; i < length; i++, col++) {
+					const letter = FREQUENCY[Math.floor(rng() ** 1.4 * FREQUENCY.length)];
+					let mask = 0;
+					for (const digit of LETTERS[letter]) mask |= 1 << (Number(digit) - 1);
+					const cx = (col + 0.5) * pitchX;
+					const dot = (index: number) => ({
+						x: cx + (index < 3 ? -0.5 : 0.5) * dotPitch,
+						y: cy + ((index % 3) - 1) * dotPitch
 					});
+					// Titik nonaktif: bekas lubang samar, supaya kisi 2x3 tetap terbaca.
+					for (let d = 0; d < 6; d++) {
+						if (mask & (1 << d)) continue;
+						const p = dot(d);
+						inactive[color] += disc(p.x, p.y, radius * 0.5);
+					}
+					// Bayangan halus kanan-bawah, lalu titiknya, lalu kilau kiri-atas:
+					// tiga lapis itu yang membuat titik aktif terasa timbul.
+					for (let d = 0; d < 6; d++) {
+						if (!(mask & (1 << d))) continue;
+						const p = dot(d);
+						shadow += disc(p.x + radius * 0.34, p.y + radius * 0.4, radius);
+						active += el('circle', { cx: p.x, cy: p.y, r: radius, fill: colors[color] });
+						highlight += disc(p.x - radius * 0.32, p.y - radius * 0.36, radius * 0.28);
+					}
 				}
-				for (let i = 0; i < 6; i++) {
-					if (!(cell.mask & (1 << i))) continue;
-					const p = dot(i);
-					out += el('circle', { cx: p.x, cy: p.y, r: radius, fill });
-					out += el('circle', {
-						cx: p.x - radius * 0.32,
-						cy: p.y - radius * 0.36,
-						r: radius * 0.28,
-						fill: '#ffffff',
-						'fill-opacity': 0.38
-					});
-				}
+				col++; // spasi antar kata; di akhir baris col melewati cols dan loop berhenti
 			}
 		}
+
+		let out = el('rect', { width, height, fill: background });
+		for (let color = 0; color < COLORS; color++) {
+			if (inactive[color]) {
+				out += el('path', { d: inactive[color], fill: colors[color], 'fill-opacity': 0.13 });
+			}
+		}
+		out += el('path', { d: shadow, fill: '#000000', 'fill-opacity': 0.16 });
+		out += active;
+		out += el('path', { d: highlight, fill: '#ffffff', 'fill-opacity': 0.38 });
 		return out;
 	}
 };

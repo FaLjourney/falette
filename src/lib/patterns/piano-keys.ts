@@ -117,9 +117,27 @@ const pianoKeys: PatternModule = {
 			fill: feltFill
 		});
 
+		// Alas gelap di bawah tuts putih: celah antar tuts menampakkannya
+		// sebagai garis pemisah. Bayangan hitam netral, bukan warna palet
+		// tergelap, karena palet pastel tidak punya warna gelap dan di
+		// varian terang tuts putihnya sendiri sewarna latar — tanpa alas
+		// dan garis tepi ini badan keyboard bawah tampak kosong dan tuts
+		// yang ditekan melayang.
+		out += el('rect', {
+			x: 0,
+			y: whiteTop,
+			width,
+			height: whiteLen,
+			fill: '#000000',
+			'fill-opacity': 0.16
+		});
+
 		// Tuts putih, digeser drift selebar sebagian tuts sehingga tepi
 		// kiri/kanan terpotong seperti keyboard sungguhan yang lebih lebar
-		// dari bingkai. Sebagian kecil tuts "ditekan": berwarna aksen.
+		// dari bingkai. Garis tepi tiap tuts berjalan sepanjang tuts,
+		// jadi tuts terbaca utuh sampai rel depan di kedua varian.
+		// Sebagian kecil tuts "ditekan": berwarna aksen.
+		const keyStroke = clamp(keyW * 0.035, 1, 3);
 		for (let i = -1; i <= density; i++) {
 			const x = (i - drift) * keyW;
 			const isPressed = rng() < 0.09;
@@ -128,7 +146,10 @@ const pianoKeys: PatternModule = {
 				y: whiteTop,
 				width: keyW - gap,
 				height: whiteLen,
-				fill: whiteFill
+				fill: whiteFill,
+				stroke: '#000000',
+				'stroke-width': keyStroke,
+				'stroke-opacity': 0.28
 			});
 			if (isPressed) {
 				out += el('rect', {
@@ -141,14 +162,23 @@ const pianoKeys: PatternModule = {
 				});
 			}
 		}
-		// Bayangan muka depan tuts putih.
+		// Teduh tipis di muka tuts putih supaya bidangnya beda dari latar
+		// halaman, lalu bayangan muka depan di ujung bawahnya.
+		out += el('rect', {
+			x: 0,
+			y: whiteTop,
+			width,
+			height: whiteLen,
+			fill: '#000000',
+			'fill-opacity': 0.05
+		});
 		out += el('rect', {
 			x: 0,
 			y: whiteTop + whiteLen * 0.965,
 			width,
 			height: whiteLen * 0.035,
-			fill: blackFill,
-			'fill-opacity': 0.12
+			fill: '#000000',
+			'fill-opacity': 0.14
 		});
 
 		// Tuts hitam di batas antar tuts putih, kecuali sesudah E (2) dan

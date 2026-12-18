@@ -79,16 +79,40 @@ const volcano: PatternModule = {
 		// Asap: gumpalan membesar dan memudar sambil hanyut, halo tembus
 		// pandang di belakangnya yang melebar mengikuti softness. Digambar
 		// sebelum kerucut supaya gumpalan terbawah tersembunyi di balik bibir
-		// kawah. Tinggi kepulan menyesuaikan ruang di atas puncak.
-		const plumeH = Math.min(height * 0.3, topY * 0.92);
+		// kawah. Tinggi kepulan menyesuaikan ruang di atas puncak, lalu
+		// seluruh kepulan (tinggi, hanyutan, dan radius gumpalan) diskalakan
+		// turun seperlunya supaya gumpalan teratas beserta halonya tetap
+		// utuh di dalam kanvas di semua ukuran dan parameter; tanpa ini
+		// puncak tinggi memotong asap di tepi atas.
+		const desiredPlumeH = Math.min(height * 0.3, topY * 0.92);
 		const smokeFill = colors[(colorOffset + 3) % COLORS];
 		const puffs = puffJitter.length;
+		const haloGrow = 1 + softness * 0.32 * 2;
+		const smokeMargin = Math.max(1, unit * 0.01);
+		let smokeScale = 1;
+		for (let i = 0; i < puffs; i++) {
+			const p = i / (puffs - 1);
+			const offsetX =
+				drift * desiredPlumeH * p ** 1.3 + Math.sin(smokePhase + p * 4) * unit * 0.012 * p;
+			const rise = desiredPlumeH * (0.06 + 0.88 * p ** 0.9);
+			const rx = unit * lerp(0.035, 0.11, p) * puffJitter[i] * haloGrow;
+			const ry = rx * 0.62;
+			smokeScale = Math.min(smokeScale, (topY - smokeMargin) / (rise + ry));
+			if (offsetX + rx > 0)
+				smokeScale = Math.min(smokeScale, (width - smokeMargin - centerX) / (offsetX + rx));
+			if (rx - offsetX > 0)
+				smokeScale = Math.min(smokeScale, (centerX - smokeMargin) / (rx - offsetX));
+		}
+		smokeScale = Math.max(0, smokeScale);
+		const plumeH = desiredPlumeH * smokeScale;
 		for (let i = 0; i < puffs; i++) {
 			const p = i / (puffs - 1);
 			const cx =
-				centerX + drift * plumeH * p ** 1.3 + Math.sin(smokePhase + p * 4) * unit * 0.012 * p;
+				centerX +
+				drift * plumeH * p ** 1.3 +
+				Math.sin(smokePhase + p * 4) * unit * 0.012 * p * smokeScale;
 			const cy = topY - plumeH * (0.06 + 0.88 * p ** 0.9);
-			const rx = unit * lerp(0.035, 0.11, p) * puffJitter[i];
+			const rx = unit * lerp(0.035, 0.11, p) * puffJitter[i] * smokeScale;
 			const ry = rx * 0.62;
 			const baseOpacity = lerp(0.5, 0.1, p) * lerp(1, 0.8, softness);
 			for (let layer = 2; layer >= 0; layer--) {
@@ -166,24 +190,27 @@ const volcano: PatternModule = {
 		shade.push([centerX, height]);
 		out += el('path', { d: polygon(shade), fill: '#000000', opacity: 0.06 });
 
-		// Lava: kolam kecil di kawah, lalu satu aliran tipis yang meluncur
-		// melewati bibir dan meruncing turun di muka lereng. Pendar tembus
-		// pandang di bawahnya melebar mengikuti softness.
+		// Lava: kolam kecil di kawah, lalu satu aliran yang meluncur melewati
+		// bibir dan meruncing turun di muka lereng. Jangkauannya diukur dari
+		// lebar kerucut di ketinggian itu sendiri supaya aliran tak pernah
+		// keluar siluet, dan lebarnya cukup terbaca di ukuran kecil: ujungnya
+		// selebar pangkal aliran versi lama. Pendar tembus pandang di
+		// bawahnya melebar mengikuti softness.
 		const lavaFill = colors[(colorOffset + 4) % COLORS];
 		out += el('ellipse', {
 			cx: centerX,
 			cy: topY + craterDip * 0.62,
-			rx: craterHalf * 0.55,
-			ry: Math.max(unit * 0.006, craterHalf * 0.16),
+			rx: craterHalf * 0.62,
+			ry: Math.max(unit * 0.008, craterHalf * 0.2),
 			fill: lavaFill,
-			opacity: 0.9
+			opacity: 0.95
 		});
 		const flow: [number, number][] = [];
 		const steps = 16;
 		for (let s = 0; s <= steps; s++) {
 			const p = s / steps;
 			const t = lavaEnd * p;
-			const reach = lerp(craterHalf * 0.2, baseHalf * 0.55, p ** 1.2);
+			const reach = halfAt(t, lavaSide) * lerp(0.2, 0.68, p ** 1.2);
 			const wobble = Math.sin(lavaPhase + p * 5) * unit * 0.008 * p;
 			flow.push([centerX + lavaSide * reach + wobble, yAt(t) + craterDip * (1 - p) * 0.62]);
 		}
@@ -192,18 +219,18 @@ const volcano: PatternModule = {
 			const right: [number, number][] = [];
 			for (let s = 0; s <= steps; s++) {
 				const p = s / steps;
-				const half = (unit * 0.006 * widthScale * (1 - p * 0.8)) / 2;
+				const half = (unit * 0.013 * widthScale * (1 - p * 0.55)) / 2;
 				left.push([flow[s][0] - half, flow[s][1]]);
 				right.push([flow[s][0] + half, flow[s][1]]);
 			}
 			return polygon([...left, ...right.reverse()]);
 		};
 		out += el('path', {
-			d: ribbon(lerp(1.6, 3.2, softness)),
+			d: ribbon(lerp(1.5, 2.4, softness)),
 			fill: lavaFill,
 			opacity: lerp(0.1, 0.2, softness)
 		});
-		out += el('path', { d: ribbon(1), fill: lavaFill, opacity: 0.92 });
+		out += el('path', { d: ribbon(1), fill: lavaFill, opacity: 0.95 });
 
 		return out;
 	}

@@ -12,78 +12,149 @@ const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
 const f = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
 
 /**
- * Tanda geometris abstrak per sektor, digambar dari primitif (bukan glyph
- * font zodiak) supaya hasilnya sama di semua perangkat. Koordinat lokal:
- * pusat tanda di (0, 0), `s` setengah ukuran tanda.
+ * Tanda zodiak sungguhan (Aries sampai Pisces) yang disederhanakan jadi
+ * primitif geometri — garis, busur, lingkaran — bukan glyph font, supaya
+ * ekspornya sama di semua perangkat. Koordinat lokal: pusat tanda di
+ * (0, 0), `s` setengah ukuran tanda, atas = -y. Pasangan yang mirip
+ * dibedakan ujungnya: Virgo berakhir lingkaran di bawah, Scorpio panah
+ * ke atas; Gemini garis lurus, Pisces busur berhadapan.
  */
 function sign(index: number, s: number, stroke: string, width: number, accent: string): string {
 	const line = { fill: 'none', stroke, 'stroke-width': width, 'stroke-linecap': 'round' };
-	const dot = (x: number, y: number, r: number, fill = accent) =>
-		el('circle', { cx: x, cy: y, r, fill });
+	const c = (v: number) => f(v * s);
+	const dot = (x: number, y: number, r: number) =>
+		el('circle', { cx: x * s, cy: y * s, r: r * s, fill: accent });
 	const seg = (x1: number, y1: number, x2: number, y2: number) =>
-		el('line', { x1, y1, x2, y2, ...line });
+		el('line', { x1: x1 * s, y1: y1 * s, x2: x2 * s, y2: y2 * s, ...line });
+	const circ = (x: number, y: number, r: number) =>
+		el('circle', { cx: x * s, cy: y * s, r: r * s, ...line });
+	const path = (d: string) => el('path', { d, ...line, 'stroke-linejoin': 'round' });
+	const poly = (pts: [number, number][]) =>
+		el('polyline', {
+			points: pts.map(([x, y]) => `${c(x)},${c(y)}`).join(' '),
+			...line,
+			'stroke-linejoin': 'round'
+		});
+	// Dua lengkung "m" bersama Virgo dan Scorpio.
+	const humps =
+		seg(-0.85, -0.55, -0.85, 0.9) +
+		seg(-0.3, -0.55, -0.3, 0.9) +
+		path(`M ${c(-0.85)} ${c(-0.55)} A ${c(0.275)} ${c(0.275)} 0 0 1 ${c(-0.3)} ${c(-0.55)}`) +
+		path(`M ${c(-0.3)} ${c(-0.55)} A ${c(0.275)} ${c(0.275)} 0 0 1 ${c(0.25)} ${c(-0.55)}`);
 	switch (index % SECTORS) {
-		case 0: // Lingkaran bertitik pusat.
-			return el('circle', { cx: 0, cy: 0, r: s * 0.85, ...line }) + dot(0, 0, s * 0.28);
-		case 1: // Segitiga.
-			return el('polygon', {
-				points: `0,${f(-s)} ${f(s * 0.9)},${f(s * 0.75)} ${f(-s * 0.9)},${f(s * 0.75)}`,
-				...line,
-				'stroke-linejoin': 'round'
-			});
-		case 2: // Belah ketupat.
-			return el('polygon', {
-				points: `0,${f(-s)} ${f(s * 0.7)},0 0,${f(s)} ${f(-s * 0.7)},0`,
-				...line,
-				'stroke-linejoin': 'round'
-			});
-		case 3: // Persegi.
-			return el('rect', { x: -s * 0.75, y: -s * 0.75, width: s * 1.5, height: s * 1.5, ...line });
-		case 4: // Salib tegak.
-			return seg(0, -s, 0, s) + seg(-s, 0, s, 0);
-		case 5: // Salib miring.
-			return seg(-s * 0.8, -s * 0.8, s * 0.8, s * 0.8) + seg(s * 0.8, -s * 0.8, -s * 0.8, s * 0.8);
-		case 6: // Setengah lingkaran terbuka ke bawah.
-			return el('path', {
-				d: `M ${f(-s)} ${f(s * 0.45)} A ${f(s)} ${f(s)} 0 0 1 ${f(s)} ${f(s * 0.45)}`,
-				...line
-			});
-		case 7: // Tiga titik segitiga.
+		case 0: // Aries: batang tengah, tanduk melengkung keluar ke bawah.
 			return (
-				dot(0, -s * 0.65, s * 0.3) +
-				dot(-s * 0.7, s * 0.55, s * 0.3) +
-				dot(s * 0.7, s * 0.55, s * 0.3)
+				seg(0, -0.2, 0, 0.95) +
+				path(
+					`M ${c(0)} ${c(-0.2)} C ${c(-0.35)} ${c(-0.9)}, ${c(-1)} ${c(-0.85)}, ${c(-0.95)} ${c(-0.2)} ` +
+						`C ${c(-0.93)} ${c(0.12)}, ${c(-0.72)} ${c(0.22)}, ${c(-0.58)} ${c(0.08)}`
+				) +
+				path(
+					`M ${c(0)} ${c(-0.2)} C ${c(0.35)} ${c(-0.9)}, ${c(1)} ${c(-0.85)}, ${c(0.95)} ${c(-0.2)} ` +
+						`C ${c(0.93)} ${c(0.12)}, ${c(0.72)} ${c(0.22)}, ${c(0.58)} ${c(0.08)}`
+				)
 			);
-		case 8: // Chevron tunggal.
-			return el('polyline', {
-				points: `${f(-s)},${f(s * 0.55)} 0,${f(-s * 0.65)} ${f(s)},${f(s * 0.55)}`,
-				...line,
-				'stroke-linejoin': 'round'
-			});
-		case 9: // Dua garis sejajar.
-			return seg(-s, -s * 0.45, s, -s * 0.45) + seg(-s, s * 0.45, s, s * 0.45);
-		case 10: // Bulan sabit dari dua busur.
-			return el('path', {
-				d:
-					`M ${f(s * 0.55)} ${f(-s)} A ${f(s * 1.05)} ${f(s * 1.05)} 0 1 0 ${f(s * 0.55)} ${f(s)} ` +
-					`A ${f(s * 0.8)} ${f(s * 0.8)} 0 1 1 ${f(s * 0.55)} ${f(-s)} Z`,
-				fill: accent,
-				'fill-opacity': 0.85
-			});
-		default: // Bintang empat penjuru.
-			return el('polygon', {
-				points:
-					`0,${f(-s)} ${f(s * 0.28)},${f(-s * 0.28)} ${f(s)},0 ${f(s * 0.28)},${f(s * 0.28)} ` +
-					`0,${f(s)} ${f(-s * 0.28)},${f(s * 0.28)} ${f(-s)},0 ${f(-s * 0.28)},${f(-s * 0.28)}`,
-				fill: accent,
-				'fill-opacity': 0.85
-			});
+		case 1: // Taurus: lingkaran kepala, busur tanduk di atasnya.
+			return (
+				path(`M ${c(-0.95)} ${c(-0.95)} A ${c(1.15)} ${c(1.15)} 0 0 0 ${c(0.95)} ${c(-0.95)}`) +
+				circ(0, 0.38, 0.52)
+			);
+		case 2: // Gemini: dua garis tegak lurus dengan tutup atas-bawah.
+			return (
+				seg(-0.5, -0.8, -0.5, 0.8) +
+				seg(0.5, -0.8, 0.5, 0.8) +
+				path(`M ${c(-0.9)} ${c(-0.72)} Q 0 ${c(-1)} ${c(0.9)} ${c(-0.72)}`) +
+				path(`M ${c(-0.9)} ${c(0.72)} Q 0 ${c(1)} ${c(0.9)} ${c(0.72)}`)
+			);
+		case 3: // Cancer: dua lingkaran diagonal bertitik, ekor mendatar.
+			return (
+				circ(-0.42, -0.38, 0.36) +
+				dot(-0.42, -0.38, 0.12) +
+				seg(-0.05, -0.38, 0.9, -0.38) +
+				circ(0.42, 0.38, 0.36) +
+				dot(0.42, 0.38, 0.12) +
+				seg(0.05, 0.38, -0.9, 0.38)
+			);
+		case 4: // Leo: lingkaran bawah-kiri, ekor melengkung naik berkait.
+			return (
+				circ(-0.38, 0.42, 0.5) +
+				path(
+					`M ${c(0.02)} ${c(0.18)} C ${c(0.55)} ${c(-0.05)}, ${c(0.3)} ${c(-0.75)}, ${c(0.68)} ${c(-0.92)} ` +
+						`C ${c(0.98)} ${c(-0.98)}, ${c(0.95)} ${c(-0.62)}, ${c(0.7)} ${c(-0.6)}`
+				)
+			);
+		case 5: // Virgo: lengkung "m", kaki ketiga berakhir lingkaran bersilang.
+			return (
+				humps + seg(0.25, -0.55, 0.25, 0.15) + circ(0.57, 0.5, 0.36) + seg(0.32, 0.82, 0.85, 0.18)
+			);
+		case 6: // Libra: kubah timbangan di atas garis alas.
+			return (
+				path(
+					`M ${c(-0.95)} ${c(0.15)} H ${c(-0.38)} C ${c(-0.38)} ${c(-0.9)}, ${c(0.38)} ${c(-0.9)}, ` +
+						`${c(0.38)} ${c(0.15)} H ${c(0.95)}`
+				) + seg(-0.95, 0.75, 0.95, 0.75)
+			);
+		case 7: // Scorpio: lengkung "m", ekor naik jadi panah.
+			return (
+				humps +
+				seg(0.25, -0.55, 0.25, 0.9) +
+				seg(0.25, 0.9, 0.9, -0.7) +
+				poly([
+					[0.45, -0.7],
+					[0.9, -0.7],
+					[0.9, -0.25]
+				])
+			);
+		case 8: // Sagittarius: panah diagonal dengan palang melintang.
+			return (
+				seg(-0.85, 0.85, 0.85, -0.85) +
+				seg(0.25, -0.85, 0.85, -0.85) +
+				seg(0.85, -0.85, 0.85, -0.25) +
+				seg(-0.28, -0.42, 0.42, 0.28)
+			);
+		case 9: // Capricorn: lekuk V tajam, ekor lingkaran terpisah di bawah-kanan.
+			return (
+				poly([
+					[-0.9, -0.9],
+					[-0.25, 0.45],
+					[0.3, -0.75]
+				]) +
+				seg(0.3, -0.75, 0.55, 0.07) +
+				circ(0.55, 0.45, 0.38)
+			);
+		case 10: // Aquarius: dua gelombang zigzag sejajar.
+			return (
+				poly([
+					[-0.95, -0.2],
+					[-0.48, -0.62],
+					[0, -0.2],
+					[0.48, -0.62],
+					[0.95, -0.2]
+				]) +
+				poly([
+					[-0.95, 0.55],
+					[-0.48, 0.13],
+					[0, 0.55],
+					[0.48, 0.13],
+					[0.95, 0.55]
+				])
+			);
+		default: // Pisces: dua busur berhadapan diikat garis mendatar.
+			return (
+				path(
+					`M ${c(-0.4)} ${c(-0.9)} C ${c(-0.95)} ${c(-0.45)}, ${c(-0.95)} ${c(0.45)}, ${c(-0.4)} ${c(0.9)}`
+				) +
+				path(
+					`M ${c(0.4)} ${c(-0.9)} C ${c(0.95)} ${c(-0.45)}, ${c(0.95)} ${c(0.45)}, ${c(0.4)} ${c(0.9)}`
+				) +
+				seg(-0.85, 0, 0.85, 0)
+			);
 	}
 }
 
 /**
  * Roda zodiak: cincin tetap pembagian derajat mengelilingi 12 sektor
- * bertanda geometris abstrak, dengan cincin-cincin dalam opsional.
+ * bertanda zodiak geometris, dengan cincin-cincin dalam opsional.
  * `drift` memutar roda sektor terhadap skala derajat yang diam.
  */
 const zodiacWheel: PatternModule = {
@@ -168,18 +239,23 @@ const zodiacWheel: PatternModule = {
 
 		// Skala derajat tetap: garis tiap 5°, lebih panjang tiap 30° (batas
 		// sektor) dan penanda belah ketupat kecil pada tiap batas sektor.
+		// Skala dimampatkan ke dalam roda: penanda terluar di 1.095 radius
+		// + setengah tingginya (maks 0.0225 radius saat thickness 2.5)
+		// = 1.1175 radius = 0.4917 unit, jadi utuh di dalam bingkai pada
+		// ukuran dan thickness berapa pun. Ukuran penanda hanya sebagian
+		// mengikuti thickness supaya tetap terbaca saat garis tipis.
 		for (let d = 0; d < 360; d += 5) {
 			const major = d % 30 === 0;
 			out += radial(
-				radius * 1.02,
-				radius * (major ? 1.1 : 1.055),
+				radius * 1.015,
+				radius * (major ? 1.065 : 1.04),
 				d,
 				major ? 0.9 : 0.45,
 				major ? stroke : stroke * 0.7
 			);
 			if (major) {
-				const [mx, my] = pt(radius * 1.145, d);
-				const m = radius * 0.016 * thickness;
+				const [mx, my] = pt(radius * 1.095, d);
+				const m = radius * (0.01 + 0.005 * thickness);
 				out += el('polygon', {
 					points: `${f(mx)},${f(my - m)} ${f(mx + m * 0.65)},${f(my)} ${f(mx)},${f(my + m)} ${f(mx - m * 0.65)},${f(my)}`,
 					fill: accent,
@@ -200,13 +276,15 @@ const zodiacWheel: PatternModule = {
 				'fill-opacity': lerp(0.16, 0.34, rng())
 			});
 			out += radial(rMainInner, radius, a0, 0.85);
-			// Tanda abstrak di tengah sektor, tegak mengikuti arah tangen.
+			// Tanda zodiak di tengah sektor, tegak mengikuti arah tangen.
+			// s = 0.06 radius: diameter tanda 0.12 radius, masih di dalam
+			// pita sektor selebar 0.2 radius termasuk tebal garisnya.
 			const mid = a0 + 15;
 			const [sx, sy] = pt(radius * 0.9, mid);
 			out += el(
 				'g',
 				{ transform: `translate(${f(sx)} ${f(sy)}) rotate(${f(mid)})` },
-				sign(i, radius * 0.052, line, stroke * 0.9, accent)
+				sign(i, radius * 0.06, line, stroke * 0.9, accent)
 			);
 		}
 		out += ring(rMainInner, 0.95, stroke * 1.15);

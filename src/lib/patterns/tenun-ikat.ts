@@ -33,6 +33,7 @@ interface Motif {
 	cy: number;
 	rx: number;
 	ry: number;
+	scale: number;
 }
 
 /**
@@ -78,12 +79,9 @@ const tenunIkat: PatternModule = {
 			{ scale: 0.16, fill: color(3), ghost: false },
 			{ scale: 0.06, fill: background, ghost: false }
 		];
-		const layerPaths = layers.map(() => '');
 		let bandA = '';
 		let bandB = '';
 		let stripes = '';
-		let sideMotifs = '';
-		let sideCenters = '';
 		const motifs: Motif[] = [];
 
 		for (let row = 0; row < rows; row++) {
@@ -106,67 +104,103 @@ const tenunIkat: PatternModule = {
 				const scale = 0.97 + rng() * 0.06;
 				const rx = cellW * 0.46 * spread * scale;
 				const ry = cellH * 0.42 * scale;
-				motifs.push({ cx, cy: my, rx, ry });
-				layers.forEach((layer, i) => {
-					layerPaths[i] += steppedDiamond(
-						cx,
-						my,
-						rx * layer.scale,
-						ry * layer.scale,
-						layer.scale > 0.4 ? 5 : 3
-					);
-				});
-				// Motif kecil di celah antar-motif utama.
-				const sx = cx + cellW / 2;
-				sideMotifs += steppedDiamond(sx, my, cellW * 0.13, cellH * 0.11, 3);
-				sideCenters += steppedDiamond(sx, my, cellW * 0.055, cellH * 0.045, 2);
+				motifs.push({ cx, cy: my, rx, ry, scale });
 			}
 		}
 
-		// Geometri lapisan didefinisikan sekali lalu dipakai ulang untuk
-		// salinan hantu dan lapisan utama, supaya SVG tidak membengkak.
-		// ID berasal dari geometrinya sendiri, jadi SVG sehalaman tidak
-		// saling meminjam definisi.
-		const idBase = `ti${hashSeed(layerPaths.join('')).toString(36)}`;
-		const layerId = (i: number) => `${idBase}-${i}`;
+		// Motif didefinisikan sekali di defs pada titik asal — geometri tiap
+		// lapisan, motif utuh tujuh lapisan, motif hantu (lapisan warna saja),
+		// motif kecil di celah antar-motif, dan seluruh posisi hantu — lalu
+		// tiap motif cukup satu <use> bertransformasi, bukan geometri penuh
+		// per motif. ID di-hash dari isi defs-nya sendiri (geometri, warna,
+		// posisi), jadi SVG sehalaman seperti thumbnail terang/gelap tidak
+		// saling meminjam definisi yang berbeda.
+		const rx0 = cellW * 0.46 * spread;
+		const ry0 = cellH * 0.42;
+		const layerDs = layers.map((layer) =>
+			steppedDiamond(0, 0, rx0 * layer.scale, ry0 * layer.scale, layer.scale > 0.4 ? 5 : 3)
+		);
+		const sideDs = [
+			steppedDiamond(0, 0, cellW * 0.13, cellH * 0.11, 3),
+			steppedDiamond(0, 0, cellW * 0.055, cellH * 0.045, 2)
+		];
+		// Posisi dibulatkan ke piksel utuh dan skala ke 3 desimal: selisihnya
+		// di bawah setengah piksel, tapi transform-nya jauh lebih pendek.
+		const motifTransform = motifs.map(
+			(m) =>
+				`translate(${Math.round(m.cx)} ${Math.round(m.cy)}) scale(${Number(m.scale.toFixed(3))})`
+		);
+		const sideTransform = motifs.map(
+			(m) => `translate(${Math.round(m.cx + cellW / 2)} ${Math.round(m.cy)})`
+		);
+		const idBase = `ti${hashSeed(
+			[
+				...layerDs,
+				...layers.map((layer) => layer.fill),
+				...sideDs,
+				color(4),
+				background,
+				...motifTransform,
+				...sideTransform
+			].join('')
+		).toString(36)}`;
+		const layerUse = (i: number) => el('use', { href: `#${idBase}${i}`, fill: layers[i].fill });
+		const ghost = softness > 0.01;
+		let defs = layerDs.map((d, i) => el('path', { id: `${idBase}${i}`, d })).join('');
+		defs += el('g', { id: `${idBase}m` }, layers.map((_, i) => layerUse(i)).join(''));
+		if (ghost) {
+			defs += el(
+				'g',
+				{ id: `${idBase}g` },
+				layers.flatMap((layer, i) => (layer.ghost ? [layerUse(i)] : [])).join('')
+			);
+			defs += el(
+				'g',
+				{ id: `${idBase}a` },
+				motifTransform.map((transform) => el('use', { href: `#${idBase}g`, transform })).join('')
+			);
+		}
+		defs += el(
+			'g',
+			{ id: `${idBase}s` },
+			el('path', { d: sideDs[0], fill: color(4) }) + el('path', { d: sideDs[1], fill: background })
+		);
+
 		let out = el('rect', { width, height, fill: background });
-		out += el('defs', {}, layerPaths.map((d, i) => el('path', { id: layerId(i), d })).join(''));
+		out += el('defs', {}, defs);
 		out += el('path', { d: bandA, fill: color(1), 'fill-opacity': 0.07 });
 		out += el('path', { d: bandB, fill: color(4), 'fill-opacity': 0.1 });
 		out += el('path', { d: stripes, fill: color(3), 'fill-opacity': 0.55 });
-		out += el('path', { d: sideMotifs, fill: color(4) });
-		out += el('path', { d: sideCenters, fill: background });
+		out += sideTransform.map((transform) => el('use', { href: `#${idBase}s`, transform })).join('');
 
-		// Bulu ikat bagian pertama: salinan lapisan warna digeser vertikal
-		// makin jauh makin pudar, searah benang lungsi. Softness 0 = tajam.
-		if (softness > 0.01) {
+		// Bulu ikat bagian pertama: salinan seluruh motif hantu digeser
+		// vertikal makin jauh makin pudar, searah benang lungsi.
+		// Softness 0 = tajam.
+		if (ghost) {
 			const bleed = softness * cellH * 0.035;
 			const fade = 0.35 + 0.65 * softness;
-			layers.forEach((layer, i) => {
-				if (!layer.ghost) return;
-				for (const [step, opacity] of [
-					[1, 0.28],
-					[-1, 0.28],
-					[2, 0.14],
-					[-2, 0.14]
-				] as const) {
-					out += el('use', {
-						href: `#${layerId(i)}`,
-						fill: layer.fill,
-						'fill-opacity': opacity * fade,
-						transform: `translate(0 ${num(step * bleed)})`
-					});
-				}
-			});
+			for (const [step, opacity] of [
+				[1, 0.28],
+				[-1, 0.28],
+				[2, 0.14],
+				[-2, 0.14]
+			] as const) {
+				out += el('use', {
+					href: `#${idBase}a`,
+					'fill-opacity': opacity * fade,
+					transform: `translate(0 ${num(step * bleed)})`
+				});
+			}
 		}
 
-		layers.forEach((layer, i) => {
-			out += el('use', { href: `#${layerId(i)}`, fill: layer.fill });
-		});
+		out += motifTransform
+			.map((transform) => el('use', { href: `#${idBase}m`, transform }))
+			.join('');
 
 		// Bulu ikat bagian kedua: serat vertikal pendek di sepanjang tepi
 		// motif terluar, panjang dan goyangannya dari seed, terkendali
-		// softness. Semua serat digabung jadi satu elemen path.
+		// softness. Semua serat digabung jadi satu elemen path; koordinat
+		// dibulatkan ke piksel utuh dan garisnya cukup perintah V.
 		if (softness > 0.01) {
 			let fringe = '';
 			const samples = 5;
@@ -185,8 +219,8 @@ const tenunIkat: PatternModule = {
 						const py = y1 + (y2 - y1) * t;
 						const len = cellH * (0.03 + 0.16 * softness) * (0.55 + rng() * 0.9);
 						fringe +=
-							`M${num(px)} ${num(py - dirY * len * 0.25)} ` +
-							`L${num(px)} ${num(py + dirY * len * 0.75)} `;
+							`M${Math.round(px)} ${Math.round(py - dirY * len * 0.25)}` +
+							`V${Math.round(py + dirY * len * 0.75)}`;
 					}
 				});
 			}

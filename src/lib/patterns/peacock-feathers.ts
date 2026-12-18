@@ -47,11 +47,46 @@ const peacockFeathers: PatternModule = {
 		// busur elips supaya kipas mengisi potret maupun lanskap.
 		const baseX = width / 2;
 		const baseY = height * 1.03;
-		const radiusX = width * 0.54 * size;
-		const radiusY = height * 0.9 * size;
 		const eyeBase =
 			clamp(width * (0.72 / density), unit * 0.018, Math.min(width * 0.075, height * 0.052)) *
 			(0.7 + 0.35 * size);
+
+		// Kalibrasi bingkai: radius busur dibatasi supaya seluruh mata
+		// (termasuk rumbai, bukan hanya pusatnya) tetap di dalam kanvas di
+		// seluruh rentang parameter. Batas memakai kasus terburuk goyangan
+		// sudut (±0,015 rad), jangkauan (0,94–1,03), dan ukuran mata (×1,08)
+		// dari seed mana pun. Mata+rumbai termuat dalam elips 1,22·rx ×
+		// 1,16·ry; ekstensi elips terputar sudut phi adalah hipotenusa di
+		// bawah. Mata tengah tertinggi, mata tepi terluar sekaligus terendah.
+		const margin = Math.max(2, unit * 0.012);
+		const eyeHalfHeight = (rx: number) => rx * 1.55 * 1.16;
+		const centerRx = eyeBase * 1.08;
+		const edgeRx = eyeBase * 0.88 * 1.08;
+		const thetaEdge = spread + 0.015;
+		// Atas: mata tengah tidak melewati margin atas.
+		const radiusYTop = (baseY - margin - eyeHalfHeight(centerRx)) / 1.03;
+		let radiusY = Math.min(height * 0.9 * size, radiusYTop);
+		// Samping: mata tepi tidak melewati margin kiri/kanan. Phi dihitung
+		// dari radius yang diinginkan; setelah radiusX dipotong phi mengecil
+		// dan ekstensi mendatar ikut mengecil, jadi batas ini tetap aman.
+		const phiEdge = Math.atan2(
+			Math.sin(thetaEdge) * width * 0.54 * size * 1.03,
+			Math.cos(thetaEdge) * radiusY * 0.94
+		);
+		const edgeExtentX = Math.hypot(
+			edgeRx * 1.22 * Math.cos(phiEdge),
+			eyeHalfHeight(edgeRx) * Math.sin(phiEdge)
+		);
+		const radiusX = Math.min(
+			width * 0.54 * size,
+			(width / 2 - margin - edgeExtentX) / (Math.sin(thetaEdge) * 1.03)
+		);
+		// Bawah: pada sebaran lebar dan ukuran kecil mata tepi terlalu rendah;
+		// radiusY dinaikkan secukupnya (tidak melewati batas atas) agar mata
+		// tepi terangkat masuk bingkai.
+		const radiusYBottom =
+			(baseY - (height - margin - eyeHalfHeight(edgeRx))) / (Math.cos(spread - 0.015) * 0.94);
+		radiusY = Math.max(radiusY, Math.min(radiusYBottom, radiusYTop));
 
 		interface Feather {
 			t: number;

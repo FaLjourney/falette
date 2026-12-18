@@ -51,61 +51,190 @@ function gradientColor(colors: readonly string[], t: number): string {
 
 /**
  * Tur kuda parsial yang valid: setiap langkah lompatan L (2+1) dan tidak
- * ada petak yang dikunjungi dua kali. Warnsdorff (dahulukan petak dengan
- * jalan keluar tersedikit) plus backtrack ringan berbatas anggaran, diulang
- * dari petak awal acak seed sampai target kunjungan tercapai; bila target
- * tak tercapai, lintasan terpanjang yang ditemukan yang dipakai.
+ * ada petak yang dikunjungi dua kali.
+ *
+ * Warnsdorff murni (dahulukan petak dengan jalan keluar tersedikit) memang
+ * andal mencapai target, tetapi tur parsialnya menempel di pita tepi dan
+ * tengah papan kosong. Karena itu percobaan utama memakai skor cakupan:
+ * petak berikutnya dipilih dari blok, lingkungan 5x5, dan pita
+ * tepi/tengah yang densitas kunjungannya paling rendah, dengan penalti
+ * petak jebakan (jalan keluar 0–2) dan sedikit Warnsdorff. Beberapa
+ * percobaan dari petak awal acak seed dijalankan, lalu yang mencapai
+ * target dengan sebaran terseragam yang dipakai. Bila percobaan cakupan
+ * gagal mencapai target (sebaran mendekati tur penuh atau papan sempit
+ * memanjang), percobaan Warnsdorff murni jadi asuransi capaian; bila
+ * target tetap tak tercapai, lintasan terpanjang yang ditemukan dipakai.
  */
 function findTour(cols: number, rows: number, target: number, rng: () => number): number[] {
 	const total = cols * rows;
-	let best: number[] = [];
-	for (let attempt = 0; attempt < 8 && best.length < target; attempt++) {
-		// Seed: prioritas acak pemecah seri Warnsdorff dan petak awal.
+	const fraction = target / total;
+	// Prahitung per petak: tetangga lompatan L, pita jarak-ke-tepi
+	// (0 tepi, 1 lapis kedua, 2 tengah), dan ukuran lingkungan 5x5.
+	const neighbors: number[][] = new Array(total);
+	const band = new Uint8Array(total);
+	const bandSize = [0, 0, 0];
+	const localTotal = new Int32Array(total);
+	// Grid blok kasar untuk skor langkah, grid halus untuk menilai
+	// keseragaman hasil akhir.
+	const grid = (div: number, maxX: number, maxY: number) => {
+		const bx = clamp(Math.round(cols / div), 2, maxX);
+		const by = clamp(Math.round(rows / div), 2, maxY);
+		const id = new Int32Array(total);
+		const size = new Array<number>(bx * by).fill(0);
+		for (let y = 0; y < rows; y++) {
+			for (let x = 0; x < cols; x++) {
+				const b = Math.floor((y / rows) * by) * bx + Math.floor((x / cols) * bx);
+				id[y * cols + x] = b;
+				size[b]++;
+			}
+		}
+		return { id, size };
+	};
+	const coarse = grid(3, 6, 8);
+	const fine = grid(2, 8, 12);
+	for (let y = 0; y < rows; y++) {
+		for (let x = 0; x < cols; x++) {
+			const cell = y * cols + x;
+			const list: number[] = [];
+			for (const [dx, dy] of MOVES) {
+				const nx = x + dx;
+				const ny = y + dy;
+				if (nx >= 0 && ny >= 0 && nx < cols && ny < rows) list.push(ny * cols + nx);
+			}
+			neighbors[cell] = list;
+			band[cell] = Math.min(x, y, cols - 1 - x, rows - 1 - y, 2);
+			bandSize[band[cell]]++;
+			let around = 0;
+			for (let oy = -2; oy <= 2; oy++) {
+				for (let ox = -2; ox <= 2; ox++) {
+					const mx = x + ox;
+					const my = y + oy;
+					if (mx >= 0 && my >= 0 && mx < cols && my < rows) around++;
+				}
+			}
+			localTotal[cell] = around;
+		}
+	}
+	// Ketidakseragaman: deviasi densitas kunjungan tiap blok halus dan
+	// tiap pita dari densitas keseluruhan; makin kecil makin seimbang.
+	const unevenness = (path: number[]): number => {
+		const blockCount = new Array<number>(fine.size.length).fill(0);
+		const bandCount = [0, 0, 0];
+		for (const cell of path) {
+			blockCount[fine.id[cell]]++;
+			bandCount[band[cell]]++;
+		}
+		const overall = path.length / total;
+		let sum = 0;
+		for (let b = 0; b < fine.size.length; b++) {
+			sum += fine.size[b] * Math.abs(blockCount[b] / fine.size[b] - overall);
+		}
+		for (let b = 0; b < 3; b++) {
+			if (bandSize[b] > 0) sum += bandSize[b] * Math.abs(bandCount[b] / bandSize[b] - overall);
+		}
+		return sum / total;
+	};
+
+	let best: number[] | null = null;
+	let bestScore = Infinity;
+	let longest: number[] = [];
+	// Satu percobaan backtrack berbatas anggaran dari petak awal acak
+	// seed. `pure` = urutan Warnsdorff murni; selain itu skor cakupan.
+	const attempt = (pure: boolean): boolean => {
 		const priority = Array.from({ length: total }, () => rng());
 		const visited = new Uint8Array(total);
 		const path: number[] = [];
+		const blockCount = new Array<number>(coarse.size.length).fill(0);
+		const bandCount = [0, 0, 0];
+		const localCount = new Int32Array(total);
 		let budget = 6000;
-		const visit = (cell: number): boolean => {
-			visited[cell] = 1;
-			path.push(cell);
-			if (path.length > best.length) best = [...path];
-			if (path.length >= target) return true;
-			if (--budget < 0) {
-				visited[cell] = 0;
-				path.pop();
-				return false;
-			}
+		let localBest: number[] = [];
+		const bumpLocal = (cell: number, delta: number) => {
 			const cx = cell % cols;
 			const cy = Math.floor(cell / cols);
-			const candidates: [number, number, number][] = [];
-			for (const [dx, dy] of MOVES) {
-				const nx = cx + dx;
-				const ny = cy + dy;
-				if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
-				const next = ny * cols + nx;
+			for (let oy = -2; oy <= 2; oy++) {
+				for (let ox = -2; ox <= 2; ox++) {
+					const mx = cx + ox;
+					const my = cy + oy;
+					if (mx >= 0 && my >= 0 && mx < cols && my < rows) localCount[my * cols + mx] += delta;
+				}
+			}
+		};
+		const enter = (cell: number) => {
+			visited[cell] = 1;
+			path.push(cell);
+			blockCount[coarse.id[cell]]++;
+			bandCount[band[cell]]++;
+			if (!pure) bumpLocal(cell, 1);
+		};
+		const leave = (cell: number) => {
+			visited[cell] = 0;
+			path.pop();
+			blockCount[coarse.id[cell]]--;
+			bandCount[band[cell]]--;
+			if (!pure) bumpLocal(cell, -1);
+		};
+		const visit = (cell: number): boolean => {
+			enter(cell);
+			if (path.length > localBest.length) localBest = [...path];
+			if (path.length >= target) return true;
+			if (--budget < 0) {
+				leave(cell);
+				return false;
+			}
+			const candidates: [number, number][] = [];
+			for (const next of neighbors[cell]) {
 				if (visited[next]) continue;
 				let onward = 0;
-				for (const [ex, ey] of MOVES) {
-					const mx = nx + ex;
-					const my = ny + ey;
-					if (mx >= 0 && my >= 0 && mx < cols && my < rows && !visited[my * cols + mx]) {
-						onward++;
-					}
+				for (const move of neighbors[next]) if (!visited[move]) onward++;
+				let score: number;
+				if (pure) {
+					score = onward + 0.5 * priority[next];
+				} else {
+					const trap = onward === 0 ? 10 : onward === 1 ? 0.6 : onward === 2 ? 0.1 : 0;
+					score =
+						2.2 * (blockCount[coarse.id[next]] / coarse.size[coarse.id[next]]) +
+						1.4 * (localCount[next] / localTotal[next]) +
+						1.5 * (bandCount[band[next]] / bandSize[band[next]]) +
+						trap +
+						onward / 8 +
+						0.15 * priority[next];
 				}
-				candidates.push([onward, priority[next], next]);
+				candidates.push([score, next]);
 			}
-			candidates.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-			for (const [, , next] of candidates) {
+			candidates.sort((a, b) => a[0] - b[0]);
+			for (const [, next] of candidates) {
 				if (visit(next)) return true;
 				if (budget < 0) break;
 			}
-			visited[cell] = 0;
-			path.pop();
+			leave(cell);
 			return false;
 		};
 		visit(Math.floor(rng() * total));
+		if (localBest.length > longest.length) longest = localBest;
+		if (localBest.length < target) return false;
+		const tour = localBest.slice(0, target);
+		const score = unevenness(tour);
+		if (score < bestScore) {
+			bestScore = score;
+			best = tour;
+		}
+		return true;
+	};
+
+	// Mendekati tur penuh percobaan cakupan makin sering terjebak, jadi
+	// dikurangi; asuransi Warnsdorff murni selalu jalan di sana, dan di
+	// sebaran lain hanya bila cakupan gagal mencapai target.
+	let covered = false;
+	for (let i = 0, n = fraction > 0.85 ? 2 : 3; i < n; i++) {
+		covered = attempt(false) || covered;
 	}
-	return best;
+	if (!covered || fraction > 0.85) {
+		for (let i = 0; i < 8; i++) {
+			if (attempt(true)) break;
+		}
+	}
+	return best ?? longest;
 }
 
 /** A knight's L-shaped tour across a faint chessboard, coloured along its path. */
@@ -115,8 +244,9 @@ const knightTour: PatternModule = {
 	category: 'math',
 	params: { density: DENSITY, thickness: THICKNESS, spread: SPREAD },
 	// Petak lebih besar dan lintasan lebih tebal di thumbnail supaya
-	// lompatan L-nya terbaca kecil.
-	thumbParams: { density: 7, thickness: 0.26, spread: 0.75 },
+	// lompatan L-nya terbaca kecil; sebarannya sama dengan bawaan supaya
+	// thumbnail mewakili komposisi wallpaper, bukan lebih penuh.
+	thumbParams: { density: 7, thickness: 0.26, spread: 0.6 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const density = Number(params.density);

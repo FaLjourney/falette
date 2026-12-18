@@ -4,7 +4,7 @@ import { el, num } from './svg';
 import type { Params, PatternModule, RenderConfig } from './types';
 import type { EffectModule } from '../effects/types';
 
-export const ENGINE_VERSION = 6;
+export const ENGINE_VERSION = 7;
 
 function withDefaults(pattern: PatternModule, params: Params): Params {
 	const resolved: Params = {};

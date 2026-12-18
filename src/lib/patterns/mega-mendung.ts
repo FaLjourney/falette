@@ -74,10 +74,26 @@ function bandColor(sorted: readonly Rgb[], t: number): string {
 	]);
 }
 
-/** Kurva tertutup halus (Catmull-Rom jadi Bézier kubik) lewat semua titik. */
-function smoothClosed(points: readonly (readonly [number, number])[]): string {
+/**
+ * Kurva tertutup halus (Catmull-Rom jadi Bézier kubik) lewat semua titik.
+ * Mengembalikan null bila kurvanya seluruhnya di luar kanvas: kotak
+ * pembatas titik-titiknya beserta titik kontrol Bézier (yang mengurung
+ * kurva) ditambah setengah lebar stroke dan kelonggaran pembulatan
+ * `num()` tidak menyentuh kanvas, jadi path-nya memang tak terlihat dan
+ * tak perlu ditulis.
+ */
+function smoothClosed(
+	points: readonly (readonly [number, number])[],
+	width: number,
+	height: number,
+	strokeWidth: number
+): string | null {
 	const n = points.length;
-	let d = `M${num(points[0][0])} ${num(points[0][1])}`;
+	const segments: string[] = [];
+	let minX = Infinity;
+	let maxX = -Infinity;
+	let minY = Infinity;
+	let maxY = -Infinity;
 	for (let i = 0; i < n; i++) {
 		const p0 = points[(i - 1 + n) % n];
 		const p1 = points[i];
@@ -87,9 +103,17 @@ function smoothClosed(points: readonly (readonly [number, number])[]): string {
 		const c1y = p1[1] + (p2[1] - p0[1]) / 6;
 		const c2x = p2[0] - (p3[0] - p1[0]) / 6;
 		const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-		d += `C${num(c1x)} ${num(c1y)} ${num(c2x)} ${num(c2y)} ${num(p2[0])} ${num(p2[1])}`;
+		minX = Math.min(minX, c1x, c2x, p2[0]);
+		maxX = Math.max(maxX, c1x, c2x, p2[0]);
+		minY = Math.min(minY, c1y, c2y, p2[1]);
+		maxY = Math.max(maxY, c1y, c2y, p2[1]);
+		segments.push(`C${num(c1x)} ${num(c1y)} ${num(c2x)} ${num(c2y)} ${num(p2[0])} ${num(p2[1])}`);
 	}
-	return `${d}Z`;
+	const pad = strokeWidth / 2 + 0.01;
+	if (maxX + pad < 0 || minX - pad > width || maxY + pad < 0 || minY - pad > height) {
+		return null;
+	}
+	return `M${num(points[0][0])} ${num(points[0][1])}${segments.join('')}Z`;
 }
 
 /**
@@ -181,8 +205,14 @@ const megaMendung: PatternModule = {
 								cy + (CENTER_Y + (y - CENTER_Y) * sy) * halfH
 							] as readonly [number, number]
 					);
+					// Culling per path, sesudah semua undian rng awan ini
+					// (skala, geseran, jitter di atas), jadi urutan rng dan
+					// tampilan tiap seed tidak berubah; hanya path yang
+					// seluruhnya di luar kanvas yang tidak ditulis.
+					const d = smoothClosed(points, width, height, stroke);
+					if (d === null) continue;
 					out += el('path', {
-						d: smoothClosed(points),
+						d,
 						// Inti berhenti sebelum warna terterang supaya tidak jadi
 						// celah putih panjang di tengah awan.
 						fill: bandColor(sorted, layers === 1 ? 0 : (layer / (layers - 1)) * 0.9),

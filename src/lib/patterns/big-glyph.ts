@@ -73,7 +73,15 @@ const bigGlyph: PatternModule = {
 					'text-anchor': 'middle',
 					fill,
 					...(opacity === undefined ? {} : { 'fill-opacity': opacity }),
-					transform: `rotate(${num(angle)} ${num(cx)} ${num(cy)})${italic ? ' skewX(-10)' : ''}`
+					// Skew harus berpusat di glif ini sendiri (x, y): skewX polos
+					// berputar pada titik asal kanvas, jadi glif bergeser sejauh
+					// tan(10°) × y — di kanvas potret ratusan piksel ke kiri,
+					// sampai anchor keluar tepi dan hurufnya hilang terpotong.
+					transform: `rotate(${num(angle)} ${num(cx)} ${num(cy)})${
+						italic
+							? ` translate(${num(x)} ${num(y)}) skewX(-10) translate(${num(-x)} ${num(-y)})`
+							: ''
+					}`
 				},
 				glyph
 			);

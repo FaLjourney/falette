@@ -23,8 +23,10 @@ const ampersand: PatternModule = {
 	name: 'Ampersand',
 	category: 'geometry',
 	params: { density: DENSITY, size: SIZE, angle: ANGLE },
-	// Di thumbnail glif harus terbaca sebagai &, jadi lebih sedikit dan besar.
-	thumbParams: { density: 4, size: 1.1, angle: 14 },
+	// Thumbnail 240×300: jumlah kolom sama dengan wallpaper tinggi bawaan
+	// (density 6) dan glif hanya sedikit lebih besar, jadi ritme dan
+	// proporsinya mewakili hasil akhir, bukan versi jauh lebih kasar.
+	thumbParams: { density: 6, size: 1.05, angle: 16 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const size = Number(params.size);
@@ -60,7 +62,12 @@ const ampersand: PatternModule = {
 					'text-anchor': 'middle',
 					fill: outline ? 'none' : color,
 					...(outline ? { stroke: color, 'stroke-width': Math.max(1, fontSize * 0.035) } : {}),
-					transform: `rotate(${num(rotate)} ${num(x)} ${num(y)})${italic ? ` skewX(-10)` : ''}`
+					// Rotasi dan skew italic sama-sama berpusat di glif ini
+					// (translate–rotate–skew–translate). skewX telanjang
+					// berputar di titik asal (0,0), sehingga glif makin ke
+					// bawah makin bergeser ke kiri — pada wallpaper tinggi
+					// ratusan piksel — dan kuadran kanan-bawah kosong.
+					transform: `translate(${num(x)} ${num(y)}) rotate(${num(rotate)})${italic ? ' skewX(-10)' : ''} translate(${num(-x)} ${num(-y)})`
 				},
 				GLYPH
 			);
