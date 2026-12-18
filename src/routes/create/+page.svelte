@@ -27,9 +27,12 @@
 	import {
 		EFFECTS,
 		PATTERN_LIST,
-		PATTERNS,
 		designColors,
 		downloadName,
+		ensurePattern,
+		getLoadedPattern,
+		isKnownPattern,
+		patternMeta,
 		renderDesign,
 		type Mode
 	} from '#lib/design.ts';
@@ -122,7 +125,8 @@
 			: ((PALETTES.find((p) => p.id === app.design.paletteId) ?? PALETTES[0]).name[app.lang] ?? '')
 	);
 	const colors = $derived(designColors(app.design));
-	const schema = $derived(PATTERNS[app.design.pattern].params);
+	// Schema slider dari metadata ringan; modul pola dimuat per kebutuhan.
+	const schema = $derived(patternMeta(app.design.pattern)?.params ?? {});
 	// Unggulan diundi acak sekali per sesi (di klien, sesudah mount, agar
 	// tidak bentrok dengan hasil prerender); pola terpilih selalu ikut tampil.
 	let featuredBase = $state<string[] | undefined>(undefined);
@@ -153,11 +157,15 @@
 		`${t().createPage.download} ${formatLabel}${exportVariant === 'both' ? ' ×2' : ''}`
 	);
 	const tooLarge = $derived(format === 'png' && pngTooLarge(size.width, size.height));
+	// Kode SVG menunggu modul pola termuat; kosong sesaat bila chunk
+	// polanya baru diunduh (pratinjau memicu pemuatannya).
 	const codeTexts = $derived(
-		chosenVariants.map((variant) => ({
-			variant,
-			text: svgCode(renderDesign(app.design, variant, size.width, size.height))
-		}))
+		getLoadedPattern(app.design.pattern)
+			? chosenVariants.map((variant) => ({
+					variant,
+					text: svgCode(renderDesign(app.design, variant, size.width, size.height))
+				}))
+			: chosenVariants.map((variant) => ({ variant, text: '' }))
 	);
 	const clock = $derived.by(() => {
 		const locale = app.lang === 'id' ? 'id-ID' : 'en-US';
@@ -203,7 +211,7 @@
 
 	function applyHash() {
 		const parsed = parseCreateHash(window.location.hash);
-		if (parsed.pattern && PATTERNS[parsed.pattern]) app.design.pattern = parsed.pattern;
+		if (parsed.pattern && isKnownPattern(parsed.pattern)) app.design.pattern = parsed.pattern;
 		if (parsed.paletteId && PALETTES.some((p) => p.id === parsed.paletteId))
 			app.design.paletteId = parsed.paletteId;
 		if (parsed.seed) app.design.seed = parsed.seed;
@@ -397,6 +405,7 @@
 		processing = true;
 		exportError = false;
 		try {
+			await ensurePattern(app.design.pattern);
 			const svg = renderDesign(app.design, variant, width, height);
 			const img = new Image();
 			const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
@@ -422,16 +431,22 @@
 			processing = false;
 		}
 	}
-	function downloadSvg(variant: Variant) {
+	async function downloadSvg(variant: Variant) {
+		try {
+			await ensurePattern(app.design.pattern);
+		} catch {
+			exportError = true;
+			return;
+		}
 		const svg = renderDesign(app.design, variant, size.width, size.height);
 		saveBlob(
 			new Blob([svg], { type: 'image/svg+xml' }),
 			downloadName(app.design, variant, size.width, size.height, 'svg')
 		);
 	}
-	function downloadSvgAll() {
+	async function downloadSvgAll() {
 		if (customInvalid) return;
-		for (const variant of chosenVariants) downloadSvg(variant);
+		for (const variant of chosenVariants) await downloadSvg(variant);
 	}
 	async function download() {
 		if (processing || tooLarge || customInvalid) return;

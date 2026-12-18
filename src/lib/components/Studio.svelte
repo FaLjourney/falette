@@ -5,7 +5,14 @@
 	import PatternPicker from './PatternPicker.svelte';
 	import PalettePicker from './PalettePicker.svelte';
 	import { app, t } from '#lib/state.svelte.ts';
-	import { PATTERN_LIST, PATTERNS, downloadName, renderDesign, type Mode } from '#lib/design.ts';
+	import {
+		PATTERN_LIST,
+		downloadName,
+		ensurePattern,
+		patternMeta,
+		renderDesign,
+		type Mode
+	} from '#lib/design.ts';
 	import { featuredIdsForSession, featuredPatterns } from '#lib/pattern-picker.ts';
 	import { PALETTES, featuredPalettes } from '#lib/palettes.ts';
 
@@ -60,7 +67,8 @@
 	});
 
 	const size = $derived(DEVICES[device]);
-	const schema = $derived(PATTERNS[app.design.pattern].params);
+	// Schema slider dari metadata ringan; modul pola dimuat per kebutuhan.
+	const schema = $derived(patternMeta(app.design.pattern)?.params ?? {});
 	const layerKey = $derived(
 		'layers' in schema
 			? 'layers'
@@ -95,8 +103,14 @@
 	function randomSeed() {
 		app.design = { ...app.design, seed: String(Math.floor(10000 + Math.random() * 90000)) };
 	}
-	function download() {
+	async function download() {
 		const variant = app.mode === 'dark' ? 'dark' : 'light';
+		// Modul pola mungkin belum termuat (baru dipilih): tunggu chunk-nya.
+		try {
+			await ensurePattern(app.design.pattern);
+		} catch {
+			return;
+		}
 		const svg = renderDesign(app.design, variant, size.width, size.height);
 		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
 		const a = document.createElement('a');

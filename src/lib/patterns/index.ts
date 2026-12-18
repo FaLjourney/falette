@@ -1,171 +1,28 @@
-import type { Category, PatternModule } from '../engine/types';
+import type { PatternModule } from '../engine/types';
+import hills from './hills';
+import { PATTERN_META, type PatternMeta } from './meta';
 
-/** What the pattern list needs to know about a pattern without loading its module (ENG-03). */
-export interface PatternInfo {
-	id: string;
-	name: string;
-	category: Category;
-}
+export type { PatternMeta };
 
-/** Light list of all 150 patterns, in the order Create shows them. IDs are permanent (PAT-09). */
-export const PATTERN_LIST: readonly PatternInfo[] = [
-	{ id: 'arcs', name: 'Arcs', category: 'landscape' },
-	{ id: 'hills', name: 'Hills', category: 'landscape' },
-	{ id: 'waves', name: 'Waves', category: 'landscape' },
-	{ id: 'gradient', name: 'Gradient', category: 'gradient' },
-	{ id: 'mesh-gradient', name: 'Mesh Gradient', category: 'gradient' },
-	{ id: 'blobs', name: 'Blobs', category: 'organic' },
-	{ id: 'dots', name: 'Dots', category: 'geometry' },
-	{ id: 'stripes', name: 'Stripes', category: 'geometry' },
-	{ id: 'circles', name: 'Circles', category: 'geometry' },
-	{ id: 'low-poly', name: 'Low Poly', category: 'geometry' },
-	{ id: 'truchet', name: 'Truchet', category: 'tiles-textiles' },
-	{ id: 'radial-burst', name: 'Radial Burst', category: 'lines-flow' },
-	{ id: 'ridge-lines', name: 'Ridge Lines', category: 'landscape' },
-	{ id: 'topography', name: 'Topography', category: 'landscape' },
-	{ id: 'duotone-shapes', name: 'Duotone Shapes', category: 'geometry' },
-	{ id: 'voronoi', name: 'Voronoi', category: 'organic' },
-	{ id: 'hexagon', name: 'Hexagon', category: 'tiles-textiles' },
-	{ id: 'bauhaus', name: 'Bauhaus', category: 'geometry' },
-	{ id: 'phyllotaxis', name: 'Phyllotaxis', category: 'math' },
-	{ id: 'papercut', name: 'Papercut', category: 'landscape' },
-	{ id: 'wavy-stripes', name: 'Wavy Stripes', category: 'lines-flow' },
-	{ id: 'mondrian', name: 'Mondrian', category: 'geometry' },
-	{ id: 'conic-gradient', name: 'Conic Gradient', category: 'gradient' },
-	{ id: 'pine-forest', name: 'Pine Forest', category: 'landscape' },
-	{ id: 'halftone', name: 'Halftone', category: 'retro-digital' },
-	{ id: 'flow-field', name: 'Flow Field', category: 'lines-flow' },
-	{ id: 'clouds', name: 'Clouds', category: 'sky-weather' },
-	{ id: 'fractal', name: 'Fractal', category: 'math' },
-	{ id: 'chevron', name: 'Chevron', category: 'tiles-textiles' },
-	{ id: 'isometric-cubes', name: 'Isometric Cubes', category: 'geometry' },
-	{ id: 'argyle', name: 'Argyle', category: 'tiles-textiles' },
-	{ id: 'plaid', name: 'Plaid', category: 'tiles-textiles' },
-	{ id: 'scales', name: 'Scales', category: 'tiles-textiles' },
-	{ id: 'memphis', name: 'Memphis', category: 'geometry' },
-	{ id: 'terrazzo', name: 'Terrazzo', category: 'tiles-textiles' },
-	{ id: 'moire', name: 'Moiré', category: 'lines-flow' },
-	{ id: 'spirograph', name: 'Spirograph', category: 'math' },
-	{ id: 'rose-curves', name: 'Rose Curves', category: 'math' },
-	{ id: 'circle-packing', name: 'Circle Packing', category: 'geometry' },
-	{ id: 'ripple', name: 'Ripple', category: 'lines-flow' },
-	{ id: 'plexus', name: 'Plexus', category: 'lines-flow' },
-	{ id: 'maze', name: 'Maze', category: 'math' },
-	{ id: 'cellular-automata', name: 'Cellular Automata', category: 'math' },
-	{ id: 'starfield', name: 'Starfield', category: 'sky-weather' },
-	{ id: 'penrose', name: 'Penrose', category: 'tiles-textiles' },
-	{ id: 'kaleidoscope', name: 'Kaleidoscope', category: 'math' },
-	{ id: 'op-art', name: 'Op Art', category: 'geometry' },
-	{ id: 'houndstooth', name: 'Houndstooth', category: 'tiles-textiles' },
-	{ id: 'herringbone', name: 'Herringbone', category: 'tiles-textiles' },
-	{ id: 'overlapping-circles', name: 'Overlapping Circles', category: 'geometry' },
-	{ id: 'metaballs', name: 'Metaballs', category: 'organic' },
-	{ id: 'l-system', name: 'L-System', category: 'organic' },
-	{ id: 'stippling', name: 'Stippling', category: 'retro-digital' },
-	{ id: 'crosshatch', name: 'Crosshatch', category: 'lines-flow' },
-	{ id: 'mosaic', name: 'Mosaic', category: 'retro-digital' },
-	{ id: 'circuit', name: 'Circuit', category: 'retro-digital' },
-	{ id: 'ribbons', name: 'Ribbons', category: 'lines-flow' },
-	{ id: 'synthwave', name: 'Synthwave', category: 'retro-digital' },
-	{ id: 'wireframe-terrain', name: 'Wireframe Terrain', category: 'landscape' },
-	{ id: 'origami', name: 'Origami', category: 'geometry' },
-	{ id: 'crackle', name: 'Crackle', category: 'organic' },
-	{ id: 'agate', name: 'Agate', category: 'organic' },
-	{ id: 'string-art', name: 'String Art', category: 'lines-flow' },
-	{ id: 'waveform', name: 'Waveform', category: 'retro-digital' },
-	{ id: 'holographic', name: 'Holographic', category: 'gradient' },
-	{ id: 'golden-spiral', name: 'Golden Spiral', category: 'math' },
-	{ id: 'hyperbolic', name: 'Hyperbolic', category: 'math' },
-	{ id: 'chladni', name: 'Chladni', category: 'math' },
-	{ id: 'tunnel', name: 'Tunnel', category: 'lines-flow' },
-	{ id: 'camouflage', name: 'Camouflage', category: 'organic' },
-	{ id: 'wood-grain', name: 'Wood Grain', category: 'organic' },
-	{ id: 'brick', name: 'Brick', category: 'tiles-textiles' },
-	{ id: 'knit', name: 'Knit', category: 'tiles-textiles' },
-	{ id: 'twill', name: 'Twill', category: 'tiles-textiles' },
-	{ id: 'lightning', name: 'Lightning', category: 'sky-weather' },
-	{ id: 'rain-snow', name: 'Rain Snow', category: 'sky-weather' },
-	{ id: 'skyline', name: 'Skyline', category: 'landscape' },
-	{ id: 'fantasy-map', name: 'Fantasy Map', category: 'landscape' },
-	{ id: 'street-map', name: 'Street Map', category: 'landscape' },
-	{ id: 'graph-paper', name: 'Graph Paper', category: 'retro-digital' },
-	{ id: 'hud-radar', name: 'HUD Radar', category: 'retro-digital' },
-	{ id: 'marbling', name: 'Marbling', category: 'organic' },
-	{ id: 'reaction-diffusion', name: 'Reaction Diffusion', category: 'organic' },
-	{ id: 'dithering', name: 'Dithering', category: 'retro-digital' },
-	{ id: 'glitch', name: 'Glitch', category: 'retro-digital' },
-	{ id: 'mandelbrot', name: 'Mandelbrot', category: 'math' },
-	{ id: 'domain-warp', name: 'Domain Warp', category: 'organic' },
-	{ id: 'dla', name: 'DLA', category: 'organic' },
-	{ id: 'digital-rain', name: 'Digital Rain', category: 'retro-digital' },
-	{ id: 'strange-attractor', name: 'Strange Attractor', category: 'math' },
-	{ id: 'plasma', name: 'Plasma', category: 'gradient' },
-	{ id: 'tie-dye', name: 'Tie-Dye', category: 'organic' },
-	{ id: 'watercolor', name: 'Watercolor', category: 'organic' },
-	{ id: 'pixel-sort', name: 'Pixel Sort', category: 'retro-digital' },
-	{ id: 'ascii', name: 'ASCII', category: 'retro-digital' },
-	{ id: 'fractal-flame', name: 'Fractal Flame', category: 'math' },
-	{ id: 'newton-fractal', name: 'Newton Fractal', category: 'math' },
-	{ id: 'batik-kawung', name: 'Batik Kawung', category: 'tiles-textiles' },
-	{ id: 'moon-phases', name: 'Moon Phases', category: 'sky-weather' },
-	{ id: 'rice-terraces', name: 'Rice Terraces', category: 'landscape' },
-	{ id: 'bamboo-grove', name: 'Bamboo Grove', category: 'landscape' },
-	{ id: 'volcano', name: 'Volcano', category: 'landscape' },
-	{ id: 'monstera-leaves', name: 'Monstera Leaves', category: 'organic' },
-	{ id: 'coral-reef', name: 'Coral Reef', category: 'organic' },
-	{ id: 'waterfall', name: 'Waterfall', category: 'landscape' },
-	{ id: 'desert-dunes', name: 'Desert Dunes', category: 'landscape' },
-	{ id: 'rose-window', name: 'Rose Window', category: 'geometry' },
-	{ id: 'zellige', name: 'Zellige', category: 'tiles-textiles' },
-	{ id: 'spiral-staircase', name: 'Spiral Staircase', category: 'geometry' },
-	{ id: 'torii-gates', name: 'Torii Gates', category: 'landscape' },
-	{ id: 'bridge-truss', name: 'Bridge Truss', category: 'geometry' },
-	{ id: 'pagoda', name: 'Pagoda', category: 'landscape' },
-	{ id: 'mega-mendung', name: 'Mega Mendung', category: 'tiles-textiles' },
-	{ id: 'batik-parang', name: 'Batik Parang', category: 'tiles-textiles' },
-	{ id: 'tenun-ikat', name: 'Tenun Ikat', category: 'tiles-textiles' },
-	{ id: 'songket', name: 'Songket', category: 'tiles-textiles' },
-	{ id: 'ulos', name: 'Ulos', category: 'tiles-textiles' },
-	{ id: 'kente', name: 'Kente', category: 'tiles-textiles' },
-	{ id: 'sashiko', name: 'Sashiko', category: 'tiles-textiles' },
-	{ id: 'kilim', name: 'Kilim', category: 'tiles-textiles' },
-	{ id: 'orbits', name: 'Orbits', category: 'sky-weather' },
-	{ id: 'eclipse', name: 'Eclipse', category: 'sky-weather' },
-	{ id: 'comets', name: 'Comets', category: 'sky-weather' },
-	{ id: 'zodiac-wheel', name: 'Zodiac Wheel', category: 'math' },
-	{ id: 'globe-graticule', name: 'Globe Graticule', category: 'geometry' },
-	{ id: 'big-glyph', name: 'Big Glyph', category: 'retro-digital' },
-	{ id: 'alphabet-grid', name: 'Alphabet Grid', category: 'retro-digital' },
-	{ id: 'morse-code', name: 'Morse Code', category: 'retro-digital' },
-	{ id: 'ampersand', name: 'Ampersand', category: 'geometry' },
-	{ id: 'calligraphy-strokes', name: 'Calligraphy Strokes', category: 'lines-flow' },
-	{ id: 'tangram', name: 'Tangram', category: 'geometry' },
-	{ id: 'gears', name: 'Gears', category: 'geometry' },
-	{ id: 'piano-keys', name: 'Piano Keys', category: 'retro-digital' },
-	{ id: 'hot-air-balloons', name: 'Hot Air Balloons', category: 'sky-weather' },
-	{ id: 'paper-planes', name: 'Paper Planes', category: 'sky-weather' },
-	{ id: 'knight-tour', name: 'Knight Tour', category: 'math' },
-	{ id: 'fingerprint', name: 'Fingerprint', category: 'organic' },
-	{ id: 'rumah-gadang', name: 'Rumah Gadang', category: 'landscape' },
-	{ id: 'stupa-terraces', name: 'Stupa Terraces', category: 'landscape' },
-	{ id: 'wayang-kulit', name: 'Wayang Kulit', category: 'landscape' },
-	{ id: 'koi-pond', name: 'Koi Pond', category: 'organic' },
-	{ id: 'peacock-feathers', name: 'Peacock Feathers', category: 'organic' },
-	{ id: 'murmuration', name: 'Murmuration', category: 'sky-weather' },
-	{ id: 'jellyfish', name: 'Jellyfish', category: 'organic' },
-	{ id: 'dna-helix', name: 'DNA Helix', category: 'math' },
-	{ id: 'subway-map', name: 'Subway Map', category: 'lines-flow' },
-	{ id: 'greek-key', name: 'Greek Key', category: 'tiles-textiles' },
-	{ id: 'paisley', name: 'Paisley', category: 'tiles-textiles' },
-	{ id: 'braille', name: 'Braille', category: 'retro-digital' },
-	{ id: 'apollonian-gasket', name: 'Apollonian Gasket', category: 'math' }
-];
+/**
+ * Daftar ringan 150 pola untuk UI (id, nama, kategori, parameter,
+ * thumbParams) tanpa memuat modul polanya. Modul dimuat per kebutuhan
+ * lewat loadPattern() — satu chunk per pola (ENG-10).
+ */
+export const PATTERN_LIST: readonly PatternMeta[] = PATTERN_META;
 
-// One chunk per pattern module (ENG-10). Create loads all of them after mount until lazy loading
-// per pattern arrives in phase 2.
+/**
+ * Pola awal kedua halaman (desain bawaan Studio/Create) diimpor statis
+ * supaya hasil prerender Home dan Create tetap membawa SVG-nya persis
+ * seperti sebelumnya, tanpa menunggu chunk. 149 pola lain + Diamonds
+ * tersembunyi dimuat per kebutuhan.
+ */
+export const INITIAL_PATTERNS: Record<string, PatternModule> = { hills };
+
+// Satu chunk per modul pola (ENG-10); hanya pola yang benar-benar
+// ditampilkan/dipakai yang diunduh.
 const modules: Record<string, () => Promise<{ default: PatternModule }>> = {
 	arcs: () => import('./arcs'),
-	hills: () => import('./hills'),
 	waves: () => import('./waves'),
 	gradient: () => import('./gradient'),
 	'mesh-gradient': () => import('./mesh-gradient'),
@@ -318,8 +175,9 @@ const modules: Record<string, () => Promise<{ default: PatternModule }>> = {
 	diamonds: () => import('./diamonds')
 };
 
-/** Loads the module of one pattern. Rejects for an ID that is not in `PATTERN_LIST`. */
+/** Loads the module of one pattern. Rejects for an ID that is not known. */
 export async function loadPattern(id: string): Promise<PatternModule> {
+	if (Object.hasOwn(INITIAL_PATTERNS, id)) return INITIAL_PATTERNS[id];
 	if (!Object.hasOwn(modules, id)) {
 		throw new Error(`Unknown pattern: ${id}`);
 	}

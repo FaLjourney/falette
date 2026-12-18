@@ -1,6 +1,12 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { designColors, renderDesign, type Design } from '#lib/design.ts';
+	import {
+		designColors,
+		ensurePattern,
+		getLoadedPattern,
+		renderDesign,
+		type Design
+	} from '#lib/design.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
 	let {
@@ -37,8 +43,11 @@
 	// jadi HTML prerender tidak membawa puluhan SVG thumbnail (audit I3).
 	let ready = $state(untrack(() => !defer));
 
+	// Modul pola dimuat per kebutuhan: sampai chunk-nya tiba tampil
+	// placeholder warna palet (layout sama), lalu SVG menggantikannya.
+	const loaded = $derived(getLoadedPattern(design.pattern) !== undefined);
 	const svg = $derived(
-		ready
+		ready && loaded
 			? renderDesign(design, variant, width, height)
 					.replace(/id="([^"]+)"/g, `id="$1-${uid}"`)
 					.replace(/url\(#([^)]+)\)/g, `url(#$1-${uid})`)
@@ -51,6 +60,13 @@
 			: ''
 	);
 	const placeholder = $derived(`#${designColors(design)[0]}`);
+
+	$effect(() => {
+		if (!ready) return;
+		// Gagal unduh chunk: placeholder tetap tampil, percobaan ulang
+		// terjadi saat pola ini ditampilkan lagi / unduhan diminta.
+		ensurePattern(design.pattern).catch(() => {});
+	});
 
 	$effect(() => {
 		if (ready || !el) return;
@@ -77,9 +93,9 @@
 	class="wallpaper"
 	bind:this={el}
 	aria-hidden="true"
-	style={ready ? '' : `background:${placeholder}`}
+	style={ready && loaded ? '' : `background:${placeholder}`}
 >
-	{#if ready}
+	{#if ready && loaded}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 		{@html svg}
 	{/if}
