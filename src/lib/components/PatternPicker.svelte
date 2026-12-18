@@ -265,8 +265,8 @@
 	.picker-families {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 16px;
+		gap: 6px;
+		margin-top: 12px;
 	}
 	.picker-body {
 		overflow-y: auto;

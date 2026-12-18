@@ -2735,9 +2735,13 @@ body:has(.create) .picker .fchip {
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	font-size: 12px;
+	/* Chip kategori dipadatkan atas permintaan Naufal: padding dan huruf
+	   lebih kecil dari .fchip global, tinggi tetap layak sentuh. */
+	padding: 6px 10px;
+	min-height: 38px;
+	font-size: 11px;
 	font-weight: 700;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.04em;
 	text-transform: uppercase;
 }
 body:has(.create) .picker .fchip:hover {
