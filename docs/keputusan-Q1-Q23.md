@@ -44,7 +44,7 @@ dark, or both variants.
 | Q1  | Preview as a Home section or its own page?                                                          | A Home section, now named Pratinjau / Preview                                                | Decided              |
 | Q2  | Technology stack?                                                                                   | SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, static hosting on Vercel | Decided              |
 | Q3  | Use analytics?                                                                                      | Not in the MVP; if needed, cookieless analytics                                              | Open                 |
-| Q4  | License for generated wallpapers and code?                                                          | Wallpapers CC0; code MIT                                                                     | Decided              |
+| Q4  | License for generated wallpapers and code?                                                          | Wallpapers CC0; code MIT                                                                     | Partially superseded |
 | Q5  | Site languages?                                                                                     | English and Indonesian in the MVP, seven more languages in Phase 2                           | Decided              |
 | Q6  | Layer effects (grain, scanlines, light leaks)?                                                      | Not in the MVP; optional layers in Phase 3                                                   | Superseded           |
 | Q7  | Domain?                                                                                             | The falette.vercel.app subdomain first                                                       | Decided              |
@@ -59,7 +59,7 @@ dark, or both variants.
 | Q16 | Do device choice and Copy SVG code belong in Advanced controls? What does Layers mean for Gradient? | Device yes; Copy SVG code no; Layers follows the pattern parameter schema                    | Partially superseded |
 | Q17 | Does the Create link from Studio carry the design? SVG file name per EXP-05 or the prototype?       | It carries the design; file name follows EXP-05                                              | Decided              |
 | Q18 | Three prototype texts conflict with the direction: Undo, "copying SVG", seed `falette-1`            | The direction wins; the texts change                                                         | Decided              |
-| Q19 | Footer with a © line and an MIT link?                                                               | Yes                                                                                          | Partially superseded |
+| Q19 | Footer with a © line and a license link?                                                            | Yes                                                                                          | Partially superseded |
 | Q20 | Preview parallax and Studio tilt?                                                                   | Studio tilt yes; Preview parallax no                                                         | Partially superseded |
 | Q21 | Do Compare, Undo, zoom, and the link notice in Create wait for the Create prototype?                | Yes, all of them wait; Home first                                                            | Superseded           |
 | Q22 | Remove the iPhone save FAQ, or add it back?                                                         | Add it back; six questions in full                                                           | Decided              |
@@ -113,11 +113,19 @@ use, including commercially); the code is licensed MIT, with a
 LICENSE file in the repository and a "Lisensi MIT" / "MIT license"
 link in the footer.
 
-Current state: in effect. The repository carries the MIT LICENSE
-and the footer links to it; the site and README state that created
-wallpapers are free to use, including commercially, with no
-attribution asked. The CC0 name itself currently appears in the PRD
-rather than on the site or in the README.
+**Partially superseded (19 December 2026).** The code license
+changed from MIT to AGPL-3.0 by the owner's decision, so that anyone
+running a modified Falette as a service must offer its source. The
+wallpaper part is unchanged: created wallpapers are not covered by
+the AGPL and stay free to use, including commercially, with no
+attribution asked.
+
+Current state: the repository carries the AGPL-3.0 LICENSE and the
+footer links to it as "Lisensi AGPL-3.0" / "AGPL-3.0 license"; the
+site and README state that created wallpapers are free to use,
+including commercially, with no attribution asked. The CC0 name
+itself currently appears in the PRD rather than on the site or in
+the README.
 
 ### Q5 — Site languages?
 
@@ -298,14 +306,16 @@ Current state: in effect. Neither Home nor Create promises Undo or
 offers it, Home downloads SVG rather than copying it, and the
 default design seed is the numeric `42137`.
 
-### Q19 — Footer with a © line and an MIT link?
+### Q19 — Footer with a © line and a license link?
 
 Yes, per HOME-13: ©, the build year, the Falette name, a maker
-credit, and a "Lisensi MIT" link, at a contrast of at least 4.5:1,
+credit, and a license link ("Lisensi MIT" at the time), at a
+contrast of at least 4.5:1,
 with no logo or additional menu.
 
 **Partially superseded.** The © line with year, Falette name, maker
-credit, and MIT license link is in place. The "no logo" part no
+credit, and license link is in place; since 19 December 2026 the
+link reads "Lisensi AGPL-3.0" / "AGPL-3.0 license" (see Q4). The "no logo" part no
 longer holds: the footer also carries the Falette logo and wordmark.
 No additional menu has been added.
 

@@ -438,7 +438,7 @@ Studio is a working generator demo, not a mockup image.
   one action: Create, carrying the current Studio design in the hash
   (STD-07).
 - **CTA-02** The footer is one small line: logo + "Falette",
-  "© {year} Falette. Made by FaL.", and an MIT license link, with at
+  "© {year} Falette. Made by FaL.", and an AGPL-3.0 license link, with at
   least 4.5:1 contrast and no additional menu (Q4, Q19). The footer is
   not changed without the owner's explicit instruction.
 
@@ -641,8 +641,10 @@ Bocoran cahaya); Grain and Scanlines keep their names in both.
 - **TEK-05** No account, cookies, web storage, analytics, or
   third-party trackers in the current build (Q3 remains open as a
   decision; the current state is none).
-- **TEK-06** Code license MIT. Wallpapers a visitor creates are theirs
-  to use freely, including commercially, with no attribution asked.
+- **TEK-06** Code license AGPL-3.0 (changed from MIT on 19 December
+  2026). Wallpapers a visitor creates are not covered by that license;
+  they are theirs to use freely, including commercially, with no
+  attribution asked.
 
 > **Superseded (CSP and wallpaper license wording).** The 14 December
 > 2026 text (TEK-03) stated that CSP must not be relaxed for visual

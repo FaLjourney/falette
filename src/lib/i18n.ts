@@ -223,7 +223,7 @@ const id = {
 				'Tidak. Generator berjalan sepenuhnya di browser; tidak ada akun, cookie, atau pelacak pihak ketiga.'
 			]
 		],
-		note: 'Hasil karyamu bebas dipakai, termasuk untuk keperluan komersial. Falette dirilis dengan lisensi MIT dan tidak meminta atribusi.'
+		note: 'Hasil karyamu bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Falette dirilis dengan lisensi AGPL-3.0.'
 	},
 	cta: {
 		title: 'Siap membuat wallpapermu?',
@@ -320,7 +320,7 @@ const id = {
 	},
 	footer: {
 		made: 'Dibuat oleh FaL.',
-		license: 'Lisensi MIT'
+		license: 'Lisensi AGPL-3.0'
 	}
 };
 
@@ -546,7 +546,7 @@ const en: Dict = {
 				'No. The generator runs entirely in your browser; there is no account, cookie, or third-party tracker.'
 			]
 		],
-		note: 'Your work is free to use, including commercially. Falette is released under the MIT license and asks for no attribution.'
+		note: 'Your work is free to use, including commercially, with no attribution asked. The Falette code is released under the AGPL-3.0 license.'
 	},
 	cta: {
 		title: 'Ready to make your wallpaper?',
@@ -645,7 +645,7 @@ const en: Dict = {
 	},
 	footer: {
 		made: 'Made by FaL.',
-		license: 'MIT license'
+		license: 'AGPL-3.0 license'
 	}
 };
 

@@ -117,5 +117,7 @@ fully static, it can be hosted anywhere that serves files.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Wallpapers you
-create with Falette are yours to use freely, including commercially.
+The code is released under the [GNU Affero General Public License
+v3.0](LICENSE) (AGPL-3.0). Wallpapers you create with Falette are not
+covered by that license; they are yours to use freely, including
+commercially.

@@ -341,21 +341,21 @@ images, canvases, or shaders are used for them.
 
 ### Home section plan
 
-| Section      | Surface                                           | Pattern role                       |
-| ------------ | ------------------------------------------------- | ---------------------------------- |
-| Hero         | `--bg` + parallax shapes                          | Live pattern chip inside the title |
-| Studio       | `--surface` shell, no shadow                      | Wallpaper in device frame on stage |
-| Preview      | `--ink` panel, radius 40px                        | Light/dark compare slider          |
-| Explore      | `--ink`, horizontal                               | 12 curated variation cards         |
-| Gallery      | `--bg2`                                           | 100-variation catalog grid         |
-| Features     | `--bg`, dark `#1E1B33` cards in both themes       | Icon-led capability cards (6)      |
-| How It Works | `--surface2`, dark `#1E1B33` cards in both themes | 3 steps with UI illustrations      |
-| FAQ          | `--bg`                                            | 6 questions + license note         |
-| Closing CTA  | `--purple` panel, radius 40px                     | Shuffling pattern-card stack       |
-| Footer       | `--bg`                                            | Logo, © Falette, MIT license only  |
+| Section      | Surface                                           | Pattern role                           |
+| ------------ | ------------------------------------------------- | -------------------------------------- |
+| Hero         | `--bg` + parallax shapes                          | Live pattern chip inside the title     |
+| Studio       | `--surface` shell, no shadow                      | Wallpaper in device frame on stage     |
+| Preview      | `--ink` panel, radius 40px                        | Light/dark compare slider              |
+| Explore      | `--ink`, horizontal                               | 12 curated variation cards             |
+| Gallery      | `--bg2`                                           | 100-variation catalog grid             |
+| Features     | `--bg`, dark `#1E1B33` cards in both themes       | Icon-led capability cards (6)          |
+| How It Works | `--surface2`, dark `#1E1B33` cards in both themes | 3 steps with UI illustrations          |
+| FAQ          | `--bg`                                            | 6 questions + license note             |
+| Closing CTA  | `--purple` panel, radius 40px                     | Shuffling pattern-card stack           |
+| Footer       | `--bg`                                            | Logo, © Falette, AGPL-3.0 license only |
 
 The footer content is fixed (logo and wordmark, "© {year} Falette.
-Made by FaL." following the active language, and the MIT license link)
+Made by FaL." following the active language, and the AGPL-3.0 license link)
 and must not be changed without an explicit product decision.
 
 **Superseded:** the earlier per-section tint plan (`--color-tint-*` at
