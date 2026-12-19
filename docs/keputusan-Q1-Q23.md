@@ -4,7 +4,7 @@ A single file for all Valchora product decisions.
 Last updated: 20 December 2026.
 
 Renamed from Falette to Valchora on 2026-12-20; the repository name
-and the falette.vercel.app domain still use the old name, and the
+and the valchora.vercel.app domain still use the old name, and the
 decisions below keep it where they quote the original wording.
 
 Sources: Q1–Q11 come from the Falette PRD dated 4 December 2026;
@@ -32,8 +32,8 @@ Status meanings:
 
 ## Live state at this revision
 
-Valchora is live at <https://falette.vercel.app/>, with the editor at
-<https://falette.vercel.app/create/>. GitHub Pages was unpublished
+Valchora is live at <https://valchora.vercel.app/>, with the editor at
+<https://valchora.vercel.app/create/>. GitHub Pages was unpublished
 on 19 December 2026; Vercel is the canonical host. The catalog
 contains 200 patterns, 36 palettes, and 4 layer effects (Grain,
 Scanlines, Reeded Glass, Light Leaks). Create offers automatic
@@ -51,7 +51,7 @@ dark, or both variants.
 | Q4  | License for generated wallpapers and code?                                                          | Wallpapers CC0; code MIT                                                                     | Partially superseded |
 | Q5  | Site languages?                                                                                     | English and Indonesian in the MVP, seven more languages in Phase 2                           | Decided              |
 | Q6  | Layer effects (grain, scanlines, light leaks)?                                                      | Not in the MVP; optional layers in Phase 3                                                   | Superseded           |
-| Q7  | Domain?                                                                                             | The falette.vercel.app subdomain first                                                       | Decided              |
+| Q7  | Domain?                                                                                             | The valchora.vercel.app subdomain first                                                       | Decided              |
 | Q8  | Final preset list?                                                                                  | The 14 presets in PRD Appendix A                                                             | Superseded           |
 | Q9  | Create styled as an accent button in the navbar?                                                    | Yes, as the primary call to action on Home; active marker in Create                          | Partially superseded |
 | Q10 | Release the 16 Pixel and Glyph patterns as PNG-only, defer them, or drop them?                      | Deferred until after Phase 3                                                                 | Superseded           |
@@ -155,11 +155,11 @@ Reeded Glass was not named in the original question.
 
 ### Q7 — Domain?
 
-Decided: the falette.vercel.app subdomain first; a custom domain
+Decided: the valchora.vercel.app subdomain first; a custom domain
 can follow.
 
 Current state: in effect. The canonical URLs, Open Graph URLs,
-sitemap, and robots file all point to falette.vercel.app, and
+sitemap, and robots file all point to valchora.vercel.app, and
 GitHub Pages was unpublished on 19 December 2026, leaving Vercel as
 the sole host. No custom domain has been adopted.
 

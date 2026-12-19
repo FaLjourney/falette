@@ -6,14 +6,14 @@ the Create editor.
 - **Version:** 19 December 2026 (English rewrite, aligned with the live
   product).
 - **Product owner:** FaL.
-- **Live addresses:** Home at <https://falette.vercel.app/>, Create at
-  <https://falette.vercel.app/create/>. Vercel is the official host;
+- **Live addresses:** Home at <https://valchora.vercel.app/>, Create at
+  <https://valchora.vercel.app/create/>. Vercel is the official host;
   canonical URLs, Open Graph URLs, `robots.txt`, and `sitemap.xml` all
   point there.
 - **File name:** this document keeps its historical file name,
   `PRD-Home.md`, although its scope now covers Create as well.
 - **Rename:** Falette became Valchora on 2026-12-20; the repository
-  name and the falette.vercel.app domain still use the old name, and
+  name and the valchora.vercel.app domain still use the old name, and
   historical references below keep it where they quote the past.
 
 This document supersedes the Home-only PRD of 14 December 2026, which in
@@ -64,7 +64,7 @@ browser, free, with no account.
 > **Superseded (scope).** The 14 December 2026 PRD covered Home only
 > and stated that Create was waiting for a prototype and a rewritten
 > Create plan, with Q21 unanswered. Create is now built and live at
-> <https://falette.vercel.app/create/>, so this document specifies both
+> <https://valchora.vercel.app/create/>, so this document specifies both
 > pages. Q21's premise — that Compare, zoom, and related Create
 > behavior were still waiting — no longer holds: Compare and zoom are
 > live in Create. Undo does not exist in either page and must not be
@@ -454,7 +454,7 @@ Studio is a working generator demo, not a mockup image.
 
 ## 8. Create requirements
 
-Create is the full editor at <https://falette.vercel.app/create/>. It
+Create is the full editor at <https://valchora.vercel.app/create/>. It
 opens in light website theme and Indonesian like Home, with a random
 seed when no hash is present, and with the visitor's detected screen
 size selected when the hash does not specify a device.
@@ -630,7 +630,7 @@ Bocoran cahaya); Grain and Scanlines keep their names in both.
 - **TEK-01** Stack: SvelteKit 3, Svelte 5, TypeScript 6 strict,
   Vite 8, `@sveltejs/adapter-static`; every page prerendered, no
   server, database, or API (Q2). Static hosting on Vercel at
-  falette.vercel.app (Q7); trailing-slash URLs (`/create/`).
+  valchora.vercel.app (Q7); trailing-slash URLs (`/create/`).
 - **TEK-02** The repository engine is the only engine; prototype
   generators and palettes are visual references only. Patterns are
   deterministic from the seed. Changing engine or pattern output
@@ -724,7 +724,7 @@ live pages:
 - **20 December 2026 (latest)** — Brand renamed from Falette to
   Valchora: wordmark, footer, and a geometric block V logo replacing
   the F, coral square unchanged. The repository name, the
-  falette.vercel.app domain, and historical references keep the old
+  valchora.vercel.app domain, and historical references keep the old
   name.
 - **19 December 2026** — Rewritten in English and aligned
   with the live product: Create specified in full (Device/Pattern/

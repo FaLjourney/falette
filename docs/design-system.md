@@ -2,11 +2,11 @@
 
 Design system for Valchora, the free, no-account algorithmic
 wallpaper generator that runs entirely in the browser. The production site
-is live at <https://falette.vercel.app/> (Home) and
-<https://falette.vercel.app/create/> (the Create editor).
+is live at <https://valchora.vercel.app/> (Home) and
+<https://valchora.vercel.app/create/> (the Create editor).
 
 Renamed from Falette to Valchora on 2026-12-20; the repository name
-and the falette.vercel.app domain still use the old name, and
+and the valchora.vercel.app domain still use the old name, and
 historical references below keep it where they quote the past.
 
 The code is the source of truth for visual values:
@@ -596,7 +596,7 @@ to Valchora on 2026-12-20; the coral square is unchanged.
 - **README banner:** `static/brand/banner.svg` (1280×440) is the
   repository banner: the Pixel Sort pattern in the Mangga palette,
   seed 75127, with the logo and tagline. It links to
-  <https://falette.vercel.app/>. Regenerate it from the engine rather
+  <https://valchora.vercel.app/>. Regenerate it from the engine rather
   than hand-editing the pattern geometry.
 
 **Superseded:** the logo source was previously recorded as the PNG
@@ -760,7 +760,7 @@ screen, mode top-right/zoom left, four sections, Color panel layout).
 
 - **2026-12-20 (rename)** — Brand renamed from Falette to Valchora;
   the logo letter F became a geometric block V, coral square
-  unchanged. The repository name and the falette.vercel.app domain
+  unchanged. The repository name and the valchora.vercel.app domain
   keep the old name.
 
 - **2026-12-20 (Manrope unified)** — Inter removed from Create at
@@ -768,7 +768,7 @@ screen, mode top-right/zoom left, four sections, Color panel layout).
   Create, leaving three families: Unbounded, Manrope, JetBrains Mono.
 
 - **2026-12-19 (alignment with the live site)** — Document rewritten
-  and aligned with production at falette.vercel.app: 200 patterns, 36 palettes, 4 layer effects, and
+  and aligned with production at valchora.vercel.app: 200 patterns, 36 palettes, 4 layer effects, and
   the 100-variation gallery stated from code; actual Home tokens
   (`--cream`…`--ink`, semantic set) and Create `--old-*` tokens
   documented with a recalculated contrast table; typography corrected

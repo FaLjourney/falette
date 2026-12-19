@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
-		<loc>https://falette.vercel.app/</loc>
+		<loc>https://valchora.vercel.app/</loc>
 	</url>
 	<url>
-		<loc>https://falette.vercel.app/create/</loc>
+		<loc>https://valchora.vercel.app/create/</loc>
 	</url>
 	<url>
-		<loc>https://falette.vercel.app/en/</loc>
+		<loc>https://valchora.vercel.app/en/</loc>
 	</url>
 	<url>
-		<loc>https://falette.vercel.app/en/create/</loc>
+		<loc>https://valchora.vercel.app/en/create/</loc>
 	</url>
 </urlset>

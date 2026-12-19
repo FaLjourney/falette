@@ -1,4 +1,4 @@
-[![Valchora — Wallpaper minimalis, lahir dari algoritma. 200 pola, gratis, tanpa akun.](static/brand/banner.svg)](https://falette.vercel.app/)
+[![Valchora — Wallpaper minimalis, lahir dari algoritma. 200 pola, gratis, tanpa akun.](static/brand/banner.svg)](https://valchora.vercel.app/)
 
 # Valchora
 
@@ -7,8 +7,8 @@ the browser. Pick a pattern and a palette, shuffle the seed, and download
 a wallpaper sized exactly for your device. There is no account and
 nothing is uploaded; every wallpaper is generated on your own machine.
 
-Live at [falette.vercel.app](https://falette.vercel.app/). The editor is
-at [falette.vercel.app/create](https://falette.vercel.app/create/).
+Live at [valchora.vercel.app](https://valchora.vercel.app/). The editor is
+at [valchora.vercel.app/create](https://valchora.vercel.app/create/).
 
 Renamed from Falette to Valchora on 2026-12-20; the repository name
 and current domain still use the old name.

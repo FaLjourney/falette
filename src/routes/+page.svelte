@@ -127,22 +127,22 @@
 <svelte:head>
 	<title>{t().meta.title}</title>
 	<meta name="description" content={t().meta.description} />
-	<!-- Alamat resmi falette.vercel.app. -->
+	<!-- Alamat resmi valchora.vercel.app. -->
 	<link
 		rel="canonical"
-		href={app.lang === 'en' ? 'https://falette.vercel.app/en/' : 'https://falette.vercel.app/'}
+		href={app.lang === 'en' ? 'https://valchora.vercel.app/en/' : 'https://valchora.vercel.app/'}
 	/>
-	<link rel="alternate" hreflang="id" href="https://falette.vercel.app/" />
-	<link rel="alternate" hreflang="en" href="https://falette.vercel.app/en/" />
+	<link rel="alternate" hreflang="id" href="https://valchora.vercel.app/" />
+	<link rel="alternate" hreflang="en" href="https://valchora.vercel.app/en/" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Valchora" />
 	<meta property="og:title" content={t().meta.title} />
 	<meta property="og:description" content={t().meta.description} />
 	<meta
 		property="og:url"
-		content={app.lang === 'en' ? 'https://falette.vercel.app/en/' : 'https://falette.vercel.app/'}
+		content={app.lang === 'en' ? 'https://valchora.vercel.app/en/' : 'https://valchora.vercel.app/'}
 	/>
-	<meta property="og:image" content="https://falette.vercel.app/og.png" />
+	<meta property="og:image" content="https://valchora.vercel.app/og.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
@@ -150,13 +150,13 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={t().meta.title} />
 	<meta name="twitter:description" content={t().meta.description} />
-	<meta name="twitter:image" content="https://falette.vercel.app/og.png" />
+	<meta name="twitter:image" content="https://valchora.vercel.app/og.png" />
 	<script type="application/ld+json">
 		{
 			"@context": "https://schema.org",
 			"@type": "WebApplication",
 			"name": "Valchora",
-			"url": "https://falette.vercel.app/",
+			"url": "https://valchora.vercel.app/",
 			"applicationCategory": "DesignApplication",
 			"operatingSystem": "Web",
 			"inLanguage": ["id", "en"],
