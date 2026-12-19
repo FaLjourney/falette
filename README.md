@@ -2,72 +2,110 @@
 
 # Falette
 
-Generator wallpaper algoritmik minimalis yang gratis, tanpa akun, dan
-sepenuhnya berjalan di browser. Pilih pola dan palet, acak seed-nya,
-unduh SVG-nya.
+Falette is a free algorithmic wallpaper generator that runs entirely in
+the browser. Pick a pattern and a palette, shuffle the seed, and download
+a wallpaper sized exactly for your device. No account, no uploads, no
+server-side rendering — every wallpaper is generated locally on your
+machine.
 
-## Menjalankan
+**Live at [falette.vercel.app](https://falette.vercel.app/)** — the
+editor is at [falette.vercel.app/create](https://falette.vercel.app/create/).
 
-Butuh Node.js 20 atau lebih baru.
+## Features
+
+- **200 patterns** — geometric, natural, textile, astronomical, and
+  everyday motifs, each rendered from a deterministic seed, so the same
+  settings always produce the same wallpaper.
+- **36 curated palettes**, plus harmony-based shuffling (analogous,
+  complementary, triadic) with separate light and dark color slots.
+- **4 layer effects** — Grain, Scanlines, Reeded Glass, and Light Leaks.
+- **Light and dark variants** of every wallpaper, with a side-by-side
+  comparison mode and a lock-screen preview.
+- **Exact device sizing** — automatic screen detection, 20 presets for
+  phones, tablets, laptops, and desktops, or a custom size from 320 to
+  7680 px per side.
+- **Three export formats** — PNG at full device resolution, a standalone
+  SVG file, or the SVG source code. Light, dark, or both variants in one
+  download.
+- **Shareable state** — pattern, seed, palette, and device live in the
+  URL hash, so a link reproduces the exact wallpaper.
+- **Private by construction** — a fully static site with no backend, no
+  database, and no analytics. Nothing leaves the browser.
+- **Bilingual interface** — Indonesian and English.
+
+## How it works
+
+Each pattern is a small TypeScript module that draws SVG geometry from a
+seeded random number generator and a palette resolved in the OKLCH color
+space. The editor lazy-loads pattern modules on demand, so the initial
+page stays light despite the 200-pattern catalog. PNG export rasterizes
+the same SVG at the target resolution in the browser.
+
+## Getting started
+
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Buka alamat yang ditampilkan Vite (biasanya http://localhost:5173).
+Then open the URL Vite prints (usually http://localhost:5173).
 
-## Perintah
+## Scripts
 
-| Perintah          | Kegunaan                                         |
+| Script            | Purpose                                          |
 | ----------------- | ------------------------------------------------ |
-| `npm run dev`     | Server pengembangan                              |
-| `npm run build`   | Build statis ke folder `build/` (adapter-static) |
-| `npm run preview` | Pratinjau hasil build                            |
-| `npm run check`   | Pemeriksaan tipe Svelte + TypeScript strict      |
-| `npm run lint`    | Prettier + ESLint                                |
-| `npm run format`  | Merapikan format dengan Prettier                 |
-| `npm run test`    | Tes unit Vitest (engine)                         |
+| `npm run dev`     | Development server                               |
+| `npm run build`   | Static build into `build/` (adapter-static)      |
+| `npm run preview` | Preview the production build                     |
+| `npm run check`   | Type-check with svelte-check (TypeScript strict) |
+| `npm run lint`    | Prettier check + ESLint                          |
+| `npm run format`  | Format the codebase with Prettier                |
+| `npm run test`    | Unit tests with Vitest                           |
 
-## Stack
+## Tech stack
 
-SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8,
-`@sveltejs/adapter-static` (semua halaman di-prerender, tanpa server,
-database, atau API), Vitest, ESLint, Prettier. Font Unbounded, Manrope,
-dan JetBrains Mono di-self-host lewat Fontsource; tidak ada permintaan
-ke Google Fonts.
+SvelteKit 3 with Svelte 5 and TypeScript 6 (strict mode), built by
+Vite 8 and prerendered with `@sveltejs/adapter-static` — there is no
+server, database, or API. Tests run on Vitest; code style is enforced by
+ESLint and Prettier. Fonts (Unbounded, Manrope, Inter, JetBrains Mono)
+are self-hosted via Fontsource, so the site makes no requests to Google
+Fonts. Interface icons are inline [Lucide](https://lucide.dev) SVG paths
+(ISC license) — no icon font and no CDN.
 
-## Struktur
+## Project structure
 
 ```
-src/lib/engine/    Engine render SVG murni (seed deterministik, OKLCH)
-src/lib/patterns/  200 pola (MVP + Fase 2 + Fase 3 + perlu keputusan + usulan berikutnya + gelombang 200) + 4 efek lapisan
-src/lib/components/ Navbar, Studio, Jelajahi, Galeri, Logo, Wallpaper
-src/lib/palettes.ts 36 palet kurasi
-src/lib/catalog.ts  100 variasi katalog (deterministik)
-src/lib/i18n.ts     Teks Bahasa Indonesia dan English
-src/routes/         Home page
-docs/               PRD Home, design system, keputusan Q1–Q23
+src/lib/engine/      Pure SVG rendering engine (seeded, OKLCH)
+src/lib/patterns/    200 pattern modules + lightweight metadata
+src/lib/effects/     4 layer effects
+src/lib/palettes.ts  36 curated palettes
+src/lib/create.ts    Device presets, harmonies, export limits
+src/lib/components/  Navbar, Studio, Gallery, pickers, Logo, Icon
+src/routes/          Home page and the Create editor
+docs/                Product requirements and design system
 ```
 
-Engine dan pola di `src/lib/engine/` dan `src/lib/patterns/` adalah
-salinan apa adanya dari engine resmi Falette; perubahan pada isinya
-mengubah hasil render dan membutuhkan kenaikan versi engine.
+Pattern modules are loaded lazily per selection; `patterns/meta.ts`
+holds the lightweight metadata the picker and gallery need, and a test
+keeps it in sync with the modules. Changing engine or pattern output
+requires bumping `ENGINE_VERSION` in `src/lib/engine/render.ts` so shared
+links stay reproducible.
 
-## Dokumen
+## Deployment
 
-- [PRD Home](docs/PRD-Home.md)
+The production site is deployed on Vercel from the `main` branch
+(`vercel.json` points the build output at `build/`). Because the site is
+fully static, it can be hosted anywhere that serves files.
+
+## Documentation
+
+- [Home PRD](docs/PRD-Home.md)
 - [Design system](docs/design-system.md)
-- [Keputusan Q1–Q23](docs/keputusan-Q1-Q23.md)
+- [Product decisions Q1–Q23](docs/keputusan-Q1-Q23.md)
 
-## Lisensi
+## License
 
-Kode berlisensi [MIT](LICENSE). Wallpaper yang kamu buat berlisensi
-CC0, bebas dipakai termasuk untuk keperluan komersial.
-
-Ikon antarmuka memakai [Lucide](https://lucide.dev) (lisensi ISC), path
-SVG-nya di-inline per ikon di `src/lib/components/Icon.svelte` — tanpa font
-ikon, tanpa CDN, dan tanpa kewajiban atribusi.
-
-Pratinjau: https://falette.vercel.app/
-Deploy: Vercel dari branch main; GitHub Pages tetap sebagai cermin.
+The code is released under the [MIT License](LICENSE). Wallpapers you
+create with Falette are yours to use freely, including commercially.
