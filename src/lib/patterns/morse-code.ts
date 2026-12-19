@@ -39,7 +39,7 @@ const MORSE: Record<string, string> = {
 
 /** Kata yang disembunyikan seed; satu kata diulang di semua baris. */
 const WORDS = [
-	'FALETTE',
+	'VALCHORA',
 	'SIGNAL',
 	'CIPHER',
 	'ORBIT',

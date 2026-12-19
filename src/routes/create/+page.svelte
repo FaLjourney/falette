@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import PatternPicker from '#lib/components/PatternPicker.svelte';
 	import PalettePicker from '#lib/components/PalettePicker.svelte';
@@ -33,6 +33,7 @@
 		isKnownPattern,
 		patternMeta,
 		renderDesign,
+		type Design,
 		type Mode
 	} from '#lib/design.ts';
 	import { featuredIdsForSession, featuredPatterns } from '#lib/pattern-picker.ts';
@@ -48,15 +49,77 @@
 		if (panelScroll) panelScroll.scrollTop = 0;
 	}
 	let sheetSection = $state<Section | null>(null);
+	let createRoot = $state<HTMLElement | null>(null);
+	let sheetEl = $state<HTMLElement | null>(null);
+	let sheetTrigger: HTMLElement | null = null;
 	$effect(() => {
 		app.createSheetOpen = sheetSection !== null;
+		// Latar Create inert selama sheet terbuka: Tab/klik tidak bisa
+		// masuk ke kanvas, bilah ringkasan, atau panel di belakangnya.
+		if (createRoot) createRoot.inert = sheetSection !== null;
 		return () => {
 			app.createSheetOpen = false;
+			if (createRoot) createRoot.inert = false;
 		};
 	});
+	// Fokus awal sheet: tombol Selesai (fokus pertama yang terlihat),
+	// sesudah DOM sheet benar-benar terpasang.
+	$effect(() => {
+		if (!sheetSection) return;
+		void tick().then(() => {
+			sheetEl?.querySelector<HTMLElement>('[data-sheet-done]')?.focus();
+		});
+	});
+	function openSheet(id: Section, e: MouseEvent) {
+		sheetTrigger = e.currentTarget as HTMLElement;
+		sheetSection = id;
+	}
+	function closeSheet(returnFocus = true) {
+		const was = sheetSection;
+		sheetSection = null;
+		harmonyOpenFor = null;
+		if (!returnFocus || !was) return;
+		// Lepas inert dulu, baru fokus bisa kembali. Di desktop pemicunya
+		// (bilah ringkasan) tersembunyi, jadi fokus ke kepala panelnya.
+		if (createRoot) createRoot.inert = false;
+		const desktop = window.matchMedia('(min-width: 1024px)').matches;
+		const target = desktop
+			? document.querySelector<HTMLElement>(`[data-section-head="${was}"]`)
+			: sheetTrigger;
+		void tick().then(() => target?.focus());
+	}
+	function onSheetKeydown(e: KeyboardEvent) {
+		if (e.key === 'Escape') {
+			// Listbox/picker yang terbuka di dalam sheet menutup dirinya
+			// dulu (handler-nya stopPropagation); ini untuk sheet-nya.
+			e.preventDefault();
+			closeSheet();
+			return;
+		}
+		if (e.key !== 'Tab' || !sheetEl) return;
+		const focusable = [
+			...sheetEl.querySelectorAll<HTMLElement>(
+				'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+			)
+		].filter((el) => el.offsetParent !== null || el === document.activeElement);
+		if (!focusable.length) return;
+		const first = focusable[0];
+		const last = focusable[focusable.length - 1];
+		if (e.shiftKey && document.activeElement === first) {
+			e.preventDefault();
+			last.focus();
+		} else if (!e.shiftKey && document.activeElement === last) {
+			e.preventDefault();
+			first.focus();
+		} else if (!sheetEl.contains(document.activeElement)) {
+			e.preventDefault();
+			first.focus();
+		}
+	}
 	let deviceId = $state('desk-fhd');
 	let deviceCategory = $state<DeviceCategory | 'custom'>('desktop');
 	let detectedId = $state<string | null>(null);
+	let detectedCategory = $state<DeviceCategory | null>(null);
 	let thisScreen = $state<{ width: number; height: number } | null>(null);
 	let customWidth = $state<number | null>(1170);
 	let customHeight = $state<number | null>(2532);
@@ -64,10 +127,20 @@
 	// Selama Custom belum diubah manual (atau diisi hash), kolomnya
 	// mengikuti ukuran layar terdeteksi; sesudah diubah, tidak ditimpa.
 	let customTouched = $state(false);
+	// Custom yang dipilih manual (walau belum diedit) tidak lagi
+	// mengikuti resize/rotasi diam-diam; isian awalnya dari layar
+	// saat kategori itu pertama dibuka.
+	let customPinned = $state(false);
 	let format = $state<'png' | 'svg'>('png');
 	let exportVariant = $state<Variant | 'both'>('light');
 	let harmony = $state<Harmony>('analogous');
-	let harmonyOpen = $state(false);
+	// Panel dan sheet merender sectionBody bersamaan; keadaan buka
+	// listbox dibedakan per instans (prefix) agar tidak ikut terbuka
+	// di instans tersembunyi.
+	let harmonyOpenFor = $state<string | null>(null);
+	let hexDrafts = $state<Record<string, string>>({});
+	let hexErrors = $state<Record<string, boolean>>({});
+	let statusMessage = $state('');
 	let selectedSlot = $state(0);
 	let pickerOpen = $state(false);
 	let palettePickerOpen = $state(false);
@@ -80,7 +153,10 @@
 	let now = $state(new Date());
 	let copied = $state<string | null>(null);
 	let processing = $state(false);
-	let exportError = $state(false);
+	let exporting = $state(false);
+	let exportErrors = $state<Variant[]>([]);
+	let lastExportFormat = $state<'png' | 'svg'>('png');
+	const exportError = $derived(exportErrors.length > 0);
 	let failScale = $state(1);
 
 	const preset = $derived(DEVICE_PRESETS.find((d) => d.id === deviceId));
@@ -124,6 +200,11 @@
 			: ((PALETTES.find((p) => p.id === app.design.paletteId) ?? PALETTES[0]).name[app.lang] ?? '')
 	);
 	const colors = $derived(designColors(app.design));
+	// Hash/palet baru bisa menyusutkan slot: jepit pilihan agar tidak
+	// menunjuk slot yang sudah tidak ada.
+	$effect(() => {
+		if (selectedSlot > colors.length - 1) selectedSlot = Math.max(0, colors.length - 1);
+	});
 	// Schema slider dari metadata ringan; modul pola dimuat per kebutuhan.
 	const schema = $derived(patternMeta(app.design.pattern)?.params ?? {});
 	// Unggulan diundi acak sekali per sesi (di klien, sesudah mount, agar
@@ -171,7 +252,7 @@
 		const time = new Intl.DateTimeFormat(locale, {
 			hour: 'numeric',
 			minute: '2-digit',
-			hour12: false
+			hour12: app.lang === 'en'
 		}).format(now);
 		const date = new Intl.DateTimeFormat(locale, {
 			weekday: 'long',
@@ -228,6 +309,7 @@
 		if (parsed.width) customWidth = parsed.width;
 		if (parsed.height) customHeight = parsed.height;
 		if (parsed.width || parsed.height) customTouched = true;
+		if (parsed.deviceId === 'custom') customPinned = true;
 		return parsed;
 	}
 
@@ -244,7 +326,8 @@
 		if (thisScreen?.width !== det.width || thisScreen?.height !== det.height)
 			thisScreen = { width: det.width, height: det.height };
 		detectedId = det.presetId ?? 'this-screen';
-		if (!customTouched) {
+		detectedCategory = det.category;
+		if (!customTouched && !customPinned) {
 			customWidth = det.width;
 			customHeight = det.height;
 		}
@@ -272,14 +355,48 @@
 			now = new Date();
 		};
 		const timer = setInterval(tick, 1000);
-		const onHash = () => applyHash();
+		const onHash = () => {
+			const parsed = applyHash();
+			// Hash tanpa device = state lengkap berdefault: kembali ke
+			// layar terdeteksi, bukan mempertahankan device lama.
+			if (!parsed.deviceId) {
+				customTouched = false;
+				customPinned = false;
+				refreshDetection(true);
+			}
+		};
 		window.addEventListener('hashchange', onHash);
 		// Rotasi / pindah monitor / ubah skala: deteksi mengikuti,
 		// tanpa merebut pilihan device yang sudah ditentukan pengguna.
 		const onResize = () => refreshDetection();
 		window.addEventListener('resize', onResize);
+		// Rotasi/resize ke desktop: sheet (hanya distyle <=1023px)
+		// ditutup, bukan dibiarkan jadi blok tanpa style dengan
+		// kontrol ganda. Fokus kembali ke kepala panel seksi itu.
+		const desktopMq = window.matchMedia('(min-width: 1024px)');
+		const onDesktop = (e: MediaQueryListEvent) => {
+			if (e.matches && sheetSection) closeSheet();
+		};
+		desktopMq.addEventListener('change', onDesktop);
+		// Klik di luar listbox harmoni menutupnya.
+		const onPointerDown = (e: PointerEvent) => {
+			if (!harmonyOpenFor) return;
+			if (!(e.target as HTMLElement).closest('.harmony-select')) harmonyOpenFor = null;
+		};
+		window.addEventListener('pointerdown', onPointerDown);
 		const onKey = (e: KeyboardEvent) => {
 			const el = e.target as HTMLElement;
+			if (e.key === 'Escape' && sheetSection && !pickerOpen && !palettePickerOpen) {
+				// Fokus yang lolos dari sheet tetap bisa menutupnya;
+				// dialog picker/listbox menangani Escape-nya sendiri.
+				if (!sheetEl?.contains(el)) closeSheet();
+				return;
+			}
+			// Pintasan R: tanpa modifier (Ctrl/Cmd/Alt+R milik browser),
+			// dan tidak saat sheet/dialog/listbox terbuka.
+			if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+			if (sheetSection || pickerOpen || palettePickerOpen || harmonyOpenFor) return;
+			if (document.querySelector('dialog[open]')) return;
 			if (
 				e.key.toLowerCase() === 'r' &&
 				!/INPUT|TEXTAREA|SELECT/.test(el.tagName) &&
@@ -292,6 +409,8 @@
 			clearInterval(timer);
 			window.removeEventListener('hashchange', onHash);
 			window.removeEventListener('resize', onResize);
+			desktopMq.removeEventListener('change', onDesktop);
+			window.removeEventListener('pointerdown', onPointerDown);
 			window.removeEventListener('keydown', onKey);
 		};
 	});
@@ -352,12 +471,99 @@
 			colors: harmonyColors(harmony, Math.random() * 360, colors.length)
 		};
 	}
-	function setSlotColor(hex: string) {
+	function chooseDeviceCategory(c: DeviceCategory | 'custom') {
+		deviceCategory = c;
+		if (c === 'custom') {
+			// Isi dari layar saat ini sekali; sesudah dipilih manual,
+			// resize tidak mengubahnya lagi walau belum diedit.
+			if (!customTouched && !customPinned) refreshDetection();
+			customPinned = true;
+			deviceId = 'custom';
+			return;
+		}
+		// Kategori memilih perangkat: pilihan yang sudah di kategori
+		// ini dipertahankan, selain itu perangkat pertama kategori.
+		const alreadyHere =
+			preset?.category === c || (deviceId === 'this-screen' && detectedCategory === c);
+		if (!alreadyHere) {
+			const first = DEVICE_PRESETS.find((d) => d.category === c);
+			if (first) deviceId = first.id;
+		}
+	}
+	async function toggleHarmony(prefix: string) {
+		if (harmonyOpenFor === prefix) {
+			harmonyOpenFor = null;
+			return;
+		}
+		harmonyOpenFor = prefix;
+		await tick();
+		document
+			.getElementById(`${prefix}-harmony-list`)
+			?.querySelector<HTMLElement>('[aria-selected="true"]')
+			?.focus();
+	}
+	function closeHarmony(prefix: string, refocus = true) {
+		harmonyOpenFor = null;
+		if (refocus) document.getElementById(`${prefix}-harmony-btn`)?.focus();
+	}
+	function onHarmonyButtonKey(e: KeyboardEvent, prefix: string) {
+		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			if (harmonyOpenFor !== prefix) void toggleHarmony(prefix);
+		}
+	}
+	function onHarmonyListKey(e: KeyboardEvent, prefix: string) {
+		const list = e.currentTarget as HTMLElement;
+		const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
+		const i = options.indexOf(document.activeElement as HTMLElement);
+		if (e.key === 'Escape') {
+			e.preventDefault();
+			e.stopPropagation();
+			closeHarmony(prefix);
+		} else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+			e.preventDefault();
+			const next =
+				e.key === 'ArrowDown'
+					? options[Math.min(options.length - 1, i + 1)]
+					: options[Math.max(0, i - 1)];
+			next?.focus();
+		} else if (e.key === 'Home' || e.key === 'End') {
+			e.preventDefault();
+			(e.key === 'Home' ? options[0] : options[options.length - 1])?.focus();
+		} else if (e.key === 'Tab') {
+			// Tutup listbox; Tab lanjut dari tombol harmoni.
+			closeHarmony(prefix);
+		}
+	}
+	function pickHarmony(prefix: string, h: Harmony) {
+		harmony = h;
+		closeHarmony(prefix);
+	}
+	const hexErrorText = () =>
+		app.lang === 'id' ? 'HEX harus 6 digit (0–9, a–f).' : 'HEX must be 6 digits (0–9, a–f).';
+	function clearHexState(match: (key: string) => boolean) {
+		hexDrafts = Object.fromEntries(Object.entries(hexDrafts).filter(([k]) => !match(k)));
+		hexErrors = Object.fromEntries(Object.entries(hexErrors).filter(([k]) => !match(k)));
+	}
+	function submitHex(key: string, raw: string, apply: (hex: string) => boolean) {
+		if (apply(raw)) {
+			clearHexState((k) => k === key);
+		} else {
+			// Invalid tidak diam-diam: draft dipertahankan, ditandai,
+			// dan pesan kesalahan tampil + terhubung via aria-describedby.
+			hexDrafts = { ...hexDrafts, [key]: raw };
+			hexErrors = { ...hexErrors, [key]: true };
+			statusMessage = hexErrorText();
+		}
+	}
+	function setSlotColor(hex: string): boolean {
 		const clean = hex.replace('#', '').toLowerCase();
-		if (!/^[0-9a-f]{6}$/.test(clean)) return;
+		if (!/^[0-9a-f]{6}$/.test(clean)) return false;
 		const next = [...colors];
 		next[selectedSlot] = clean;
 		app.design = { ...app.design, colors: next };
+		clearHexState((k) => k.endsWith(`-slot-${selectedSlot}`));
+		return true;
 	}
 	function addSlot() {
 		if (colors.length >= 5) return;
@@ -370,9 +576,12 @@
 		app.design = { ...app.design, colors: next };
 		selectedSlot = Math.min(selectedSlot, next.length - 1);
 	}
-	function setBackground(hex: string) {
+	function setBackground(hex: string): boolean {
 		const clean = hex.replace('#', '').toLowerCase();
-		if (/^[0-9a-f]{6}$/.test(clean)) app.design = { ...app.design, background: clean };
+		if (!/^[0-9a-f]{6}$/.test(clean)) return false;
+		app.design = { ...app.design, background: clean };
+		clearHexState((k) => k.endsWith('-background'));
+		return true;
 	}
 	function setZoom(next: number) {
 		zoom = Math.min(3, Math.max(0.5, Math.round(next * 100) / 100));
@@ -391,6 +600,20 @@
 			y: dragging.panY + (e.clientY - dragging.y)
 		};
 	}
+	function onCanvasKey(e: KeyboardEvent) {
+		if (zoom <= 1) return;
+		const step = e.shiftKey ? 48 : 16;
+		const moves: Record<string, { x: number; y: number }> = {
+			ArrowLeft: { x: step, y: 0 },
+			ArrowRight: { x: -step, y: 0 },
+			ArrowUp: { x: 0, y: step },
+			ArrowDown: { x: 0, y: -step }
+		};
+		const move = moves[e.key];
+		if (!move) return;
+		e.preventDefault();
+		pan = { x: pan.x + move.x, y: pan.y + move.y };
+	}
 
 	function saveBlob(blob: Blob, name: string) {
 		const url = URL.createObjectURL(blob);
@@ -408,76 +631,119 @@
 	// berganda otomatis (varian Keduanya hanya menghasilkan satu berkas).
 	// Beri jeda antar-berkas agar keduanya benar-benar terunduh.
 	const jedaUnduh = () => new Promise((r) => setTimeout(r, 700));
-	async function downloadPng(width: number, height: number, variant: Variant) {
-		processing = true;
-		exportError = false;
+	// Satu operasi ekspor terkunci dengan snapshot: klik ganda tidak
+	// menduplikasi, dan mengganti desain/ukuran/varian selama jeda
+	// Keduanya tidak mengubah pasangan berkas yang sedang dibuat.
+	// Kegagalan dicatat per varian, tidak tertimpa sukses varian lain.
+	interface ExportSnapshot {
+		design: Design;
+		width: number;
+		height: number;
+		format: 'png' | 'svg';
+		variants: Variant[];
+	}
+	function exportSnapshot(
+		formatSnap: 'png' | 'svg',
+		width: number,
+		height: number,
+		variants: Variant[]
+	): ExportSnapshot {
+		return {
+			design: {
+				...app.design,
+				params: { ...app.design.params },
+				colors: app.design.colors ? [...app.design.colors] : undefined,
+				effects: app.design.effects ? { ...app.design.effects } : undefined
+			},
+			width,
+			height,
+			format: formatSnap,
+			variants: [...variants]
+		};
+	}
+	async function downloadPng(snap: ExportSnapshot, variant: Variant) {
+		await ensurePattern(snap.design.pattern);
+		const svg = renderDesign(snap.design, variant, snap.width, snap.height);
+		const img = new Image();
+		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
 		try {
-			await ensurePattern(app.design.pattern);
-			const svg = renderDesign(app.design, variant, width, height);
-			const img = new Image();
-			const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
 			await new Promise<void>((resolvePromise, reject) => {
 				img.onload = () => resolvePromise();
 				img.onerror = () => reject(new Error('svg load'));
 				img.src = url;
 			});
-			const canvas = document.createElement('canvas');
-			canvas.width = width;
-			canvas.height = height;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) throw new Error('no ctx');
-			ctx.drawImage(img, 0, 0, width, height);
-			URL.revokeObjectURL(url);
-			const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
-			if (!blob) throw new Error('toBlob null');
-			saveBlob(blob, downloadName(app.design, variant, width, height, 'png'));
-		} catch {
-			exportError = true;
-			failScale *= Math.sqrt(0.5);
 		} finally {
-			processing = false;
+			URL.revokeObjectURL(url);
 		}
+		const canvas = document.createElement('canvas');
+		canvas.width = snap.width;
+		canvas.height = snap.height;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) throw new Error('no ctx');
+		ctx.drawImage(img, 0, 0, snap.width, snap.height);
+		const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'));
+		if (!blob) throw new Error('toBlob null');
+		saveBlob(blob, downloadName(snap.design, variant, snap.width, snap.height, 'png'));
 	}
-	async function downloadSvg(variant: Variant) {
-		try {
-			await ensurePattern(app.design.pattern);
-		} catch {
-			exportError = true;
-			return;
-		}
-		const svg = renderDesign(app.design, variant, size.width, size.height);
+	async function downloadSvg(snap: ExportSnapshot, variant: Variant) {
+		// Seluruh jalur SVG di dalam try pemanggil (runExport): muat
+		// pola, render, dan simpan sama-sama bisa gagal per varian.
+		await ensurePattern(snap.design.pattern);
+		const svg = renderDesign(snap.design, variant, snap.width, snap.height);
 		saveBlob(
 			new Blob([svg], { type: 'image/svg+xml' }),
-			downloadName(app.design, variant, size.width, size.height, 'svg')
+			downloadName(snap.design, variant, snap.width, snap.height, 'svg')
 		);
 	}
-	async function downloadSvgAll() {
-		if (customInvalid) return;
-		for (const [i, variant] of chosenVariants.entries()) {
-			if (i > 0) await jedaUnduh();
-			await downloadSvg(variant);
-		}
-	}
-	async function download() {
-		if (processing || tooLarge || customInvalid) return;
-		if (format === 'svg') downloadSvgAll();
-		else
-			for (const [i, variant] of chosenVariants.entries()) {
+	async function runExport(snap: ExportSnapshot) {
+		if (exporting || customInvalid) return;
+		exporting = true;
+		processing = true;
+		exportErrors = [];
+		lastExportFormat = snap.format;
+		statusMessage = t().createPage.processing;
+		const failed: Variant[] = [];
+		try {
+			for (const [i, variant] of snap.variants.entries()) {
 				if (i > 0) await jedaUnduh();
-				await downloadPng(size.width, size.height, variant);
+				try {
+					if (snap.format === 'svg') await downloadSvg(snap, variant);
+					else await downloadPng(snap, variant);
+				} catch {
+					failed.push(variant);
+				}
 			}
-	}
-	async function downloadSmaller(width: number, height: number) {
-		if (customInvalid) return;
-		for (const [i, variant] of chosenVariants.entries()) {
-			if (i > 0) await jedaUnduh();
-			await downloadPng(width, height, variant);
+		} finally {
+			exportErrors = failed;
+			if (failed.length && snap.format === 'png') failScale *= Math.sqrt(0.5);
+			exporting = false;
+			processing = false;
+			statusMessage = failed.length
+				? `${snap.format === 'svg' ? (app.lang === 'id' ? 'SVG gagal dibuat' : "Couldn't create the SVG") : t().createPage.exportFailed}: ${failed
+						.map((v) => (v === 'dark' ? t().studio.dark : t().studio.light))
+						.join(', ')}`
+				: app.lang === 'id'
+					? 'Unduhan dibuat.'
+					: 'Download created.';
 		}
+	}
+	// Percobaan ulang dari peringatan hanya mengulang varian yang gagal.
+	const retryVariants = () => (exportErrors.length ? [...exportErrors] : [...chosenVariants]);
+	function downloadSvgAll() {
+		void runExport(exportSnapshot('svg', size.width, size.height, retryVariants()));
+	}
+	function download() {
+		if (exporting || tooLarge || customInvalid) return;
+		void runExport(exportSnapshot(format, size.width, size.height, [...chosenVariants]));
+	}
+	function downloadSmaller(width: number, height: number) {
+		void runExport(exportSnapshot('png', width, height, retryVariants()));
 	}
 	async function copyText(text: string, kind: string) {
 		try {
 			await navigator.clipboard.writeText(text);
 			copied = kind;
+			statusMessage = t().createPage.copied;
 			setTimeout(() => (copied = null), 2000);
 		} catch {
 			// Clipboard ditolak: kode tetap bisa disalin manual dari kotak kode.
@@ -511,21 +777,14 @@
 	</div>
 {/snippet}
 
-{#snippet sectionBody(id: Section)}
+{#snippet sectionBody(id: Section, prefix: string)}
 	{#if id === 'device'}
 		<div class="segmented wrap-seg" role="group" aria-label={t().createPage.device}>
 			{#each DEVICE_CATEGORIES as c (c)}
 				<button
 					type="button"
 					aria-pressed={deviceCategory === c}
-					onclick={() => {
-						deviceCategory = c;
-						if (c === 'custom') {
-							// Isi dari layar saat ini; ubahan manual tidak ditimpa.
-							refreshDetection();
-							deviceId = 'custom';
-						}
-					}}
+					onclick={() => chooseDeviceCategory(c)}
 				>
 					{c === 'custom' ? t().createPage.custom : t().createPage.categories[c]}
 				</button>
@@ -580,7 +839,7 @@
 				{/if}
 			{:else}
 				<div class="device-list">
-					{#if detectedId === 'this-screen' && thisScreen}
+					{#if detectedId === 'this-screen' && thisScreen && detectedCategory === deviceCategory}
 						<button
 							type="button"
 							class="device-card"
@@ -632,7 +891,7 @@
 							cover
 						/>
 					</span>
-					<span>{p.name}</span>
+					<span>{app.lang === 'en' ? p.name.replace(',', '.') : p.name}</span>
 				</button>
 			{/each}
 		</div>
@@ -649,15 +908,17 @@
 			{#if def.type === 'number'}
 				{@const value = Number(app.design.params[key] ?? def.default)}
 				<div class="param-row">
-					<label for="param-{key}">{paramLabel(key)}<b>{paramDisplay(key, value)}</b></label>
+					<label for="{prefix}-param-{key}">
+						{paramLabel(key)}<b>{paramDisplay(key, value)}</b>
+					</label>
 					<input
-						id="param-{key}"
+						id="{prefix}-param-{key}"
 						type="range"
 						min={def.min}
 						max={def.max}
 						step={def.step}
 						{value}
-						aria-label={paramLabel(key)}
+						aria-valuetext={paramDisplay(key, value)}
 						oninput={(e) => setParam(key, Number(e.currentTarget.value))}
 					/>
 				</div>
@@ -679,9 +940,9 @@
 			{/if}
 		{/each}
 		<div class="seed-row">
-			<label for="seedInput">{t().studio.seedLabel}</label>
+			<label for="{prefix}-seed">{t().studio.seedLabel}</label>
 			<input
-				id="seedInput"
+				id="{prefix}-seed"
 				type="text"
 				inputmode="numeric"
 				value={app.design.seed}
@@ -708,7 +969,10 @@
 							max="1"
 							step="0.05"
 							value={strength}
-							aria-label="{t().createPage.effects.strength} {fx.name}"
+							aria-label="{t().createPage.effects.strength} {(
+								t().createPage.effects.names as Record<string, string>
+							)[fx.id] ?? fx.name}"
+							aria-valuetext="{Math.round(strength * 100)}%"
 							oninput={(e) => setEffect(fx.id, Number(e.currentTarget.value))}
 						/>
 						<b>{Math.round(strength * 100)}%</b>
@@ -723,7 +987,6 @@
 					type="button"
 					class="palette-card"
 					aria-pressed={!app.design.colors && app.design.paletteId === pal.id}
-					aria-label={pal.name[app.lang]}
 					onclick={() => choosePalette(pal.id)}
 				>
 					<span class="palette-strip">
@@ -746,26 +1009,34 @@
 			<div class="harmony-select">
 				<button
 					type="button"
+					id="{prefix}-harmony-btn"
 					class="harmony-btn"
 					aria-haspopup="listbox"
-					aria-expanded={harmonyOpen}
-					aria-label={t().createPage.harmony}
-					onclick={() => (harmonyOpen = !harmonyOpen)}
+					aria-expanded={harmonyOpenFor === prefix}
+					aria-controls="{prefix}-harmony-list"
+					aria-label="{t().createPage.harmony}: {t().createPage.harmonies[harmony]}"
+					onclick={() => toggleHarmony(prefix)}
+					onkeydown={(e) => onHarmonyButtonKey(e, prefix)}
 				>
 					{t().createPage.harmonies[harmony]}
 					<Icon name="chevron-down" />
 				</button>
-				{#if harmonyOpen}
-					<div class="harmony-list" role="listbox" aria-label={t().createPage.harmony}>
+				{#if harmonyOpenFor === prefix}
+					<div
+						id="{prefix}-harmony-list"
+						class="harmony-list"
+						role="listbox"
+						tabindex="-1"
+						aria-label={t().createPage.harmony}
+						onkeydown={(e) => onHarmonyListKey(e, prefix)}
+					>
 						{#each HARMONIES as h (h)}
 							<button
 								type="button"
 								role="option"
+								tabindex="-1"
 								aria-selected={harmony === h}
-								onclick={() => {
-									harmony = h;
-									harmonyOpen = false;
-								}}
+								onclick={() => pickHarmony(prefix, h)}
 							>
 								{t().createPage.harmonies[h]}
 							</button>
@@ -805,19 +1076,30 @@
 			<input
 				type="color"
 				value="#{colors[selectedSlot]}"
-				aria-label="{t().createPage.slot} {selectedSlot + 1}"
+				aria-label="{t().createPage.slot} {selectedSlot + 1}: #{colors[selectedSlot]}"
 				oninput={(e) => setSlotColor(e.currentTarget.value)}
 			/>
-			<label>
-				{t().createPage.hex}
+			<div class="hex-field">
+				<label for="{prefix}-hex-slot-{selectedSlot}">{t().createPage.hex}</label>
 				<input
+					id="{prefix}-hex-slot-{selectedSlot}"
 					type="text"
-					value={colors[selectedSlot]}
-					maxlength="6"
+					value={hexDrafts[`${prefix}-slot-${selectedSlot}`] ?? colors[selectedSlot]}
+					maxlength="7"
 					spellcheck="false"
-					onchange={(e) => setSlotColor(e.currentTarget.value)}
+					aria-invalid={hexErrors[`${prefix}-slot-${selectedSlot}`] || undefined}
+					aria-describedby={hexErrors[`${prefix}-slot-${selectedSlot}`]
+						? `${prefix}-hex-slot-${selectedSlot}-error`
+						: undefined}
+					onchange={(e) =>
+						submitHex(`${prefix}-slot-${selectedSlot}`, e.currentTarget.value, setSlotColor)}
 				/>
-			</label>
+				{#if hexErrors[`${prefix}-slot-${selectedSlot}`]}
+					<p class="hex-error" id="{prefix}-hex-slot-{selectedSlot}-error" role="alert">
+						{hexErrorText()}
+					</p>
+				{/if}
+			</div>
 			{#if colors.length > 1}
 				<button type="button" class="remove-slot" onclick={removeSlot}>
 					{t().createPage.removeSlot}
@@ -853,19 +1135,30 @@
 					<input
 						type="color"
 						value="#{app.design.background}"
-						aria-label={t().createPage.background}
+						aria-label="{t().createPage.background}: #{app.design.background}"
 						oninput={(e) => setBackground(e.currentTarget.value)}
 					/>
-					<label>
-						{t().createPage.hex}
+					<div class="hex-field">
+						<label for="{prefix}-hex-background">{t().createPage.hex}</label>
 						<input
+							id="{prefix}-hex-background"
 							type="text"
-							value={app.design.background}
-							maxlength="6"
+							value={hexDrafts[`${prefix}-background`] ?? app.design.background}
+							maxlength="7"
 							spellcheck="false"
-							onchange={(e) => setBackground(e.currentTarget.value)}
+							aria-invalid={hexErrors[`${prefix}-background`] || undefined}
+							aria-describedby={hexErrors[`${prefix}-background`]
+								? `${prefix}-hex-background-error`
+								: undefined}
+							onchange={(e) =>
+								submitHex(`${prefix}-background`, e.currentTarget.value, setBackground)}
 						/>
-					</label>
+						{#if hexErrors[`${prefix}-background`]}
+							<p class="hex-error" id="{prefix}-hex-background-error" role="alert">
+								{hexErrorText()}
+							</p>
+						{/if}
+					</div>
 				</div>
 				{#if bgWarn}<p class="bg-warning" role="alert">{t().createPage.bgWarning}</p>{/if}
 			{/if}
@@ -880,7 +1173,7 @@
 						aria-pressed={format === f}
 						onclick={() => {
 							format = f as 'png' | 'svg';
-							exportError = false;
+							exportErrors = [];
 						}}
 					>
 						{f.toUpperCase()}
@@ -917,25 +1210,47 @@
 				<div class="export-alert" role="alert">
 					<b>
 						{exportError
-							? t().createPage.exportFailed
+							? lastExportFormat === 'svg'
+								? app.lang === 'id'
+									? 'SVG gagal dibuat'
+									: "Couldn't create the SVG"
+								: t().createPage.exportFailed
 							: t()
 									.createPage.pngTooLarge.replace('{w}', String(size.width))
 									.replace('{h}', String(size.height))}
 					</b>
-					<p>{exportError ? t().createPage.exportFailedBody : t().createPage.pngTooLargeBody}</p>
+					{#if exportError}
+						<p>
+							{app.lang === 'id' ? 'Gagal' : 'Failed'}: {exportErrors
+								.map((v) => (v === 'dark' ? t().studio.dark : t().studio.light))
+								.join(', ')}. {lastExportFormat === 'svg'
+								? app.lang === 'id'
+									? 'Coba unduh lagi.'
+									: 'Try downloading again.'
+								: t().createPage.exportFailedBody}
+						</p>
+					{:else}
+						<p>{t().createPage.pngTooLargeBody}</p>
+					{/if}
 					<div class="alert-actions">
 						{#if Math.min(small.width, small.height) >= 320}
-							<button type="button" onclick={() => downloadSmaller(small.width, small.height)}>
+							<button
+								type="button"
+								disabled={exporting}
+								onclick={() => downloadSmaller(small.width, small.height)}
+							>
 								{t().createPage.downloadSmaller} ({small.width}×{small.height})
 							</button>
 						{/if}
-						<button type="button" onclick={downloadSvgAll}>{t().createPage.downloadSvg}</button>
+						<button type="button" disabled={exporting} onclick={downloadSvgAll}>
+							{t().createPage.downloadSvg}
+						</button>
 					</div>
 				</div>
 			{/if}
 			{#if format === 'svg'}
 				<div class="code-group">
-					<span class="code-title">{t().createPage.svgCode}</span>
+					<span class="code-title" id="{prefix}-svg-code-title">{t().createPage.svgCode}</span>
 					{#each codeTexts as code (code.variant)}
 						<div class="code-item">
 							{#if exportVariant === 'both'}
@@ -943,7 +1258,15 @@
 									{code.variant === 'dark' ? t().studio.dark : t().studio.light}
 								</span>
 							{/if}
-							<textarea class="code-box" readonly rows="6" value={code.text}></textarea>
+							<textarea
+								id="{prefix}-svg-code-{code.variant}"
+								class="code-box"
+								readonly
+								rows="6"
+								value={code.text}
+								aria-label="{t().createPage.svgCode} — {code.variant === 'dark'
+									? t().studio.dark
+									: t().studio.light}"></textarea>
 							<button
 								type="button"
 								class="wide-btn code-copy"
@@ -983,7 +1306,10 @@
 			? 'https://valchora.vercel.app/en/create/'
 			: 'https://valchora.vercel.app/create/'}
 	/>
-	<meta property="og:image" content="https://valchora.vercel.app/og.png" />
+	<meta
+		property="og:image"
+		content="https://valchora.vercel.app/{app.lang === 'en' ? 'og-en.png' : 'og.png'}"
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
@@ -991,12 +1317,15 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={t().createPage.title} />
 	<meta name="twitter:description" content={t().createPage.description} />
-	<meta name="twitter:image" content="https://valchora.vercel.app/og.png" />
+	<meta
+		name="twitter:image"
+		content="https://valchora.vercel.app/{app.lang === 'en' ? 'og-en.png' : 'og.png'}"
+	/>
 </svelte:head>
 
 <svelte:window bind:innerWidth={viewportW} />
 
-<div class="create" class:sheet-open={sheetSection !== null}>
+<div class="create" class:sheet-open={sheetSection !== null} bind:this={createRoot}>
 	<h1 class="sr-only">{t().createPage.title}</h1>
 	<section class="create-stage" aria-label="Create">
 		<div class="create-toolbar">
@@ -1011,7 +1340,7 @@
 				<button
 					type="button"
 					class="zoom-value"
-					aria-label={t().createPage.zoomReset}
+					aria-label="{t().createPage.zoomReset}: {Math.round(zoom * 100)}%"
 					onclick={() => setZoom(1)}
 				>
 					{Math.round(zoom * 100)}%
@@ -1026,14 +1355,8 @@
 			</div>
 			<div class="mode-switch create-modes" role="group" aria-label={t().studio.modeLabel}>
 				{#each modes as m (m)}
-					<button
-						type="button"
-						aria-pressed={app.mode === m}
-						onclick={() => {
-							app.mode = m;
-							exportVariant = m === 'dark' ? 'dark' : 'light';
-						}}
-					>
+					<!-- Mode pratinjau tidak menimpa varian ekspor (termasuk Keduanya). -->
+					<button type="button" aria-pressed={app.mode === m} onclick={() => (app.mode = m)}>
 						{#if m === 'light'}<Icon name="sun" />{:else if m === 'dark'}<Icon name="moon" />{/if}
 						{modeLabel(m)}
 					</button>
@@ -1041,6 +1364,9 @@
 			</div>
 		</div>
 
+		<!-- Kanvas zoom bisa digeser keyboard (panah) saat fokus di sini. -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div
 			class="create-canvas"
 			class:zoomed={zoom > 1}
@@ -1049,7 +1375,10 @@
 			onpointerdown={onPanStart}
 			onpointermove={onPanMove}
 			onpointerup={() => (dragging = null)}
-			role="presentation"
+			onkeydown={onCanvasKey}
+			role="group"
+			aria-label={t().createPage.panHint}
+			tabindex={zoom > 1 ? 0 : -1}
 		>
 			<div
 				class="create-sheets"
@@ -1085,7 +1414,7 @@
 					class="summary-card"
 					aria-haspopup="dialog"
 					aria-expanded={sheetSection === section.id}
-					onclick={() => (sheetSection = section.id)}
+					onclick={(e) => openSheet(section.id, e)}
 				>
 					<span
 						class="summary-visual"
@@ -1148,6 +1477,7 @@
 					<h2>
 						<button
 							class="section-head"
+							data-section-head={section.id}
 							type="button"
 							aria-expanded={openSection === section.id}
 							onclick={() => toggleSection(section.id)}
@@ -1160,7 +1490,7 @@
 						</button>
 					</h2>
 					{#if openSection === section.id}
-						<div class="section-body">{@render sectionBody(section.id)}</div>
+						<div class="section-body">{@render sectionBody(section.id, 'panel')}</div>
 					{/if}
 				</div>
 			{/each}
@@ -1194,16 +1524,28 @@
 
 {#if sheetSection}
 	{@const active = sections.find((s) => s.id === sheetSection)!}
-	<div class="sheet-backdrop" role="presentation" onclick={() => (sheetSection = null)}></div>
-	<div class="bottom-sheet" role="dialog" aria-modal="true" aria-label={active.label}>
+	<div class="sheet-backdrop" role="presentation" onclick={() => closeSheet()}></div>
+	<div
+		class="bottom-sheet"
+		role="dialog"
+		aria-modal="true"
+		aria-label={active.label}
+		tabindex="-1"
+		bind:this={sheetEl}
+		onkeydown={onSheetKeydown}
+	>
 		<div class="sheet-handle"></div>
 		<div class="sheet-head">
 			<b>{active.label}</b>
-			<button type="button" onclick={() => (sheetSection = null)}>{t().createPage.done}</button>
+			<button type="button" data-sheet-done onclick={() => closeSheet()}>
+				{t().createPage.done}
+			</button>
 		</div>
-		<div class="sheet-body">{@render sectionBody(active.id)}</div>
+		<div class="sheet-body">{@render sectionBody(active.id, 'sheet')}</div>
 	</div>
 {/if}
+
+<p class="sr-only" role="status" aria-live="polite">{statusMessage}</p>
 
 <PatternPicker
 	bind:open={pickerOpen}
@@ -2085,6 +2427,28 @@
 		flex: 1 1 110px;
 		min-width: 0;
 	}
+	.slot-editor .hex-field {
+		flex: 1 1 110px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+	.slot-editor .hex-field label {
+		flex: none;
+	}
+	.hex-error {
+		margin: 0;
+		font-size: 12px;
+		font-weight: 700;
+		color: var(--old-text);
+		text-transform: none;
+		letter-spacing: normal;
+	}
+	.slot-editor input[aria-invalid='true'] {
+		border-color: var(--old-coral);
+		box-shadow: inset 0 0 0 1px var(--old-coral);
+	}
 	.slot-editor input[type='text'] {
 		width: 100%;
 	}
@@ -2184,6 +2548,10 @@
 	}
 	.alert-actions button:last-child {
 		background: #48dbfb;
+	}
+	.alert-actions button:disabled {
+		opacity: 0.55;
+		cursor: default;
 	}
 	.code-group {
 		margin-top: 16px;
@@ -2319,7 +2687,8 @@
 	.mobile-footer {
 		display: none;
 	}
-	.sheet-backdrop {
+	.sheet-backdrop,
+	.bottom-sheet {
 		display: none;
 	}
 	@media (max-width: 1023px) {
@@ -2341,6 +2710,9 @@
 			padding: 8px 20px;
 		}
 		.create.sheet-open .create-canvas {
+			/* Kanvas menyusut ke area yang masih terlihat di atas
+			   sheet; min-height ponsel tidak boleh menimpanya. */
+			min-height: 0;
 			max-height: 30dvh;
 		}
 		.create-canvas {
@@ -2480,7 +2852,8 @@
 			left: 0;
 			right: 0;
 			bottom: 0;
-			max-height: 62dvh;
+			/* 54dvh: sheet tidak lagi menutupi ~130px kanvas ponsel. */
+			max-height: 54dvh;
 			z-index: 41;
 			background: var(--old-surface);
 			color: var(--old-body);
@@ -2545,6 +2918,66 @@
 			scrollbar-width: thin;
 			scrollbar-color: var(--old-strong) var(--old-sunken);
 		}
+		/* Input teks/angka 16px di sheet: iOS tidak auto-zoom. */
+		.bottom-sheet input[type='text'],
+		.bottom-sheet input[type='number'] {
+			font-size: 16px;
+		}
+	}
+	@media (min-width: 641px) and (max-width: 1023px) {
+		/* Grid sheet tablet: kartu tidak lagi 178-244px selebar
+		   seperempat layar; enam kolom pola/palet, dua kolom device. */
+		.bottom-sheet .pattern-grid,
+		.bottom-sheet .palette-grid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+		.bottom-sheet .device-list {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.bottom-sheet .device-content {
+			min-height: calc(14px + 3 * 44px + 2 * 8px);
+		}
+	}
+	@media (max-width: 1023px) and (max-height: 500px) {
+		/* Landscape pendek: toolbar/ringkasan/footer dipadatkan agar
+		   kanvas tidak terpotong sampai ~50px; tetap satu layar. */
+		.create-toolbar {
+			padding: 6px 12px;
+		}
+		.zoom-group button,
+		.create .mode-switch button {
+			min-height: 36px;
+		}
+		.create-canvas {
+			min-height: 0;
+			padding: 4px 12px;
+		}
+		.summary-bar {
+			bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+			padding: 4px 16px;
+		}
+		.summary-card {
+			min-height: 52px;
+			padding: 4px 0;
+		}
+		.summary-visual {
+			display: none;
+		}
+		.mobile-footer {
+			padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+		}
+		.mobile-footer .btn-random,
+		.mobile-footer .btn-download {
+			height: 40px;
+		}
+		.bottom-sheet {
+			max-height: calc(100dvh - 88px);
+		}
+		.create.sheet-open .create-canvas {
+			height: auto;
+			max-height: 24dvh;
+		}
 	}
 	@media (max-width: 640px) {
 		.create {
@@ -2559,6 +2992,7 @@
 			padding: 20px 8px 8px;
 		}
 		.create.sheet-open .create-canvas {
+			min-height: 0;
 			height: 30dvh;
 		}
 		.create-toolbar {

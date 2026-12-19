@@ -8,7 +8,7 @@ const DENSITY: NumberParamDef = { type: 'number', min: 4, max: 10, step: 1, defa
 const SIZE: NumberParamDef = { type: 'number', min: 0.6, max: 1.4, step: 0.05, default: 1 };
 // Sebaran: fraksi lajur tiap baris yang terisi bidak; sisanya petak kosong
 // seperti posisi tengah permainan.
-const SPREAD: NumberParamDef = { type: 'number', min: 0.4, max: 1, step: 0.05, default: 0.72 };
+const SPREAD: NumberParamDef = { type: 'number', min: 0.4, max: 1, step: 0.05, default: 0.7 };
 
 const COLORS = 5;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

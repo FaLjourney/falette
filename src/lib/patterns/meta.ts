@@ -316,7 +316,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.05,
 				max: 0.6,
 				step: 0.05,
-				default: 0.22
+				default: 0.2
 			}
 		},
 		thumbParams: {
@@ -404,7 +404,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.05,
 				max: 0.6,
 				step: 0.05,
-				default: 0.18
+				default: 0.2
 			}
 		}
 	},
@@ -460,7 +460,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0,
 				max: 0.5,
 				step: 0.05,
-				default: 0.08
+				default: 0.1
 			}
 		}
 	},
@@ -481,7 +481,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.2,
 				max: 1,
 				step: 0.05,
-				default: 0.88
+				default: 0.9
 			},
 			drift: {
 				type: 'number',
@@ -621,7 +621,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0,
 				max: 0.5,
 				step: 0.05,
-				default: 0.12
+				default: 0.1
 			},
 			drift: {
 				type: 'number',
@@ -1065,7 +1065,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.05,
 				max: 0.6,
 				step: 0.05,
-				default: 0.22
+				default: 0.2
 			}
 		},
 		thumbParams: {
@@ -1152,7 +1152,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.06,
 				max: 0.28,
 				step: 0.02,
-				default: 0.15
+				default: 0.14
 			},
 			spread: {
 				type: 'number',
@@ -1763,14 +1763,14 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.2,
 				max: 0.7,
 				step: 0.05,
-				default: 0.42
+				default: 0.4
 			},
 			height: {
 				type: 'number',
 				min: 0.35,
 				max: 0.65,
 				step: 0.05,
-				default: 0.52
+				default: 0.5
 			}
 		},
 		thumbParams: {
@@ -3149,7 +3149,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.45,
 				max: 1,
 				step: 0.05,
-				default: 0.82
+				default: 0.8
 			},
 			softness: {
 				type: 'number',
@@ -3175,7 +3175,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.3,
 				max: 0.75,
 				step: 0.05,
-				default: 0.52
+				default: 0.5
 			},
 			layers: {
 				type: 'number',
@@ -3411,7 +3411,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.45,
 				max: 0.9,
 				step: 0.05,
-				default: 0.72
+				default: 0.7
 			},
 			angle: {
 				type: 'number',
@@ -3510,7 +3510,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.35,
 				max: 0.85,
 				step: 0.05,
-				default: 0.62
+				default: 0.6
 			},
 			softness: {
 				type: 'number',
@@ -3614,7 +3614,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.55,
 				max: 1.25,
 				step: 0.05,
-				default: 0.92
+				default: 0.9
 			}
 		},
 		thumbParams: {
@@ -3640,7 +3640,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.35,
 				max: 0.85,
 				step: 0.05,
-				default: 0.58
+				default: 0.6
 			},
 			thickness: {
 				type: 'number',
@@ -3996,7 +3996,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.35,
 				max: 0.95,
 				step: 0.05,
-				default: 0.62
+				default: 0.6
 			},
 			spread: {
 				type: 'number',
@@ -4412,7 +4412,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.6,
 				max: 1.25,
 				step: 0.05,
-				default: 0.92
+				default: 0.9
 			},
 			spread: {
 				type: 'number',
@@ -4835,7 +4835,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.55,
 				max: 1,
 				step: 0.05,
-				default: 0.88
+				default: 0.9
 			},
 			spread: {
 				type: 'number',
@@ -4941,7 +4941,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.45,
 				max: 1,
 				step: 0.05,
-				default: 0.78
+				default: 0.8
 			},
 			spread: {
 				type: 'number',
@@ -5132,7 +5132,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.3,
 				max: 0.75,
 				step: 0.05,
-				default: 0.52
+				default: 0.5
 			},
 			curve: {
 				type: 'number',
@@ -6325,7 +6325,7 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 0.4,
 				max: 1,
 				step: 0.05,
-				default: 0.72
+				default: 0.7
 			}
 		},
 		thumbParams: {

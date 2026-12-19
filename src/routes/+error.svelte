@@ -1,8 +1,7 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Logo from '#lib/components/Logo.svelte';
-	import { t } from '#lib/state.svelte.ts';
+	import { app, localizedPath, t } from '#lib/state.svelte.ts';
 </script>
 
 <svelte:head>
@@ -15,7 +14,9 @@
 	<p class="code">{page.status}</p>
 	<h1>{t().notFound.title}</h1>
 	<p class="lead">{t().notFound.lead}</p>
-	<a class="home" href={resolve('/')}>{t().notFound.home}</a>
+	<!-- Bahasa halaman ini dari URL yang gagal (/en/… Inggris, selain itu Indonesia). -->
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+	<a class="home" href={localizedPath('/', app.lang)}>{t().notFound.home}</a>
 </section>
 
 <style>

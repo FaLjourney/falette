@@ -2,7 +2,7 @@ import { hashSeed } from '../engine/prng';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
-const SIZE: NumberParamDef = { type: 'number', min: 0.6, max: 1.25, step: 0.05, default: 0.92 };
+const SIZE: NumberParamDef = { type: 'number', min: 0.6, max: 1.25, step: 0.05, default: 0.9 };
 const SPREAD: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.55 };
 const SOFTNESS: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.5 };
 

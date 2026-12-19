@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
-	import { app, setLang, setTheme, t } from '#lib/state.svelte.ts';
+	import { app, chooseLang, setTheme, t } from '#lib/state.svelte.ts';
 	import type { Lang } from '#lib/i18n.ts';
 
 	let exploreOpen = $state(false);
@@ -17,6 +19,11 @@
 	];
 	let optionEls: (HTMLButtonElement | undefined)[] = $state([]);
 
+	// Tautan internal mengikuti bahasa URL aktif, bukan selalu versi Indonesia.
+	const homeHref = $derived(app.lang === 'en' ? `${resolve('/en')}/` : resolve('/'));
+	const createHref = $derived(
+		app.lang === 'en' ? `${resolve('/en/create')}/` : `${resolve('/create')}/`
+	);
 	const links = $derived([
 		['studio', t().nav.studio],
 		['galeri', t().nav.gallery],
@@ -49,9 +56,15 @@
 	function onDocClick(e: MouseEvent) {
 		if (navEl && !navEl.contains(e.target as Node)) closeAll();
 	}
-	function pickLang(lang: Lang) {
-		setLang(lang);
+	async function pickLang(lang: Lang) {
 		langOpen = false;
+		if (lang === app.lang) {
+			langBtn?.focus();
+			return;
+		}
+		// Bahasa ditentukan URL: pilihan menavigasi ke padanan alamat ini
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- padanan URL bahasa dari chooseLang
+		await goto(chooseLang(lang, page.url.pathname, page.url.hash));
 		langBtn?.focus();
 		// Dropdown Jelajahi tetap terbuka agar bahasa bisa diganti balik.
 	}
@@ -91,12 +104,14 @@
 
 <div class="header-wrap">
 	<nav aria-label={t().nav.main} bind:this={navEl}>
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- href sudah resolve() -->
 		<a
 			class="logo"
-			href="{resolve('/')}#atas"
+			href="{homeHref}#atas"
 			aria-label="Valchora — {t().nav.home}"
 			onclick={closeAll}
 		>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 			<!-- Logo Valchora: V geometris balok + kotak koral terpisah di kanan bawah.
 			     V mengikuti currentColor (hitam di terang, putih di gelap), koral tetap. -->
 			<svg height="26" viewBox="0 0 621 584" aria-hidden="true" focusable="false" class="logo-mark">
@@ -106,7 +121,8 @@
 		</a>
 		<div class="nav-links" class:open={menuOpen}>
 			{#each links as [id, label] (id)}
-				<a href="{resolve('/')}#{id}" class:active={active === id} onclick={closeAll}>{label}</a>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+				<a href="{homeHref}#{id}" class:active={active === id} onclick={closeAll}>{label}</a>
 			{/each}
 			<div class="nav-more">
 				<button
@@ -133,12 +149,14 @@
 				>
 					<span class="nav-more-label">{t().nav.moreSections}</span>
 					{#each exploreLinks as [id, label] (id)}
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- href sudah resolve() -->
 						<a
-							href="{resolve('/')}#{id}"
+							href="{homeHref}#{id}"
 							role="menuitem"
 							class:active={active === id}
 							onclick={closeAll}
 						>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 							{label}
 						</a>
 					{/each}
@@ -202,7 +220,8 @@
 				<Icon name="moon" />
 			{/if}
 		</button>
-		<a class="nav-cta" href="{resolve('/create')}/" aria-label={t().nav.create}>
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+		<a class="nav-cta" href={createHref} aria-label={t().nav.create}>
 			<span class="nav-cta-label">{t().nav.create}</span><Icon name="arrow-right" />
 		</a>
 		<button

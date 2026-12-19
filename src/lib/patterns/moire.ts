@@ -8,7 +8,7 @@ const THICKNESS: NumberParamDef = {
 	min: 0.05,
 	max: 0.6,
 	step: 0.05,
-	default: 0.22
+	default: 0.2
 };
 
 const COLORS = 5;

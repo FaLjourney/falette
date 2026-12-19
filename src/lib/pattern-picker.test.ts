@@ -61,6 +61,32 @@ describe('pemilih pola pada 100 pola dummy', () => {
 		expect(filterPatterns(DUMMY_100, 'tidak ada pola ini', 'all')).toHaveLength(0);
 	});
 
+	it('mencari dengan kata bahasa Indonesia walau nama tampil Inggris', () => {
+		const real: PatternMeta[] = [
+			{ id: 'moon-phases', name: 'Moon Phases', category: 'sky-weather' },
+			{ id: 'starfield', name: 'Starfield', category: 'sky-weather' },
+			{ id: 'pine-forest', name: 'Pine Forest', category: 'landscape' },
+			{ id: 'coral-reef', name: 'Coral Reef', category: 'organic' },
+			{ id: 'waves', name: 'Waves', category: 'landscape' },
+			{ id: 'moiré', name: 'Moiré', category: 'geometry' }
+		];
+		const ids = (q: string) => filterPatterns(real, q, 'all').map((p) => p.id);
+		expect(ids('bulan')).toEqual(['moon-phases']);
+		expect(ids('fase bulan')).toEqual(['moon-phases']);
+		expect(ids('bintang')).toEqual(['starfield']);
+		expect(ids('hutan')).toEqual(['pine-forest']);
+		expect(ids('hutan pinus')).toEqual(['pine-forest']);
+		// Laut menemukan terumbu karang dan ombak, bukan pola lain.
+		expect(ids('laut')).toEqual(['coral-reef', 'waves']);
+		expect(ids('ombak')).toEqual(['waves']);
+		// Nama Inggris dan tanpa diakritik tetap bisa dicari.
+		expect(ids('moon')).toEqual(['moon-phases']);
+		expect(ids('moire')).toEqual(['moiré']);
+		expect(ids('kucing')).toEqual([]);
+		// Alias tetap menghormati saringan kategori.
+		expect(filterPatterns(real, 'laut', 'organic').map((p) => p.id)).toEqual(['coral-reef']);
+	});
+
 	it('panel kiri tetap 4 baris dan pola terpilih selalu terlihat', () => {
 		expect(featuredPatterns(DUMMY_100, 'dummy-1').map((p) => p.id)).toEqual([
 			'dummy-1',

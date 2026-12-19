@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
-	import { SHOWCASE } from '#lib/catalog.ts';
+	import { SHOWCASE, type Variation } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 	import { PATTERN_LIST } from '#lib/design.ts';
 	import { app, loadVariation, t } from '#lib/state.svelte.ts';
@@ -65,9 +65,46 @@
 		const max = viewport.scrollWidth - viewport.clientWidth;
 		progress = max > 0 ? viewport.scrollLeft / max : 0;
 	}
+	const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	function step(dir: 1 | -1) {
-		if (native && viewport) viewport.scrollBy({ left: dir * 320, behavior: 'smooth' });
-		else window.scrollBy({ top: dir * window.innerHeight * 0.6, behavior: 'smooth' });
+		const behavior: ScrollBehavior = reducedMotion() ? 'instant' : 'smooth';
+		if (native && viewport) viewport.scrollBy({ left: dir * 320, behavior });
+		else window.scrollBy({ top: dir * window.innerHeight * 0.6, behavior });
+	}
+	function onViewportKey(e: KeyboardEvent) {
+		if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+		e.preventDefault();
+		step(e.key === 'ArrowRight' ? 1 : -1);
+	}
+	// Mode pin: Tab ke kartu yang sedang ter-clip di luar viewport harus
+	// menggeser halaman sampai kartu itu terlihat utuh (outline tidak
+	// terpotong), bukan membiarkan fokus hilang di luar layar.
+	function revealCard(e: FocusEvent) {
+		if (native || !sec || !viewport) return;
+		const maxShift = travel();
+		if (maxShift <= 0) return;
+		const card = e.currentTarget as HTMLElement;
+		const gutter = parseFloat(getComputedStyle(viewport).getPropertyValue('--gutter')) || 24;
+		const visualLeft = card.offsetLeft - shift;
+		if (visualLeft >= gutter && visualLeft + card.offsetWidth <= viewport.clientWidth - gutter)
+			return;
+		const target =
+			visualLeft < gutter
+				? card.offsetLeft - gutter
+				: card.offsetLeft + card.offsetWidth + gutter - viewport.clientWidth;
+		const clamped = Math.min(Math.max(target, 0), maxShift);
+		const total = sec.offsetHeight - window.innerHeight;
+		const secTop = sec.getBoundingClientRect().top + window.scrollY;
+		window.scrollTo({ top: secTop + (clamped / maxShift) * total, behavior: 'instant' });
+	}
+	// Sama seperti Galeri: loadVariation menggulir smooth tanpa cek
+	// reduced-motion dan tidak memindah fokus; perbaiki di pemanggil.
+	function useCard(v: Variation) {
+		loadVariation(v);
+		const studio = document.getElementById('studio');
+		if (!studio) return;
+		if (reducedMotion()) studio.scrollIntoView({ behavior: 'instant', block: 'start' });
+		studio.focus({ preventScroll: true });
 	}
 
 	// Drag mouse menggeser deretan (native: scrollLeft; pin: scroll halaman
@@ -137,11 +174,17 @@
 			<p class="hs-d">{t().explore.leadDesktop}</p>
 			<p class="hs-m">{t().explore.leadTouch}</p>
 		</div>
+		<!-- Region gulir harus bisa difokus keyboard (panah kiri/kanan
+		     menggeser deretan); kartu di dalamnya tetap tabbable sendiri. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<div
 			class="hscroll-viewport"
 			bind:this={viewport}
 			role="region"
+			tabindex="0"
 			aria-label={t().explore.region}
+			onkeydown={onViewportKey}
 			onscroll={onNativeScroll}
 			onpointerdown={onPointerDown}
 			onpointermove={onPointerMove}
@@ -158,7 +201,8 @@
 					<button
 						class="hcard"
 						type="button"
-						onclick={() => loadVariation(v)}
+						onclick={() => useCard(v)}
+						onfocus={revealCard}
 						aria-label="{t().explore.use} {patternName(v.pattern)} · {paletteName(v.paletteId)}"
 					>
 						<span class="hthumb">
@@ -224,3 +268,18 @@
 		</div>
 	</div>
 </section>
+
+<style>
+	/* Outline ungu global tenggelam di latar ink; kuning sama dengan
+	   outline region viewport. Padding track (8/16/gutter) memberi ruang
+	   outline 3px + offset 3px asal kartu terungkap penuh saat fokus. */
+	.hcard:focus-visible {
+		outline: 3px solid var(--yellow);
+		outline-offset: 3px;
+	}
+	/* Mode native: gulir-fokus browser berhenti sejauh gutter dari tepi,
+	   outline kartu tidak terpotong kanan/kiri. */
+	.hscroll-native .hscroll-viewport {
+		scroll-padding-inline: var(--gutter);
+	}
+</style>

@@ -4,7 +4,7 @@ import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 10, step: 1, default: 6 };
 const SOFTNESS: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.45 };
-const SPREAD: NumberParamDef = { type: 'number', min: 0.55, max: 1.25, step: 0.05, default: 0.92 };
+const SPREAD: NumberParamDef = { type: 'number', min: 0.55, max: 1.25, step: 0.05, default: 0.9 };
 
 const COLORS = 5;
 

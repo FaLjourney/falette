@@ -7,7 +7,7 @@ const id = {
 	meta: {
 		title: 'Valchora — Wallpaper minimalis dari algoritma',
 		description:
-			'Valchora — generator wallpaper algoritmik minimalis, gratis, tanpa akun, sepenuhnya di browser.'
+			'Valchora — generator wallpaper algoritmik gratis tanpa akun di browser: 200 pola, 36 palet, varian terang dan gelap, unduh SVG atau PNG sesuai ukuran layar.'
 	},
 	notFound: {
 		title: 'Halaman tidak ditemukan',
@@ -62,7 +62,7 @@ const id = {
 		devices: { phone: 'Ponsel', tablet: 'Tablet', desktop: 'Desktop' },
 		exportLabel: 'Ekspor',
 		exportNote:
-			'SVG vektor, tajam di semua ukuran. Geser Zoom dan Lapisan untuk mengubah desainnya.',
+			'SVG vektor, tajam di semua ukuran. Geser Zoom dan Lapisan untuk mengubah desainnya. Untuk wallpaper ponsel, unduh PNG di halaman Create.',
 		seedLabel: 'Seed desain ini',
 		copySeed: 'Salin seed',
 		seedCopied: 'Seed tersalin',
@@ -73,6 +73,7 @@ const id = {
 		zoomAria: 'Zoom pola di dalam perangkat',
 		random: 'Acak',
 		download: 'Unduh SVG',
+		downloadError: 'SVG gagal dibuat. Coba lagi, atau pilih pola lain.',
 		palettePicker: {
 			seeAll: 'Lihat semua palet',
 			title: 'Pilih palet',
@@ -80,6 +81,7 @@ const id = {
 			searchLabel: 'Cari nama palet',
 			searchPlaceholder: 'Cari palet…',
 			count: 'palet',
+			countOne: 'palet',
 			empty: 'Tidak ada palet yang cocok. Coba kata lain.'
 		},
 		picker: {
@@ -91,6 +93,7 @@ const id = {
 			familyLabel: 'Saring keluarga pola',
 			all: 'Semua',
 			count: 'pola',
+			countOne: 'pola',
 			empty: 'Tidak ada pola yang cocok. Coba kata atau keluarga lain.',
 			active: 'Dipakai',
 			categories: {
@@ -144,6 +147,7 @@ const id = {
 		showingA: 'Menampilkan',
 		showingB: 'dari',
 		showingC: 'variasi',
+		showingCOne: 'variasi',
 		empty: 'Tidak ada pola yang cocok dengan saringan ini.',
 		more: 'Muat lagi'
 	},
@@ -190,7 +194,7 @@ const id = {
 			},
 			{
 				title: 'Unduh',
-				body: 'Tekan Unduh SVG (atau D di keyboard), lalu pasang file-nya sebagai wallpaper di perangkatmu.'
+				body: 'Untuk desktop atau tablet, tekan Unduh SVG (atau D di keyboard). Untuk ponsel, unduh PNG dari halaman Create, bukan SVG dari Studio di halaman ini.'
 			}
 		]
 	},
@@ -231,8 +235,9 @@ const id = {
 		button: 'Create — gratis'
 	},
 	createPage: {
-		title: 'Create — Valchora',
-		description: 'Pilih perangkat, pola, dan warna, lalu unduh wallpapernya sebagai PNG atau SVG.',
+		title: 'Create — Buat wallpaper algoritmik | Valchora',
+		description:
+			'Buat wallpaper algoritmik di Create: pilih perangkat, pola, dan warna, lalu unduh sebagai PNG atau SVG, varian terang, gelap, atau keduanya. Gratis, tanpa akun.',
 		home: 'Beranda',
 		device: 'Perangkat',
 		pattern: 'Pola',
@@ -331,7 +336,7 @@ const en: Dict = {
 	meta: {
 		title: 'Valchora — Minimalist wallpapers from an algorithm',
 		description:
-			'Valchora — a minimalist algorithmic wallpaper generator, free, no account, entirely in your browser.'
+			'Valchora — free algorithmic wallpaper generator, no account, entirely in your browser: 200 patterns, 36 palettes, light and dark variants, SVG and PNG downloads.'
 	},
 	notFound: {
 		title: 'Page not found',
@@ -384,8 +389,9 @@ const en: Dict = {
 		compare: 'Compare',
 		deviceLabel: 'Choose a device',
 		devices: { phone: 'Phone', tablet: 'Tablet', desktop: 'Desktop' },
-		exportLabel: 'Exports',
-		exportNote: 'Vector SVG, crisp at any size. Drag Zoom and Layers to change the design.',
+		exportLabel: 'Export',
+		exportNote:
+			'Vector SVG, crisp at any size. Drag Zoom and Layers to change the design. For a phone wallpaper, download a PNG on the Create page.',
 		seedLabel: "This design's seed",
 		copySeed: 'Copy seed',
 		seedCopied: 'Seed copied',
@@ -396,6 +402,7 @@ const en: Dict = {
 		zoomAria: 'Pattern zoom inside the device',
 		random: 'Shuffle',
 		download: 'Download SVG',
+		downloadError: "Couldn't create the SVG. Try again, or pick another pattern.",
 		palettePicker: {
 			seeAll: 'See all palettes',
 			title: 'Choose a palette',
@@ -403,6 +410,7 @@ const en: Dict = {
 			searchLabel: 'Search palette names',
 			searchPlaceholder: 'Search palettes…',
 			count: 'palettes',
+			countOne: 'palette',
 			empty: 'No palettes match. Try another word.'
 		},
 		picker: {
@@ -414,6 +422,7 @@ const en: Dict = {
 			familyLabel: 'Filter by pattern family',
 			all: 'All',
 			count: 'patterns',
+			countOne: 'pattern',
 			empty: 'No patterns match. Try another word or family.',
 			active: 'In use',
 			categories: {
@@ -467,6 +476,7 @@ const en: Dict = {
 		showingA: 'Showing',
 		showingB: 'of',
 		showingC: 'variations',
+		showingCOne: 'variation',
 		empty: 'No variations match this filter.',
 		more: 'Load more'
 	},
@@ -513,7 +523,7 @@ const en: Dict = {
 			},
 			{
 				title: 'Download',
-				body: 'Press Download SVG (or D on the keyboard), then set the file as the wallpaper on your device.'
+				body: 'For a desktop or tablet, press Download SVG (or D on the keyboard). For a phone, download a PNG from the Create page, not the SVG from the Studio on this page.'
 			}
 		]
 	},
@@ -554,9 +564,9 @@ const en: Dict = {
 		button: 'Create — free'
 	},
 	createPage: {
-		title: 'Create — Valchora',
+		title: 'Create — Make algorithmic wallpapers | Valchora',
 		description:
-			'Pick a device, pattern, and colors, then download your wallpaper as a PNG or SVG.',
+			'Make algorithmic wallpapers in Create: pick a device, pattern, and colors, then download a PNG or SVG in light, dark, or both variants. Free, no account.',
 		home: 'Home',
 		device: 'Device',
 		pattern: 'Pattern',

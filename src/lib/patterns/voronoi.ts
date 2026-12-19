@@ -3,7 +3,7 @@ import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 10, step: 1, default: 5 };
 const DRIFT: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.7 };
-const THICKNESS: NumberParamDef = { type: 'number', min: 0, max: 0.5, step: 0.05, default: 0.08 };
+const THICKNESS: NumberParamDef = { type: 'number', min: 0, max: 0.5, step: 0.05, default: 0.1 };
 
 const COLORS = 5;
 type Pt = [number, number];

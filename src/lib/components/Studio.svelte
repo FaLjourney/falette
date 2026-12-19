@@ -25,6 +25,8 @@
 	let device = $state<Device>('phone');
 	let zoom = $state(100);
 	let copied = $state(false);
+	let downloading = $state(false);
+	let downloadError = $state(false);
 	let pickerOpen = $state(false);
 	let palettePickerOpen = $state(false);
 	let clockDate = $state('');
@@ -56,8 +58,10 @@
 			if (pickerOpen || palettePickerOpen) return;
 			const el = e.target as HTMLElement;
 			if (!el.closest('#studio')) return;
-			if (el.closest('input,textarea,select,[contenteditable]')) return;
-			if (e.metaKey || e.ctrlKey || e.altKey) return;
+			// Slider (input range) tidak memakai huruf: R/L/D tetap hidup saat
+			// slider fokus sesudah digeser. Hanya isian teks yang dikecualikan.
+			if (el.closest('input:not([type="range"]),textarea,select,[contenteditable]')) return;
+			if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
 			const k = e.key.toLowerCase();
 			if (k === 'r') randomSeed();
 			else if (k === 'l') app.mode = app.mode === 'dark' ? 'light' : 'dark';
@@ -104,23 +108,54 @@
 	function randomSeed() {
 		app.design = { ...app.design, seed: String(Math.floor(10000 + Math.random() * 90000)) };
 	}
+	// Zoom pratinjau ikut ekspor: isi SVG diskalakan dari tengah persis
+	// seperti .wall-zoom di layar, viewport SVG memotong sisanya.
+	function applyZoom(svg: string, width: number, height: number, zoomPct: number): string {
+		if (zoomPct <= 100) return svg;
+		const open = svg.indexOf('>');
+		const close = svg.lastIndexOf('</svg>');
+		if (open < 0 || close < 0) return svg;
+		const z = zoomPct / 100;
+		return (
+			svg.slice(0, open + 1) +
+			`<g transform="translate(${width / 2} ${height / 2}) scale(${z}) translate(${-width / 2} ${-height / 2})">` +
+			svg.slice(open + 1, close) +
+			'</g></svg>'
+		);
+	}
 	async function download() {
-		const variant = app.mode === 'dark' ? 'dark' : 'light';
-		// Modul pola mungkin belum termuat (baru dipilih): tunggu chunk-nya.
+		if (downloading) return;
+		downloading = true;
+		downloadError = false;
+		// Snapshot: ganti desain/mode/zoom di tengah jeda tidak mengubah
+		// pasangan berkas yang sedang diunduh. Bandingkan mengunduh kedua
+		// varian (label tombol menyebutnya), bukan terang diam-diam.
+		const design = app.design;
+		const { width, height } = size;
+		const zoomPct = zoom;
+		const variants: ('light' | 'dark')[] = app.mode === 'compare' ? ['light', 'dark'] : [app.mode];
 		try {
-			await ensurePattern(app.design.pattern);
+			// Modul pola mungkin belum termuat (baru dipilih): tunggu chunk-nya.
+			await ensurePattern(design.pattern);
+			for (const [i, variant] of variants.entries()) {
+				if (i > 0) await new Promise((r) => setTimeout(r, 700));
+				const svg = applyZoom(renderDesign(design, variant, width, height), width, height, zoomPct);
+				const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+				const a = document.createElement('a');
+				a.href = url;
+				a.download =
+					downloadName(design, variant, width, height).replace(/\.svg$/, '') +
+					(zoomPct > 100 ? `-zoom-${zoomPct}pct.svg` : '.svg');
+				document.body.append(a);
+				a.click();
+				a.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 4000);
+			}
 		} catch {
-			return;
+			downloadError = true;
+		} finally {
+			downloading = false;
 		}
-		const svg = renderDesign(app.design, variant, size.width, size.height);
-		const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-		const a = document.createElement('a');
-		a.href = url;
-		a.download = downloadName(app.design, variant, size.width, size.height);
-		document.body.append(a);
-		a.click();
-		a.remove();
-		setTimeout(() => URL.revokeObjectURL(url), 4000);
 	}
 	async function copySeed() {
 		try {
@@ -142,9 +177,16 @@
 	const modes: Mode[] = ['light', 'dark', 'compare'];
 	const modeLabel = (m: Mode) =>
 		m === 'light' ? t().studio.light : m === 'dark' ? t().studio.dark : t().studio.compare;
+	// Label tombol menyebut varian yang benar-benar diunduh.
+	const downloadLabel = $derived(
+		app.mode === 'compare'
+			? `${t().studio.download} · ${t().studio.light} + ${t().studio.dark}`
+			: `${t().studio.download} · ${modeLabel(app.mode)}`
+	);
 </script>
 
-<div class="studio" id="studio">
+<!-- tabindex -1: tujuan fokus klik kartu Galeri/Jelajahi. -->
+<div class="studio" id="studio" tabindex="-1" role="region" aria-label={t().studio.title}>
 	<div class="studio-top">
 		<span class="dots" aria-hidden="true">
 			<i style="background:var(--coral)"></i><i style="background:var(--yellow)"></i><i
@@ -314,8 +356,10 @@
 				</div>
 			</div>
 			<p class="stage-cap">
-				{t().studio.exportLabel} <b>{size.width} × {size.height} px</b> · {modeLabel(app.mode)} · {t()
-					.studio.exportNote}
+				{t().studio.exportLabel} <b>{size.width} × {size.height} px</b> · {modeLabel(
+					app.mode
+				)}{#if zoom > 100}
+					· {t().studio.zoom} <b>{zoom}%</b>{/if} · {t().studio.exportNote}
 			</p>
 		</div>
 
@@ -369,15 +413,30 @@
 			</div>
 			<div class="actions">
 				<div class="btn-row2">
-					<button class="btn-acak" type="button" onclick={randomSeed}>
+					<button class="btn-acak" type="button" aria-keyshortcuts="r" onclick={randomSeed}>
 						<Icon name="shuffle" />
 						{t().studio.random}
 					</button>
 				</div>
-				<button class="btn-dl" type="button" onclick={download}>
+				<button
+					class="btn-dl"
+					type="button"
+					aria-keyshortcuts="d"
+					disabled={downloading}
+					onclick={download}
+				>
 					<Icon name="download" />
-					{t().studio.download}
+					{downloadLabel}
 				</button>
+				{#if downloadError}
+					<p class="dl-error" role="alert">{t().studio.downloadError}</p>
+				{/if}
+				<p class="shortcut-hint">
+					<kbd>R</kbd>
+					{t().studio.random} · <kbd>L</kbd>
+					{t().studio.light}/{t().studio.dark} · <kbd>D</kbd>
+					{t().studio.download}
+				</p>
 			</div>
 		</div>
 	</div>
@@ -430,5 +489,51 @@
 	.wall-zoom {
 		position: absolute;
 		inset: 0;
+	}
+	/* Fokus programatik dari kartu Galeri/Jelajahi: tanpa outline raksasa
+	   mengelilingi seluruh Studio; label region tetap dibaca screen reader. */
+	.studio:focus-visible {
+		outline: none;
+	}
+	.btn-dl:disabled {
+		opacity: 0.55;
+		cursor: wait;
+	}
+	.dl-error {
+		margin: 10px 0 0;
+		font-size: 13px;
+		font-weight: 700;
+		color: #c22e2e;
+	}
+	:global([data-theme='dark']) .dl-error {
+		color: #ff9d9d;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) .dl-error {
+			color: #ff9d9d;
+		}
+	}
+	.shortcut-hint {
+		margin: 12px 0 0;
+		font-size: 12.5px;
+		font-weight: 700;
+		color: var(--muted);
+		text-align: center;
+	}
+	.shortcut-hint kbd {
+		font-family: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+		font-size: 11px;
+		padding: 1px 6px;
+		border: 1px solid var(--line);
+		border-bottom-width: 2px;
+		border-radius: 6px;
+		background: var(--surface);
+		color: var(--text);
+	}
+	/* Ponsel sentuh murni tidak punya keyboard: petunjuknya hanya noise. */
+	@media (hover: none) and (pointer: coarse) {
+		.shortcut-hint {
+			display: none;
+		}
 	}
 </style>

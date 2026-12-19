@@ -66,7 +66,10 @@
 	<div class="picker-head">
 		<div>
 			<h2 id="palette-picker-title">{t().studio.palettePicker.title}</h2>
-			<p aria-live="polite">{shown.length} {t().studio.palettePicker.count}</p>
+			<p aria-live="polite">
+				{shown.length}
+				{shown.length === 1 ? t().studio.palettePicker.countOne : t().studio.palettePicker.count}
+			</p>
 		</div>
 		<button
 			class="picker-close"

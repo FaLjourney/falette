@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
+	import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
 	import { t } from '#lib/state.svelte.ts';
@@ -34,24 +36,45 @@
 
 	const selectedId = $derived(selected ?? design.pattern);
 
+	// Id judul unik per instans: Home memasang dua picker (Studio+Galeri).
+	const uid = $props.id();
+	const titleId = `${uid}-pattern-picker-title`;
+
 	let dialog: HTMLDialogElement | undefined = $state();
 	let search: HTMLInputElement | undefined = $state();
+	let bodyEl: HTMLDivElement | undefined = $state();
 	let query = $state('');
 	let category = $state<Category | 'all'>('all');
 	let returnFocus: HTMLElement | null = null;
+	// Roving tabindex: satu kartu saja yang masuk urutan Tab, sisanya
+	// dicapai dengan tombol panah (200 kartu tidak membanjiri Tab).
+	let activeIndex = $state(0);
+	// Thumbnail yang sudah dekat viewport picker (IO bersama, 300px).
+	// Dipertahankan antar-buka: modulnya sudah termuat, tampil seketika.
+	const revealed = new SvelteSet<string>();
 
 	const categories = $derived(patternCategories(patterns));
 	const groups = $derived(groupPatterns(filterPatterns(patterns, query, category)));
 	const shown = $derived(groups.reduce((n, g) => n + g.patterns.length, 0));
+	// Indeks datar mengikuti urutan DOM (kelompok kategori berurutan).
+	const flatIndex = $derived(
+		new Map(groups.flatMap((g) => g.patterns).map((p, i) => [p.id, i] as const))
+	);
+	const rovingIndex = $derived(shown === 0 ? -1 : Math.min(activeIndex, shown - 1));
 
 	// <dialog> modal bawaan: Esc menutup, fokus terkurung di panel,
-	// halaman di belakang tidak bisa di-scroll/diklik.
+	// halaman di belakang tidak bisa di-scroll/diklik. Isi dialog hanya
+	// dirender saat open ({#if open} di templat), jadi HTML prerender
+	// tidak membawa 200 kartu picker tertutup; efek ini berjalan setelah
+	// DOM diperbarui, jadi input pencarian sudah terpasang saat difokus.
 	$effect(() => {
 		if (!dialog) return;
 		if (open && !dialog.open) {
 			returnFocus = document.activeElement as HTMLElement | null;
 			query = '';
 			category = 'all';
+			// Tab pertama ke grid mendarat di pola terpilih, bukan kartu pertama.
+			activeIndex = untrack(() => Math.max(0, flatIndex.get(selectedId) ?? 0));
 			dialog.showModal();
 			search?.focus();
 		} else if (!open && dialog.open) {
@@ -61,7 +84,10 @@
 
 	function onDialogClose() {
 		open = false;
-		returnFocus?.focus();
+		for (const io of observers.values()) io.disconnect();
+		observers.clear();
+		// Kembalikan fokus ke tombol pembuka bila masih ada di halaman.
+		if (returnFocus?.isConnected) returnFocus.focus();
 		returnFocus = null;
 	}
 
@@ -69,118 +95,248 @@
 		// Klik pada backdrop mendarat di elemen <dialog> itu sendiri.
 		if (e.target === dialog) dialog?.close();
 	}
+
+	function onDialogKeydown(e: KeyboardEvent) {
+		// Esc bawaan <dialog> sudah menutup; tangani eksplisit agar jalur
+		// tutupnya sama (onclose -> return focus) di semua peramban.
+		if (e.key === 'Escape' && dialog?.open) {
+			e.preventDefault();
+			dialog.close();
+		}
+	}
+
+	function focusCard(index: number) {
+		if (shown === 0) return;
+		const target = Math.max(0, Math.min(index, shown - 1));
+		activeIndex = target;
+		bodyEl?.querySelectorAll<HTMLElement>('.picker-card')[target]?.focus();
+	}
+
+	// Navigasi panah grid: kiri/kanan selangkah, atas/bawah sebaris
+	// (jumlah kolom dari grid kartu ini), Home/End ke ujung daftar.
+	function onCardKeydown(e: KeyboardEvent, index: number) {
+		const grid = (e.currentTarget as HTMLElement).parentElement;
+		const columns = grid
+			? Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').length)
+			: 1;
+		let target: number | null = null;
+		switch (e.key) {
+			case 'ArrowRight':
+				target = index + 1;
+				break;
+			case 'ArrowLeft':
+				target = index - 1;
+				break;
+			case 'ArrowDown':
+				target = index + columns;
+				break;
+			case 'ArrowUp':
+				target = index - columns;
+				break;
+			case 'PageDown':
+				target = index + columns * 3;
+				break;
+			case 'PageUp':
+				target = index - columns * 3;
+				break;
+			case 'Home':
+				target = 0;
+				break;
+			case 'End':
+				target = shown - 1;
+				break;
+		}
+		if (target === null) return;
+		e.preventDefault();
+		focusCard(target);
+	}
+
+	function onSearchKeydown(e: KeyboardEvent) {
+		// Panah bawah dari pencarian masuk ke kartu roving saat ini.
+		if (e.key === 'ArrowDown' && shown > 0) {
+			e.preventDefault();
+			focusCard(rovingIndex);
+		}
+	}
+
+	// Satu IntersectionObserver bersama per wadah scroll (bukan satu per
+	// thumbnail): kartu baru memasang Wallpaper-nya saat berada dalam
+	// 300px dari viewport picker, jadi membuka picker tidak me-render
+	// 200 SVG sekaligus dan scroll tidak memuat terlalu jauh ke depan.
+	const observers = new SvelteMap<Element, IntersectionObserver>();
+	const observedIds = new WeakMap<Element, string>();
+
+	function reveal(node: HTMLElement, id: string) {
+		observedIds.set(node, id);
+		if (revealed.has(id)) return;
+		if (!('IntersectionObserver' in window)) {
+			revealed.add(id);
+			return;
+		}
+		const root = node.closest('.picker-body');
+		if (!root) {
+			revealed.add(id);
+			return;
+		}
+		let io = observers.get(root);
+		if (!io) {
+			io = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (!entry.isIntersecting) continue;
+						const patternId = observedIds.get(entry.target);
+						if (patternId) revealed.add(patternId);
+						io?.unobserve(entry.target);
+					}
+				},
+				{ root, rootMargin: '300px' }
+			);
+			observers.set(root, io);
+		}
+		io.observe(node);
+		return {
+			update(nextId: string) {
+				observedIds.set(node, nextId);
+			},
+			destroy() {
+				io?.unobserve(node);
+			}
+		};
+	}
 </script>
 
+<!-- Isi hanya dirender saat open: dialog tertutup tidak ikut ter-prerender
+     (sebelumnya 200 kartu per picker memenuhi HTML Home). -->
 <dialog
 	bind:this={dialog}
 	class="picker"
-	aria-labelledby="pattern-picker-title"
+	aria-labelledby={titleId}
 	onclose={onDialogClose}
 	onclick={onBackdropClick}
+	onkeydown={onDialogKeydown}
 >
-	<div class="picker-head">
-		<div>
-			<h2 id="pattern-picker-title">{t().studio.picker.title}</h2>
-			<p aria-live="polite">{shown} {t().studio.picker.count}</p>
-		</div>
-		<button
-			class="picker-close"
-			type="button"
-			aria-label={t().studio.picker.close}
-			onclick={() => dialog?.close()}
-		>
-			<Icon name="x" />
-		</button>
-	</div>
-
-	<div class="picker-controls">
-		<label class="picker-search">
-			<span>{t().studio.picker.searchLabel}</span>
-			<input
-				bind:this={search}
-				type="search"
-				bind:value={query}
-				placeholder={t().studio.picker.searchPlaceholder}
-				autocomplete="off"
-			/>
-		</label>
-		<div class="picker-families" role="group" aria-label={t().studio.picker.familyLabel}>
+	{#if open}
+		<div class="picker-head">
+			<div>
+				<h2 id={titleId}>{t().studio.picker.title}</h2>
+				<p aria-live="polite">
+					{shown}
+					{shown === 1 ? t().studio.picker.countOne : t().studio.picker.count}
+				</p>
+			</div>
 			<button
-				class="fchip"
+				class="picker-close"
 				type="button"
-				aria-pressed={category === 'all'}
-				onclick={() => (category = 'all')}
+				aria-label={t().studio.picker.close}
+				onclick={() => dialog?.close()}
 			>
-				{t().studio.picker.all}
+				<Icon name="x" />
 			</button>
-			{#each categories as c (c)}
+		</div>
+
+		<div class="picker-controls">
+			<label class="picker-search">
+				<span>{t().studio.picker.searchLabel}</span>
+				<input
+					bind:this={search}
+					type="search"
+					bind:value={query}
+					oninput={() => (activeIndex = 0)}
+					onkeydown={onSearchKeydown}
+					placeholder={t().studio.picker.searchPlaceholder}
+					autocomplete="off"
+				/>
+			</label>
+			<div class="picker-families" role="group" aria-label={t().studio.picker.familyLabel}>
 				<button
 					class="fchip"
 					type="button"
-					aria-pressed={category === c}
-					onclick={() => (category = c)}
+					aria-pressed={category === 'all'}
+					onclick={() => {
+						category = 'all';
+						activeIndex = 0;
+					}}
 				>
-					{t().studio.picker.categories[c]}
+					{t().studio.picker.all}
 				</button>
-			{/each}
+				{#each categories as c (c)}
+					<button
+						class="fchip"
+						type="button"
+						aria-pressed={category === c}
+						onclick={() => {
+							category = c;
+							activeIndex = 0;
+						}}
+					>
+						{t().studio.picker.categories[c]}
+					</button>
+				{/each}
+			</div>
 		</div>
-	</div>
 
-	<div class="picker-body">
-		{#if allowAll}
-			<button
-				class="picker-all"
-				type="button"
-				aria-pressed={selectedId === 'all'}
-				onclick={() => onselect('all')}
-			>
-				{t().gallery.allPatterns} ({patterns.length})
-				{#if selectedId === 'all'}
-					<span class="picker-active picker-active--inline">
-						{activeLabel ?? t().studio.picker.active}
-					</span>
-				{/if}
-			</button>
-		{/if}
-		{#if shown === 0}
-			<p class="picker-empty">{t().studio.picker.empty}</p>
-		{:else}
-			{#each groups as group (group.category)}
-				<section aria-label={t().studio.picker.categories[group.category]}>
-					<h3>{t().studio.picker.categories[group.category]}</h3>
-					<div class="picker-grid">
-						{#each group.patterns as p (p.id)}
-							<button
-								class="picker-card"
-								type="button"
-								aria-pressed={selectedId === p.id}
-								onclick={() => onselect(p.id)}
-							>
-								<span class="picker-thumb">
-									<Wallpaper
-										design={{
-											...design,
-											pattern: p.id,
-											params: p.thumbParams ?? {},
-											effects: undefined
-										}}
-										variant="light"
-										width={240}
-										height={300}
-										defer
-									/>
-								</span>
-								<span class="picker-name">{p.name}</span>
-								{#if selectedId === p.id}
-									<span class="picker-active">{activeLabel ?? t().studio.picker.active}</span>
-								{/if}
-							</button>
-						{/each}
-					</div>
-				</section>
-			{/each}
-		{/if}
-	</div>
+		<div class="picker-body" bind:this={bodyEl}>
+			{#if allowAll}
+				<button
+					class="picker-all"
+					type="button"
+					aria-pressed={selectedId === 'all'}
+					onclick={() => onselect('all')}
+				>
+					{t().gallery.allPatterns} ({patterns.length})
+					{#if selectedId === 'all'}
+						<span class="picker-active picker-active--inline">
+							{activeLabel ?? t().studio.picker.active}
+						</span>
+					{/if}
+				</button>
+			{/if}
+			{#if shown === 0}
+				<p class="picker-empty">{t().studio.picker.empty}</p>
+			{:else}
+				{#each groups as group (group.category)}
+					<section aria-label={t().studio.picker.categories[group.category]}>
+						<h3>{t().studio.picker.categories[group.category]}</h3>
+						<div class="picker-grid">
+							{#each group.patterns as p (p.id)}
+								<button
+									class="picker-card"
+									type="button"
+									aria-pressed={selectedId === p.id}
+									tabindex={flatIndex.get(p.id) === rovingIndex ? 0 : -1}
+									onclick={() => onselect(p.id)}
+									onfocus={() => (activeIndex = flatIndex.get(p.id) ?? 0)}
+									onkeydown={(e) => onCardKeydown(e, flatIndex.get(p.id) ?? 0)}
+									use:reveal={p.id}
+								>
+									<span class="picker-thumb">
+										{#if revealed.has(p.id)}
+											<Wallpaper
+												design={{
+													...design,
+													pattern: p.id,
+													params: p.thumbParams ?? {},
+													effects: undefined
+												}}
+												variant="light"
+												width={240}
+												height={300}
+												defer
+											/>
+										{/if}
+									</span>
+									<span class="picker-name">{p.name}</span>
+									{#if selectedId === p.id}
+										<span class="picker-active">{activeLabel ?? t().studio.picker.active}</span>
+									{/if}
+								</button>
+							{/each}
+						</div>
+					</section>
+				{/each}
+			{/if}
+		</div>
+	{/if}
 </dialog>
 
 <style>
@@ -313,6 +469,7 @@
 	.picker-thumb {
 		display: block;
 		aspect-ratio: 4 / 5;
+		background: var(--bg2);
 		border-radius: 10px;
 		overflow: hidden;
 	}

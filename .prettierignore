@@ -2,3 +2,5 @@ node_modules/
 .svelte-kit/
 build/
 package-lock.json
+# File verifikasi Google Search Console: isinya harus persis dari Google, jangan diformat.
+static/google8185a193034c9c78.html

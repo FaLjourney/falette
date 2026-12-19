@@ -3,8 +3,9 @@
 Product requirements for Valchora as it is live today: the Home page and
 the Create editor.
 
-- **Version:** 19 December 2026 (English rewrite, aligned with the live
-  product).
+- **Version:** 20 December 2026 (English rewrite of 19 December 2026,
+  aligned with the live product; rename and audit fixes applied
+  20 December 2026).
 - **Product owner:** FaL.
 - **Live addresses:** Home at <https://valchora.vercel.app/>, Create at
   <https://valchora.vercel.app/create/>. Vercel is the official host;
@@ -12,9 +13,11 @@ the Create editor.
   point there.
 - **File name:** this document keeps its historical file name,
   `PRD-Home.md`, although its scope now covers Create as well.
-- **Rename:** Falette became Valchora on 2026-12-20; the repository
-  name and the valchora.vercel.app domain still use the old name, and
-  historical references below keep it where they quote the past.
+- **Rename:** Falette became Valchora on 2026-12-20. The repository
+  is `FaLjourney/valchora` and the site lives at
+  valchora.vercel.app; the old falette.vercel.app address redirects
+  there permanently (HTTP 308). Historical references below keep the
+  old name where they quote the past.
 
 This document supersedes the Home-only PRD of 14 December 2026, which in
 turn replaced the Home section of the original Falette PRD of
@@ -58,7 +61,7 @@ browser, free, with no account.
 | Export (Create)   | PNG, SVG file, or SVG source code; Light, Dark, or Both variants     |
 | Export (Home)     | SVG download from Studio                                             |
 | Price and account | Free, no account, no download limit                                  |
-| Languages         | Indonesian (default) and English                                     |
+| Languages         | Indonesian at `/` + `/create/`; English at `/en/` + `/en/create/`    |
 | Hosting           | Static site on Vercel; GitHub Pages unpublished                      |
 
 > **Superseded (scope).** The 14 December 2026 PRD covered Home only
@@ -171,9 +174,10 @@ Primary tasks, in order:
   sources). It appears in both navbars beside the "Valchora" wordmark,
   small in the Home footer, and as a favicon that follows the browser
   color scheme.
-- **Typography:** Unbounded for the hero title, logo, and closing CTA;
-  Manrope for interface text on Home and Create; JetBrains Mono for
-  technical detail such as seeds and small labels. All
+- **Typography:** Unbounded for display text (hero title, section
+  headings, logo wordmark, card titles, lock-screen clock, closing
+  CTA); Manrope for interface text on Home and Create; JetBrains Mono
+  for technical detail such as seeds, counts, and small labels. All
   fonts are self-hosted variable fonts via Fontsource; the site makes
   no requests to Google Fonts or any other CDN, and every font
   declaration has a correct fallback stack.
@@ -189,9 +193,9 @@ Primary tasks, in order:
 > page. The live site is a SvelteKit build; fonts are self-hosted via
 > Fontsource instead. Inter was added for Create on 16 December 2026,
 > then removed on 20 December 2026 when the interface font was
-> unified on Manrope. The underlying
-> requirement — no external font requests, correct fallbacks — is
-> unchanged.
+> unified on Manrope. Section headings also moved from Manrope 800 to
+> Unbounded. The underlying requirement — no external font requests,
+> correct fallbacks — is unchanged.
 
 ## 6. Home page structure
 
@@ -211,9 +215,14 @@ Sections from top to bottom:
 
 There is no separate Patterns section; patterns are found through the
 Gallery and the pattern picker. There is no wave divider, marquee, or
-reading progress bar. Home always opens in the light website theme and
-in Indonesian; the theme toggle and language switch change the current
-session only (nothing is persisted — no cookies or web storage).
+reading progress bar. Home always opens in the light website theme.
+Language comes from the URL: `/` and `/create/` are Indonesian,
+`/en/` and `/en/create/` are English, and the language menu navigates
+to the matching route (keeping the hash). An explicit language choice
+is saved as a preference in `localStorage` (key `falette-lang`, kept
+from before the rename); the saved preference and the browser language
+never change what a URL renders, and there is no automatic redirect
+from the root. No cookies are used.
 
 > **Superseded (initial theme).** The 14 December 2026 text (NAV-04)
 > required the page to follow the system theme from before first paint
@@ -233,10 +242,11 @@ session only (nothing is persisted — no cookies or web storage).
 - **NAV-02** The Explore dropdown contains Home, Preview, Explore,
   Patterns (which leads to the Gallery), and How It Works, plus a
   Language group with an Indonesia/English dropdown.
-- **NAV-03** The language dropdown switches all page text, marks
-  the active language with a check and background, and the Explore
-  dropdown stays open after choosing so the language can be switched
-  back from the same place.
+- **NAV-03** The language dropdown marks the active language with a
+  check and background; choosing the other language navigates to the
+  matching route (`/` ↔ `/en/`, `/create/` ↔ `/en/create/`, hash
+  preserved) and saves the preference in `localStorage`. Internal
+  links keep the active language's prefix.
 - **NAV-04** The theme toggle switches the website theme between light
   and dark. Every visit opens in light mode (see the superseded note
   in §6), set by an inline pre-paint script so there is no flash of
@@ -298,7 +308,7 @@ Studio is a working generator demo, not a mockup image.
   the visitor's time and the active language's format; the clock
   overlay is preview-only and is never part of a download.
 - **STD-06** Download SVG downloads the design currently shown, named
-  per EXP-05: `falette-{pattern}-{variant}-{width}x{height}-{seed}.svg`.
+  per EXP-05: `valchora-{pattern}-{variant}-{width}x{height}-{seed}.svg`.
   In Compare mode the downloaded variant is Light; in Dark mode it is
   Dark.
 - **STD-07** The link to Create carries the design currently shown —
@@ -454,8 +464,10 @@ Studio is a working generator demo, not a mockup image.
 
 ## 8. Create requirements
 
-Create is the full editor at <https://valchora.vercel.app/create/>. It
-opens in light website theme and Indonesian like Home, with a random
+Create is the full editor at <https://valchora.vercel.app/create/>
+(English at <https://valchora.vercel.app/en/create/>). It
+opens in light website theme like Home, in the language of its URL,
+with a random
 seed when no hash is present, and with the visitor's detected screen
 size selected when the hash does not specify a device.
 
@@ -548,7 +560,9 @@ size selected when the hash does not specify a device.
 ### EXP — Export panel
 
 - **EXP-01** Format is PNG or SVG. PNG rasterizes the same SVG in the
-  browser at the full chosen device resolution.
+  browser at the chosen device resolution, up to the 16.7-megapixel
+  limit in EXP-04; above that limit the full-size PNG is not produced
+  and the smaller-PNG or SVG fallback is offered instead.
 - **EXP-02** Variant is Light, Dark, or Both. Both downloads two
   files, one per variant, with a delay between them so the browser
   does not block the second as an automatic multiple download (the
@@ -559,16 +573,19 @@ size selected when the hash does not specify a device.
   limit (16.7 megapixels) or after a failed render, the panel offers
   a smaller PNG or the SVG instead of failing silently.
 - **EXP-05** Download file names follow
-  `falette-{pattern}-{variant}-{width}x{height}-{seed}.{png|svg}`.
+  `valchora-{pattern}-{variant}-{width}x{height}-{seed}.{png|svg}`.
 - **EXP-06** There is no Share or Copy-link button; sharing is the URL
   itself, whose hash carries the full state (HASH-01).
 
 ### HASH — State in the URL
 
 - **HASH-01** Create state lives in a versioned URL hash
-  (`#v=1&p=…&s=…&palette=…` or `pal=…&bg=…&m=…&d=…` or `w=…&h=…&x=…&fx=…`):
-  pattern, seed, palette or custom colors, background, mode, device
-  preset or exact size, parameters, and effects. The hash updates in
+  (`#v=1&ev=…&p=…&s=…&palette=…` or `pal=…&bg=…&m=…&d=…` or
+  `w=…&h=…&x=…&fx=…`): hash version, engine version (`ev=`), pattern,
+  seed, palette or custom colors, background, mode, device preset or
+  exact size, parameters, and effects. Numeric parameters are snapped
+  onto their `min + k·step` grid when read, so fractional hash values
+  cannot break a pattern. The hash updates in
   place as the design changes, so a copied link reproduces the exact
   wallpaper. Legacy hash formats and legacy pattern/device IDs from
   earlier versions remain readable, including the hidden legacy
@@ -629,36 +646,48 @@ Bocoran cahaya); Grain and Scanlines keep their names in both.
 
 - **TEK-01** Stack: SvelteKit 3, Svelte 5, TypeScript 6 strict,
   Vite 8, `@sveltejs/adapter-static`; every page prerendered, no
-  server, database, or API (Q2). Static hosting on Vercel at
-  valchora.vercel.app (Q7); trailing-slash URLs (`/create/`).
+  server, database, or API (Q2). Development requires Node.js 24.
+  Static hosting on Vercel at valchora.vercel.app (Q7);
+  trailing-slash URLs (`/create/`, `/en/`, `/en/create/`). A strict
+  Content-Security-Policy is served from `vercel.json`
+  (`default-src 'none'`, own assets only; inline script/style still
+  allowed for the prerendered pages), together with `nosniff`,
+  `no-referrer`, a restrictive Permissions-Policy, and
+  `X-Frame-Options: DENY`.
 - **TEK-02** The repository engine is the only engine; prototype
   generators and palettes are visual references only. Patterns are
   deterministic from the seed. Changing engine or pattern output
-  requires bumping `ENGINE_VERSION` (currently 8) so shared links stay
-  reproducible. Pattern metadata (`patterns/meta.ts`) is kept in sync
-  with the pattern modules by test.
+  requires bumping `ENGINE_VERSION` (currently 9; version 9 snaps
+  numeric parameters onto their `min + k·step` grid) so shared links
+  stay reproducible. The version is written into the hash as `ev=`;
+  links without `ev=` or with an older version render with the current
+  engine. There are 201 pattern modules — the 200-pattern catalog
+  plus the hidden legacy Diamonds — and pattern metadata
+  (`patterns/meta.ts`) is kept in sync with them by test.
 - **TEK-03** Fonts are self-hosted via Fontsource; no external font
   requests. No icon font or CDN.
 - **TEK-04** Design-system tokens are the single source of visual
   values; no raw hex/rgb in components. _Known deviation (19 December
   2026): a few decorative shapes and feature-icon colors in the Home
   page component still carry raw hex values._
-- **TEK-05** No account, cookies, web storage, analytics, or
-  third-party trackers in the current build (Q3 remains open as a
-  decision; the current state is none).
+- **TEK-05** No account, cookies, analytics, or third-party trackers
+  in the current build (Q3 remains open as a decision; the current
+  state is none). The only web storage is the language preference in
+  `localStorage` (key `falette-lang`), written only when the visitor
+  explicitly picks a language; it never overrides the URL.
 - **TEK-06** Code license AGPL-3.0 (changed from MIT on 19 December
   2026). Wallpapers a visitor creates are not covered by that license;
   they are theirs to use freely, including commercially, with no
   attribution asked.
 
-> **Superseded (CSP and wallpaper license wording).** The 14 December
-> 2026 text (TEK-03) stated that CSP must not be relaxed for visual
-> references and that inline styles must not violate CSP; the live
-> build ships no Content-Security-Policy, so there is currently no CSP
-> to violate — reintroducing one is a new decision, not a restoration
-> of an existing state. TEK-06 previously stated wallpapers are CC0;
-> the live README and FAQ wording is the free-use statement above,
-> with no CC0 claim.
+> **Superseded (CSP and wallpaper license wording).** An earlier
+> revision of this document stated the live build ships no
+> Content-Security-Policy; that is no longer true — a strict CSP is
+> served from `vercel.json` (see TEK-01) and must not be relaxed for
+> visual references. TEK-06 previously stated wallpapers are CC0; the
+> current wording is the free-use statement above — free to use,
+> including commercially, with no attribution asked — with no CC0
+> claim.
 
 ## 12. Completion criteria
 
@@ -678,9 +707,12 @@ live pages:
   warning, PNG/SVG/SVG-code export in Light, Dark, and Both (Both
   delivering two files), and the hash reproducing the exact design
   from a copied link.
-- The language dropdown switches all text to English and back to
-  Indonesian on both pages; every visit opens in light theme and
-  Indonesian, and the theme toggle works in both directions.
+- The language dropdown navigates between the Indonesian routes
+  (`/`, `/create/`) and the English routes (`/en/`, `/en/create/`)
+  with all text switched, saves the preference in `localStorage`,
+  and no stored preference or browser language changes what a URL
+  renders; every visit opens in light theme, and the theme toggle
+  works in both directions.
 - Explore horizontal scrolling works on desktop (pinned) and
   tablet/phone (native swipe), including the native fallback when
   sticky fails or reduced motion is preferred.
@@ -696,8 +728,8 @@ live pages:
 
 > **Superseded (test tooling).** The 14 December 2026 criteria
 > required Playwright e2e and axe runs and "no CSP violations". The
-> repository currently has no Playwright or axe setup and no CSP (see
-> TEK-03 note), so those criteria are replaced by the script list
+> repository currently has no Playwright or axe setup, so those
+> criteria are replaced by the script list
 > above. Adding e2e/accessibility tooling remains possible future
 > work, not a current claim.
 
@@ -723,9 +755,17 @@ live pages:
 
 - **20 December 2026 (latest)** — Brand renamed from Falette to
   Valchora: wordmark, footer, and a geometric block V logo replacing
-  the F, coral square unchanged. The repository name, the
-  valchora.vercel.app domain, and historical references keep the old
-  name.
+  the F, coral square unchanged. The repository was renamed to
+  `FaLjourney/valchora`, the site moved to valchora.vercel.app, and
+  falette.vercel.app redirects there permanently (HTTP 308);
+  historical references keep the old name. The same day, this
+  document was aligned with the live product after audit: language
+  routes (`/en/`, `/en/create/`) and the `localStorage` language
+  preference, the strict CSP in `vercel.json`, the 16.7-megapixel PNG
+  limit, `valchora-` download file names (EXP-05), `ENGINE_VERSION` 9
+  with parameter grid snapping and `ev=` in the hash, 201 pattern
+  modules, Node.js 24, and Manrope/Unbounded/JetBrains Mono
+  typography.
 - **19 December 2026** — Rewritten in English and aligned
   with the live product: Create specified in full (Device/Pattern/
   Color/Export panels, screen detection + 20 presets + Custom

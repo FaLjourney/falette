@@ -1,5 +1,8 @@
 import { DICT, type Lang } from './i18n';
+import { langFromPath, localizedPath } from './lang';
 import type { Design, Mode } from './design';
+
+export { langFromPath, localizedPath };
 
 /** Keadaan bersama Home: bahasa, tema website, dan desain Studio. */
 export const app = $state({
@@ -18,19 +21,37 @@ export const app = $state({
 
 export const t = () => DICT[app.lang];
 
+/**
+ * Sinkronkan bahasa tampilan ke URL. Tidak menulis preferensi: membuka
+ * tautan /en/ (atau prerender-nya) bukan pilihan bahasa pengguna.
+ */
 export function setLang(lang: Lang) {
 	app.lang = lang;
 	if (typeof document !== 'undefined') document.documentElement.lang = lang;
-	if (typeof localStorage !== 'undefined') localStorage.setItem('falette-lang', lang);
 }
 
-/** Bahasa awal: alamat /en/ menang, lalu pilihan tersimpan, lalu bahasa browser. */
-export function initLang() {
-	if (typeof window === 'undefined') return;
-	if (window.location.pathname.startsWith('/en/')) return setLang('en');
-	const saved = localStorage.getItem('falette-lang');
-	if (saved === 'id' || saved === 'en') return setLang(saved);
-	setLang(navigator.language.toLowerCase().startsWith('id') ? 'id' : 'en');
+/**
+ * Bahasa selalu dari URL: / dan /create/ Indonesia, /en/ Inggris.
+ * Preferensi tersimpan dan bahasa browser tidak mengubah isi URL mana pun,
+ * dan tidak ada redirect otomatis dari root.
+ */
+export function initLang(pathname?: string) {
+	const path = pathname ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
+	setLang(langFromPath(path));
+}
+
+/**
+ * Pilihan bahasa eksplisit dari pemilih bahasa: simpan preferensi, lalu
+ * kembalikan padanan URL bahasa tujuan (hash dipertahankan) untuk dinavigasi
+ * pemanggil. Preferensi hanya catatan pilihan; URL tetap sumber kebenaran.
+ */
+export function chooseLang(lang: Lang, pathname: string, hash = ''): string {
+	try {
+		localStorage.setItem('falette-lang', lang);
+	} catch {
+		// Penyimpanan tidak tersedia (mode privat dsb.): navigasi tetap jalan.
+	}
+	return localizedPath(pathname, lang, hash);
 }
 
 export function setTheme(theme: 'light' | 'dark', manual = true) {
@@ -48,5 +69,8 @@ export function loadVariation(v: {
 }) {
 	if (v.variant) app.mode = v.variant;
 	app.design = { pattern: v.pattern, paletteId: v.paletteId, seed: v.seed, params: {} };
-	document.getElementById('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	document
+		.getElementById('studio')
+		?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
 }

@@ -1,5 +1,8 @@
 import { hexToOklab, oklabToHex, oklchToHex } from './engine/color';
 import { resolveColors } from './engine/palette';
+import { ENGINE_VERSION } from './engine/render';
+import { PALETTES } from './palettes';
+import { patternMeta } from './patterns/meta';
 import type { Mode } from './design';
 import type { Params, Variant } from './engine/types';
 
@@ -69,16 +72,43 @@ export function clampSide(value: number): number {
 	return Math.min(MAX_SIDE, Math.max(MIN_SIDE, Math.round(value)));
 }
 
-/** Deteksi layar pengunjung (DEV-03): screen × DPR; ponsel/tablet dibaca potret. */
+/** Pointer utama perangkat; laptop sentuh tetap pointer halus (fine). */
+export interface ScreenPointer {
+	coarsePointer?: boolean;
+	touch?: boolean;
+}
+
+/**
+ * Deteksi layar pengunjung (DEV-03): screen × DPR.
+ * Landscape hanya diputar jadi potret untuk perangkat sentuh berpointer
+ * kasar (ponsel/tablet) dengan rasio khasnya; laptop landscape tidak
+ * pernah diputar hanya karena sisi pendeknya kecil. Tanpa argumen
+ * pointer, dibaca dari matchMedia/navigator browser.
+ */
 export function detectScreen(
 	screenW: number,
 	screenH: number,
-	dpr: number
+	dpr: number,
+	pointer: ScreenPointer = {}
 ): { width: number; height: number; presetId?: string; category: DeviceCategory } {
-	let width = Math.round(screenW * dpr);
-	let height = Math.round(screenH * dpr);
+	const coarse =
+		pointer.coarsePointer ??
+		(typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+			? window.matchMedia('(pointer: coarse)').matches
+			: false);
+	const touch =
+		pointer.touch ?? (typeof navigator !== 'undefined' ? navigator.maxTouchPoints > 0 : false);
+	const scale = Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
+	let width = Math.round(screenW * scale);
+	let height = Math.round(screenH * scale);
 	const short = Math.min(screenW, screenH);
-	if (short <= 1024 && width > height) [width, height] = [height, width];
+	const ratio = short > 0 ? Math.max(screenW, screenH) / short : 1;
+	// Ponsel landscape rasionya panjang (≥1,6); tablet landscape 4:3–16:10
+	// (≤1,65). Laptop/convertible 16:9 sisi pendek >600 tidak ikut diputar.
+	const phoneLandscape = short <= 600 && ratio >= 1.6;
+	const tabletLandscape = short > 600 && short <= 1100 && ratio <= 1.65;
+	if (width > height && coarse && touch && (phoneLandscape || tabletLandscape))
+		[width, height] = [height, width];
 	width = clampSide(width);
 	height = clampSide(height);
 	const match = DEVICE_PRESETS.find(
@@ -87,13 +117,33 @@ export function detectScreen(
 	);
 	const category: DeviceCategory =
 		match?.category ??
-		(short <= 600 ? 'phone' : short <= 1024 ? 'tablet' : width >= 2560 ? 'desktop' : 'laptop');
+		(coarse && touch && short <= 600
+			? 'phone'
+			: coarse && touch && short <= 1100 && ratio <= 1.65
+				? 'tablet'
+				: width > height
+					? width >= 2560
+						? 'desktop'
+						: 'laptop'
+					: short <= 600
+						? 'phone'
+						: short <= 1100
+							? 'tablet'
+							: Math.max(width, height) >= 2560
+								? 'desktop'
+								: 'laptop');
 	return {
 		width: match?.width ?? width,
 		height: match?.height ?? height,
 		presetId: match?.id,
 		category
 	};
+}
+
+/** Jepit indeks slot warna terpilih ke jumlah slot yang ada (0 bila kosong). */
+export function clampSelectedSlot(selectedSlot: number, slotCount: number): number {
+	if (!Number.isFinite(selectedSlot) || slotCount <= 0) return 0;
+	return Math.min(slotCount - 1, Math.max(0, Math.trunc(selectedSlot)));
 }
 
 /** Kategori templat overlay dari rasio ukuran Custom (PRV-02). */
@@ -167,12 +217,32 @@ export interface CreateState {
 	deviceId: string;
 	width: number;
 	height: number;
+	/** Versi engine yang menulis hash (ev); hash lama tanpa ev = versi kini. */
+	engineVersion?: number;
 }
 
-/** Hash berversi gaya lama (Lampiran B): v,p,s,pal,bg,m,d/w+h,x. */
+/**
+ * Default desain Create (sama dengan keadaan awal aplikasi). Hash parsial
+ * dilengkapi dari sini, jadi field yang tak hadir membersihkan desain lama
+ * alih-alih mencampurnya. Device/ukuran tidak berdefault tetap: defaultnya
+ * layar terdeteksi, jadi parse membiarkannya kosong bila hash tak menyebut.
+ */
+export const CREATE_STATE_DEFAULTS = {
+	pattern: 'hills',
+	paletteId: 'senja',
+	seed: '42137',
+	mode: 'light' as Mode,
+	background: 'auto',
+	customWidth: 1170,
+	customHeight: 2532
+};
+
+/** Hash berversi gaya lama (Lampiran B): v,ev,p,s,pal,bg,m,d/w+h,x. */
 export function createStateHash(state: CreateState): string {
 	const q = new URLSearchParams();
 	q.set('v', '1');
+	// Selalu versi engine yang sedang merender, bukan ev lama dari hash masuk.
+	q.set('ev', String(ENGINE_VERSION));
 	q.set('p', state.pattern);
 	q.set('s', state.seed);
 	if (state.colors?.length) q.set('pal', state.colors.join('.'));
@@ -198,55 +268,93 @@ export function createStateHash(state: CreateState): string {
 /** Id pola lama sebelum daftar Fase 2; hash lama tetap terbaca. */
 const LEGACY_PATTERN_IDS: Record<string, string> = { rings: 'circles', diagonals: 'stripes' };
 const HEX = /^[0-9a-f]{6}$/i;
-/** Baca hash gaya lama; format lama kita (pattern=…) tetap diterima agar tautan Studio lama bekerja. */
+const SEED = /^[A-Za-z0-9_-]{1,32}$/;
+const PARAM_KEY = /^[A-Za-z][A-Za-z0-9_-]{0,31}$/;
+/** Versi hash/engine yang wajar: bilangan bulat 1–999, selain itu diabaikan. */
+function boundedVersion(raw: string | null): number | undefined {
+	if (!raw || !/^\d{1,3}$/.test(raw)) return undefined;
+	const n = Number(raw);
+	return n >= 1 ? n : undefined;
+}
+function hashSide(raw: string | null): number | undefined {
+	if (!raw) return undefined;
+	const n = Number(raw);
+	return Number.isFinite(n) && n > 0 ? clampSide(n) : undefined;
+}
+
+/**
+ * Baca hash jadi state desain lengkap berdefault: field yang tak hadir
+ * atau tak sah kembali ke CREATE_STATE_DEFAULTS (params/effects/colors
+ * kosong, background 'auto'), bukan mempertahankan desain sebelumnya.
+ * Format lama kita (pattern=…) dan hash v=1 tanpa ev tetap diterima.
+ * Device/ukuran hanya terisi bila hash menyebutnya; kosong berarti
+ * pemanggil memakai layar terdeteksi. Satu sisi w/h saja dilengkapi
+ * sisi Custom default agar tidak hilang.
+ */
 export function parseCreateHash(hash: string): Partial<CreateState> {
 	const q = new URLSearchParams(hash.replace(/^#/, ''));
-	const out: Partial<CreateState> = {};
+	// v absen (format lama) atau tak wajar tidak menggagalkan field yang
+	// dikenal; ev lama dipertahankan, ev tak sah = versi engine kini.
 	const rawPattern = q.get('p') ?? q.get('pattern');
-	const pattern = rawPattern ? (LEGACY_PATTERN_IDS[rawPattern] ?? rawPattern) : rawPattern;
-	if (pattern) out.pattern = pattern;
-	if (q.get('palette')) out.paletteId = q.get('palette')!;
+	const mapped = rawPattern ? (LEGACY_PATTERN_IDS[rawPattern] ?? rawPattern) : undefined;
+	const paletteId = q.get('palette');
 	const seed = q.get('s') ?? q.get('seed');
-	if (seed) out.seed = seed;
 	const mode = q.get('m') ?? q.get('mode');
-	if (mode === 'pair' || mode === 'compare') out.mode = 'compare';
-	else if (mode === 'light' || mode === 'dark') out.mode = mode;
+	const bg = q.get('bg');
+	const pal = (q.get('pal') ?? q.get('colors'))?.split('.').filter((c) => HEX.test(c));
+	const out: Partial<CreateState> = {
+		pattern: mapped && patternMeta(mapped) ? mapped : CREATE_STATE_DEFAULTS.pattern,
+		paletteId:
+			paletteId && PALETTES.some((p) => p.id === paletteId)
+				? paletteId
+				: CREATE_STATE_DEFAULTS.paletteId,
+		seed: seed && SEED.test(seed) ? seed : CREATE_STATE_DEFAULTS.seed,
+		params: {},
+		effects: {},
+		colors: (pal ?? []).slice(0, 5).map((c) => c.toLowerCase()),
+		background: bg && HEX.test(bg) ? bg.toLowerCase() : CREATE_STATE_DEFAULTS.background,
+		mode:
+			mode === 'pair' || mode === 'compare'
+				? 'compare'
+				: mode === 'dark'
+					? 'dark'
+					: CREATE_STATE_DEFAULTS.mode,
+		engineVersion: boundedVersion(q.get('ev')) ?? ENGINE_VERSION
+	};
 	const device = q.get('d') ?? q.get('device');
-	const deviceId = device ? (LEGACY_DEVICE_IDS[device] ?? device) : device;
+	const deviceId = device ? (LEGACY_DEVICE_IDS[device] ?? device) : undefined;
 	if (deviceId && DEVICE_PRESETS.some((d) => d.id === deviceId)) out.deviceId = deviceId;
 	else if (device === 'custom') out.deviceId = 'custom';
-	if (q.get('w')) out.width = clampSide(Number(q.get('w')));
-	if (q.get('h')) out.height = clampSide(Number(q.get('h')));
-	if (!out.deviceId && out.width && out.height) out.deviceId = 'custom';
-	const bg = q.get('bg');
-	if (bg === 'auto') out.background = 'auto';
-	else if (bg && HEX.test(bg)) out.background = bg.toLowerCase();
-	const pal = (q.get('pal') ?? q.get('colors'))?.split('.').filter((c) => HEX.test(c));
-	if (pal?.length) out.colors = pal.slice(0, 5).map((c) => c.toLowerCase());
+	const width = hashSide(q.get('w'));
+	const height = hashSide(q.get('h'));
+	if (width !== undefined || height !== undefined) {
+		out.width = width ?? CREATE_STATE_DEFAULTS.customWidth;
+		out.height = height ?? CREATE_STATE_DEFAULTS.customHeight;
+		if (!out.deviceId) out.deviceId = 'custom';
+	}
 	const params: Params = {};
+	const addParam = (key: string, value: string) => {
+		if (!PARAM_KEY.test(key) || Object.keys(params).length >= 32) return;
+		const num = Number(value);
+		params[key] = value.trim() !== '' && Number.isFinite(num) ? num : value.slice(0, 32);
+	};
 	const x = q.get('x');
 	if (x)
 		for (const pair of x.split(',')) {
 			const [key, value] = pair.split(':');
-			if (!key || value === undefined) continue;
-			const num = Number(value);
-			params[key] = value.trim() !== '' && Number.isFinite(num) ? num : value;
+			if (key && value !== undefined) addParam(key, value);
 		}
-	for (const [key, value] of q.entries()) {
-		if (!key.startsWith('p.')) continue;
-		const num = Number(value);
-		params[key.slice(2)] = value.trim() !== '' && Number.isFinite(num) ? num : value;
-	}
-	if (Object.keys(params).length) out.params = params;
+	for (const [key, value] of q.entries()) if (key.startsWith('p.')) addParam(key.slice(2), value);
+	out.params = params;
+	const effects: Record<string, number> = {};
 	const fx = q.get('fx');
-	if (fx) {
-		const effects: Record<string, number> = {};
+	if (fx)
 		for (const pair of fx.split(',')) {
 			const [key, value] = pair.split(':');
 			const num = Number(value);
-			if (key && Number.isFinite(num) && num > 0) effects[key] = Math.min(1, num);
+			if (key && PARAM_KEY.test(key) && Number.isFinite(num) && num > 0)
+				effects[key] = Math.min(1, num);
 		}
-		if (Object.keys(effects).length) out.effects = effects;
-	}
+	out.effects = effects;
 	return out;
 }

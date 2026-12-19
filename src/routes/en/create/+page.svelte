@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Create from '../../create/+page.svelte';
-	import { setLang } from '#lib/state.svelte.ts';
-	setLang('en');
+	// Bahasa dari URL (/en/create/ = Inggris) disinkronkan layout; tanpa setLang di sini.
 </script>
 
 <Create />

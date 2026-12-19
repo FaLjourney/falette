@@ -5,9 +5,8 @@
 	import Logo from '#lib/components/Logo.svelte';
 	import Studio from '#lib/components/Studio.svelte';
 	import Wallpaper from '#lib/components/Wallpaper.svelte';
-	import { resolve } from '$app/paths';
 	import { PATTERN_LIST, createHash } from '#lib/design.ts';
-	import { app, t } from '#lib/state.svelte.ts';
+	import { app, localizedPath, t } from '#lib/state.svelte.ts';
 
 	let compare = $state(62);
 	let auto = $state(false);
@@ -27,6 +26,41 @@
 	let clockDate = $state('');
 	let clockTime = $state('');
 	const year = new Date().getFullYear();
+
+	// JSON-LD mengikuti bahasa halaman (URL sumber kebenaran), bukan dwibahasa generik.
+	const jsonLd = $derived(
+		'<script type="application/ld+json">' +
+			JSON.stringify({
+				'@context': 'https://schema.org',
+				'@type': 'WebApplication',
+				name: 'Valchora',
+				url: app.lang === 'en' ? 'https://valchora.vercel.app/en/' : 'https://valchora.vercel.app/',
+				description: t().meta.description,
+				applicationCategory: 'DesignApplication',
+				operatingSystem: 'Web',
+				inLanguage: app.lang,
+				image: `https://valchora.vercel.app/${app.lang === 'en' ? 'og-en.png' : 'og.png'}`,
+				isAccessibleForFree: true,
+				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+			}) +
+			'</' +
+			'script>'
+	);
+
+	// Animasi kartu CTA hanya jalan saat terlihat; di luar viewport dijeda.
+	let ctaStack = $state<HTMLElement | null>(null);
+	let ctaVisible = $state(true);
+	$effect(() => {
+		if (!ctaStack) return;
+		const io = new IntersectionObserver(
+			(entries) => {
+				ctaVisible = entries[0].isIntersecting;
+			},
+			{ threshold: 0.05 }
+		);
+		io.observe(ctaStack);
+		return () => io.disconnect();
+	});
 
 	$effect(() => {
 		const tick = () => {
@@ -134,6 +168,7 @@
 	/>
 	<link rel="alternate" hreflang="id" href="https://valchora.vercel.app/" />
 	<link rel="alternate" hreflang="en" href="https://valchora.vercel.app/en/" />
+	<link rel="alternate" hreflang="x-default" href="https://valchora.vercel.app/" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Valchora" />
 	<meta property="og:title" content={t().meta.title} />
@@ -142,27 +177,35 @@
 		property="og:url"
 		content={app.lang === 'en' ? 'https://valchora.vercel.app/en/' : 'https://valchora.vercel.app/'}
 	/>
-	<meta property="og:image" content="https://valchora.vercel.app/og.png" />
+	<meta
+		property="og:image"
+		content="https://valchora.vercel.app/{app.lang === 'en' ? 'og-en.png' : 'og.png'}"
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
+	<meta
+		property="og:image:alt"
+		content={app.lang === 'en'
+			? 'Valchora wordmark over a Pixel Sort pattern in the Mangga palette'
+			: 'Kata Valchora di atas pola Pixel Sort palet Mangga'}
+	/>
 	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
 	<meta property="og:locale:alternate" content={app.lang === 'id' ? 'en_US' : 'id_ID'} />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={t().meta.title} />
 	<meta name="twitter:description" content={t().meta.description} />
-	<meta name="twitter:image" content="https://valchora.vercel.app/og.png" />
-	<script type="application/ld+json">
-		{
-			"@context": "https://schema.org",
-			"@type": "WebApplication",
-			"name": "Valchora",
-			"url": "https://valchora.vercel.app/",
-			"applicationCategory": "DesignApplication",
-			"operatingSystem": "Web",
-			"inLanguage": ["id", "en"],
-			"offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
-		}
-	</script>
+	<meta
+		name="twitter:image"
+		content="https://valchora.vercel.app/{app.lang === 'en' ? 'og-en.png' : 'og.png'}"
+	/>
+	<meta
+		name="twitter:image:alt"
+		content={app.lang === 'en'
+			? 'Valchora wordmark over a Pixel Sort pattern in the Mangga palette'
+			: 'Kata Valchora di atas pola Pixel Sort palet Mangga'}
+	/>
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -- JSON-LD statis dari string sendiri -->
+	{@html jsonLd}
 </svelte:head>
 
 <div class="hero" id="atas">
@@ -482,7 +525,7 @@
 
 <div class="cta">
 	<div class="wrap cta-inner">
-		<div class="cta-stack" aria-hidden="true">
+		<div class="cta-stack" class:paused={!ctaVisible} bind:this={ctaStack} aria-hidden="true">
 			{#each ['arcs', 'waves', 'hills'] as p (p)}
 				<div class="mini">
 					<Wallpaper
@@ -499,7 +542,8 @@
 			<h2>{t().cta.title}</h2>
 			<p>{t().cta.lead}</p>
 		</div>
-		<a class="btn" href="{resolve('/create')}/{createHash(app.design)}">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+		<a class="btn" href="{localizedPath('/create/', app.lang)}{createHash(app.design)}">
 			{t().cta.button}
 			<Icon name="arrow-right" />
 		</a>
@@ -510,6 +554,19 @@
 	<div class="wrap foot">
 		<span class="brand"><Logo size={18} /><b>Valchora</b></span>
 		<span>© {year} Valchora. {t().footer.made}</span>
-		<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">{t().footer.license} ↗</a>
+		<a href="https://github.com/FaLjourney/valchora/blob/main/LICENSE">{t().footer.license} ↗</a>
 	</div>
 </footer>
+
+<style>
+	/* Jeda kocokan kartu CTA saat di luar viewport (kelas dari IntersectionObserver).
+	   Reduced-motion juga dimatikan global di app.css; aturan ini menegaskan lokal. */
+	:global(.cta-stack.paused .mini) {
+		animation-play-state: paused;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.cta-stack .mini) {
+			animation: none;
+		}
+	}
+</style>

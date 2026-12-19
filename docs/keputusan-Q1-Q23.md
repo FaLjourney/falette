@@ -3,9 +3,11 @@
 A single file for all Valchora product decisions.
 Last updated: 20 December 2026.
 
-Renamed from Falette to Valchora on 2026-12-20; the repository name
-and the valchora.vercel.app domain still use the old name, and the
-decisions below keep it where they quote the original wording.
+Renamed from Falette to Valchora on 2026-12-20. The repository is
+`FaLjourney/valchora` and the site lives at valchora.vercel.app; the
+old falette.vercel.app address redirects there permanently (HTTP
+308). The decisions below keep the old name where they quote the
+original wording.
 
 Sources: Q1–Q11 come from the Falette PRD dated 4 December 2026;
 Q12–Q23 come from the open questions in PR 29 and were approved by
@@ -14,7 +16,7 @@ newer wording of Q1–Q11, the repository wording prevails and this
 file is updated to follow it.
 
 This revision translates the document into English and reconciles
-each decision with the live product as of 19 December 2026. The
+each decision with the live product as of 20 December 2026. The
 original decisions are preserved as written; where later practice
 replaced a decision, the status says so and the original text
 stays. No new Q1–Q23 decisions are recorded here.
@@ -33,7 +35,10 @@ Status meanings:
 ## Live state at this revision
 
 Valchora is live at <https://valchora.vercel.app/>, with the editor at
-<https://valchora.vercel.app/create/>. GitHub Pages was unpublished
+<https://valchora.vercel.app/create/> and English routes at `/en/` and
+`/en/create/`. The repository is `FaLjourney/valchora`;
+falette.vercel.app redirects to valchora.vercel.app permanently
+(HTTP 308). GitHub Pages was unpublished
 on 19 December 2026; Vercel is the canonical host. The catalog
 contains 200 patterns, 36 palettes, and 4 layer effects (Grain,
 Scanlines, Reeded Glass, Light Leaks). Create offers automatic
@@ -43,35 +48,35 @@ dark, or both variants.
 
 ## Summary
 
-| ID  | Question                                                                                            | Decision / proposal                                                                          | Status               |
-| --- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------- |
-| Q1  | Preview as a Home section or its own page?                                                          | A Home section, now named Pratinjau / Preview                                                | Decided              |
-| Q2  | Technology stack?                                                                                   | SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, static hosting on Vercel | Decided              |
-| Q3  | Use analytics?                                                                                      | Not in the MVP; if needed, cookieless analytics                                              | Open                 |
-| Q4  | License for generated wallpapers and code?                                                          | Wallpapers CC0; code MIT                                                                     | Partially superseded |
-| Q5  | Site languages?                                                                                     | English and Indonesian in the MVP, seven more languages in Phase 2                           | Decided              |
-| Q6  | Layer effects (grain, scanlines, light leaks)?                                                      | Not in the MVP; optional layers in Phase 3                                                   | Superseded           |
-| Q7  | Domain?                                                                                             | The valchora.vercel.app subdomain first                                                       | Decided              |
-| Q8  | Final preset list?                                                                                  | The 14 presets in PRD Appendix A                                                             | Superseded           |
-| Q9  | Create styled as an accent button in the navbar?                                                    | Yes, as the primary call to action on Home; active marker in Create                          | Partially superseded |
-| Q10 | Release the 16 Pixel and Glyph patterns as PNG-only, defer them, or drop them?                      | Deferred until after Phase 3                                                                 | Superseded           |
-| Q11 | Dither gradient PNGs?                                                                               | Not in the MVP; decide before the Export panel is built                                      | Open                 |
-| Q12 | Does Home stay available in English? How do visitors switch language?                               | Yes; a language dropdown stays in the Home and Create navbars                                | Partially superseded |
-| Q13 | Does "Pola" (Patterns) stay in the "Lainnya" (More) dropdown?                                       | No; More contains Beranda, Pratinjau, Cara Kerja                                             | Superseded           |
-| Q14 | Does the Create navbar say "Home" or "Beranda"?                                                     | Follows the active language: Beranda / Home                                                  | Decided              |
-| Q15 | Does Shuffle in Studio change the seed only, or seed and palette?                                   | Seed only                                                                                    | Decided              |
-| Q16 | Do device choice and Copy SVG code belong in Advanced controls? What does Layers mean for Gradient? | Device yes; Copy SVG code no; Layers follows the pattern parameter schema                    | Partially superseded |
-| Q17 | Does the Create link from Studio carry the design? SVG file name per EXP-05 or the prototype?       | It carries the design; file name follows EXP-05                                              | Decided              |
-| Q18 | Three prototype texts conflict with the direction: Undo, "copying SVG", seed `falette-1`            | The direction wins; the texts change                                                         | Decided              |
-| Q19 | Footer with a © line and a license link?                                                            | Yes                                                                                          | Partially superseded |
-| Q20 | Preview parallax and Studio tilt?                                                                   | Studio tilt yes; Preview parallax no                                                         | Partially superseded |
-| Q21 | Do Compare, Undo, zoom, and the link notice in Create wait for the Create prototype?                | Yes, all of them wait; Home first                                                            | Superseded           |
-| Q22 | Remove the iPhone save FAQ, or add it back?                                                         | Add it back; six questions in full                                                           | Decided              |
-| Q23 | Minimum width 390 px or 360 px?                                                                     | 360 px                                                                                       | Decided              |
+| ID  | Question                                                                                            | Decision / proposal                                                                                       | Status               |
+| --- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------- |
+| Q1  | Preview as a Home section or its own page?                                                          | A Home section, now named Pratinjau / Preview                                                             | Decided              |
+| Q2  | Technology stack?                                                                                   | SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, static hosting on Vercel              | Decided              |
+| Q3  | Use analytics?                                                                                      | Not in the MVP; if needed, cookieless analytics                                                           | Open                 |
+| Q4  | License for generated wallpapers and code?                                                          | Wallpapers free to use incl. commercially, no attribution (originally worded CC0); code MIT, now AGPL-3.0 | Partially superseded |
+| Q5  | Site languages?                                                                                     | English and Indonesian in the MVP, seven more languages in Phase 2                                        | Decided              |
+| Q6  | Layer effects (grain, scanlines, light leaks)?                                                      | Not in the MVP; optional layers in Phase 3                                                                | Superseded           |
+| Q7  | Domain?                                                                                             | The valchora.vercel.app subdomain first                                                                   | Decided              |
+| Q8  | Final preset list?                                                                                  | The 14 presets in PRD Appendix A                                                                          | Superseded           |
+| Q9  | Create styled as an accent button in the navbar?                                                    | Yes, as the primary call to action on Home; active marker in Create                                       | Partially superseded |
+| Q10 | Release the 16 Pixel and Glyph patterns as PNG-only, defer them, or drop them?                      | Deferred until after Phase 3                                                                              | Superseded           |
+| Q11 | Dither gradient PNGs?                                                                               | Not in the MVP; decide before the Export panel is built                                                   | Open                 |
+| Q12 | Does Home stay available in English? How do visitors switch language?                               | Yes; a language dropdown stays in the Home and Create navbars                                             | Decided              |
+| Q13 | Does "Pola" (Patterns) stay in the "Lainnya" (More) dropdown?                                       | No; More contains Beranda, Pratinjau, Cara Kerja                                                          | Superseded           |
+| Q14 | Does the Create navbar say "Home" or "Beranda"?                                                     | Follows the active language: Beranda / Home                                                               | Decided              |
+| Q15 | Does Shuffle in Studio change the seed only, or seed and palette?                                   | Seed only                                                                                                 | Decided              |
+| Q16 | Do device choice and Copy SVG code belong in Advanced controls? What does Layers mean for Gradient? | Device yes; Copy SVG code no; Layers follows the pattern parameter schema                                 | Partially superseded |
+| Q17 | Does the Create link from Studio carry the design? SVG file name per EXP-05 or the prototype?       | It carries the design; file name follows EXP-05                                                           | Decided              |
+| Q18 | Three prototype texts conflict with the direction: Undo, "copying SVG", seed `falette-1`            | The direction wins; the texts change                                                                      | Decided              |
+| Q19 | Footer with a © line and a license link?                                                            | Yes                                                                                                       | Partially superseded |
+| Q20 | Preview parallax and Studio tilt?                                                                   | Studio tilt yes; Preview parallax no                                                                      | Partially superseded |
+| Q21 | Do Compare, Undo, zoom, and the link notice in Create wait for the Create prototype?                | Yes, all of them wait; Home first                                                                         | Superseded           |
+| Q22 | Remove the iPhone save FAQ, or add it back?                                                         | Add it back; six questions in full                                                                        | Decided              |
+| Q23 | Minimum width 390 px or 360 px?                                                                     | 360 px                                                                                                    | Decided              |
 
 Count at this revision: 11 decided and in effect, 2 open, and 10
 superseded — 5 in full (Q6, Q8, Q10, Q13, Q21) and 5 in part
-(Q9, Q12, Q16, Q19, Q20).
+(Q4, Q9, Q16, Q19, Q20).
 
 ## Q1–Q11 from the PRD
 
@@ -126,10 +131,10 @@ attribution asked.
 
 Current state: the repository carries the AGPL-3.0 LICENSE and the
 footer links to it as "Lisensi AGPL-3.0" / "AGPL-3.0 license"; the
-site and README state that created wallpapers are free to use,
-including commercially, with no attribution asked. The CC0 name
-itself currently appears in the PRD rather than on the site or in
-the README.
+site, README, and PRD state that created wallpapers are free to use,
+including commercially, with no attribution asked. The CC0 name is
+not used for wallpapers anywhere current; it survives only in the
+original decision wording above.
 
 ### Q5 — Site languages?
 
@@ -159,7 +164,8 @@ Decided: the valchora.vercel.app subdomain first; a custom domain
 can follow.
 
 Current state: in effect. The canonical URLs, Open Graph URLs,
-sitemap, and robots file all point to valchora.vercel.app, and
+sitemap, and robots file all point to valchora.vercel.app,
+falette.vercel.app redirects there permanently (HTTP 308), and
 GitHub Pages was unpublished on 19 December 2026, leaving Vercel as
 the sole host. No custom domain has been adopted.
 
@@ -233,11 +239,15 @@ language. The language dropdown stays in both the Home navbar and
 the Create navbar, because without it visitors have no visible way
 to switch language.
 
-**Partially superseded.** Both navbars still carry the language
-dropdown, and Home and Create are available in Indonesian and
-English. The route-per-language part does not hold: there is a
-single Home route and a single Create route, and language is an
-in-page toggle rather than part of the URL.
+Current state: in effect as decided. Both navbars carry the language
+dropdown, and there is a route per language: Indonesian at `/` and
+`/create/`, English at `/en/` and `/en/create/`. The URL decides the
+language; choosing one in the dropdown navigates to the matching
+route (hash preserved) and saves the preference in `localStorage`
+(key `falette-lang`, kept from before the rename), which never
+overrides the URL. (An earlier revision recorded this as partially
+superseded when language was an in-page toggle on a single route;
+the routes have since shipped.)
 
 ### Q13 — Does "Pola" (Patterns) stay in the "Lainnya" (More) dropdown?
 
@@ -289,7 +299,7 @@ Yes, the Create link carries the design currently on screen
 (pattern, seed, palette, background, parameters) through the hash;
 device size and display mode are not carried. The SVG file name
 follows EXP-05:
-`falette-{pattern}-{mode}-{width}x{height}-{seed}.svg`.
+`valchora-{pattern}-{mode}-{width}x{height}-{seed}.svg`.
 
 Current state: in effect. The Home call to action links to Create
 with the current design in the hash, and downloads use the EXP-05

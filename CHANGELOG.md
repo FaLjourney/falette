@@ -1,0 +1,34 @@
+# Changelog
+
+All notable changes to Valchora are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Node.js is pinned to 24 (`engines` and `.nvmrc`), matching the SvelteKit,
+  Vitest, and `@types/node` requirements; `packageManager` records npm 10.9.4.
+- Lint (`prettier --check` and ESLint) is now part of the Vercel build gate,
+  alongside type checking, tests, and the production build.
+- Security headers: explicit `Strict-Transport-Security` and CSP
+  `script-src-attr 'none'` added in `vercel.json`.
+- `/index.html` permanently redirects to `/`.
+
+## [0.1.0] - 2026-12-20
+
+### Added
+
+- First tagged release of the algorithmic wallpaper generator: 200 patterns,
+  36 palettes, 4 layer effects, PNG and SVG export, no account.
+- Indonesian and English routes (`/` and `/en/`, each with a Create page).
+- Security headers in `vercel.json` (strict CSP, `nosniff`, no-referrer,
+  Permissions-Policy, `X-Frame-Options: DENY`).
+
+### Changed
+
+- Renamed from Falette to Valchora, including the repository, the
+  valchora.vercel.app domain, and the logo.
+- Code licence changed from MIT to AGPL-3.0-only; wallpapers generated with
+  Valchora remain free to use, including commercially.

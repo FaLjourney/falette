@@ -2,8 +2,8 @@ import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 4, max: 16, step: 1, default: 9 };
-const SIZE: NumberParamDef = { type: 'number', min: 0.2, max: 0.7, step: 0.05, default: 0.42 };
-const HEIGHT: NumberParamDef = { type: 'number', min: 0.35, max: 0.65, step: 0.05, default: 0.52 };
+const SIZE: NumberParamDef = { type: 'number', min: 0.2, max: 0.7, step: 0.05, default: 0.4 };
+const HEIGHT: NumberParamDef = { type: 'number', min: 0.35, max: 0.65, step: 0.05, default: 0.5 };
 
 const COLORS = 5;
 // Pita matahari dalam koordinat ternormalisasi (-1 atas, 1 bawah):

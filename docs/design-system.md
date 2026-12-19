@@ -5,9 +5,11 @@ wallpaper generator that runs entirely in the browser. The production site
 is live at <https://valchora.vercel.app/> (Home) and
 <https://valchora.vercel.app/create/> (the Create editor).
 
-Renamed from Falette to Valchora on 2026-12-20; the repository name
-and the valchora.vercel.app domain still use the old name, and
-historical references below keep it where they quote the past.
+Renamed from Falette to Valchora on 2026-12-20. The repository is
+`FaLjourney/valchora` and the site lives at valchora.vercel.app; the
+old falette.vercel.app address redirects there permanently (HTTP
+308). Historical references below keep the old name where they quote
+the past.
 
 The code is the source of truth for visual values:
 `src/app.css` for Home and shared styles, the scoped `<style>` blocks in
@@ -19,7 +21,7 @@ do not let them drift apart.
 
 Replaced rules stay in the document, marked **Superseded** where they
 occur and collected in the [superseded register](#superseded-register)
-at the end, so the history of decisions stays readable. Last aligned with the live site: 2026-12-19.
+at the end, so the history of decisions stays readable. Last aligned with the live site: 2026-12-20.
 
 ## Product facts the design must state honestly
 
@@ -44,7 +46,9 @@ both languages:
   desktop), or a custom size from 320 to 7,680 px per side. Export is
   PNG, a standalone SVG file, or the SVG source code, in the light, dark,
   or both variants.
-- Pattern modules load lazily, one chunk per pattern; `patterns/meta.ts`
+- There are 201 pattern modules: the 200-pattern catalog plus the
+  hidden legacy Diamonds. Pattern modules load lazily, one chunk per
+  pattern; `patterns/meta.ts`
   holds the lightweight metadata the picker and gallery need, and Hills
   is imported statically so the prerendered pages carry their first
   wallpaper. Thumbnails therefore appear as a palette-colored placeholder
@@ -549,11 +553,14 @@ frames into Home.
   zoomed, LIGHT/DARK labels while zoomed, and a lock-screen clock
   overlay (date, time, home indicator) positioned per device category.
   The overlay is preview-only and is never exported.
-- **State in the URL hash:** pattern, seed, palette or custom colors,
-  background, parameters, effects (`fx=`), and device are encoded in
-  the hash, so a shared link reproduces the exact design. Changing
+- **State in the URL hash:** hash version (`v=`), engine version
+  (`ev=`), pattern, seed, palette or custom colors, background, mode,
+  parameters, effects (`fx=`), and device or exact size are encoded
+  in the hash, so a shared link reproduces the exact design. Changing
   engine or pattern output requires bumping `ENGINE_VERSION` in
-  `src/lib/engine/render.ts` so shared links stay reproducible.
+  `src/lib/engine/render.ts` (currently 9, which snaps numeric
+  parameters onto their `min + k·step` grid) so shared links stay
+  reproducible.
 - The website theme (light/dark) stays separate from the wallpaper
   variant. Create also opens in light mode; the navbar toggle switches
   the `--old-*` tokens to their dark values.
@@ -605,7 +612,12 @@ sources above are the current masters.
 
 ## Language
 
-The interface is available in **Indonesian and English**. On Home, the
+The interface is available in **Indonesian and English**, one route
+per language: Indonesian at `/` and `/create/`, English at `/en/` and
+`/en/create/`. The URL decides the language; an explicit choice in
+the language menu navigates to the matching route (hash preserved)
+and saves the preference in `localStorage` (key `falette-lang`, kept
+from before the rename), which never overrides the URL. On Home, the
 language switcher lives **inside the Explore dropdown** in the navbar
 (product decision, 2026-12-14), as a "Bahasa / Language" group with an
 Indonesia/English dropdown; the active language is marked with a check
@@ -621,6 +633,7 @@ directly in the navbar.
   language can be switched back from the same place. Both switchers are
   keyboard-operable (arrow keys, Home/End, Escape on Home) and work on
   phones through the burger menu (Home) or the navbar (Create).
+  Internal links keep the active language's route prefix.
 - Labels follow the active language (see terminology). Valchora, Studio,
   Create, and FAQ are not translated.
 - Both languages state the same numbers: 200 patterns, 36 palettes,
@@ -736,7 +749,7 @@ rule in this document.
 | Ink `--brand-ink` `#1B1430` (2026-12-13)                                                                                                                    | Superseded                               | `--ink` `#14101F`; favicon still carries the old value ([known deviations](#known-deviations))                             |
 | Contrast table and cyan-focus note from the old tokens (2026-12-13)                                                                                         | Superseded                               | [Calculated contrast](#calculated-contrast)                                                                                |
 | Per-section tints `--color-tint-*`, intensity scale 0–3, Hills-field CTA (2026-12-13)                                                                       | Superseded                               | [Background system](#background-system) section plan                                                                       |
-| Unbounded only for hero/logo/CTA; Manrope section headings; three font families (2026-12-13)                                                                | Superseded                               | [Typography](#typography) — Unbounded headings, Inter added for Create                                                     |
+| Unbounded only for hero/logo/CTA; Manrope section headings; three font families (2026-12-13)                                                                | Superseded                               | [Typography](#typography) — Unbounded headings, Manrope interface, JetBrains Mono technical                                |
 | Mono eyebrow label per section (2026-12-13)                                                                                                                 | Superseded — not in shipped code         | No eyebrow labels ([recurring UI patterns](#recurring-ui-patterns))                                                        |
 | "No hero statistics" (2026-12-13/14)                                                                                                                        | Superseded                               | Four honest hero statistics ([Home rules](#home-rules))                                                                    |
 | Gallery described as 100 variations "of 4 MVP patterns" (2026-12-14)                                                                                        | Superseded                               | 100 variations drawn from 200 patterns ([product facts](#product-facts-the-design-must-state-honestly))                    |
@@ -760,8 +773,9 @@ screen, mode top-right/zoom left, four sections, Color panel layout).
 
 - **2026-12-20 (rename)** — Brand renamed from Falette to Valchora;
   the logo letter F became a geometric block V, coral square
-  unchanged. The repository name and the valchora.vercel.app domain
-  keep the old name.
+  unchanged. The repository was renamed to `FaLjourney/valchora`,
+  the site moved to valchora.vercel.app, and falette.vercel.app
+  redirects there permanently (HTTP 308).
 
 - **2026-12-20 (Manrope unified)** — Inter removed from Create at
   Naufal's decision; Manrope is now the interface font on Home and

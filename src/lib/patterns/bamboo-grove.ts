@@ -2,7 +2,7 @@ import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 6, max: 24, step: 1, default: 13 };
-const HEIGHT: NumberParamDef = { type: 'number', min: 0.45, max: 1, step: 0.05, default: 0.82 };
+const HEIGHT: NumberParamDef = { type: 'number', min: 0.45, max: 1, step: 0.05, default: 0.8 };
 const SOFTNESS: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.5 };
 
 const COLORS = 5;

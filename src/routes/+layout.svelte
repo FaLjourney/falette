@@ -12,10 +12,17 @@
 	let { children } = $props();
 	const isCreate = $derived(page.url.pathname.replace(/\/$/, '').endsWith('/create'));
 
+	// URL sumber kebenaran bahasa. Sinkron sebelum anak dirender agar
+	// prerender / selalu Indonesia dan /en/ selalu Inggris, lalu ikuti
+	// setiap navigasi klien (layout persisten, onMount hanya sekali).
+	initLang(page.url.pathname);
+	$effect(() => {
+		initLang(page.url.pathname);
+	});
+
 	onMount(() => {
 		// Awal masuk selalu mode terang, sesuai yang dipasang sebelum paint.
 		setTheme('light', false);
-		initLang();
 	});
 </script>
 

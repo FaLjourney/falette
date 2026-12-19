@@ -7,6 +7,7 @@
 		renderDesign,
 		type Design
 	} from '#lib/design.ts';
+	import { scopeSvgIds } from '#lib/engine/svg.ts';
 	import type { Variant } from '#lib/engine/types.ts';
 
 	let {
@@ -30,13 +31,14 @@
 		align?: 'center' | 'bottom';
 	} = $props();
 
-	// ID di dalam SVG (gradien) deterministik dari isinya, jadi dua salinan
-	// desain yang sama di satu halaman berbagi ID yang sama dan url(#id)
-	// menunjuk salinan pertama — bila salinan itu display:none (panel
-	// desktop di tablet/ponsel), thumbnail di lembar tampil kosong.
-	// Akhiran per instance membuat tiap salinan menunjuk definisinya sendiri.
+	// ID di dalam SVG (gradien, motif <use>) deterministik dari isinya, jadi
+	// dua salinan desain yang sama di satu halaman berbagi ID yang sama dan
+	// url(#id)/href="#id" menunjuk salinan pertama — bila salinan itu
+	// display:none (panel desktop di tablet/ponsel), thumbnail di lembar
+	// tampil kosong. Akhiran per instance (scopeSvgIds) membuat tiap salinan
+	// menunjuk definisinya sendiri.
 	const instanceId = $props.id();
-	const uid = instanceId.replace(/[^a-zA-Z0-9]/g, '');
+	const uid = instanceId.replace(/[^a-zA-Z0-9]/g, '') || 'x';
 
 	let el: HTMLDivElement | undefined = $state();
 	// Keadaan awal sama di server dan klien: defer berarti placeholder dulu,
@@ -48,15 +50,12 @@
 	const loaded = $derived(getLoadedPattern(design.pattern) !== undefined);
 	const svg = $derived(
 		ready && loaded
-			? renderDesign(design, variant, width, height)
-					.replace(/id="([^"]+)"/g, `id="$1-${uid}"`)
-					.replace(/url\(#([^)]+)\)/g, `url(#$1-${uid})`)
-					.replace(
-						'<svg ',
-						cover
-							? `<svg preserveAspectRatio="xMidY${align === 'bottom' ? 'Max' : 'Mid'} slice" `
-							: '<svg '
-					)
+			? scopeSvgIds(renderDesign(design, variant, width, height), uid).replace(
+					'<svg ',
+					cover
+						? `<svg preserveAspectRatio="xMidY${align === 'bottom' ? 'Max' : 'Mid'} slice" `
+						: '<svg '
+				)
 			: ''
 	);
 	const placeholder = $derived(`#${designColors(design)[0]}`);
@@ -81,7 +80,7 @@
 					io.disconnect();
 				}
 			},
-			{ rootMargin: '800px' }
+			{ rootMargin: '300px' }
 		);
 		io.observe(el);
 		return () => io.disconnect();

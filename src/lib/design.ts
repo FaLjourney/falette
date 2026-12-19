@@ -72,7 +72,7 @@ export function renderDesign(
 	);
 }
 
-/** Nama berkas unduhan mengikuti PRD EXP-05. */
+/** Nama berkas unduhan mengikuti PRD EXP-05; seed disanitasi untuk nama berkas. */
 export function downloadName(
 	design: Design,
 	variant: Variant,
@@ -80,12 +80,22 @@ export function downloadName(
 	height: number,
 	ext: 'svg' | 'png' = 'svg'
 ): string {
-	return `falette-${design.pattern}-${variant}-${width}x${height}-${design.seed}.${ext}`;
+	const seed =
+		design.seed
+			.replace(/[^A-Za-z0-9_-]+/g, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 32) || 'seed';
+	return `valchora-${design.pattern}-${variant}-${width}x${height}-${seed}.${ext}`;
 }
 
 /** Hash untuk tautan Studio → Create: desain ikut, ukuran dan mode tidak (Q17). */
 export function createHash(design: Design): string {
-	const q = new URLSearchParams({ v: '1', p: design.pattern, s: design.seed });
+	const q = new URLSearchParams({
+		v: '1',
+		ev: String(ENGINE_VERSION),
+		p: design.pattern,
+		s: design.seed
+	});
 	if (design.colors?.length) q.set('pal', design.colors.join('.'));
 	else q.set('palette', design.paletteId);
 	q.set('bg', design.background ?? 'auto');

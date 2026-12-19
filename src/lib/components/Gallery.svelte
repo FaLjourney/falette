@@ -2,7 +2,7 @@
 	import Wallpaper from './Wallpaper.svelte';
 	import Icon from './Icon.svelte';
 	import PatternPicker from './PatternPicker.svelte';
-	import { CATALOG } from '#lib/catalog.ts';
+	import { CATALOG, patternVariations, type Variation } from '#lib/catalog.ts';
 	import { PALETTES } from '#lib/palettes.ts';
 	import { PATTERN_LIST } from '#lib/design.ts';
 	import { app, loadVariation, t } from '#lib/state.svelte.ts';
@@ -13,7 +13,9 @@
 	let shown = $state(24);
 	let pickerOpen = $state(false);
 
-	const filtered = $derived(CATALOG.filter((v) => family === 'all' || v.pattern === family));
+	// Semua pola: katalog 100. Satu pola: 12 variasi pola itu (dibangkitkan
+	// deterministik untuk pola 100–199 yang tidak ada di katalog).
+	const filtered = $derived(family === 'all' ? CATALOG : patternVariations(family));
 	const shownVariant = (v: (typeof CATALOG)[number]) => displayMode ?? v.variant;
 	const visible = $derived(filtered.slice(0, shown));
 	const paletteName = (id: string) =>
@@ -28,6 +30,18 @@
 	const selectedPattern = $derived(PATTERN_LIST.find((p) => p.id === family));
 	function setMode(m: Variant) {
 		displayMode = m;
+	}
+	// loadVariation menggulir smooth tanpa cek reduced-motion dan tidak
+	// memindah fokus (state.svelte.ts di luar permukaan ini): timpa gulirnya
+	// bila pengguna minta gerak dikurangi, lalu fokus ke Studio agar
+	// pengguna keyboard/screen reader ikut pindah, bukan tertinggal di kartu.
+	function useCard(v: Variation) {
+		loadVariation({ ...v, variant: shownVariant(v) });
+		const studio = document.getElementById('studio');
+		if (!studio) return;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+			studio.scrollIntoView({ behavior: 'instant', block: 'start' });
+		studio.focus({ preventScroll: true });
 	}
 </script>
 
@@ -79,7 +93,7 @@
 <p class="gal-count">
 	{t().gallery.showingA} <b>{visible.length}</b>
 	{t().gallery.showingB} <b>{filtered.length}</b>
-	{t().gallery.showingC}
+	{filtered.length === 1 ? t().gallery.showingCOne : t().gallery.showingC}
 </p>
 
 <div class="gal-track view-grid" aria-label={t().gallery.title}>
@@ -90,7 +104,7 @@
 				app.design.paletteId === v.paletteId &&
 				app.design.seed === v.seed}
 			type="button"
-			onclick={() => loadVariation({ ...v, variant: shownVariant(v) })}
+			onclick={() => useCard(v)}
 			aria-label="{t().explore.use} {patternName(v.pattern)} · {paletteName(v.paletteId)}"
 		>
 			<span class="gthumb">

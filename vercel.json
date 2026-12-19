@@ -1,13 +1,17 @@
 {
 	"$schema": "https://openapi.vercel.sh/vercel.json",
-	"buildCommand": "npm run check && npm test && npm run build",
+	"buildCommand": "npm run check && npm run lint && npm test && npm run build",
 	"framework": null,
 	"headers": [
 		{
 			"headers": [
 				{
 					"key": "Content-Security-Policy",
-					"value": "default-src 'none'; base-uri 'none'; connect-src 'self'; font-src 'self' data:; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; img-src 'self' blob:; manifest-src 'none'; media-src 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; worker-src 'none'; upgrade-insecure-requests"
+					"value": "default-src 'none'; base-uri 'none'; connect-src 'self'; font-src 'self' data:; form-action 'none'; frame-ancestors 'none'; frame-src 'none'; img-src 'self' blob:; manifest-src 'none'; media-src 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; worker-src 'none'; upgrade-insecure-requests"
+				},
+				{
+					"key": "Strict-Transport-Security",
+					"value": "max-age=63072000; includeSubDomains"
 				},
 				{
 					"key": "X-Content-Type-Options",
@@ -29,5 +33,27 @@
 			"source": "/(.*)"
 		}
 	],
-	"outputDirectory": "build"
+	"outputDirectory": "build",
+	"redirects": [
+		{
+			"destination": "/",
+			"permanent": true,
+			"source": "/index.html"
+		},
+		{
+			"source": "/en",
+			"destination": "/en/",
+			"permanent": true
+		},
+		{
+			"source": "/create",
+			"destination": "/create/",
+			"permanent": true
+		},
+		{
+			"source": "/en/create",
+			"destination": "/en/create/",
+			"permanent": true
+		}
+	]
 }

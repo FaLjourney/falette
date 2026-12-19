@@ -18,7 +18,13 @@
 	--surface2: #fff1c4;
 	--text: #14101f;
 	--muted: #6b6785;
-	--line: rgba(20, 16, 31, 0.1);
+	--line: rgba(20, 16, 31, 0.2);
+	/* Border kontrol: ~3:1 di krem/putih (WCAG 1.4.11); --line tetap dekoratif. */
+	--line-control: rgba(20, 16, 31, 0.45);
+	/* Fokus dua lapis: cincin dalam + outline luar, salah satu selalu >=3:1
+	   terhadap latar ungu/ink/krem (outline ungu tunggal 1:1 di CTA ungu). */
+	--focus-inner: #ffffff;
+	--focus-outer: var(--purple);
 	--card-shadow: 0 20px 50px rgba(20, 16, 31, 0.1), 0 4px 14px rgba(20, 16, 31, 0.06);
 	/* skala jarak kelipatan 4: 4 8 12 16 20 24 32 40 48 64 72 88 */
 	--gutter: 24px;
@@ -36,7 +42,10 @@
 	--surface2: #262140;
 	--text: #fff6dc;
 	--muted: #b9b3d6;
-	--line: rgba(255, 246, 220, 0.13);
+	--line: rgba(255, 246, 220, 0.22);
+	--line-control: rgba(255, 246, 220, 0.36);
+	--focus-inner: #14101f;
+	--focus-outer: var(--yellow);
 	--card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 }
 @media (prefers-color-scheme: dark) {
@@ -48,7 +57,10 @@
 		--surface2: #262140;
 		--text: #fff6dc;
 		--muted: #b9b3d6;
-		--line: rgba(255, 246, 220, 0.13);
+		--line: rgba(255, 246, 220, 0.22);
+		--line-control: rgba(255, 246, 220, 0.36);
+		--focus-inner: #14101f;
+		--focus-outer: var(--yellow);
 		--card-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
 	}
 }
@@ -102,9 +114,9 @@ a {
 	color: inherit;
 }
 :focus-visible {
-	outline: 3px solid var(--purple);
-	outline-offset: 3px;
-	border-radius: 8px;
+	outline: 3px solid var(--focus-outer);
+	outline-offset: 2px;
+	box-shadow: 0 0 0 2px var(--focus-inner);
 }
 .wrap {
 	max-width: 1200px;
@@ -755,7 +767,7 @@ h1 .chip-word svg {
 	align-items: center;
 	gap: 10px;
 	width: 100%;
-	height: 36px;
+	min-height: 44px;
 	box-sizing: border-box;
 	background: transparent;
 	border: 0;
@@ -2202,10 +2214,13 @@ section .wrap {
 
 /* --- perapihan: jangkar tidak tertutup navbar (scroll-padding-top di html),
    fokus terlihat di semua tema --- */
-[data-theme='dark'] :focus-visible,
 .preview-sec :focus-visible,
 .hscroll-sec :focus-visible {
 	outline-color: var(--yellow);
+	box-shadow: 0 0 0 2px #14101f;
+}
+.hscroll-viewport:focus-visible {
+	box-shadow: none;
 }
 .nav-more-menu {
 	max-height: calc(100svh - 110px);
@@ -2456,8 +2471,8 @@ section .wrap {
 }
 
 /* --- paket responsif tablet + ponsel (audit 2026-12-14) --- */
-/* Baris atas Studio: satu baris mulai 801px */
-@media (min-width: 801px) {
+/* Baris atas Studio: satu baris mulai 868px (801-867 judul membungkus) */
+@media (min-width: 868px) {
 	.studio-top {
 		flex-wrap: nowrap;
 	}
@@ -2466,15 +2481,15 @@ section .wrap {
 		flex: none;
 	}
 }
-@media (min-width: 801px) and (max-width: 1020px) {
+@media (min-width: 868px) and (max-width: 1020px) {
 	.mode-switch button,
 	.device-switch button {
 		padding-inline: 10px;
 		font-size: 12px;
 	}
 }
-/* Di bawah 801px: judul sebaris, mode sebaris penuh, perangkat sebaris penuh */
-@media (max-width: 800px) {
+/* Di bawah 868px: judul sebaris, mode sebaris penuh, perangkat sebaris penuh */
+@media (max-width: 867px) {
 	.studio-top .dots,
 	.studio-top .title {
 		order: 1;
@@ -2666,6 +2681,7 @@ body:has(.create) .picker :focus-visible {
 	outline: 3px solid var(--old-focus);
 	outline-offset: 2px;
 	border-radius: 0;
+	box-shadow: none;
 }
 body:has(.create) .skip-link {
 	background: var(--old-strong);
@@ -2738,8 +2754,8 @@ body:has(.create) .picker .fchip {
 	color: var(--old-text);
 	/* Chip kategori dipadatkan atas permintaan Naufal: padding dan huruf
 	   lebih kecil dari .fchip global, tinggi tetap layak sentuh. */
-	padding: 6px 10px;
-	min-height: 38px;
+	padding: 10px 12px;
+	min-height: 44px;
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -2793,5 +2809,242 @@ body:has(.create) .picker .picker-empty {
 @media (max-width: 640px) {
 	body:has(.create) .picker {
 		border: 0;
+	}
+}
+
+/* --- audit 2026-12-20: aksesibilitas CSS + responsif (app.css saja) --- */
+/* CTA ungu & seed-big: cincin ink + outline putih, tiap lapisan >=3:1
+   terhadap tombol dan latarnya (ungu/ink/krem, terang maupun gelap).
+   Di seed-big gelap (latar krem) outline ikut ink agar tidak pucat. */
+.cta :focus-visible,
+.seed-big :focus-visible {
+	box-shadow: 0 0 0 2px var(--ink);
+	outline-color: #ffffff;
+}
+[data-theme='dark'] .seed-big :focus-visible {
+	outline-color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) .seed-big :focus-visible {
+		outline-color: var(--ink);
+	}
+}
+/* Border kontrol ~3:1; border dekoratif panel/studio tetap --line.
+   Keadaan terpilih (aria-pressed) tetap menang lewat spesifisitasnya. */
+.icon-btn,
+.lang-select-btn,
+.lang-list,
+.device-switch,
+.mode-switch,
+.pat-btn,
+.btn-ghost,
+.btn-acak,
+.fchip,
+.faq-item,
+.nav-more-menu {
+	border-color: var(--line-control);
+}
+.cmp-auto {
+	border-color: rgba(255, 246, 220, 0.45);
+}
+.hscroll-btn {
+	border-color: rgba(255, 246, 220, 0.5);
+}
+/* Picker Home (Create sudah --old-control/--old-strong): kalahkan border
+   --line dari style scoped komponen tanpa !important. */
+body .picker .picker-close,
+body .picker .picker-card:not([aria-pressed='true']) {
+	border-color: var(--line-control);
+}
+body:not(:has(.create)):has(.picker) .picker .picker-search input {
+	border-color: var(--line-control);
+}
+/* Input >=16px di layar sentuh/sempit: cegah auto-zoom iOS saat fokus.
+   !important karena ukuran huruf input diatur style scoped tiap komponen;
+   range/warna/checkbox tidak memicu zoom dan tidak diubah. */
+@media (max-width: 768px), (pointer: coarse) {
+	input:not([type='range']):not([type='color']):not([type='checkbox']):not([type='radio']):not(
+			[type='file']
+		):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']):not(
+			[type='image']
+		),
+	select,
+	textarea {
+		font-size: 16px !important;
+	}
+}
+/* Judul Studio tidak pernah membungkus; switch menyusut lebih dulu. */
+.studio-top .title {
+	white-space: nowrap;
+	flex: none;
+}
+.studio-top .dots {
+	flex: none;
+}
+/* Tinggi kartu stabil: kartu mengisi baris grid/flex, isi bawah sejajar. */
+.gcard,
+.hcard,
+.fcard,
+.step {
+	height: 100%;
+}
+.gcard .gbody,
+.hcard .hbody {
+	display: flex;
+	flex-direction: column;
+}
+.gcard .gsub,
+.hcard .hsub {
+	margin-top: auto;
+}
+.step {
+	display: flex;
+	flex-direction: column;
+}
+.step .txt {
+	flex: 1;
+}
+/* Summary Create (<=1023px): tinggi tetap, teks ringkasan maks. 2 baris,
+   agar ganti pola/palet tidak menggeser kanvas. Isi/urutan tidak berubah. */
+@media (max-width: 1023px) {
+	body:has(.create) .summary-card {
+		height: 104px;
+		overflow: hidden;
+	}
+	body:has(.create) .summary-card > b {
+		line-height: 1.25;
+		white-space: nowrap;
+	}
+	body:has(.create) .summary-card > span:last-child {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+}
+/* Safe-area: picker tidak masuk notch, isi bawahnya tidak tertutup
+   home-indicator; tepi konten landscape mengikuti inset. */
+.picker {
+	max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 16px);
+}
+body .picker .picker-body {
+	padding-bottom: max(24px, calc(16px + env(safe-area-inset-bottom, 0px)));
+}
+body:has(.create) .picker {
+	max-height: calc(
+		100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px
+	);
+}
+.wrap {
+	padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+	padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.header-wrap {
+	padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+	padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+@media (max-width: 1020px) {
+	.preview-sec,
+	.cta {
+		margin-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+		margin-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+	}
+}
+.skip-link {
+	left: max(16px, env(safe-area-inset-left, 0px));
+}
+.skip-link:focus {
+	top: max(12px, env(safe-area-inset-top, 0px));
+}
+.toast {
+	max-width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 32px);
+}
+/* Responsif aman: gambar tidak overflow, judul panjang tidak memaksa
+   lebar, deretan geser berhenti di tepi gutter dan tidak menular scroll. */
+img {
+	max-width: 100%;
+}
+h1,
+h2 {
+	overflow-wrap: break-word;
+}
+.gal-track {
+	scroll-padding-inline: var(--gutter);
+	overscroll-behavior-x: contain;
+}
+.nav-more-menu,
+.nav-links {
+	overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+	.cmp-nav {
+		gap: 16px;
+	}
+	.cmp-nav span {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.cmp-nav > button {
+		flex: none;
+	}
+}
+@media (max-width: 640px) {
+	.stat span {
+		display: block;
+		line-height: 1.35;
+		min-height: 2.7em;
+	}
+}
+/* Forced-colors (Windows High Contrast): batas dan fokus memakai warna
+   sistem; karya wallpaper mempertahankan warnanya seperti gambar. */
+@media (forced-colors: active) {
+	:focus-visible {
+		outline: 3px solid Highlight;
+		box-shadow: none;
+	}
+	nav,
+	.icon-btn,
+	.lang-select-btn,
+	.device-switch,
+	.mode-switch,
+	.pat-btn,
+	.pal-btn,
+	.btn,
+	.btn-acak,
+	.btn-dl,
+	.fchip,
+	.faq-item,
+	.gcard,
+	.hcard,
+	.fcard,
+	.step,
+	.cta,
+	.seed-big,
+	.studio,
+	.panel {
+		border: 1px solid ButtonText;
+	}
+	[aria-pressed='true'],
+	.lang-option[aria-selected='true'],
+	.nav-links a.active {
+		background: Highlight;
+		color: HighlightText;
+		forced-color-adjust: none;
+	}
+	.handle,
+	.hscroll-bar i {
+		background: Highlight;
+	}
+	.wallpaper-svg,
+	.device .screen .wall,
+	.gthumb,
+	.hthumb,
+	.cta-stack .mini,
+	.picker-thumb {
+		forced-color-adjust: none;
 	}
 }

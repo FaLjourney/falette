@@ -27,3 +27,26 @@ export const CATALOG: Variation[] = Array.from({ length: 100 }, (_, i) => ({
 export const SHOWCASE: Variation[] = [0, 5, 10, 15, 21, 26, 33, 38, 45, 52, 61, 78].map(
 	(i) => CATALOG[i]
 );
+
+/**
+ * 12 variasi untuk satu pola saat Galeri disaring ke pola itu. Katalog 100
+ * hanya memuat pola 0–99, jadi tanpa ini separuh pemilih pola (100–199)
+ * selalu kosong. Variasi katalog pola itu (bila ada) tetap yang pertama;
+ * sisanya dibangkitkan deterministik dari indeks pola, sama di setiap
+ * kunjungan. Janji "100 variasi" tetap milik tampilan Semua pola.
+ */
+export function patternVariations(patternId: string): Variation[] {
+	const p = PATTERN_LIST.findIndex((x) => x.id === patternId);
+	if (p < 0) return [];
+	const fromCatalog = CATALOG.find((v) => v.pattern === patternId);
+	const generated = Array.from({ length: fromCatalog ? 11 : 12 }, (_, j) => ({
+		index: p * 100 + j + 1,
+		pattern: patternId,
+		paletteId: PALETTES[(p * 7 + j * 5 + Math.floor(j / 3)) % PALETTES.length].id,
+		// Offset 5000 + 311p menjamin seed tidak menabrak seed katalog
+		// (1000 + 137p) untuk pola yang sama.
+		seed: String(5000 + p * 311 + j * 137),
+		variant: (j % 3 === 2 ? 'dark' : 'light') as Variant
+	}));
+	return fromCatalog ? [{ ...fromCatalog, index: p * 100 }, ...generated] : generated;
+}

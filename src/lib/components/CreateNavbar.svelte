@@ -1,11 +1,26 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
-	import { app, setLang, setTheme, t } from '#lib/state.svelte.ts';
+	import { app, chooseLang, setTheme, t } from '#lib/state.svelte.ts';
 	import type { Lang } from '#lib/i18n.ts';
 
 	let langOpen = $state(false);
 	let navEl: HTMLElement | undefined = $state();
+	let langBtn: HTMLButtonElement | undefined = $state();
+	// Tautan pulang mengikuti bahasa URL aktif.
+	const homeHref = $derived(app.lang === 'en' ? `${resolve('/en')}/` : resolve('/'));
+
+	async function pickLang(lang: Lang) {
+		langOpen = false;
+		if (lang !== app.lang) {
+			// Bahasa ditentukan URL: navigasi ke padanan alamat ini,
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- padanan URL bahasa dari chooseLang
+			await goto(chooseLang(lang, page.url.pathname, page.url.hash));
+		}
+		langBtn?.focus();
+	}
 	const langOptions: [Lang, string][] = [
 		['id', 'Indonesia'],
 		['en', 'English']
@@ -23,7 +38,8 @@
 
 <header class="create-nav-wrap" class:capsule={app.createSheetOpen}>
 	<nav class="create-nav" aria-label={t().nav.main} bind:this={navEl}>
-		<a class="logo" href={resolve('/')} aria-label="Valchora — {t().createPage.home}">
+		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+		<a class="logo" href={homeHref} aria-label="Valchora — {t().createPage.home}">
 			<!-- Logo Valchora: V geometris balok + kotak koral terpisah di kanan bawah.
 			     V mengikuti currentColor (hitam di terang, putih di gelap), koral tetap. -->
 			<svg height="26" viewBox="0 0 621 584" aria-hidden="true" focusable="false" class="logo-mark">
@@ -32,7 +48,8 @@
 			</svg>Valchora
 		</a>
 		<div class="create-nav-right">
-			<a class="create-nav-link" href={resolve('/')}>{t().createPage.home}</a>
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- href sudah resolve()/localizedPath -->
+			<a class="create-nav-link" href={homeHref}>{t().createPage.home}</a>
 			<div class="lang-select">
 				<button
 					class="lang-select-btn"
@@ -40,6 +57,7 @@
 					aria-haspopup="listbox"
 					aria-expanded={langOpen}
 					aria-label={t().nav.language}
+					bind:this={langBtn}
 					onclick={() => (langOpen = !langOpen)}
 				>
 					<span class="lang-full" lang={app.lang}>
@@ -57,10 +75,7 @@
 								role="option"
 								aria-selected={app.lang === code}
 								lang={code}
-								onclick={() => {
-									setLang(code);
-									langOpen = false;
-								}}
+								onclick={() => pickLang(code)}
 							>
 								<span class="check" aria-hidden="true">✓</span>{label}
 							</button>
