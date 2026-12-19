@@ -1,3 +1,5 @@
+[![Falette — Wallpaper minimalis, lahir dari algoritma. 200 pola, gratis, tanpa akun.](static/brand/banner.svg)](https://falette.vercel.app/)
+
 # Falette
 
 Generator wallpaper algoritmik minimalis yang gratis, tanpa akun, dan
