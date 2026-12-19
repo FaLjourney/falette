@@ -4,34 +4,33 @@
 
 Falette is a free algorithmic wallpaper generator that runs entirely in
 the browser. Pick a pattern and a palette, shuffle the seed, and download
-a wallpaper sized exactly for your device. No account, no uploads, no
-server-side rendering — every wallpaper is generated locally on your
-machine.
+a wallpaper sized exactly for your device. There is no account and
+nothing is uploaded; every wallpaper is generated on your own machine.
 
-**Live at [falette.vercel.app](https://falette.vercel.app/)** — the
-editor is at [falette.vercel.app/create](https://falette.vercel.app/create/).
+Live at [falette.vercel.app](https://falette.vercel.app/). The editor is
+at [falette.vercel.app/create](https://falette.vercel.app/create/).
 
 ## Features
 
-- **200 patterns** — geometric, natural, textile, astronomical, and
-  everyday motifs, each rendered from a deterministic seed, so the same
-  settings always produce the same wallpaper.
-- **36 curated palettes**, plus harmony-based shuffling (analogous,
+- **200 patterns**: geometric, natural, textile, astronomical, and
+  everyday motifs. Each one renders from a deterministic seed, so the
+  same settings always produce the same wallpaper.
+- **36 palettes**, plus harmony-based shuffling (analogous,
   complementary, triadic) with separate light and dark color slots.
-- **4 layer effects** — Grain, Scanlines, Reeded Glass, and Light Leaks.
+- **4 layer effects**: Grain, Scanlines, Reeded Glass, and Light Leaks.
 - **Light and dark variants** of every wallpaper, with a side-by-side
   comparison mode and a lock-screen preview.
-- **Exact device sizing** — automatic screen detection, 20 presets for
+- **Exact device sizing**: automatic screen detection, 20 presets for
   phones, tablets, laptops, and desktops, or a custom size from 320 to
   7680 px per side.
-- **Three export formats** — PNG at full device resolution, a standalone
+- **Three export formats**: PNG at full device resolution, a standalone
   SVG file, or the SVG source code. Light, dark, or both variants in one
   download.
-- **Shareable state** — pattern, seed, palette, and device live in the
+- **Shareable state**: pattern, seed, palette, and device live in the
   URL hash, so a link reproduces the exact wallpaper.
-- **Private by construction** — a fully static site with no backend, no
-  database, and no analytics. Nothing leaves the browser.
-- **Bilingual interface** — Indonesian and English.
+- **No backend**: the site is fully static, with no database and no
+  analytics. Nothing leaves the browser.
+- **Bilingual interface**: Indonesian and English.
 
 ## How it works
 
@@ -67,12 +66,12 @@ Then open the URL Vite prints (usually http://localhost:5173).
 ## Tech stack
 
 SvelteKit 3 with Svelte 5 and TypeScript 6 (strict mode), built by
-Vite 8 and prerendered with `@sveltejs/adapter-static` — there is no
+Vite 8 and prerendered with `@sveltejs/adapter-static`. There is no
 server, database, or API. Tests run on Vitest; code style is enforced by
 ESLint and Prettier. Fonts (Unbounded, Manrope, Inter, JetBrains Mono)
 are self-hosted via Fontsource, so the site makes no requests to Google
 Fonts. Interface icons are inline [Lucide](https://lucide.dev) SVG paths
-(ISC license) — no icon font and no CDN.
+(ISC license), with no icon font and no CDN.
 
 ## Project structure
 
