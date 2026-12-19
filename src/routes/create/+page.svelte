@@ -1586,7 +1586,13 @@
 		border-radius: 0;
 	}
 	.sr-only {
+		/* top/left eksplisit: tanpa itu posisi statis live-region di luar
+		   .create jatuh tepat sesudahnya di dasar viewport dan
+		   memperluas area scroll halaman. */
 		position: absolute;
+		top: 0;
+		left: 0;
+		margin: 0;
 		width: 1px;
 		height: 1px;
 		overflow: hidden;
@@ -3022,6 +3028,18 @@
 		}
 		.create .mode-switch button :global(.icon) {
 			display: none;
+		}
+	}
+	@media (max-width: 640px) and (max-height: 500px) {
+		/* Landscape pendek: min-height 38dvh di atas menimpa aturan
+		   landscape (urutan berkas), kanvas tidak mau menyusut dan
+		   bilah ringkasan+footer meluber melewati satu layar. */
+		.create-canvas {
+			min-height: 0;
+		}
+		.create.sheet-open .create-canvas {
+			height: auto;
+			max-height: 24dvh;
 		}
 	}
 	@media (max-width: 480px) {

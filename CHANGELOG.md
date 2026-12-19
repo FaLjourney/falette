@@ -6,6 +6,12 @@ All notable changes to Valchora are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Create page no longer triggers page scroll: the visually hidden live
+  region sat after the one-screen layout and extended the scrollable area,
+  and the phone canvas minimum height overrode the short-landscape rule.
+
 ### Changed
 
 - Domain Warp, Pixel Sort, Tie-Dye, and Mosaic now use the shared `noise`
