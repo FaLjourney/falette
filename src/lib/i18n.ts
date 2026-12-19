@@ -212,7 +212,7 @@ const id = {
 			],
 			[
 				'Bagaimana memasangnya di ponsel?',
-				'Unduh file-nya, lalu buka dari Foto/Galeri dan pilih Jadikan wallpaper (Android) atau Simpan Gambar lalu atur lewat Pengaturan → Wallpaper (iPhone).'
+				'Untuk ponsel, unduh PNG dari halaman Create, bukan SVG dari Studio di halaman ini. Buka PNG itu dari Foto/Galeri, lalu pilih Jadikan wallpaper (Android) atau Simpan Gambar dan atur lewat Pengaturan → Wallpaper (iPhone).'
 			],
 			[
 				'Apa itu seed?',
@@ -535,7 +535,7 @@ const en: Dict = {
 			],
 			[
 				'How do I install it on my phone?',
-				'Download the file, then open it from Photos/Gallery and choose Set as wallpaper (Android) or Save Image, then set it via Settings → Wallpaper (iPhone).'
+				'For a phone, download a PNG from the Create page, not the SVG from the Studio on this page. Open that PNG from Photos/Gallery, then choose Set as wallpaper (Android) or Save Image and set it via Settings → Wallpaper (iPhone).'
 			],
 			[
 				'What is a seed?',

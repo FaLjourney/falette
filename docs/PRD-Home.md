@@ -169,8 +169,8 @@ Primary tasks, in order:
   small in the Home footer, and as a favicon that follows the browser
   color scheme.
 - **Typography:** Unbounded for the hero title, logo, and closing CTA;
-  Manrope for Home interface text; JetBrains Mono for technical detail
-  such as seeds and small labels; Inter for the Create interface. All
+  Manrope for interface text on Home and Create; JetBrains Mono for
+  technical detail such as seeds and small labels. All
   fonts are self-hosted variable fonts via Fontsource; the site makes
   no requests to Google Fonts or any other CDN, and every font
   declaration has a correct fallback stack.
@@ -184,7 +184,9 @@ Primary tasks, in order:
 > **Superseded (fonts).** The 14 December 2026 text required the three
 > fonts to be embedded as subset woff2 inside a single-file prototype
 > page. The live site is a SvelteKit build; fonts are self-hosted via
-> Fontsource instead, and Inter was added for Create. The underlying
+> Fontsource instead. Inter was added for Create on 16 December 2026,
+> then removed on 20 December 2026 when the interface font was
+> unified on Manrope. The underlying
 > requirement — no external font requests, correct fallbacks — is
 > unchanged.
 

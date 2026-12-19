@@ -79,7 +79,7 @@ Then open the URL Vite prints (usually http://localhost:5173).
 SvelteKit 3 with Svelte 5 and TypeScript 6 (strict mode), built by
 Vite 8 and prerendered with `@sveltejs/adapter-static`. There is no
 server, database, or API. Tests run on Vitest; code style is enforced by
-ESLint and Prettier. Fonts (Unbounded, Manrope, Inter, JetBrains Mono)
+ESLint and Prettier. Fonts (Unbounded, Manrope, JetBrains Mono)
 are self-hosted via Fontsource, so the site makes no requests to Google
 Fonts. Interface icons are inline [Lucide](https://lucide.dev) SVG paths
 (ISC license), with no icon font and no CDN.
