@@ -67,5 +67,5 @@ Ikon antarmuka memakai [Lucide](https://lucide.dev) (lisensi ISC), path
 SVG-nya di-inline per ikon di `src/lib/components/Icon.svelte` — tanpa font
 ikon, tanpa CDN, dan tanpa kewajiban atribusi.
 
-Pratinjau: https://faljourney.github.io/falette/
-Deploy: GitHub Pages dari branch main.
+Pratinjau: https://falette.vercel.app/
+Deploy: Vercel dari branch main; GitHub Pages tetap sebagai cermin.

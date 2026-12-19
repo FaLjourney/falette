@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://faljourney.github.io/falette/sitemap.xml
+Sitemap: https://falette.vercel.app/sitemap.xml

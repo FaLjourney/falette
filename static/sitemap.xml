@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 	<url>
-		<loc>https://faljourney.github.io/falette/</loc>
+		<loc>https://falette.vercel.app/</loc>
 	</url>
 	<url>
-		<loc>https://faljourney.github.io/falette/create/</loc>
+		<loc>https://falette.vercel.app/create/</loc>
 	</url>
 </urlset>

@@ -127,14 +127,14 @@
 <svelte:head>
 	<title>{t().meta.title}</title>
 	<meta name="description" content={t().meta.description} />
-	<!-- Domain final belum diputuskan (Q7); canonical/OG memakai URL GitHub Pages saat ini. -->
-	<link rel="canonical" href="https://faljourney.github.io/falette/" />
+	<!-- Alamat resmi falette.vercel.app; GitHub Pages hanya cermin. -->
+	<link rel="canonical" href="https://falette.vercel.app/" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Falette" />
 	<meta property="og:title" content={t().meta.title} />
 	<meta property="og:description" content={t().meta.description} />
-	<meta property="og:url" content="https://faljourney.github.io/falette/" />
-	<meta property="og:image" content="https://faljourney.github.io/falette/og.svg" />
+	<meta property="og:url" content="https://falette.vercel.app/" />
+	<meta property="og:image" content="https://falette.vercel.app/og.svg" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
@@ -142,13 +142,13 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={t().meta.title} />
 	<meta name="twitter:description" content={t().meta.description} />
-	<meta name="twitter:image" content="https://faljourney.github.io/falette/og.svg" />
+	<meta name="twitter:image" content="https://falette.vercel.app/og.svg" />
 	<script type="application/ld+json">
 		{
 			"@context": "https://schema.org",
 			"@type": "WebApplication",
 			"name": "Falette",
-			"url": "https://faljourney.github.io/falette/",
+			"url": "https://falette.vercel.app/",
 			"applicationCategory": "DesignApplication",
 			"operatingSystem": "Web",
 			"inLanguage": ["id", "en"],
