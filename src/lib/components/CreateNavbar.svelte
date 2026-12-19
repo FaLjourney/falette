@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Icon from './Icon.svelte';
-	import Logo from './Logo.svelte';
 	import { app, setLang, setTheme, t } from '#lib/state.svelte.ts';
 	import type { Lang } from '#lib/i18n.ts';
 
@@ -24,8 +23,13 @@
 
 <header class="create-nav-wrap" class:capsule={app.createSheetOpen}>
 	<nav class="create-nav" aria-label={t().nav.main} bind:this={navEl}>
-		<a class="logo" href={resolve('/')} aria-label="Falette — {t().createPage.home}">
-			<Logo size={26} />Falette
+		<a class="logo" href={resolve('/')} aria-label="Valchora — {t().createPage.home}">
+			<!-- Logo Valchora: V geometris balok + kotak koral terpisah di kanan bawah.
+			     V mengikuti currentColor (hitam di terang, putih di gelap), koral tetap. -->
+			<svg height="26" viewBox="0 0 621 584" aria-hidden="true" focusable="false" class="logo-mark">
+				<path fill="currentColor" d="M0 0h145l110 355L366 0h145L328 584H183z" />
+				<rect x="439" y="402" width="182" height="182" fill="#FF6B6B" />
+			</svg>Valchora
 		</a>
 		<div class="create-nav-right">
 			<a class="create-nav-link" href={resolve('/')}>{t().createPage.home}</a>

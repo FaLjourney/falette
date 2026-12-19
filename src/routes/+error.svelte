@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>{page.status} — {t().notFound.title} · Falette</title>
+	<title>{page.status} — {t().notFound.title} · Valchora</title>
 	<meta name="robots" content="noindex" />
 </svelte:head>
 

@@ -1,8 +1,8 @@
-[![Falette — Wallpaper minimalis, lahir dari algoritma. 200 pola, gratis, tanpa akun.](static/brand/banner.svg)](https://falette.vercel.app/)
+[![Valchora — Wallpaper minimalis, lahir dari algoritma. 200 pola, gratis, tanpa akun.](static/brand/banner.svg)](https://falette.vercel.app/)
 
-# Falette
+# Valchora
 
-Falette is a free algorithmic wallpaper generator that runs entirely in
+Valchora is a free algorithmic wallpaper generator that runs entirely in
 the browser. Pick a pattern and a palette, shuffle the seed, and download
 a wallpaper sized exactly for your device. There is no account and
 nothing is uploaded; every wallpaper is generated on your own machine.
@@ -10,9 +10,12 @@ nothing is uploaded; every wallpaper is generated on your own machine.
 Live at [falette.vercel.app](https://falette.vercel.app/). The editor is
 at [falette.vercel.app/create](https://falette.vercel.app/create/).
 
+Renamed from Falette to Valchora on 2026-12-20; the repository name
+and current domain still use the old name.
+
 ![The Create editor with a Pixel Sort wallpaper in the Mango palette](docs/assets/screenshot-create.svg)
 
-![The Falette home page](docs/assets/screenshot-home.svg)
+![The Valchora home page](docs/assets/screenshot-home.svg)
 
 ## Example wallpapers
 
@@ -118,6 +121,6 @@ fully static, it can be hosted anywhere that serves files.
 ## License
 
 The code is released under the [GNU Affero General Public License
-v3.0](LICENSE) (AGPL-3.0). Wallpapers you create with Falette are not
+v3.0](LICENSE) (AGPL-3.0). Wallpapers you create with Valchora are not
 covered by that license; they are yours to use freely, including
 commercially.

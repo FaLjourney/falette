@@ -974,7 +974,7 @@
 	<link rel="alternate" hreflang="id" href="https://falette.vercel.app/create/" />
 	<link rel="alternate" hreflang="en" href="https://falette.vercel.app/en/create/" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="Falette" />
+	<meta property="og:site_name" content="Valchora" />
 	<meta property="og:title" content={t().createPage.title} />
 	<meta property="og:description" content={t().createPage.description} />
 	<meta

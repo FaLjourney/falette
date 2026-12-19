@@ -1,9 +1,13 @@
-# Falette Design System
+# Valchora Design System
 
-Design system for Falette, the free, no-account algorithmic
+Design system for Valchora, the free, no-account algorithmic
 wallpaper generator that runs entirely in the browser. The production site
 is live at <https://falette.vercel.app/> (Home) and
 <https://falette.vercel.app/create/> (the Create editor).
+
+Renamed from Falette to Valchora on 2026-12-20; the repository name
+and the falette.vercel.app domain still use the old name, and
+historical references below keep it where they quote the past.
 
 The code is the source of truth for visual values:
 `src/app.css` for Home and shared styles, the scoped `<style>` blocks in
@@ -68,7 +72,7 @@ both languages:
    as Home features.
 5. **Language follows the reader.** The interface is available in
    Indonesian and English. Navigation labels and explanations follow the
-   active language; the product names Falette, Studio, and Create are
+   active language; the product names Valchora, Studio, and Create are
    not translated (see the [terminology](#terminology) table).
 6. **Honest and measurable.** Copy names numbers, actions, or results
    the reader can try. Contrast is calculated, not guessed. Anything
@@ -91,7 +95,7 @@ colors are product data, not UI tokens, and are exempt.
 
 ### PRD brand colors
 
-These colors belong to Falette and are not replaced by another palette.
+These colors belong to Valchora and are not replaced by another palette.
 What needs managing is how often all of them appear at once.
 
 | Token      | Value     | Use                                             |
@@ -339,20 +343,20 @@ images, canvases, or shaders are used for them.
 
 ### Home section plan
 
-| Section      | Surface                                           | Pattern role                           |
-| ------------ | ------------------------------------------------- | -------------------------------------- |
-| Hero         | `--bg` + parallax shapes                          | Live pattern chip inside the title     |
-| Studio       | `--surface` shell, no shadow                      | Wallpaper in device frame on stage     |
-| Preview      | `--ink` panel, radius 40px                        | Light/dark compare slider              |
-| Explore      | `--ink`, horizontal                               | 12 curated variation cards             |
-| Gallery      | `--bg2`                                           | 100-variation catalog grid             |
-| Features     | `--bg`, dark `#1E1B33` cards in both themes       | Icon-led capability cards (6)          |
-| How It Works | `--surface2`, dark `#1E1B33` cards in both themes | 3 steps with UI illustrations          |
-| FAQ          | `--bg`                                            | 6 questions + license note             |
-| Closing CTA  | `--purple` panel, radius 40px                     | Shuffling pattern-card stack           |
-| Footer       | `--bg`                                            | Logo, © Falette, AGPL-3.0 license only |
+| Section      | Surface                                           | Pattern role                            |
+| ------------ | ------------------------------------------------- | --------------------------------------- |
+| Hero         | `--bg` + parallax shapes                          | Live pattern chip inside the title      |
+| Studio       | `--surface` shell, no shadow                      | Wallpaper in device frame on stage      |
+| Preview      | `--ink` panel, radius 40px                        | Light/dark compare slider               |
+| Explore      | `--ink`, horizontal                               | 12 curated variation cards              |
+| Gallery      | `--bg2`                                           | 100-variation catalog grid              |
+| Features     | `--bg`, dark `#1E1B33` cards in both themes       | Icon-led capability cards (6)           |
+| How It Works | `--surface2`, dark `#1E1B33` cards in both themes | 3 steps with UI illustrations           |
+| FAQ          | `--bg`                                            | 6 questions + license note              |
+| Closing CTA  | `--purple` panel, radius 40px                     | Shuffling pattern-card stack            |
+| Footer       | `--bg`                                            | Logo, © Valchora, AGPL-3.0 license only |
 
-The footer content is fixed (logo and wordmark, "© {year} Falette.
+The footer content is fixed (logo and wordmark, "© {year} Valchora.
 Made by FaL." following the active language, and the AGPL-3.0 license link)
 and must not be changed without an explicit product decision.
 
@@ -376,7 +380,7 @@ the same change that creates them.
 | `PatternPicker` | Full 200-pattern dialog            | Native `<dialog>`, search, category filter, grouped grid; square old-repo styling inside Create, Home styling on Home                                                                                                                                                                                                               |
 | `PalettePicker` | Full 36-palette dialog             | Native `<dialog>`; same dual styling as the pattern picker                                                                                                                                                                                                                                                                          |
 | `Wallpaper`     | Render one design as SVG           | The only path that displays a pattern; lazy-loads the pattern module, palette-color placeholder until it arrives, optional deferred render near the viewport                                                                                                                                                                        |
-| `Logo`          | Brand mark                         | Geometric block F (`currentColor`) + separate coral square                                                                                                                                                                                                                                                                          |
+| `Logo`          | Brand mark                         | Geometric block V (`currentColor`) + separate coral square                                                                                                                                                                                                                                                                          |
 | `Icon`          | Inline Lucide icons                | Lucide paths (ISC license) inlined as SVG; `1em` size, `currentColor`, no icon font and no CDN                                                                                                                                                                                                                                      |
 
 Home sections that are not separate components (Hero, Preview,
@@ -569,22 +573,23 @@ as current rules.
 
 ## Logo and brand assets
 
-The Falette logo is a **geometric block F** (thick vertical stem, long
-top arm, shorter middle arm) plus **one separate coral `#FF6B6B`
-square at the lower right**, aligned with the foot of the F like a
-period. It was chosen by the product owner on 2026-12-14.
+The Valchora logo is a **geometric block V** plus **one separate
+coral `#FF6B6B` square at the lower right**, aligned with the foot
+of the V like a period. It replaces the geometric block F chosen by
+the product owner on 2026-12-14, following the rename from Falette
+to Valchora on 2026-12-20; the coral square is unchanged.
 
-- The F is black on light surfaces and white on dark surfaces
+- The V is black on light surfaces and white on dark surfaces
   (`currentColor` in `src/lib/components/Logo.svelte`); the coral
   square is constant in both themes and is never recolored.
-- Source files: `static/brand/logo-terang.svg` (black F on white) and
-  `static/brand/logo-gelap.svg` (white F on black), each 1024×1024.
+- Source files: `static/brand/logo-terang.svg` (black V on white) and
+  `static/brand/logo-gelap.svg` (white V on black), each 1024×1024.
   The in-page mark is the same geometry as inline SVG
   (`viewBox="0 0 621 584"`), so it stays sharp at every size and
   follows the theme.
-- The logo appears beside the "Falette" wordmark in both navbars,
+- The logo appears beside the "Valchora" wordmark in both navbars,
   small in the footer, and as the favicon (`static/favicon.svg`),
-  whose F follows the browser's `prefers-color-scheme`.
+  whose V follows the browser's `prefers-color-scheme`.
 - Clear space around the logo is at least the width of the coral
   square. Do not rotate the logo, add shadows, gradients, or outlines,
   and do not move or remove the coral square.
@@ -616,7 +621,7 @@ directly in the navbar.
   language can be switched back from the same place. Both switchers are
   keyboard-operable (arrow keys, Home/End, Escape on Home) and work on
   phones through the burger menu (Home) or the navbar (Create).
-- Labels follow the active language (see terminology). Falette, Studio,
+- Labels follow the active language (see terminology). Valchora, Studio,
   Create, and FAQ are not translated.
 - Both languages state the same numbers: 200 patterns, 36 palettes,
   4 layer effects, and a gallery of 100 variations, never
@@ -638,13 +643,13 @@ directly in the navbar.
 | Keduanya                       | Both                               | Export variant                              |
 | Efek lapisan                   | Layer effects                      | Grain, Scanlines, Reeded Glass, Light Leaks |
 | 100 variasi                    | 100 variations                     | Not 100 pola / 100 patterns                 |
-| Falette, Studio, Create, FAQ   | Falette, Studio, Create, FAQ       | Product/feature names, not translated       |
+| Valchora, Studio, Create, FAQ  | Valchora, Studio, Create, FAQ      | Product/feature names, not translated       |
 
 Copy rules: specific and a little dry; real numbers and objects; verbs
 the reader can try; the free, no-account promise stated once per
 context, not repeated in hero, Features, and CTA. Simple test: if the
 same sentence could describe another wallpaper app without changing a
-word, it is not Falette enough yet.
+word, it is not Valchora enough yet.
 
 ## Website theme
 
@@ -679,7 +684,7 @@ rediscovered as surprises:
   tints in `src/routes/+page.svelte`, and alert accents in Create
   (`#FECA57`, `#48DBFB`). Their values are documented above; new code
   should prefer tokens.
-- `static/favicon.svg` draws the F in `#1B1430` (the superseded ink)
+- `static/favicon.svg` draws the V in `#1B1430` (the superseded ink)
   rather than the current `--ink` `#14101F`. The difference is
   invisible at favicon sizes, but the file should be aligned when next
   touched.
@@ -752,6 +757,11 @@ coral square, the footer contents, and the Create layout rules (one
 screen, mode top-right/zoom left, four sections, Color panel layout).
 
 ## Changelog
+
+- **2026-12-20 (rename)** — Brand renamed from Falette to Valchora;
+  the logo letter F became a geometric block V, coral square
+  unchanged. The repository name and the falette.vercel.app domain
+  keep the old name.
 
 - **2026-12-20 (Manrope unified)** — Inter removed from Create at
   Naufal's decision; Manrope is now the interface font on Home and

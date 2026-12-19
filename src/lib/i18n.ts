@@ -5,13 +5,13 @@ export type Lang = 'id' | 'en';
 const id = {
 	skip: 'Lewati ke konten',
 	meta: {
-		title: 'Falette — Wallpaper minimalis dari algoritma',
+		title: 'Valchora — Wallpaper minimalis dari algoritma',
 		description:
-			'Falette — generator wallpaper algoritmik minimalis, gratis, tanpa akun, sepenuhnya di browser.'
+			'Valchora — generator wallpaper algoritmik minimalis, gratis, tanpa akun, sepenuhnya di browser.'
 	},
 	notFound: {
 		title: 'Halaman tidak ditemukan',
-		lead: 'Alamat ini tidak ada di Falette. Mungkin tautannya salah ketik, atau halamannya sudah pindah.',
+		lead: 'Alamat ini tidak ada di Valchora. Mungkin tautannya salah ketik, atau halamannya sudah pindah.',
 		home: 'Kembali ke Beranda'
 	},
 	nav: {
@@ -51,7 +51,7 @@ const id = {
 		]
 	},
 	studio: {
-		title: 'Falette Studio — Live',
+		title: 'Valchora Studio — Live',
 		pattern: 'Pola',
 		palette: 'Palet warna',
 		modeLabel: 'Mode wallpaper: terang, gelap, atau bandingkan',
@@ -199,7 +199,7 @@ const id = {
 		lead: 'Pertanyaan yang sering muncul sebelum unduhan pertama.',
 		items: [
 			[
-				'Apakah Falette gratis dan tanpa akun?',
+				'Apakah Valchora gratis dan tanpa akun?',
 				'Ya. Gratis, tanpa akun, dan tidak ada batas unduhan. Wallpaper dibuat di browser-mu.'
 			],
 			[
@@ -223,7 +223,7 @@ const id = {
 				'Tidak. Generator berjalan sepenuhnya di browser; tidak ada akun, cookie, atau pelacak pihak ketiga.'
 			]
 		],
-		note: 'Hasil karyamu bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Falette dirilis dengan lisensi AGPL-3.0.'
+		note: 'Hasil karyamu bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Valchora dirilis dengan lisensi AGPL-3.0.'
 	},
 	cta: {
 		title: 'Siap membuat wallpapermu?',
@@ -231,7 +231,7 @@ const id = {
 		button: 'Create — gratis'
 	},
 	createPage: {
-		title: 'Create — Falette',
+		title: 'Create — Valchora',
 		description: 'Pilih perangkat, pola, dan warna, lalu unduh wallpapernya sebagai PNG atau SVG.',
 		home: 'Beranda',
 		device: 'Perangkat',
@@ -329,13 +329,13 @@ export type Dict = typeof id;
 const en: Dict = {
 	skip: 'Skip to content',
 	meta: {
-		title: 'Falette — Minimalist wallpapers from an algorithm',
+		title: 'Valchora — Minimalist wallpapers from an algorithm',
 		description:
-			'Falette — a minimalist algorithmic wallpaper generator, free, no account, entirely in your browser.'
+			'Valchora — a minimalist algorithmic wallpaper generator, free, no account, entirely in your browser.'
 	},
 	notFound: {
 		title: 'Page not found',
-		lead: 'This address does not exist on Falette. The link may be mistyped, or the page has moved.',
+		lead: 'This address does not exist on Valchora. The link may be mistyped, or the page has moved.',
 		home: 'Back to Home'
 	},
 	nav: {
@@ -375,7 +375,7 @@ const en: Dict = {
 		]
 	},
 	studio: {
-		title: 'Falette Studio — Live',
+		title: 'Valchora Studio — Live',
 		pattern: 'Pattern',
 		palette: 'Color palettes',
 		modeLabel: 'Wallpaper mode: light, dark, or compare',
@@ -522,7 +522,7 @@ const en: Dict = {
 		lead: 'Questions that come up before the first download.',
 		items: [
 			[
-				'Is Falette free and account-free?',
+				'Is Valchora free and account-free?',
 				'Yes. Free, no account, and no download limits. Wallpapers are made in your browser.'
 			],
 			[
@@ -546,7 +546,7 @@ const en: Dict = {
 				'No. The generator runs entirely in your browser; there is no account, cookie, or third-party tracker.'
 			]
 		],
-		note: 'Your work is free to use, including commercially, with no attribution asked. The Falette code is released under the AGPL-3.0 license.'
+		note: 'Your work is free to use, including commercially, with no attribution asked. The Valchora code is released under the AGPL-3.0 license.'
 	},
 	cta: {
 		title: 'Ready to make your wallpaper?',
@@ -554,7 +554,7 @@ const en: Dict = {
 		button: 'Create — free'
 	},
 	createPage: {
-		title: 'Create — Falette',
+		title: 'Create — Valchora',
 		description:
 			'Pick a device, pattern, and colors, then download your wallpaper as a PNG or SVG.',
 		home: 'Home',

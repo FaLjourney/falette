@@ -1,6 +1,6 @@
-# Falette Product Requirements — Home and Create
+# Valchora Product Requirements — Home and Create
 
-Product requirements for Falette as it is live today: the Home page and
+Product requirements for Valchora as it is live today: the Home page and
 the Create editor.
 
 - **Version:** 19 December 2026 (English rewrite, aligned with the live
@@ -12,6 +12,9 @@ the Create editor.
   point there.
 - **File name:** this document keeps its historical file name,
   `PRD-Home.md`, although its scope now covers Create as well.
+- **Rename:** Falette became Valchora on 2026-12-20; the repository
+  name and the falette.vercel.app domain still use the old name, and
+  historical references below keep it where they quote the past.
 
 This document supersedes the Home-only PRD of 14 December 2026, which in
 turn replaced the Home section of the original Falette PRD of
@@ -28,7 +31,7 @@ the current code does not meet it yet.
 
 ## 1. Summary
 
-Falette is a free, minimalist algorithmic wallpaper generator that runs
+Valchora is a free, minimalist algorithmic wallpaper generator that runs
 entirely in the browser. There is no account, nothing is uploaded, and
 every wallpaper is generated on the visitor's own machine.
 
@@ -138,7 +141,7 @@ Primary tasks, in order:
   gradients in the UI chrome.
 - **Labels follow the reader's language.** Menus, sections, and
   controls are Indonesian in the Indonesian view and English in the
-  English view. The product names Falette, Studio, and Create are not
+  English view. The product names Valchora, Studio, and Create are not
   translated.
 - **Website theme is separate from wallpaper mode.** Changing the page
   theme does not change the wallpaper's Light/Dark/Compare mode, and
@@ -160,12 +163,12 @@ Primary tasks, in order:
 
 ## 5. Identity
 
-- **Logo:** a geometric block letter F plus one separate coral
-  `#FF6B6B` square at the lower right. The F is black in the light
+- **Logo:** a geometric block letter V plus one separate coral
+  `#FF6B6B` square at the lower right. The V is black in the light
   theme and white in the dark theme; the coral square is constant. The
   official mark is vector SVG geometry (`src/lib/components/Logo.svelte`,
   with `static/brand/logo-terang.svg` and `logo-gelap.svg` as brand
-  sources). It appears in both navbars beside the "Falette" wordmark,
+  sources). It appears in both navbars beside the "Valchora" wordmark,
   small in the Home footer, and as a favicon that follows the browser
   color scheme.
 - **Typography:** Unbounded for the hero title, logo, and closing CTA;
@@ -223,7 +226,7 @@ session only (nothing is persisted — no cookies or web storage).
 
 ### NAV — Navbar
 
-- **NAV-01** A floating pill navbar containing the F logo + Falette
+- **NAV-01** A floating pill navbar containing the V logo + Valchora
   wordmark linking to Home, links to Studio, Gallery, Features, and
   FAQ, an Explore dropdown, a theme toggle, and an accent "Start
   Create" button.
@@ -435,12 +438,12 @@ Studio is a working generator demo, not a mockup image.
 
 ### CTA — Closing CTA and footer
 
-- **CTA-01** The closing CTA shows a stack of Falette's own pattern
+- **CTA-01** The closing CTA shows a stack of Valchora's own pattern
   cards (Arcs, Waves, Hills in the current design's palette) beside
   one action: Create, carrying the current Studio design in the hash
   (STD-07).
-- **CTA-02** The footer is one small line: logo + "Falette",
-  "© {year} Falette. Made by FaL.", and an AGPL-3.0 license link, with at
+- **CTA-02** The footer is one small line: logo + "Valchora",
+  "© {year} Valchora. Made by FaL.", and an AGPL-3.0 license link, with at
   least 4.5:1 contrast and no additional menu (Q4, Q19). The footer is
   not changed without the owner's explicit instruction.
 
@@ -589,7 +592,7 @@ size selected when the hash does not specify a device.
 | Acak, Unduh, Salin, Muat lagi     | Shuffle, Download, Copy, Load more | Verbs                                  |
 | 100 variasi                       | 100 variations                     | Not "100 patterns" for the Gallery     |
 | 200 pola                          | 200 patterns                       | The catalog itself                     |
-| Falette, Create, FAQ              | Falette, Create, FAQ               | Product and feature names              |
+| Valchora, Create, FAQ             | Valchora, Create, FAQ              | Product and feature names              |
 
 The active language switches all interface text, including card
 labels, filters, the lock-screen clock, and toasts. Claims are equally
@@ -718,7 +721,12 @@ live pages:
 
 ## 14. Revision notes
 
-- **19 December 2026 (latest)** — Rewritten in English and aligned
+- **20 December 2026 (latest)** — Brand renamed from Falette to
+  Valchora: wordmark, footer, and a geometric block V logo replacing
+  the F, coral square unchanged. The repository name, the
+  falette.vercel.app domain, and historical references keep the old
+  name.
+- **19 December 2026** — Rewritten in English and aligned
   with the live product: Create specified in full (Device/Pattern/
   Color/Export panels, screen detection + 20 presets + Custom
   320–7,680 px, 200 patterns, 36 palettes, 4 layer effects, PNG/SVG/

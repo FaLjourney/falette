@@ -135,7 +135,7 @@
 	<link rel="alternate" hreflang="id" href="https://falette.vercel.app/" />
 	<link rel="alternate" hreflang="en" href="https://falette.vercel.app/en/" />
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="Falette" />
+	<meta property="og:site_name" content="Valchora" />
 	<meta property="og:title" content={t().meta.title} />
 	<meta property="og:description" content={t().meta.description} />
 	<meta
@@ -155,7 +155,7 @@
 		{
 			"@context": "https://schema.org",
 			"@type": "WebApplication",
-			"name": "Falette",
+			"name": "Valchora",
 			"url": "https://falette.vercel.app/",
 			"applicationCategory": "DesignApplication",
 			"operatingSystem": "Web",
@@ -508,8 +508,8 @@
 
 <footer>
 	<div class="wrap foot">
-		<span class="brand"><Logo size={18} /><b>Falette</b></span>
-		<span>© {year} Falette. {t().footer.made}</span>
+		<span class="brand"><Logo size={18} /><b>Valchora</b></span>
+		<span>© {year} Valchora. {t().footer.made}</span>
 		<a href="https://github.com/FaLjourney/falette/blob/main/LICENSE">{t().footer.license} ↗</a>
 	</div>
 </footer>

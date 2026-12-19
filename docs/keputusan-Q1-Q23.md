@@ -1,7 +1,11 @@
-# Falette Product Decisions Q1–Q23
+# Valchora Product Decisions Q1–Q23
 
-A single file for all Falette product decisions.
-Last updated: 19 December 2026.
+A single file for all Valchora product decisions.
+Last updated: 20 December 2026.
+
+Renamed from Falette to Valchora on 2026-12-20; the repository name
+and the falette.vercel.app domain still use the old name, and the
+decisions below keep it where they quote the original wording.
 
 Sources: Q1–Q11 come from the Falette PRD dated 4 December 2026;
 Q12–Q23 come from the open questions in PR 29 and were approved by
@@ -13,7 +17,7 @@ This revision translates the document into English and reconciles
 each decision with the live product as of 19 December 2026. The
 original decisions are preserved as written; where later practice
 replaced a decision, the status says so and the original text
-stays. No new decisions are recorded here.
+stays. No new Q1–Q23 decisions are recorded here.
 
 Status meanings:
 
@@ -28,7 +32,7 @@ Status meanings:
 
 ## Live state at this revision
 
-Falette is live at <https://falette.vercel.app/>, with the editor at
+Valchora is live at <https://falette.vercel.app/>, with the editor at
 <https://falette.vercel.app/create/>. GitHub Pages was unpublished
 on 19 December 2026; Vercel is the canonical host. The catalog
 contains 200 patterns, 36 palettes, and 4 layer effects (Grain,
@@ -115,7 +119,7 @@ link in the footer.
 
 **Partially superseded (19 December 2026).** The code license
 changed from MIT to AGPL-3.0 by the owner's decision, so that anyone
-running a modified Falette as a service must offer its source. The
+running a modified Valchora as a service must offer its source. The
 wallpaper part is unchanged: created wallpapers are not covered by
 the AGPL and stay free to use, including commercially, with no
 attribution asked.
@@ -132,7 +136,7 @@ the README.
 Decided: English and Indonesian in the MVP, seven more
 languages in Phase 2, with English as the fallback. Menu, section,
 and control labels follow the active page language; the product
-names stay Falette, Studio, and Create. See also Q12 and Q14.
+names stay Valchora, Studio, and Create. See also Q12 and Q14.
 
 Current state: in effect for the MVP scope. The interface ships in
 Indonesian and English only; the seven Phase 2 languages have not
@@ -249,7 +253,7 @@ section, and Jelajahi has been added alongside it.
 ### Q14 — Does the Create navbar say "Home" or "Beranda"?
 
 It follows the active language: "Beranda" in the Indonesian
-interface, "Home" in the English interface. The Falette logo
+interface, "Home" in the English interface. The Valchora logo
 also leads Home.
 
 Current state: in effect as decided.
@@ -313,10 +317,10 @@ credit, and a license link ("Lisensi MIT" at the time), at a
 contrast of at least 4.5:1,
 with no logo or additional menu.
 
-**Partially superseded.** The © line with year, Falette name, maker
+**Partially superseded.** The © line with year, Valchora name, maker
 credit, and license link is in place; since 19 December 2026 the
 link reads "Lisensi AGPL-3.0" / "AGPL-3.0 license" (see Q4). The "no logo" part no
-longer holds: the footer also carries the Falette logo and wordmark.
+longer holds: the footer also carries the Valchora logo and wordmark.
 No additional menu has been added.
 
 ### Q20 — Preview parallax and Studio tilt?
