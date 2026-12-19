@@ -214,21 +214,19 @@ sections (3px, offset 3px; in Create, `--old-focus`).
 
 ## Typography
 
-Four families, each with one role. Do not add a fifth without updating
+Three families, each with one role. Do not add a fourth without updating
 this document. All fonts are self-hosted variable fonts via Fontsource
 (`@fontsource-variable/*`); the site makes no requests to Google Fonts
 or any other CDN, and every declaration carries a correct fallback
 stack.
 
-| Family                  | Where it loads                        | Role                                                                                         |
-| ----------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Unbounded Variable      | `src/routes/+layout.svelte`           | Display: hero title, section headings, logo wordmark, card titles, lock-screen clock on Home |
-| Manrope Variable        | `src/routes/+layout.svelte`           | Home body text, buttons, labels                                                              |
-| JetBrains Mono Variable | `src/routes/+layout.svelte`           | Mono labels only: seed values, counts, technical meta, zoom value                            |
-| Inter Variable          | `src/routes/create/+page.svelte` only | Create tool UI and its lock-screen clock; never on Home                                      |
+| Family                  | Where it loads              | Role                                                                                         |
+| ----------------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
+| Unbounded Variable      | `src/routes/+layout.svelte` | Display: hero title, section headings, logo wordmark, card titles, lock-screen clock on Home |
+| Manrope Variable        | `src/routes/+layout.svelte` | Body text, buttons, labels, and Create tool UI                                               |
+| JetBrains Mono Variable | `src/routes/+layout.svelte` | Mono labels only: seed values, counts, technical meta, zoom value                            |
 
-Inter is imported only by the Create route, so Home does not pay for
-it. JetBrains Mono is the mono face everywhere; do not introduce a
+JetBrains Mono is the mono face everywhere; do not introduce a
 second mono. Mono labels must not appear merely to signal that the
 product is algorithmic.
 
@@ -244,8 +242,8 @@ Type sizes are set per component in `src/app.css`, not through a
 | Body                  | Manrope, line-height 1.6                                    |
 | Nav links / buttons   | 13.5–14.5px, weight 700–800                                 |
 | Panel labels          | 11px, weight 800, uppercase, 0.14em tracking                |
-| Create section labels | 13px Inter 700, uppercase, 0.08em tracking                  |
-| Create body/controls  | 14px Inter; summaries 14px `--old-muted`                    |
+| Create section labels | 13px Manrope 700, uppercase, 0.08em tracking                |
+| Create body/controls  | 14px Manrope; summaries 14px `--old-muted`                  |
 
 **Superseded:** the earlier rule "Unbounded only for the hero title,
 logo, and closing CTA; Manrope 800 for section headings" and the
@@ -253,8 +251,8 @@ logo, and closing CTA; Manrope 800 for section headings" and the
 tables do not match the shipped code. Section headings, feature/step
 card titles, gallery/explore card titles, and the Home lock-screen
 clock all use Unbounded; only `--font-display` survives as an alias
-token. The three-family limit is likewise superseded by the addition
-of Inter for Create.
+token. Inter was added for Create on 2026-12-16, then removed on
+2026-12-20 when Naufal unified the interface font on Manrope.
 
 ## Spacing, radius, shadow, motion
 
@@ -717,8 +715,7 @@ rediscovered as surprises:
 - Duplicate mode controls; labels that ignore the active language;
   claims the current page cannot fulfill (PNG/exact sizing on Home).
 - Raw hex/rgb in new components; invented radii or durations outside
-  the shipped values; new fonts, especially a second mono or Inter on
-  Home.
+  the shipped values; new fonts, especially a second mono or a fourth family.
 - Changing the footer, the logo geometry, or the coral square without
   an explicit product decision.
 
@@ -755,6 +752,10 @@ coral square, the footer contents, and the Create layout rules (one
 screen, mode top-right/zoom left, four sections, Color panel layout).
 
 ## Changelog
+
+- **2026-12-20 (Manrope unified)** — Inter removed from Create at
+  Naufal's decision; Manrope is now the interface font on Home and
+  Create, leaving three families: Unbounded, Manrope, JetBrains Mono.
 
 - **2026-12-19 (alignment with the live site)** — Document rewritten
   and aligned with production at falette.vercel.app: 200 patterns, 36 palettes, 4 layer effects, and

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import '@fontsource-variable/inter';
 	import Icon from '#lib/components/Icon.svelte';
 	import PatternPicker from '#lib/components/PatternPicker.svelte';
 	import PalettePicker from '#lib/components/PalettePicker.svelte';
@@ -1224,7 +1223,7 @@
 		box-sizing: border-box;
 		background: var(--old-bg);
 		color: var(--old-body);
-		font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+		font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
 	}
 	.create button,
 	.create input,
@@ -1431,7 +1430,7 @@
 		inset: 0;
 		color: #000;
 		pointer-events: none;
-		font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+		font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
 	}
 	.clock.on-dark {
 		color: #fff;
@@ -2473,7 +2472,7 @@
 			z-index: 41;
 			background: var(--old-surface);
 			color: var(--old-body);
-			font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+			font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
 			border-top: 1px solid var(--old-strong);
 			display: flex;
 			flex-direction: column;

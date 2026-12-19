@@ -2684,7 +2684,7 @@ body:has(.create) .picker {
 	border-radius: 0;
 	background: var(--old-surface);
 	color: var(--old-text);
-	font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+	font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
 }
 body:has(.create) .picker::backdrop {
 	background: rgba(0, 0, 0, 0.55);
@@ -2694,7 +2694,7 @@ body:has(.create) .picker .picker-head {
 	padding: 20px 24px 16px;
 }
 body:has(.create) .picker .picker-head h2 {
-	font-family: 'Inter Variable', Inter, Helvetica, Arial, sans-serif;
+	font-family: 'Manrope Variable', Manrope, system-ui, sans-serif;
 	font-size: 20px;
 	font-weight: 800;
 	letter-spacing: 0.08em;
