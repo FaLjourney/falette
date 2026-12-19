@@ -10,6 +10,17 @@ nothing is uploaded; every wallpaper is generated on your own machine.
 Live at [falette.vercel.app](https://falette.vercel.app/). The editor is
 at [falette.vercel.app/create](https://falette.vercel.app/create/).
 
+![The Create editor with a Pixel Sort wallpaper in the Mango palette](docs/assets/screenshot-create.svg)
+
+![The Falette home page](docs/assets/screenshot-home.svg)
+
+## Example wallpapers
+
+|                                                                                                               |                                                                                                                           |                                                                                                                  |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Pixel Sort wallpaper in the Mango palette](docs/assets/example-pixel-sort-mangga.svg)<br>Pixel Sort · Mango | ![Carina Nebula wallpaper in the Aurora palette](docs/assets/example-carina-nebula-aurora.svg)<br>Carina Nebula · Aurora  | ![Dithering wallpaper in the Ember palette](docs/assets/example-dithering-bara.svg)<br>Dithering · Ember         |
+| ![Skyline wallpaper in the Ceramic palette](docs/assets/example-skyline-keramik.svg)<br>Skyline · Ceramic     | ![Carina Nebula wallpaper in the Galaxy palette](docs/assets/example-carina-nebula-galaksi.svg)<br>Carina Nebula · Galaxy | ![Pixel Sort wallpaper in the Galaxy palette](docs/assets/example-pixel-sort-galaksi.svg)<br>Pixel Sort · Galaxy |
+
 ## Features
 
 - **200 patterns**: geometric, natural, textile, astronomical, and
