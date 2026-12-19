@@ -127,14 +127,22 @@
 <svelte:head>
 	<title>{t().meta.title}</title>
 	<meta name="description" content={t().meta.description} />
-	<!-- Alamat resmi falette.vercel.app; GitHub Pages hanya cermin. -->
-	<link rel="canonical" href="https://falette.vercel.app/" />
+	<!-- Alamat resmi falette.vercel.app. -->
+	<link
+		rel="canonical"
+		href={app.lang === 'en' ? 'https://falette.vercel.app/en/' : 'https://falette.vercel.app/'}
+	/>
+	<link rel="alternate" hreflang="id" href="https://falette.vercel.app/" />
+	<link rel="alternate" hreflang="en" href="https://falette.vercel.app/en/" />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Falette" />
 	<meta property="og:title" content={t().meta.title} />
 	<meta property="og:description" content={t().meta.description} />
-	<meta property="og:url" content="https://falette.vercel.app/" />
-	<meta property="og:image" content="https://falette.vercel.app/og.svg" />
+	<meta
+		property="og:url"
+		content={app.lang === 'en' ? 'https://falette.vercel.app/en/' : 'https://falette.vercel.app/'}
+	/>
+	<meta property="og:image" content="https://falette.vercel.app/og.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta property="og:locale" content={app.lang === 'id' ? 'id_ID' : 'en_US'} />
@@ -142,7 +150,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta name="twitter:title" content={t().meta.title} />
 	<meta name="twitter:description" content={t().meta.description} />
-	<meta name="twitter:image" content="https://falette.vercel.app/og.svg" />
+	<meta name="twitter:image" content="https://falette.vercel.app/og.png" />
 	<script type="application/ld+json">
 		{
 			"@context": "https://schema.org",

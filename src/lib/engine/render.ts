@@ -9,7 +9,14 @@ export const ENGINE_VERSION = 8;
 function withDefaults(pattern: PatternModule, params: Params): Params {
 	const resolved: Params = {};
 	for (const [key, def] of Object.entries(pattern.params)) {
-		resolved[key] = params[key] ?? def.default;
+		const value = params[key];
+		if (def.type === 'number') {
+			const n = typeof value === 'number' ? value : Number(value);
+			resolved[key] = Number.isFinite(n) ? Math.min(def.max, Math.max(def.min, n)) : def.default;
+		} else {
+			resolved[key] =
+				typeof value === 'string' && def.options.includes(value) ? value : def.default;
+		}
 	}
 	return resolved;
 }

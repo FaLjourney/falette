@@ -7,7 +7,7 @@
 	import '../app.css';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import CreateNavbar from '#lib/components/CreateNavbar.svelte';
-	import { setTheme, t } from '#lib/state.svelte.ts';
+	import { initLang, setTheme, t } from '#lib/state.svelte.ts';
 
 	let { children } = $props();
 	const isCreate = $derived(page.url.pathname.replace(/\/$/, '').endsWith('/create'));
@@ -15,6 +15,7 @@
 	onMount(() => {
 		// Awal masuk selalu mode terang, sesuai yang dipasang sebelum paint.
 		setTheme('light', false);
+		initLang();
 	});
 </script>
 

@@ -2,7 +2,7 @@
 
 Status: **sudah dibangun semua** atas keputusan Naufal membangun 50 pola
 sekaligus — total terdaftar **200 pola**, Diamonds tetap tersembunyi untuk
-hash lama. Vonis karakter visual gelombang ini masih menunggu Naufal.
+hash lama. Vonis Naufal 19 Desember 2026: 16 pola yang diperbaiki sudah terbaca semua. Dokumen ini arsip usulan.
 
 Disusun 19 Desember 2026, setelah 150 pola terbangun, diperiksa, 18 pola
 bermasalah diperbaiki, dan vonis visual Naufal menyatakan lima pola karakter

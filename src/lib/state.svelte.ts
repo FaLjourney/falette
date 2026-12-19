@@ -21,6 +21,16 @@ export const t = () => DICT[app.lang];
 export function setLang(lang: Lang) {
 	app.lang = lang;
 	if (typeof document !== 'undefined') document.documentElement.lang = lang;
+	if (typeof localStorage !== 'undefined') localStorage.setItem('falette-lang', lang);
+}
+
+/** Bahasa awal: alamat /en/ menang, lalu pilihan tersimpan, lalu bahasa browser. */
+export function initLang() {
+	if (typeof window === 'undefined') return;
+	if (window.location.pathname.startsWith('/en/')) return setLang('en');
+	const saved = localStorage.getItem('falette-lang');
+	if (saved === 'id' || saved === 'en') return setLang(saved);
+	setLang(navigator.language.toLowerCase().startsWith('id') ? 'id' : 'en');
 }
 
 export function setTheme(theme: 'light' | 'dark', manual = true) {

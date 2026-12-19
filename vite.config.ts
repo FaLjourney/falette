@@ -6,9 +6,12 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
 	plugins: [
 		sveltekit({
-			adapter: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
-			// BASE_PATH=/falette saat deploy GitHub Pages; kosong di Vercel/lokal.
-			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}`, relative: false },
+			// Di Vercel adapter-static harus tanpa opsi agar mode zero-config-nya
+			// menulis .vercel/output; opsi eksplisit mematikannya dan deploy gagal.
+			adapter: process.env.VERCEL
+				? adapter()
+				: adapter({ pages: 'build', assets: 'build', fallback: '404.html', strict: true }),
+			paths: { base: '', relative: false },
 			// Hash tautan Studio → Create berisi keadaan desain, bukan id elemen.
 			prerender: { handleMissingId: 'ignore' }
 		})

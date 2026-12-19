@@ -6,4 +6,10 @@
 	<url>
 		<loc>https://falette.vercel.app/create/</loc>
 	</url>
+	<url>
+		<loc>https://falette.vercel.app/en/</loc>
+	</url>
+	<url>
+		<loc>https://falette.vercel.app/en/create/</loc>
+	</url>
 </urlset>

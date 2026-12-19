@@ -55,6 +55,7 @@
 		const onKey = (e: KeyboardEvent) => {
 			if (pickerOpen || palettePickerOpen) return;
 			const el = e.target as HTMLElement;
+			if (!el.closest('#studio')) return;
 			if (el.closest('input,textarea,select,[contenteditable]')) return;
 			if (e.metaKey || e.ctrlKey || e.altKey) return;
 			const k = e.key.toLowerCase();

@@ -4,311 +4,13 @@ import type { RenderConfig } from './types';
 import arcs, { layout } from '../patterns/arcs';
 import { createRng } from './prng';
 import hills from '../patterns/hills';
-import waves from '../patterns/waves';
-import gradient from '../patterns/gradient';
-import meshGradient from '../patterns/mesh-gradient';
-import blobs from '../patterns/blobs';
-import dots from '../patterns/dots';
-import stripes from '../patterns/stripes';
-import circles from '../patterns/circles';
-import lowPoly from '../patterns/low-poly';
-import truchet from '../patterns/truchet';
-import radialBurst from '../patterns/radial-burst';
-import ridgeLines from '../patterns/ridge-lines';
-import topography from '../patterns/topography';
-import duotoneShapes from '../patterns/duotone-shapes';
-import voronoi from '../patterns/voronoi';
-import hexagon from '../patterns/hexagon';
-import bauhaus from '../patterns/bauhaus';
-import phyllotaxis from '../patterns/phyllotaxis';
-import papercut from '../patterns/papercut';
-import wavyStripes from '../patterns/wavy-stripes';
-import mondrian from '../patterns/mondrian';
-import conicGradient from '../patterns/conic-gradient';
-import pineForest from '../patterns/pine-forest';
-import halftone from '../patterns/halftone';
-import flowField from '../patterns/flow-field';
-import clouds from '../patterns/clouds';
-import fractal from '../patterns/fractal';
-import chevron from '../patterns/chevron';
-import isometricCubes from '../patterns/isometric-cubes';
-import argyle from '../patterns/argyle';
-import plaid from '../patterns/plaid';
-import scales from '../patterns/scales';
-import memphis from '../patterns/memphis';
-import terrazzo from '../patterns/terrazzo';
-import moire from '../patterns/moire';
-import spirograph from '../patterns/spirograph';
-import roseCurves from '../patterns/rose-curves';
-import circlePacking from '../patterns/circle-packing';
-import ripple from '../patterns/ripple';
-import plexus from '../patterns/plexus';
-import maze from '../patterns/maze';
-import cellularAutomata from '../patterns/cellular-automata';
-import starfield from '../patterns/starfield';
-import penrose from '../patterns/penrose';
-import kaleidoscope from '../patterns/kaleidoscope';
-import opArt from '../patterns/op-art';
-import houndstooth from '../patterns/houndstooth';
-import herringbone from '../patterns/herringbone';
-import overlappingCircles from '../patterns/overlapping-circles';
-import metaballs from '../patterns/metaballs';
-import lSystem from '../patterns/l-system';
-import stippling from '../patterns/stippling';
-import crosshatch from '../patterns/crosshatch';
-import mosaic from '../patterns/mosaic';
-import circuit from '../patterns/circuit';
-import ribbons from '../patterns/ribbons';
-import synthwave from '../patterns/synthwave';
-import wireframeTerrain from '../patterns/wireframe-terrain';
-import origami from '../patterns/origami';
-import crackle from '../patterns/crackle';
-import agate from '../patterns/agate';
-import stringArt from '../patterns/string-art';
-import waveform from '../patterns/waveform';
-import holographic from '../patterns/holographic';
-import goldenSpiral from '../patterns/golden-spiral';
-import hyperbolic from '../patterns/hyperbolic';
-import chladni from '../patterns/chladni';
-import tunnel from '../patterns/tunnel';
-import camouflage from '../patterns/camouflage';
-import woodGrain from '../patterns/wood-grain';
-import brick from '../patterns/brick';
-import knit from '../patterns/knit';
-import twill from '../patterns/twill';
-import lightning from '../patterns/lightning';
-import rainSnow from '../patterns/rain-snow';
-import skyline from '../patterns/skyline';
-import fantasyMap from '../patterns/fantasy-map';
-import streetMap from '../patterns/street-map';
-import graphPaper from '../patterns/graph-paper';
-import hudRadar from '../patterns/hud-radar';
-import marbling from '../patterns/marbling';
-import reactionDiffusion from '../patterns/reaction-diffusion';
-import dithering from '../patterns/dithering';
-import glitch from '../patterns/glitch';
-import mandelbrot from '../patterns/mandelbrot';
-import domainWarp from '../patterns/domain-warp';
-import dla from '../patterns/dla';
-import digitalRain from '../patterns/digital-rain';
-import strangeAttractor from '../patterns/strange-attractor';
-import plasma from '../patterns/plasma';
-import tieDye from '../patterns/tie-dye';
-import watercolor from '../patterns/watercolor';
-import pixelSort from '../patterns/pixel-sort';
-import ascii from '../patterns/ascii';
-import fractalFlame from '../patterns/fractal-flame';
-import newtonFractal from '../patterns/newton-fractal';
-import batikKawung from '../patterns/batik-kawung';
-import moonPhases from '../patterns/moon-phases';
-import riceTerraces from '../patterns/rice-terraces';
-import bambooGrove from '../patterns/bamboo-grove';
-import volcano from '../patterns/volcano';
-import monsteraLeaves from '../patterns/monstera-leaves';
-import coralReef from '../patterns/coral-reef';
-import waterfall from '../patterns/waterfall';
-import desertDunes from '../patterns/desert-dunes';
-import roseWindow from '../patterns/rose-window';
-import zellige from '../patterns/zellige';
-import spiralStaircase from '../patterns/spiral-staircase';
-import toriiGates from '../patterns/torii-gates';
-import bridgeTruss from '../patterns/bridge-truss';
-import pagoda from '../patterns/pagoda';
-import megaMendung from '../patterns/mega-mendung';
-import batikParang from '../patterns/batik-parang';
-import tenunIkat from '../patterns/tenun-ikat';
-import songket from '../patterns/songket';
-import ulos from '../patterns/ulos';
-import kente from '../patterns/kente';
-import sashiko from '../patterns/sashiko';
-import kilim from '../patterns/kilim';
-import orbits from '../patterns/orbits';
-import eclipse from '../patterns/eclipse';
-import comets from '../patterns/comets';
-import zodiacWheel from '../patterns/zodiac-wheel';
-import globeGraticule from '../patterns/globe-graticule';
-import bigGlyph from '../patterns/big-glyph';
-import alphabetGrid from '../patterns/alphabet-grid';
-import morseCode from '../patterns/morse-code';
-import ampersand from '../patterns/ampersand';
-import calligraphyStrokes from '../patterns/calligraphy-strokes';
-import tangram from '../patterns/tangram';
-import gears from '../patterns/gears';
-import pianoKeys from '../patterns/piano-keys';
-import hotAirBalloons from '../patterns/hot-air-balloons';
-import paperPlanes from '../patterns/paper-planes';
-import knightTour from '../patterns/knight-tour';
-import fingerprint from '../patterns/fingerprint';
-import rumahGadang from '../patterns/rumah-gadang';
-import stupaTerraces from '../patterns/stupa-terraces';
-import wayangKulit from '../patterns/wayang-kulit';
-import koiPond from '../patterns/koi-pond';
-import peacockFeathers from '../patterns/peacock-feathers';
-import murmuration from '../patterns/murmuration';
-import jellyfish from '../patterns/jellyfish';
-import dnaHelix from '../patterns/dna-helix';
-import subwayMap from '../patterns/subway-map';
-import greekKey from '../patterns/greek-key';
-import paisley from '../patterns/paisley';
-import braille from '../patterns/braille';
-import apollonianGasket from '../patterns/apollonian-gasket';
+import { loadPatterns } from '../patterns/index';
 import grain from '../effects/grain';
 import scanlines from '../effects/scanlines';
 import reededGlass from '../effects/reeded-glass';
 import lightLeaks from '../effects/light-leaks';
 
-const PATTERNS = [
-	arcs,
-	hills,
-	waves,
-	gradient,
-	meshGradient,
-	blobs,
-	dots,
-	stripes,
-	circles,
-	lowPoly,
-	truchet,
-	radialBurst,
-	ridgeLines,
-	topography,
-	duotoneShapes,
-	voronoi,
-	hexagon,
-	bauhaus,
-	phyllotaxis,
-	papercut,
-	wavyStripes,
-	mondrian,
-	conicGradient,
-	pineForest,
-	halftone,
-	flowField,
-	clouds,
-	fractal,
-	chevron,
-	isometricCubes,
-	argyle,
-	plaid,
-	scales,
-	memphis,
-	terrazzo,
-	moire,
-	spirograph,
-	roseCurves,
-	circlePacking,
-	ripple,
-	plexus,
-	maze,
-	cellularAutomata,
-	starfield,
-	penrose,
-	kaleidoscope,
-	opArt,
-	houndstooth,
-	herringbone,
-	overlappingCircles,
-	metaballs,
-	lSystem,
-	stippling,
-	crosshatch,
-	mosaic,
-	circuit,
-	ribbons,
-	synthwave,
-	wireframeTerrain,
-	origami,
-	crackle,
-	agate,
-	stringArt,
-	waveform,
-	holographic,
-	goldenSpiral,
-	hyperbolic,
-	chladni,
-	tunnel,
-	camouflage,
-	woodGrain,
-	brick,
-	knit,
-	twill,
-	lightning,
-	rainSnow,
-	skyline,
-	fantasyMap,
-	streetMap,
-	graphPaper,
-	hudRadar,
-	marbling,
-	reactionDiffusion,
-	dithering,
-	glitch,
-	mandelbrot,
-	domainWarp,
-	dla,
-	digitalRain,
-	strangeAttractor,
-	plasma,
-	tieDye,
-	watercolor,
-	pixelSort,
-	ascii,
-	fractalFlame,
-	newtonFractal,
-	batikKawung,
-	moonPhases,
-	riceTerraces,
-	bambooGrove,
-	volcano,
-	monsteraLeaves,
-	coralReef,
-	waterfall,
-	desertDunes,
-	roseWindow,
-	zellige,
-	spiralStaircase,
-	toriiGates,
-	bridgeTruss,
-	pagoda,
-	megaMendung,
-	batikParang,
-	tenunIkat,
-	songket,
-	ulos,
-	kente,
-	sashiko,
-	kilim,
-	orbits,
-	eclipse,
-	comets,
-	zodiacWheel,
-	globeGraticule,
-	bigGlyph,
-	alphabetGrid,
-	morseCode,
-	ampersand,
-	calligraphyStrokes,
-	tangram,
-	gears,
-	pianoKeys,
-	hotAirBalloons,
-	paperPlanes,
-	knightTour,
-	fingerprint,
-	rumahGadang,
-	stupaTerraces,
-	wayangKulit,
-	koiPond,
-	peacockFeathers,
-	murmuration,
-	jellyfish,
-	dnaHelix,
-	subwayMap,
-	greekKey,
-	paisley,
-	braille,
-	apollonianGasket
-];
+const PATTERNS = await loadPatterns();
 
 function config(pattern: string, overrides: Partial<RenderConfig> = {}): RenderConfig {
 	return {
@@ -341,7 +43,7 @@ describe('engine Falette', () => {
 		}
 	});
 
-	it('ke-150 pola render SVG mandiri yang valid bentuknya', () => {
+	it('ke-200 pola render SVG mandiri yang valid bentuknya', () => {
 		for (const pattern of PATTERNS) {
 			const svg = render(config(pattern.id), pattern);
 			expect(svg.startsWith('<svg ')).toBe(true);
@@ -406,7 +108,7 @@ describe('engine Falette', () => {
 
 	it('semua pola: parameter mengubah keluaran dan id unik', () => {
 		const ids = PATTERNS.map((p) => p.id);
-		expect(new Set(ids).size).toBe(150);
+		expect(new Set(ids).size).toBe(200);
 		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
@@ -435,6 +137,25 @@ describe('engine Falette', () => {
 			{ module: lightLeaks, strength: 0.4 }
 		]);
 		expect(all).not.toBe(base);
+	});
+
+	it('parameter dari tautan dijepit ke skema, pilihan asing ditolak', () => {
+		const pattern = {
+			...hills,
+			params: {
+				layers: { type: 'number' as const, min: 1, max: 10, step: 1, default: 4 },
+				style: { type: 'choice' as const, options: ['a', 'b'], default: 'a' }
+			},
+			colorCount: () => 1,
+			generate: ({ params }: { params: Record<string, unknown> }) =>
+				`<rect data-layers="${params.layers}" data-style="${params.style}"/>`
+		};
+		const svg = render(
+			config(pattern.id, { params: { layers: 1e9, style: 'x' } }),
+			pattern as never
+		);
+		expect(svg).toContain('data-layers="10"');
+		expect(svg).toContain('data-style="a"');
 	});
 
 	it('menolak modul pola yang tidak cocok dengan config', () => {
