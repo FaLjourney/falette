@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 6, max: 36, step: 1, default: 18 };
@@ -72,20 +73,23 @@ const marbling: PatternModule = {
 		};
 
 		const steps = Math.max(40, Math.min(96, Math.round(width / 16)));
-		const edgePath = (y: number, reverse: boolean): string => {
-			let d = '';
+		const edgePoints = (y: number, reverse: boolean): Point[] => {
+			const points: Point[] = [];
 			for (let i = 0; i <= steps; i++) {
 				const t = reverse ? 1 - i / steps : i / steps;
-				const [px, py] = warp(x0 + (x1 - x0) * t, y);
-				d += `${i === 0 ? 'M' : 'L'}${num(px)} ${num(py)}`;
+				points.push(warp(x0 + (x1 - x0) * t, y));
 			}
-			return d;
+			return points;
 		};
 
 		let out = el('rect', { width, height, fill: background });
 		for (let band = 0; band < bands; band++) {
-			const d = `${edgePath(edges[band], false)}${edgePath(edges[band + 1], true).replace('M', 'L')}Z`;
-			out += el('path', { d, fill: colors[(band + colorOffset) % COLORS] });
+			// Poligon pita (tepi atas maju, tepi bawah mundur) dipotong eksak di
+			// tepi kanvas oleh polygonEl; bagian margin di luar tidak ikut tergambar.
+			const points = [...edgePoints(edges[band], false), ...edgePoints(edges[band + 1], true)];
+			out += polygonEl(points, width, height, {
+				fill: colors[(band + colorOffset) % COLORS]
+			});
 		}
 		return out;
 	}

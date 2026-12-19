@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { circleEl, polygonEl, ribbon, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const SIZE: NumberParamDef = { type: 'number', min: 0.5, max: 1.6, step: 0.05, default: 1 };
@@ -132,20 +133,41 @@ const southernCross: PatternModule = {
 			const bend = bandShift * 0.8 + Math.cos(i * 1.7) * unit * 0.01;
 			const px = -bandSin;
 			const py = bandCos;
-			const bandPath =
-				`M${num(bandCenterX - bandCos * reach + px * sway)} ` +
-				`${num(bandCenterY - bandSin * reach + py * sway)} ` +
-				`Q${num(bandCenterX + px * (sway + bend))} ${num(bandCenterY + py * (sway + bend))} ` +
-				`${num(bandCenterX + bandCos * reach + px * sway)} ` +
-				`${num(bandCenterY + bandSin * reach + py * sway)}`;
-			out += el('path', {
-				d: bandPath,
-				fill: 'none',
-				stroke: colors[(colorOffset + i + 1) % COLORS],
-				'stroke-width': bandOuter * Math.pow(bandInner / bandOuter, t),
-				'stroke-linecap': 'round',
-				opacity: lerp(lerp(0.04, 0.022, softness), lerp(0.075, 0.045, softness), t)
-			});
+			// Sapuan yang sama sebagai bidang isi: sumbu lengkungnya
+			// dipecah jadi ruas lurus yang menyimpang paling jauh
+			// 0,05px dari kurva aslinya, lalu outline selebar sapuan
+			// lama dipotong persis di tepi kanvas. Ujungnya jauh di
+			// luar kanvas, jadi tutup bundar stroke lama tidak pernah
+			// terlihat dan tidak perlu ditiru.
+			const p0: Point = [
+				bandCenterX - bandCos * reach + px * sway,
+				bandCenterY - bandSin * reach + py * sway
+			];
+			const p1: Point = [bandCenterX + px * (sway + bend), bandCenterY + py * (sway + bend)];
+			const p2: Point = [
+				bandCenterX + bandCos * reach + px * sway,
+				bandCenterY + bandSin * reach + py * sway
+			];
+			const bendSize = Math.hypot(p0[0] - 2 * p1[0] + p2[0], p0[1] - 2 * p1[1] + p2[1]);
+			const steps = Math.max(1, Math.ceil(Math.sqrt(bendSize / (4 * 0.05))));
+			const spine: Point[] = [p0];
+			for (let s = 1; s <= steps; s++) {
+				const u = s / steps;
+				const v = 1 - u;
+				spine.push([
+					v * v * p0[0] + 2 * v * u * p1[0] + u * u * p2[0],
+					v * v * p0[1] + 2 * v * u * p1[1] + u * u * p2[1]
+				]);
+			}
+			out += polygonEl(
+				ribbon(spine, bandOuter * Math.pow(bandInner / bandOuter, t)),
+				width,
+				height,
+				{
+					fill: colors[(colorOffset + i + 1) % COLORS],
+					opacity: lerp(lerp(0.04, 0.022, softness), lerp(0.075, 0.045, softness), t)
+				}
+			);
 		}
 
 		// Debu bintang yang merapat di sepanjang pita: sebarannya tegak
@@ -155,25 +177,27 @@ const southernCross: PatternModule = {
 		for (let i = 0; i < dustCount; i++) {
 			const along = (rng() * 2 - 1) * reach;
 			const across = ((rng() + rng() + rng()) / 1.5 - 1) * dustSpread;
-			out += el('circle', {
-				cx: bandCenterX + bandCos * along - bandSin * across,
-				cy: bandCenterY + bandSin * along + bandCos * across,
-				r: unit * (0.001 + rng() * rng() * 0.0026) * (0.75 + 0.25 * size),
-				fill: colors[(i + colorOffset) % COLORS],
-				opacity: lerp(0.25, 0.8, rng())
-			});
+			out += circleEl(
+				bandCenterX + bandCos * along - bandSin * across,
+				bandCenterY + bandSin * along + bandCos * across,
+				unit * (0.001 + rng() * rng() * 0.0026) * (0.75 + 0.25 * size),
+				width,
+				height,
+				{ fill: colors[(i + colorOffset) % COLORS], opacity: lerp(0.25, 0.8, rng()) }
+			);
 		}
 
 		// Bintang lapangan yang jarang di seluruh langit.
 		const fieldCount = Math.round(84 * area);
 		for (let i = 0; i < fieldCount; i++) {
-			out += el('circle', {
-				cx: rng() * width,
-				cy: rng() * height,
-				r: unit * (0.0011 + rng() * rng() * 0.003) * (0.75 + 0.25 * size),
-				fill: colors[(i + colorOffset + 2) % COLORS],
-				opacity: lerp(0.2, 0.75, rng())
-			});
+			out += circleEl(
+				rng() * width,
+				rng() * height,
+				unit * (0.0011 + rng() * rng() * 0.003) * (0.75 + 0.25 * size),
+				width,
+				height,
+				{ fill: colors[(i + colorOffset + 2) % COLORS], opacity: lerp(0.2, 0.75, rng()) }
+			);
 		}
 
 		// Kantung Arang: nebula gelap di sisi Mimosa–Acrux. Digambar
@@ -210,15 +234,26 @@ const southernCross: PatternModule = {
 			for (const lobe of lobes) {
 				const lx = coalsackX + (lobe.along * sackCos - lobe.across * sackSin) * half;
 				const ly = coalsackY + (lobe.along * sackSin + lobe.across * sackCos) * half;
-				out += el('ellipse', {
-					cx: lx,
-					cy: ly,
-					rx: half * lobe.rx * scale,
-					ry: half * lobe.ry * scale,
-					fill: background,
-					opacity,
-					transform: `rotate(${num(((sackAngle + lobe.turn) * 180) / Math.PI)} ${num(lx)} ${num(ly)})`
-				});
+				// Elips yang sama sebagai poligon rapat (menyimpang
+				// paling jauh 0,05px, seperti circleEl) supaya lobus
+				// yang menyentuh tepi terpotong persis di tepi kanvas.
+				const rx = half * lobe.rx * scale;
+				const ry = half * lobe.ry * scale;
+				const angle = sackAngle + lobe.turn;
+				const cos = Math.cos(angle);
+				const sin = Math.sin(angle);
+				const sides = Math.min(
+					720,
+					Math.max(8, Math.ceil(Math.PI / Math.acos(1 - Math.min(1, 0.05 / Math.max(rx, ry)))))
+				);
+				const points: Point[] = [];
+				for (let s = 0; s < sides; s++) {
+					const a = (2 * Math.PI * s) / sides;
+					const ex = rx * Math.cos(a);
+					const ey = ry * Math.sin(a);
+					points.push([lx + ex * cos - ey * sin, ly + ex * sin + ey * cos]);
+				}
+				out += polygonEl(points, width, height, { fill: background, opacity });
 			}
 		}
 
@@ -229,14 +264,21 @@ const southernCross: PatternModule = {
 			[2, 1]
 		];
 		for (const [from, to] of axisPairs) {
-			out += el('path', {
-				d: `M${num(stars[from].x)} ${num(stars[from].y)} L${num(stars[to].x)} ${num(stars[to].y)}`,
-				fill: 'none',
-				stroke: colors[(colorOffset + 2) % COLORS],
-				'stroke-width': Math.max(1, unit * 0.0018),
-				'stroke-linecap': 'round',
-				opacity: 0.2
-			});
+			// Outline selebar garis lama; ujung rata di pusat bintang
+			// tertutup inti bintang yang digambar sesudahnya, sama
+			// seperti tutup bundar stroke lama.
+			out += polygonEl(
+				ribbon(
+					[
+						[stars[from].x, stars[from].y],
+						[stars[to].x, stars[to].y]
+					],
+					Math.max(1, unit * 0.0018)
+				),
+				width,
+				height,
+				{ fill: colors[(colorOffset + 2) % COLORS], opacity: 0.2 }
+			);
 		}
 
 		// Lima bintang utama, yang redup dulu supaya Acrux paling depan.
@@ -247,36 +289,36 @@ const southernCross: PatternModule = {
 		for (const index of drawOrder) {
 			const star = stars[index];
 			const r = unit * 0.0155 * size * star.brightness * star.jitter;
-			out += el('circle', {
-				cx: star.x,
-				cy: star.y,
-				r: r * (2 + 2.6 * softness),
+			out += circleEl(star.x, star.y, r * (2 + 2.6 * softness), width, height, {
 				fill: star.color,
 				opacity: 0.05 + 0.09 * softness
 			});
-			out += el('circle', {
-				cx: star.x,
-				cy: star.y,
-				r: r * (1.35 + 1.1 * softness),
+			out += circleEl(star.x, star.y, r * (1.35 + 1.1 * softness), width, height, {
 				fill: star.color,
 				opacity: 0.1 + 0.1 * softness
 			});
 			const long = r * (3.1 + 1.5 * softness);
 			const short = long * 0.78;
 			const waist = r * 0.42;
-			const spike =
-				`M0 ${num(-long)} L${num(waist)} ${num(-waist)} L${num(short)} 0 ` +
-				`L${num(waist)} ${num(waist)} L0 ${num(long)} L${num(-waist)} ${num(waist)} ` +
-				`L${num(-short)} 0 L${num(-waist)} ${num(-waist)} Z`;
-			out += el('path', {
-				d: spike,
+			const cosSpin = Math.cos(star.spin);
+			const sinSpin = Math.sin(star.spin);
+			const spike: Point[] = (
+				[
+					[0, -long],
+					[waist, -waist],
+					[short, 0],
+					[waist, waist],
+					[0, long],
+					[-waist, waist],
+					[-short, 0],
+					[-waist, -waist]
+				] as Point[]
+			).map(([x, y]) => [star.x + x * cosSpin - y * sinSpin, star.y + x * sinSpin + y * cosSpin]);
+			out += polygonEl(spike, width, height, {
 				fill: star.color,
-				opacity: lerp(0.95, 0.75, softness),
-				transform:
-					`translate(${num(star.x)} ${num(star.y)}) ` +
-					`rotate(${num((star.spin * 180) / Math.PI)})`
+				opacity: lerp(0.95, 0.75, softness)
 			});
-			out += el('circle', { cx: star.x, cy: star.y, r, fill: star.color });
+			out += circleEl(star.x, star.y, r, width, height, { fill: star.color });
 		}
 		return out;
 	}

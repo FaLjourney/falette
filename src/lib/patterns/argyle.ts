@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, ribbon } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 9, step: 1, default: 6 };
@@ -47,16 +48,23 @@ const argyle: PatternModule = {
 				const cx = ox + shift + col * 2 * a;
 				// Diagonal colour bands: neighbours never share a colour.
 				const color = order[(col + 2 * row + 2 * COLORS) % COLORS];
-				const points =
-					`${num(cx)},${num(cy - b)} ${num(cx + a)},${num(cy)} ` +
-					`${num(cx)},${num(cy + b)} ${num(cx - a)},${num(cy)}`;
-				out += el('polygon', { points, fill: color });
+				out += polygonEl(
+					[
+						[cx, cy - b],
+						[cx + a, cy],
+						[cx, cy + b],
+						[cx - a, cy]
+					],
+					width,
+					height,
+					{ fill: color }
+				);
 			}
 		}
 		// Overcheck lines run parallel to the diamond edges through their
 		// centres, crossing in an X on every diamond. Both families share
-		// intercepts spaced b apart; drawing past the edges lets the
-		// viewport clip them.
+		// intercepts spaced b apart; each line is a filled ribbon drawn
+		// past the edges and cut exactly at the canvas edge.
 		const m = stretch;
 		const lineWidth = Math.max(0.6, 2 * a * thickness);
 		const families = [
@@ -68,8 +76,18 @@ const argyle: PatternModule = {
 			const hi = Math.ceil((Math.max(height, height - slope * width) - base) / b) + 1;
 			for (let k = lo; k <= hi; k++) {
 				const c = base + k * b;
-				const d = `M${num(-a)} ${num(c - slope * a)} L${num(width + a)} ${num(c + slope * (width + a))}`;
-				out += el('path', { d, fill: 'none', stroke: background, 'stroke-width': lineWidth });
+				out += polygonEl(
+					ribbon(
+						[
+							[-a, c - slope * a],
+							[width + a, c + slope * (width + a)]
+						],
+						lineWidth
+					),
+					width,
+					height,
+					{ fill: background }
+				);
 			}
 		}
 		return out;

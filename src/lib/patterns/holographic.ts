@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const LAYERS: NumberParamDef = { type: 'number', min: 1, max: 6, step: 1, default: 3 };
@@ -41,18 +42,19 @@ const holographic: PatternModule = {
 		const bandWidth = spacing * (1.15 + 1.85 * softness);
 
 		const strip = (s: number, w: number, fill: string, opacity: number) => {
-			const points = [
-				[s - w / 2, -halfLength],
-				[s - w / 2, halfLength],
-				[s + w / 2, halfLength],
-				[s + w / 2, -halfLength]
-			]
-				.map(
-					([along, across]) =>
-						`${num(cx + n.x * along + d.x * across)},${num(cy + n.y * along + d.y * across)}`
-				)
-				.join(' ');
-			return el('polygon', { points, fill, opacity: Number(opacity.toFixed(3)) });
+			// The band overshoots the canvas; polygonEl cuts it exactly at the edges.
+			const points: Point[] = (
+				[
+					[s - w / 2, -halfLength],
+					[s - w / 2, halfLength],
+					[s + w / 2, halfLength],
+					[s + w / 2, -halfLength]
+				] as [number, number][]
+			).map(([along, across]): Point => [
+				cx + n.x * along + d.x * across,
+				cy + n.y * along + d.y * across
+			]);
+			return polygonEl(points, width, height, { fill, opacity: Number(opacity.toFixed(3)) });
 		};
 
 		let out = el('rect', { width, height, fill: background });

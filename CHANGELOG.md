@@ -8,6 +8,12 @@ All notable changes to Valchora are recorded here. The format follows
 
 ### Changed
 
+- Ten patterns (Argyle, Circle Packing, Marbling, Holographic, Overlapping
+  Circles, Ribbons, Street Map, Southern Cross, Zellige, Terrazzo) now clip
+  shapes exactly at the canvas edge through the `geometry` module instead of
+  relying on viewport clipping, so downloaded SVGs match the on-screen
+  render. Seeds, parameters, and appearance are unchanged.
+
 - Thirteen patterns replaced with new versions (Bauhaus, Blobs, Circles,
   Low-poly, Mesh gradient, Papercut, Phyllotaxis, Pine forest, Radial burst,
   Stripes, Topography, Truchet, Voronoi), backed by new `geometry` and

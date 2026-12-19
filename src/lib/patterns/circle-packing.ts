@@ -1,3 +1,4 @@
+import { circleEl } from '../engine/geometry';
 import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -80,10 +81,7 @@ const circlePacking: PatternModule = {
 
 		let out = el('rect', { width, height, fill: background });
 		placed.forEach((c, i) => {
-			out += el('circle', {
-				cx: c.x,
-				cy: c.y,
-				r: c.r,
+			out += circleEl(c.x, c.y, c.r, width, height, {
 				fill: colors[(colorOffset + i * 2) % COLORS]
 			});
 		});

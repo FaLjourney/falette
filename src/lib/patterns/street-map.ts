@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { circleEl, polygonEl, ribbon, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 4, max: 14, step: 1, default: 8 };
@@ -41,11 +42,10 @@ const streetMap: PatternModule = {
 			cx + x * cos - y * sin,
 			cy + x * sin + y * cos
 		];
-		const block = (x0: number, y0: number, x1: number, y1: number, fill: string) => {
-			const pts = [place(x0, y0), place(x1, y0), place(x1, y1), place(x0, y1)];
-			const d = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${num(x)} ${num(y)}`).join(' ');
-			return el('path', { d: `${d} Z`, fill });
-		};
+		const block = (x0: number, y0: number, x1: number, y1: number, fill: string) =>
+			polygonEl([place(x0, y0), place(x1, y0), place(x1, y1), place(x0, y1)], width, height, {
+				fill
+			});
 		// Inset sepasang sisi; avenue (tiap 4 jalan) lebih lebar, totalnya dibatasi
 		// supaya blok tidak hilang saat thickness maksimum.
 		const roadHalf = (spacing * thickness) / 2;
@@ -82,7 +82,9 @@ const streetMap: PatternModule = {
 				const color = colors[(sector + band + colorOffset + shift) % COLORS];
 				if (roll < 0.16) {
 					// Blok kosong: taman kecil di tengahnya.
-					out += el('circle', { cx: mx, cy: my, r: spacing * (0.1 + roll2 * 0.08), fill: color });
+					out += circleEl(mx, my, spacing * (0.1 + roll2 * 0.08), width, height, {
+						fill: color
+					});
 					continue;
 				}
 				const [inL, inR] = insets(i, i + 1);
@@ -114,30 +116,74 @@ const streetMap: PatternModule = {
 
 		// Jalan besar digambar di atas blok: permukaan sewarna latar yang
 		// memotong blok, lalu garis tengah putus-putus satu warna palet.
+		// Keduanya ribbon fill yang dipotong persis di tepi kanvas oleh
+		// polygonEl, bukan stroke yang meluber keluar viewBox.
 		const casing = spacing * 0.62;
 		const centre = Math.max(1, spacing * 0.045);
-		const dash = `${num(spacing * 0.22)} ${num(spacing * 0.16)}`;
-		const road = (d: string, accent: string) =>
-			el('path', { d, fill: 'none', stroke: background, 'stroke-width': casing }) +
-			el('path', {
-				d,
-				fill: 'none',
-				stroke: accent,
-				'stroke-width': centre,
-				'stroke-dasharray': dash
+		const dashOn = spacing * 0.22;
+		const dashPeriod = dashOn + spacing * 0.16;
+		const road = (points: Point[], accent: string, closed = false) => {
+			let drawn = '';
+			if (closed) {
+				// ribbon() terbuka, jadi bungkus jalur dengan titik sebelum dan
+				// sesudah sambungan: offset di titik sambungan lalu memakai miter
+				// kedua segmennya. Sisi luar dan dalam diambil sebagai poligon
+				// cincin yang celah sambungannya selebar nol (dilewati dua arah).
+				const wrapped = [points[points.length - 1], ...points, points[0], points[1]];
+				const outline = ribbon(wrapped, casing);
+				const left = outline.slice(0, wrapped.length).slice(1, -2);
+				const right = outline.slice(wrapped.length).reverse().slice(1, -2);
+				const band = [...left, left[0], right[0], ...right.slice(1).reverse(), right[0]];
+				drawn += polygonEl(band, width, height, { fill: background });
+			} else {
+				drawn += polygonEl(ribbon(points, casing), width, height, { fill: background });
+			}
+			// Garis tengah: potong jalur per dash dari titik awalnya (fase yang
+			// sama seperti stroke-dasharray), tiap potongan ribbon fill sendiri.
+			const segments: [Point, Point][] = points.slice(1).map((p, i) => [points[i], p]);
+			if (closed) segments.push([points[points.length - 1], points[0]]);
+			const lengths = segments.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
+			const total = lengths.reduce((sum, len) => sum + len, 0);
+			const at = (dist: number): Point => {
+				let acc = 0;
+				for (let s = 0; s < segments.length; s++) {
+					if (dist <= acc + lengths[s] || s === segments.length - 1) {
+						const [a, b] = segments[s];
+						const t = lengths[s] === 0 ? 0 : (dist - acc) / lengths[s];
+						return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+					}
+					acc += lengths[s];
+				}
+				return points[0];
+			};
+			// Jarak kumulatif tiap titik sudut, untuk dash yang membelok di sana.
+			const corners: { dist: number; point: Point }[] = [];
+			let acc = 0;
+			segments.forEach(([, b], s) => {
+				acc += lengths[s];
+				corners.push({ dist: acc, point: b });
 			});
+			for (let start = 0; start < total; start += dashPeriod) {
+				const end = Math.min(start + dashOn, total);
+				const dashPoints = [
+					at(start),
+					...corners.filter((c) => c.dist > start && c.dist < end).map((c) => c.point),
+					at(end)
+				];
+				drawn += polygonEl(ribbon(dashPoints, centre), width, height, { fill: accent });
+			}
+			return drawn;
+		};
 
 		// Ring road elips mengelilingi titik fokus.
-		let ring = '';
-		for (let k = 0; k <= 56; k++) {
+		const ring: Point[] = [];
+		for (let k = 0; k < 56; k++) {
 			const a = (k / 56) * Math.PI * 2;
 			const lx = Math.cos(a) * ringR;
 			const ly = Math.sin(a) * ringR * ringSquash;
-			const x = fx + lx * cos - ly * sin;
-			const y = fy + lx * sin + ly * cos;
-			ring += `${k === 0 ? 'M' : 'L'}${num(x)} ${num(y)} `;
+			ring.push([fx + lx * cos - ly * sin, fy + lx * sin + ly * cos]);
 		}
-		out += road(`${ring}Z`, colors[(colorOffset + 1) % COLORS]);
+		out += road(ring, colors[(colorOffset + 1) % COLORS], true);
 
 		// Boulevard diagonal memotong grid.
 		const dirX = Math.cos(boulevardAngle);
@@ -145,17 +191,17 @@ const streetMap: PatternModule = {
 		const px = cx - dirY * boulevardOffset;
 		const py = cy + dirX * boulevardOffset;
 		const reach = Math.hypot(width, height) / 2 + spacing;
-		const boulevard =
-			`M${num(px - dirX * reach)} ${num(py - dirY * reach)} ` +
-			`L${num(px + dirX * reach)} ${num(py + dirY * reach)}`;
-		out += road(boulevard, colors[(colorOffset + 3) % COLORS]);
+		out += road(
+			[
+				[px - dirX * reach, py - dirY * reach],
+				[px + dirX * reach, py + dirY * reach]
+			],
+			colors[(colorOffset + 3) % COLORS]
+		);
 
 		// Plaza di titik fokus.
-		out += el('circle', { cx: fx, cy: fy, r: spacing * 0.34, fill: background });
-		out += el('circle', {
-			cx: fx,
-			cy: fy,
-			r: spacing * 0.14,
+		out += circleEl(fx, fy, spacing * 0.34, width, height, { fill: background });
+		out += circleEl(fx, fy, spacing * 0.14, width, height, {
 			fill: colors[(colorOffset + 2) % COLORS]
 		});
 		return out;

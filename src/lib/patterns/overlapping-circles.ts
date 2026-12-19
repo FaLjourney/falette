@@ -1,3 +1,4 @@
+import { circleEl } from '../engine/geometry';
 import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -43,7 +44,10 @@ const overlappingCircles: PatternModule = {
 				const cx = (col - 1 + phaseX) * step + shift;
 				if (cx < -radius || cx > width + radius) continue;
 				const color = colors[(col + row * 2 + colorOffset) % COLORS];
-				out += el('circle', { cx, cy, r: radius, fill: color, 'fill-opacity': opacity });
+				out += circleEl(cx, cy, radius, width, height, {
+					fill: color,
+					'fill-opacity': opacity
+				});
 			}
 		}
 		return out;

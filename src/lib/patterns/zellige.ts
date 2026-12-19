@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 8, step: 1, default: 5 };
@@ -7,10 +8,8 @@ const DRIFT: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, defa
 
 const COLORS = 5;
 
-type Point = readonly [number, number];
-
-const points = (cx: number, cy: number, shape: readonly Point[], scale: number) =>
-	shape.map(([x, y]) => `${num(cx + x * scale)},${num(cy + y * scale)}`).join(' ');
+const points = (cx: number, cy: number, shape: readonly Point[], scale: number): Point[] =>
+	shape.map(([x, y]) => [cx + x * scale, cy + y * scale]);
 
 /**
  * Moroccan zellige: eight-pointed stars locked together with cross tiles.
@@ -120,22 +119,18 @@ const zellige: PatternModule = {
 				const accent = colors[(offset + 4) % COLORS];
 				// Opasitas glasir sedikit berbeda per ubin, seperti zellige
 				// buatan tangan, tanpa menggeser sambungannya.
-				out += el('polygon', {
-					points: points(cx + h, cy + h, cross, grout),
+				out += polygonEl(points(cx + h, cy + h, cross, grout), width, height, {
 					fill: crossFill,
 					'fill-opacity': 0.92 + rng() * 0.08
 				});
-				out += el('polygon', {
-					points: points(cx + h, cy + h, diamond, 1),
+				out += polygonEl(points(cx + h, cy + h, diamond, 1), width, height, {
 					fill: accent
 				});
-				out += el('polygon', {
-					points: points(cx, cy, star, grout),
+				out += polygonEl(points(cx, cy, star, grout), width, height, {
 					fill: starFill,
 					'fill-opacity': 0.92 + rng() * 0.08
 				});
-				out += el('polygon', {
-					points: points(cx, cy, star, 0.36),
+				out += polygonEl(points(cx, cy, star, 0.36), width, height, {
 					fill: accent
 				});
 			}

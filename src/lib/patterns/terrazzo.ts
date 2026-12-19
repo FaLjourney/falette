@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 12, step: 1, default: 7 };
@@ -55,7 +56,7 @@ const terrazzo: PatternModule = {
 			const step = (Math.PI * 2) / vertices;
 			const cos = Math.cos(rotation);
 			const sin = Math.sin(rotation);
-			let d = '';
+			const points: Point[] = [];
 			for (let v = 0; v < vertices; v++) {
 				const angle = v * step + (rng() - 0.5) * step * 0.7;
 				const r = radius * (0.55 + rng() * 0.6);
@@ -65,10 +66,12 @@ const terrazzo: PatternModule = {
 				const ly = Math.sin(angle) * r * scaleY;
 				const x = cx + lx * cos - ly * sin;
 				const y = cy + lx * sin + ly * cos;
-				d += `${v === 0 ? 'M' : 'L'}${num(x)} ${num(y)}`;
+				points.push([x, y]);
 			}
 			const color = colors[COLOR_SEQUENCE[(i * 7 + colorOffset) % COLOR_SEQUENCE.length]];
-			out += el('path', { d: `${d}Z`, fill: color });
+			// Potong eksak di tepi canvas: serpihan yang meluber berakhir
+			// tepat di tepi, bukan menggantung di luar viewBox.
+			out += polygonEl(points, width, height, { fill: color });
 		}
 		return out;
 	}

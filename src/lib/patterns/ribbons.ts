@@ -1,4 +1,5 @@
-import { el, num } from '../engine/svg';
+import { polygonEl, type Point } from '../engine/geometry';
+import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
 const LAYERS: NumberParamDef = { type: 'number', min: 2, max: 7, step: 1, default: 4 };
@@ -61,21 +62,21 @@ const ribbons: PatternModule = {
 				const twist = 0.7 + 0.3 * Math.sin(twistPhase + t * twistFrequency * Math.PI * 2);
 				spine.push({ u, v, half: (ribbonWidth * twist) / 2 });
 			}
-			const point = (u: number, v: number) =>
-				portrait ? `${num(v)} ${num(u)}` : `${num(u)} ${num(v)}`;
+			const point = (u: number, v: number): Point => (portrait ? [v, u] : [u, v]);
 
 			for (let coat = 0; coat < COATS; coat++) {
 				const scale = 1 - (coat / COATS) * 0.92;
-				let d = '';
+				const points: Point[] = [];
 				for (let s = 0; s <= SAMPLES; s++) {
 					const p = spine[s];
-					d += `${s === 0 ? 'M' : 'L'}${point(p.u, p.v - p.half * scale)}`;
+					points.push(point(p.u, p.v - p.half * scale));
 				}
 				for (let s = SAMPLES; s >= 0; s--) {
 					const p = spine[s];
-					d += `L${point(p.u, p.v + p.half * scale)}`;
+					points.push(point(p.u, p.v + p.half * scale));
 				}
-				out += el('path', { d: `${d}Z`, fill: color, opacity: 0.14 });
+				// Cut exactly at the canvas edge; inside it the band is unchanged.
+				out += polygonEl(points, width, height, { fill: color, opacity: 0.14 });
 			}
 		}
 		return out;
