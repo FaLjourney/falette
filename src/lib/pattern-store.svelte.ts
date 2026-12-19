@@ -14,7 +14,7 @@ import { patternMeta } from './patterns/meta';
 const cache = new SvelteMap<string, PatternModule>(Object.entries(INITIAL_PATTERNS));
 const pending = new SvelteMap<string, Promise<PatternModule>>();
 
-/** Id pola dikenal: 150 pola UI + Diamonds tersembunyi untuk hash lama. */
+/** Id pola dikenal: 200 pola UI + Diamonds tersembunyi untuk hash lama. */
 export function isKnownPattern(id: string): boolean {
 	return patternMeta(id) !== undefined;
 }
@@ -26,6 +26,32 @@ export function isKnownPattern(id: string): boolean {
  */
 export function getLoadedPattern(id: string): PatternModule | undefined {
 	return cache.get(id);
+}
+
+const RELOAD_KEY = 'valchora-chunk-reload';
+
+/** Muat ulang hanya bila pemulihan terakhir sudah lewat 30 detik (anti putaran). */
+export function shouldRecoverFromChunkError(lastReloadAt: number, now: number): boolean {
+	return now - lastReloadAt > 30_000;
+}
+
+/**
+ * Chunk lazy gagal dimuat biasanya berarti tab lama menunjuk berkas
+ * deploy sebelumnya yang sudah tidak ada. Tanpa pemulihan, placeholder
+ * tampil selamanya karena error-nya ditelan komponen. Muat ulang sekali
+ * mengambil HTML + chunk deploy terbaru; jeda 30 detik mencegah putaran
+ * bila jaringan memang mati.
+ */
+export function recoverFromChunkError(): void {
+	try {
+		const now = Date.now();
+		const last = Number(sessionStorage.getItem(RELOAD_KEY)) || 0;
+		if (!shouldRecoverFromChunkError(last, now)) return;
+		sessionStorage.setItem(RELOAD_KEY, String(now));
+		location.reload();
+	} catch {
+		// sessionStorage tidak tersedia: biarkan placeholder, jangan paksa.
+	}
 }
 
 /** Muat modul satu pola (sekali saja; panggilan bersamaan berbagi janji yang sama). */
@@ -44,6 +70,7 @@ export function ensurePattern(id: string): Promise<PatternModule> {
 				// Gagal unduh chunk: jangan kunci selamanya, percobaan
 				// berikutnya (mis. klik unduh lagi) boleh mencoba ulang.
 				pending.delete(id);
+				recoverFromChunkError();
 				throw error;
 			}
 		);

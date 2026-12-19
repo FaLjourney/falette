@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { renderDesign, type Design } from './design';
-import { ensurePattern, getLoadedPattern, isKnownPattern } from './pattern-store.svelte';
+import {
+	ensurePattern,
+	getLoadedPattern,
+	isKnownPattern,
+	shouldRecoverFromChunkError
+} from './pattern-store.svelte';
 
 const design = (pattern: string): Design => ({
 	pattern,
@@ -23,6 +28,12 @@ describe('lazy loading pola', () => {
 		expect(renderDesign(design('wayang-kulit'), 'dark', 360, 640)).toContain('<svg');
 		await ensurePattern('diamonds');
 		expect(renderDesign(design('diamonds'), 'light', 360, 640)).toContain('<svg');
+	});
+
+	it('pemulihan chunk gagal tidak berputar: jeda 30 detik antar muat ulang', () => {
+		expect(shouldRecoverFromChunkError(0, 100_000)).toBe(true);
+		expect(shouldRecoverFromChunkError(100_000, 120_000)).toBe(false);
+		expect(shouldRecoverFromChunkError(100_000, 130_001)).toBe(true);
 	});
 
 	it('render sebelum modul termuat gagal jelas, bukan diam-diam kosong', () => {
