@@ -128,10 +128,10 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'mesh-gradient',
-		name: 'Mesh Gradient',
+		name: 'Mesh gradient',
 		category: 'gradient',
 		params: {
-			density: {
+			count: {
 				type: 'number',
 				min: 3,
 				max: 8,
@@ -140,14 +140,14 @@ export const PATTERN_META: readonly PatternMeta[] = [
 			},
 			spread: {
 				type: 'number',
-				min: 0.1,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.65
+				default: 0.6
 			},
 			softness: {
 				type: 'number',
-				min: 0.1,
+				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.7
@@ -159,26 +159,33 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Blobs',
 		category: 'organic',
 		params: {
-			layers: {
+			count: {
 				type: 'number',
-				min: 2,
-				max: 8,
+				min: 1,
+				max: 12,
 				step: 1,
-				default: 4
+				default: 5
 			},
 			size: {
-				type: 'number',
-				min: 0.1,
-				max: 1,
-				step: 0.05,
-				default: 0.55
-			},
-			softness: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			irregularity: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			complexity: {
+				type: 'number',
+				min: 3,
+				max: 10,
+				step: 1,
+				default: 6
 			}
 		}
 	},
@@ -215,49 +222,28 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Stripes',
 		category: 'geometry',
 		params: {
-			layers: {
-				type: 'number',
-				min: 3,
-				max: 12,
-				step: 1,
-				default: 6
-			},
 			angle: {
 				type: 'number',
 				min: 0,
-				max: 90,
-				step: 1,
-				default: 35
+				max: 180,
+				step: 15,
+				default: 135
 			},
 			thickness: {
 				type: 'number',
-				min: 0.1,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.7
-			}
-		}
-	},
-	{
-		id: 'circles',
-		name: 'Circles',
-		category: 'geometry',
-		params: {
-			layers: {
-				type: 'number',
-				min: 3,
-				max: 12,
-				step: 1,
-				default: 6
+				default: 0.6
 			},
-			thickness: {
+			gap: {
 				type: 'number',
-				min: 0.1,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.55
+				default: 0.2
 			},
-			focus: {
+			variation: {
 				type: 'number',
 				min: 0,
 				max: 1,
@@ -267,25 +253,58 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		}
 	},
 	{
+		id: 'circles',
+		name: 'Circles',
+		category: 'geometry',
+		params: {
+			type: {
+				type: 'choice',
+				options: ['scatter', 'rings'],
+				default: 'scatter'
+			},
+			count: {
+				type: 'number',
+				min: 4,
+				max: 20,
+				step: 1,
+				default: 6
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.7
+			},
+			gap: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.2
+			}
+		}
+	},
+	{
 		id: 'low-poly',
-		name: 'Low Poly',
+		name: 'Low-poly',
 		category: 'geometry',
 		params: {
 			density: {
 				type: 'number',
 				min: 3,
-				max: 12,
+				max: 20,
 				step: 1,
-				default: 6
+				default: 8
 			},
-			drift: {
+			irregularity: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.55
+				default: 0.7
 			},
-			spread: {
+			variation: {
 				type: 'number',
 				min: 0,
 				max: 1,
@@ -299,56 +318,57 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Truchet',
 		category: 'tiles-textiles',
 		params: {
-			type: {
+			style: {
 				type: 'choice',
-				options: ['curve', 'diagonal'],
-				default: 'curve'
+				options: ['arcs', 'diagonals'],
+				default: 'arcs'
 			},
-			density: {
+			count: {
 				type: 'number',
-				min: 3,
-				max: 12,
+				min: 4,
+				max: 30,
 				step: 1,
-				default: 6
+				default: 10
 			},
 			thickness: {
-				type: 'number',
-				min: 0.05,
-				max: 0.6,
-				step: 0.05,
-				default: 0.2
-			}
-		},
-		thumbParams: {
-			density: 3,
-			thickness: 0.16
-		}
-	},
-	{
-		id: 'radial-burst',
-		name: 'Radial Burst',
-		category: 'lines-flow',
-		params: {
-			layers: {
-				type: 'number',
-				min: 6,
-				max: 36,
-				step: 1,
-				default: 18
-			},
-			curve: {
-				type: 'number',
-				min: 0,
-				max: 1,
-				step: 0.05,
-				default: 0.35
-			},
-			focus: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 1
+			}
+		}
+	},
+	{
+		id: 'radial-burst',
+		name: 'Radial burst',
+		category: 'lines-flow',
+		params: {
+			type: {
+				type: 'choice',
+				options: ['burst', 'spiral'],
+				default: 'burst'
+			},
+			count: {
+				type: 'number',
+				min: 6,
+				max: 36,
+				step: 1,
+				default: 16
+			},
+			twist: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0
 			}
 		}
 	},
@@ -385,26 +405,26 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Topography',
 		category: 'landscape',
 		params: {
-			layers: {
+			levels: {
 				type: 'number',
-				min: 4,
-				max: 20,
+				min: 6,
+				max: 30,
 				step: 1,
-				default: 10
+				default: 14
 			},
-			frequency: {
+			scale: {
 				type: 'number',
-				min: 1,
-				max: 5,
-				step: 0.5,
-				default: 2
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			},
 			thickness: {
 				type: 'number',
-				min: 0.05,
-				max: 0.6,
+				min: 0,
+				max: 1,
 				step: 0.05,
-				default: 0.2
+				default: 0.3
 			}
 		}
 	},
@@ -444,23 +464,30 @@ export const PATTERN_META: readonly PatternMeta[] = [
 			density: {
 				type: 'number',
 				min: 3,
-				max: 10,
+				max: 16,
 				step: 1,
-				default: 5
+				default: 6
 			},
-			drift: {
+			irregularity: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.7
+				default: 0.8
 			},
-			thickness: {
+			gap: {
 				type: 'number',
 				min: 0,
-				max: 0.5,
+				max: 1,
 				step: 0.05,
-				default: 0.1
+				default: 0.3
+			},
+			softness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			}
 		}
 	},
@@ -497,26 +524,33 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Bauhaus',
 		category: 'geometry',
 		params: {
-			density: {
+			count: {
 				type: 'number',
 				min: 2,
-				max: 8,
+				max: 12,
 				step: 1,
-				default: 4
+				default: 5
 			},
-			size: {
-				type: 'number',
-				min: 0.2,
-				max: 1,
-				step: 0.05,
-				default: 0.85
-			},
-			drift: {
+			fill: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.25
+				default: 0.7
+			},
+			density: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.8
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.3
 			}
 		}
 	},
@@ -527,24 +561,29 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		params: {
 			density: {
 				type: 'number',
-				min: 4,
-				max: 20,
-				step: 1,
-				default: 9
-			},
-			size: {
-				type: 'number',
-				min: 0.1,
-				max: 1,
-				step: 0.05,
-				default: 0.4
-			},
-			focus: {
-				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			size: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
+			},
+			divergence: {
+				type: 'number',
+				min: -1,
+				max: 1,
+				step: 0.05,
+				default: 0
+			},
+			style: {
+				type: 'choice',
+				options: ['arms', 'rings'],
+				default: 'arms'
 			}
 		}
 	},
@@ -560,14 +599,14 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				step: 1,
 				default: 5
 			},
-			amplitude: {
+			height: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
 			},
-			softness: {
+			shadow: {
 				type: 'number',
 				min: 0,
 				max: 1,
@@ -662,24 +701,24 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'pine-forest',
-		name: 'Pine Forest',
+		name: 'Pine forest',
 		category: 'landscape',
 		params: {
 			layers: {
 				type: 'number',
-				min: 2,
-				max: 7,
+				min: 3,
+				max: 8,
 				step: 1,
 				default: 4
 			},
 			density: {
 				type: 'number',
-				min: 4,
-				max: 20,
-				step: 1,
-				default: 10
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			},
-			softness: {
+			fog: {
 				type: 'number',
 				min: 0,
 				max: 1,

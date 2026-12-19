@@ -8,6 +8,12 @@ All notable changes to Valchora are recorded here. The format follows
 
 ### Changed
 
+- Thirteen patterns replaced with new versions (Bauhaus, Blobs, Circles,
+  Low-poly, Mesh gradient, Papercut, Phyllotaxis, Pine forest, Radial burst,
+  Stripes, Topography, Truchet, Voronoi), backed by new `geometry` and
+  `noise` engine modules. Their parameter schemas changed, so old shared
+  links for these patterns lose their parameters; `ENGINE_VERSION` is now 10.
+
 - Node.js is pinned to 24 (`engines` and `.nvmrc`), matching the SvelteKit,
   Vitest, and `@types/node` requirements; `packageManager` records npm 10.9.4.
 - Lint (`prettier --check` and ESLint) is now part of the Vercel build gate,

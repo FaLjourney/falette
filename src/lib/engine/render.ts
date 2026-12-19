@@ -5,7 +5,7 @@ import type { NumberParamDef, Params, PatternModule, RenderConfig } from './type
 import type { EffectModule } from '../effects/types';
 
 // Naik dari 8: snap parameter ke grid + presisi num() mengubah keluaran default 21 pola.
-export const ENGINE_VERSION = 9;
+export const ENGINE_VERSION = 10;
 
 /** Hash parameter that records the engine version a link was made with. */
 export const ENGINE_VERSION_PARAM = 'ev';

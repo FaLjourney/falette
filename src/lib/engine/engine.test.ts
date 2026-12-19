@@ -120,7 +120,12 @@ describe('engine Falette', { timeout: 30_000 }, () => {
 		for (const pattern of PATTERNS) {
 			const base = render(config(pattern.id), pattern);
 			for (const [key, def] of Object.entries(pattern.params)) {
-				const value = def.type === 'number' ? def.max : def.options[def.options.length - 1];
+				const value =
+					def.type === 'number'
+						? def.default === def.max
+							? def.min
+							: def.max
+						: def.options[def.options.length - 1];
 				const changed = render(config(pattern.id, { params: { [key]: value } }), pattern);
 				expect(changed, `${pattern.id}.${key}`).not.toBe(base);
 			}
@@ -269,7 +274,7 @@ describe('engine Falette', { timeout: 30_000 }, () => {
 		expect(parseEngineVersion(written).status).toBe('current');
 		expect(written).toContain('p=hills');
 		expect(written).toContain('x=layers%3A6');
-		expect(withEngineVersion('#ev=1&p=hills')).not.toContain('ev=1');
+		expect(withEngineVersion('#ev=1&p=hills')).toBe(`#ev=${ENGINE_VERSION}&p=hills`);
 		expect(withEngineVersion('')).toBe(`#ev=${ENGINE_VERSION}`);
 	});
 
@@ -289,14 +294,13 @@ describe('engine Falette', { timeout: 30_000 }, () => {
 			version: ENGINE_VERSION,
 			hills: digest(render(config('hills'), hills)),
 			arcs: digest(render(config('arcs'), arcs)),
-			// truchet: default thickness 0.22 di luar grid, ter-snap ke 0.2.
 			truchet: digest(render(config('truchet'), truchet)),
 			hillsGrain: digest(render(config('hills'), hills, [{ module: grain, strength: 0.5 }]))
 		}).toEqual({
-			version: 9,
+			version: 10,
 			hills: '7e5bd28e/869',
 			arcs: '60a16769/1171',
-			truchet: '21d3232e/13909',
+			truchet: 'f4cddf35/27578',
 			hillsGrain: 'aa4fbaea/1519'
 		});
 	});
