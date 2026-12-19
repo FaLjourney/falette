@@ -76,62 +76,173 @@ const drumKit: PatternModule = {
 		const cosR = Math.cos(rotation);
 		const sinR = Math.sin(rotation);
 
-		// Skala kit mengikuti sisi terpendek; posisi direnggangkan mengikuti
-		// rasio kanvas (dibatasi) supaya kit mengisi bidang potret maupun
-		// lanskap tanpa lingkaran ikut lonjong.
+		// Posisi direnggangkan mengikuti rasio kanvas supaya kit mengisi
+		// bidang potret maupun lanskap tanpa lingkaran ikut lonjong:
+		// sumbu panjang direnggangkan, sumbu pendek sedikit dirapatkan
+		// (lantai 0,88) supaya skala bisa naik dan kit potret tidak
+		// berhenti di separuh tinggi bidang.
 		const unit = Math.min(width, height);
-		const scale = unit * 0.42;
-		const stretchX = clamp(width / height, 1, 1.55);
-		const stretchY = clamp(height / width, 1, 1.55);
-		// Kit sedikit keping condong ke kiri, kit penuh ke kanan; geser
-		// pusatnya supaya susunan tetap seimbang di tengah bidang.
-		const xShift = density < 8 ? (8 - density) * 0.045 : -(density - 8) * 0.02;
-		const place = (x: number, y: number): [number, number] => {
-			x += xShift;
+		const aspect = width / height;
+		const stretchX = clamp(aspect ** 0.65, 0.88, 1.68);
+		const stretchY = clamp((1 / aspect) ** 0.65, 0.88, 1.68);
+		const rotate = (x: number, y: number): [number, number] => {
 			const dy = y - 0.06;
-			const rx = x * cosR - dy * sinR;
-			const ry = x * sinR + dy * cosR;
-			return [
-				width / 2 + rx * scale * spread * stretchX,
-				height / 2 + ry * scale * spread * stretchY
-			];
+			return [x * cosR - dy * sinR, x * sinR + dy * cosR];
 		};
 
-		const placed: Placed[] = PIECES.slice(0, density).map((piece, i) => {
-			const [cx, cy] = place(piece.x + (rng() - 0.5) * 0.03, piece.y + (rng() - 0.5) * 0.03);
+		// Jitter dan fase digambar dulu (urutan rng sama seperti semula)
+		// supaya ekstensi kit sebenarnya bisa dihitung sebelum skala
+		// ditetapkan.
+		const raw = PIECES.slice(0, density).map((piece, i) => ({
+			piece,
+			i,
+			rot: rotate(piece.x + (rng() - 0.5) * 0.03, piece.y + (rng() - 0.5) * 0.03),
+			phase: rng() * TAU
+		}));
+
+		// Ujung stik relatif pusat snare, dalam satuan skala.
+		const sticks = [-1, 1].map((side) => {
+			const angle = stickAngle + side * 0.22 + rotation;
+			const ux = Math.cos(angle);
+			const uy = Math.sin(angle);
+			const length = 0.52 * size;
+			const start: [number, number] = [
+				-uy * side * 0.05 - ux * length * 0.2,
+				ux * side * 0.05 - uy * length * 0.2
+			];
 			return {
-				...piece,
-				cx,
-				cy,
-				rPx: piece.r * scale * size,
-				color: (i + colorOffset) % COLORS,
-				phase: rng() * TAU
+				px: -uy,
+				py: ux,
+				start,
+				end: [start[0] + ux * length, start[1] + uy * length] as [number, number]
 			};
 		});
+
+		// Ekstensi penuh kit dalam koefisien skala (piksel = pusat bidang
+		// + skala × koefisien): tiap keping termasuk kaki stand simbal/
+		// snare (1,12r × 1,18r), bayangan drum, throne beserta kakinya,
+		// pedal, dan stik. Lebar stroke dan titik kaki stand yang
+		// berukuran piksel tetap ditampung margin + bantalan karpet di
+		// bawah, jadi tidak ada elemen yang terpotong tepi kanvas pada
+		// kombinasi density/size/spread sah mana pun, termasuk simbal
+		// terluar pada spread dan size maksimum.
+		interface Extent {
+			x: number;
+			y: number;
+			hx: number;
+			hy: number;
+		}
+		const extents: Extent[] = [];
+		const coeff = (rot: [number, number]): [number, number] => [
+			rot[0] * spread * stretchX,
+			rot[1] * spread * stretchY
+		];
+		for (const { piece, i, rot } of raw) {
+			const [x, y] = coeff(rot);
+			const r = piece.r * size;
+			const legs = piece.kind !== 'drum' || i === 1;
+			extents.push({ x, y, hx: legs ? 1.12 * r : r, hy: legs ? 1.18 * r : 1.07 * r });
+		}
+		const [throneCoeffX, throneCoeffY] = coeff(rotate(0, 0.84));
+		extents.push({ x: throneCoeffX, y: throneCoeffY, hx: 0.208 * size, hy: 0.208 * size });
+		for (const [px, py] of [
+			[0.09, 0.57],
+			[0.19, 0.57],
+			[0.22, 0.7],
+			[0.06, 0.7]
+		] as const) {
+			const [x, y] = coeff(rotate(px, py));
+			extents.push({ x, y, hx: 0, hy: 0 });
+		}
+		const [snareCoeffX, snareCoeffY] = coeff(raw[1].rot);
+		for (const stick of sticks) {
+			for (const [ox, oy] of [stick.start, stick.end]) {
+				extents.push({
+					x: snareCoeffX + ox,
+					y: snareCoeffY + oy,
+					hx: 0.03 * size,
+					hy: 0.03 * size
+				});
+			}
+		}
+
+		// Kotak pembatas kit ditambah bantalan karpet; skala nominal
+		// mengikuti sisi terpendek (sedikit lebih besar di bidang bukan
+		// persegi) lalu di-clamp ke skala muat kotak itu. Di bawah clamp,
+		// size/spread/density mengubah ukuran kit secara mutlak; di
+		// atasnya proporsi yang berubah, bukan tepinya terpotong. Pusat
+		// kotak ditaruh di pusat bidang, jadi kit sedikit maupun penuh
+		// tetap seimbang tanpa geseran tebakan.
+		const RUG_PAD = 0.06;
+		let minX = Infinity;
+		let minY = Infinity;
+		let maxX = -Infinity;
+		let maxY = -Infinity;
+		for (const e of extents) {
+			minX = Math.min(minX, e.x - e.hx);
+			minY = Math.min(minY, e.y - e.hy);
+			maxX = Math.max(maxX, e.x + e.hx);
+			maxY = Math.max(maxY, e.y + e.hy);
+		}
+		minX -= RUG_PAD;
+		minY -= RUG_PAD;
+		maxX += RUG_PAD;
+		maxY += RUG_PAD;
+		const margin = clamp(unit * 0.026, 10, 30);
+		const nominalScale = unit * 0.42 * (1 + 0.12 * clamp(Math.abs(Math.log2(aspect)), 0, 1));
+		const scale = Math.min(
+			nominalScale,
+			(width - 2 * margin) / (maxX - minX),
+			(height - 2 * margin) / (maxY - minY)
+		);
+		const originX = width / 2 - (scale * (minX + maxX)) / 2;
+		const originY = height / 2 - (scale * (minY + maxY)) / 2;
+		const place = (x: number, y: number): [number, number] => {
+			const [rx, ry] = rotate(x, y);
+			return [originX + rx * scale * spread * stretchX, originY + ry * scale * spread * stretchY];
+		};
+
+		const placed: Placed[] = raw.map(({ piece, i, rot, phase }) => ({
+			...piece,
+			cx: originX + rot[0] * scale * spread * stretchX,
+			cy: originY + rot[1] * scale * spread * stretchY,
+			rPx: piece.r * scale * size,
+			color: (i + colorOffset) % COLORS,
+			phase
+		}));
 		const bass = placed[0];
 		const snare = placed[1];
 
 		let out = el('rect', { width, height, fill: background });
 
-		// Karpet panggung elips di bawah kit: mengisi bidang mengikuti
-		// rasio kanvas dan menambatkan susunan lingkaran di tengahnya.
+		// Karpet panggung persegi membulat mengikuti kotak pembatas kit
+		// (karpet drum memang persegi): menambatkan susunan tanpa jadi
+		// elips telur kosong yang jauh lebih tinggi/lebar dari kitnya.
 		const rug = colors[(colorOffset + 3) % COLORS];
-		out += el('ellipse', {
-			cx: width / 2,
-			cy: height / 2,
-			rx: width * 0.46,
-			ry: height * 0.44,
+		const rugX = originX + scale * minX;
+		const rugY = originY + scale * minY;
+		const rugW = scale * (maxX - minX);
+		const rugH = scale * (maxY - minY);
+		const rugRadius = Math.min(scale * 0.14, rugW / 4, rugH / 4);
+		out += el('rect', {
+			x: rugX,
+			y: rugY,
+			width: rugW,
+			height: rugH,
+			rx: rugRadius,
 			fill: rug,
 			'fill-opacity': 0.09,
 			stroke: rug,
 			'stroke-width': Math.max(1.5, unit * 0.008),
 			'stroke-opacity': 0.4
 		});
-		out += el('ellipse', {
-			cx: width / 2,
-			cy: height / 2,
-			rx: width * 0.425,
-			ry: height * 0.405,
+		const rugInset = scale * 0.032;
+		out += el('rect', {
+			x: rugX + rugInset,
+			y: rugY + rugInset,
+			width: rugW - 2 * rugInset,
+			height: rugH - 2 * rugInset,
+			rx: Math.max(0, rugRadius - rugInset),
 			fill: 'none',
 			stroke: rug,
 			'stroke-width': Math.max(1, unit * 0.004),
@@ -425,17 +536,12 @@ const drumKit: PatternModule = {
 
 		// Sepasang stik menyilang di atas snare, ujungnya mengarah ke tom.
 		const stickFill = colors[(colorOffset + 4) % COLORS];
-		for (const side of [-1, 1]) {
-			const angle = stickAngle + side * 0.22 + rotation;
-			const ux = Math.cos(angle);
-			const uy = Math.sin(angle);
-			const px = -uy;
-			const py = ux;
-			const length = scale * 0.52 * size;
-			const startX = snare.cx + px * side * scale * 0.05 - ux * length * 0.2;
-			const startY = snare.cy + py * side * scale * 0.05 - uy * length * 0.2;
-			const endX = startX + ux * length;
-			const endY = startY + uy * length;
+		for (const stick of sticks) {
+			const { px, py } = stick;
+			const startX = snare.cx + stick.start[0] * scale;
+			const startY = snare.cy + stick.start[1] * scale;
+			const endX = snare.cx + stick.end[0] * scale;
+			const endY = snare.cy + stick.end[1] * scale;
 			const buttHalf = Math.max(1.2, scale * 0.02 * size);
 			const tipHalf = Math.max(0.7, scale * 0.01 * size);
 			out += el('path', {

@@ -6,11 +6,61 @@ const SIZE: NumberParamDef = { type: 'number', min: 0.55, max: 1.1, step: 0.05, 
 const SPREAD: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, default: 0.35 };
 
 const COLORS = 5;
-// Batas gulungan supaya elemen tetap di bawah 3000 pada rasio ekstrem
-// (13 elemen per gulungan, jadi paling banyak sekitar 2600 elemen).
-const MAX_ROLLS = 200;
+// Batas gulungan yang dibangkitkan supaya elemen tetap di bawah 3000 pada
+// rasio ekstrem: 13 elemen per gulungan, dan gulungan yang sepenuhnya di
+// luar kanvas dibuang sebelum digambar, jadi yang terbit selalu lebih
+// sedikit dari batas ini. Batasnya cukup longgar supaya density tertinggi
+// di rasio ponsel tetap menaikkan jumlah gulungan, bukan mentok di cap.
+const MAX_ROLLS = 256;
 const GRAINS = 6;
 const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
+
+// Nori digelapkan overlay hitam. Di varian gelap hasil gelapannya nyaris
+// sewarna latar (kontras sekitar 1,0), jadi cincin nori tenggelam dan
+// gulungan tampak seukuran nasinya saja. Overlay dikurangi secukupnya
+// sampai kontras nori terhadap latar mencapai target, tetapi tidak lebih
+// dari batas bawah supaya nori tetap cincin tergelap gulungan.
+const NORI_ALPHA = 0.76;
+const NORI_MIN_ALPHA = 0.3;
+const NORI_CONTRAST = 1.6;
+
+/** Luminansi relatif WCAG dari `#rrggbb` yang salurannya diskalakan. */
+function scaledLuminance(hex: string, scale: number): number {
+	const channel = (i: number) => {
+		const c = (parseInt(hex.slice(i, i + 2), 16) / 255) * scale;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+/**
+ * Alpha overlay hitam untuk nori berwarna `main` di atas `background`.
+ * Warna efektif nori adalah `main` diskalakan (1 - alpha), jadi alpha
+ * dicari dengan biner pada skala itu. Di varian terang gelapan penuh
+ * sudah berkontras tinggi, jadi alpha bawaan tidak berubah di sana.
+ */
+function noriAlpha(main: string, background: string): number {
+	const bgLum = scaledLuminance(background, 1);
+	const contrast = (scale: number) => {
+		const lum = scaledLuminance(main, scale);
+		return (Math.max(lum, bgLum) + 0.05) / (Math.min(lum, bgLum) + 0.05);
+	};
+	if (contrast(1 - NORI_ALPHA) >= NORI_CONTRAST) return NORI_ALPHA;
+	// Sasaran luminansi di sisi terang latar; skala dicari di antara
+	// gelapan penuh dan batas alpha minimum.
+	const targetLum = (bgLum + 0.05) * NORI_CONTRAST - 0.05;
+	let lo = 1 - NORI_ALPHA;
+	let hi = 1 - NORI_MIN_ALPHA;
+	if (scaledLuminance(main, hi) <= targetLum) return NORI_MIN_ALPHA;
+	for (let i = 0; i < 24; i++) {
+		const mid = (lo + hi) / 2;
+		if (scaledLuminance(main, mid) < targetLum) lo = mid;
+		else hi = mid;
+	}
+	// Dibulatkan ke bawah supaya alpha yang tertulis (2 desimal) tidak
+	// menggelapkan nori lagi di bawah target kontras.
+	return Math.floor((1 - hi) * 100) / 100;
+}
 
 /** Rows of maki rolls seen from above: dark nori, white rice, coloured filling. */
 const sushiRolls: PatternModule = {
@@ -29,18 +79,33 @@ const sushiRolls: PatternModule = {
 		const unit = Math.min(width, height);
 
 		// Kisi baris berselang-seling (staggered) memenuhi kanvas; density
-		// adalah jumlah gulungan melintasi sisi terpendek. Sel diperbesar
-		// bila rasio kanvas ekstrem supaya jumlah gulungan tetap terbatas.
+		// adalah jumlah gulungan melintasi sisi terpendek. Bila rasio kanvas
+		// ekstrem membuat gulungan melebihi batas, sel diperbesar secukupnya
+		// saja: pencarian biner sel terkecil yang muat di batas. Langkah
+		// kasar (mis. kali 1,08) membuat sel melompat melewati kebutuhan,
+		// sehingga density naik tetapi jumlah gulungan mentok dan radiusnya
+		// justru membesar. Dengan sel terkecil yang muat, menaikkan density
+		// tidak pernah memperbesar sel atau mengurangi gulungan.
+		const gridFor = (c: number) => ({
+			cols: Math.ceil(width / c) + 2,
+			rows: Math.ceil(height / (c * 0.9)) + 2
+		});
 		let cell = unit / density;
-		let cols = 0;
-		let rows = 0;
-		for (let guard = 0; guard < 60; guard++) {
-			cols = Math.ceil(width / cell) + 2;
-			rows = Math.ceil(height / (cell * 0.9)) + 2;
-			if (cols * rows <= MAX_ROLLS) break;
-			cell *= 1.08;
+		if (gridFor(cell).cols * gridFor(cell).rows > MAX_ROLLS) {
+			let lo = cell;
+			let hi = cell * 2;
+			while (gridFor(hi).cols * gridFor(hi).rows > MAX_ROLLS) hi *= 2;
+			for (let i = 0; i < 40; i++) {
+				const mid = (lo + hi) / 2;
+				if (gridFor(mid).cols * gridFor(mid).rows <= MAX_ROLLS) hi = mid;
+				else lo = mid;
+			}
+			cell = hi;
 		}
+		const { cols, rows } = gridFor(cell);
 		const rowStep = cell * 0.9;
+		// Alpha nori per warna palet, diguard terhadap latar varian ini.
+		const noriAlphas = colors.map((color) => noriAlpha(color, background));
 
 		// Seed: fase kisi, arah selang baris, dan geseran urutan warna inti.
 		const phaseX = rng() * cell * 0.5;
@@ -59,9 +124,30 @@ const sushiRolls: PatternModule = {
 				const cy = (row - 0.5) * rowStep + phaseY + (rng() - 0.5) * 2 * jitter;
 				const r = cell * 0.5 * size * (1 + (rng() - 0.5) * 2 * spread * 0.16);
 				// Urutan warna diagonal supaya gulungan bertetangga tidak sewarna.
-				const main = colors[(col + row * 2 + colorOffset) % COLORS];
-				const sideA = colors[(col + row * 2 + colorOffset + 1) % COLORS];
-				const sideB = colors[(col + row * 2 + colorOffset + 3) % COLORS];
+				const mainIndex = (col + row * 2 + colorOffset) % COLORS;
+				const main = colors[mainIndex];
+				const sideA = colors[(mainIndex + 1) % COLORS];
+				const sideB = colors[(mainIndex + 3) % COLORS];
+
+				// Semua tarikan rng gulungan ini diambil dulu (butir nasi dan
+				// putaran inti), baru gulungan yang sepenuhnya di luar kanvas
+				// dibuang. Urutan rng gulungan terlihat tidak berubah, jadi
+				// tampilan dan seed yang terlihat sama persis; yang hilang
+				// hanya elemen yang memang tidak pernah terlihat. Jangkauan
+				// 1,07r + 0,5 menutup bayangan bergeser dan tepi stroke nori.
+				const grains = Array.from({ length: GRAINS }, () => {
+					const angle = rng() * Math.PI * 2;
+					const ring = r * lerp(0.56, 0.68, rng());
+					const gx = cx + Math.cos(angle) * ring;
+					const gy = cy + Math.sin(angle) * ring;
+					const turn = (angle * 180) / Math.PI + 90 + (rng() - 0.5) * 50;
+					return { gx, gy, turn };
+				});
+				const turn = rng() * Math.PI * 2;
+				const extent = r * 1.07 + 0.5;
+				if (cx + extent < 0 || cx - extent > width || cy + extent < 0 || cy - extent > height) {
+					continue;
+				}
 
 				// Bayangan lembut di bawah gulungan, memisahkannya dari latar.
 				out += el('circle', {
@@ -71,8 +157,8 @@ const sushiRolls: PatternModule = {
 					fill: '#000000',
 					'fill-opacity': 0.12
 				});
-				// Nori: warna palet digelapkan overlay hitam supaya tetap gelap
-				// di varian terang maupun gelap, dengan tepi warna aslinya.
+				// Nori: warna palet digelapkan overlay hitam (alpha diguard
+				// terhadap latar, lihat noriAlpha), dengan tepi warna aslinya.
 				out += el('circle', {
 					cx,
 					cy,
@@ -82,16 +168,11 @@ const sushiRolls: PatternModule = {
 					'stroke-width': Math.max(1, r * 0.035),
 					'stroke-opacity': 0.45
 				});
-				out += el('circle', { cx, cy, r, fill: '#000000', 'fill-opacity': 0.76 });
+				out += el('circle', { cx, cy, r, fill: '#000000', 'fill-opacity': noriAlphas[mainIndex] });
 				// Nasi putih.
 				out += el('circle', { cx, cy, r: r * 0.8, fill: '#ffffff' });
 				// Butir nasi: elips kecil pudar mengelilingi cincin nasi.
-				for (let g = 0; g < GRAINS; g++) {
-					const angle = rng() * Math.PI * 2;
-					const ring = r * lerp(0.56, 0.68, rng());
-					const gx = cx + Math.cos(angle) * ring;
-					const gy = cy + Math.sin(angle) * ring;
-					const turn = (angle * 180) / Math.PI + 90 + (rng() - 0.5) * 50;
+				for (const { gx, gy, turn: grainTurn } of grains) {
 					out += el('ellipse', {
 						cx: gx,
 						cy: gy,
@@ -99,12 +180,11 @@ const sushiRolls: PatternModule = {
 						ry: r * 0.045,
 						fill: '#000000',
 						'fill-opacity': 0.08,
-						transform: `rotate(${num(turn)} ${num(gx)} ${num(gy)})`
+						transform: `rotate(${num(grainTurn)} ${num(gx)} ${num(gy)})`
 					});
 				}
 				// Inti: satu potong lonjong dan dua potong bulat, berputar
 				// mengikuti seed supaya tiap gulungan tidak sama persis.
-				const turn = rng() * Math.PI * 2;
 				const place = (dist: number, offset: number) => ({
 					x: cx + Math.cos(turn + offset) * r * dist,
 					y: cy + Math.sin(turn + offset) * r * dist

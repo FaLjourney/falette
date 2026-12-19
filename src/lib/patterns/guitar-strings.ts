@@ -1,3 +1,4 @@
+import { gamutMap, hexToOklab, oklabToHex } from '../engine/color';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -15,6 +16,18 @@ function luminance(hex: string): number {
 	const g = parseInt(hex.slice(3, 5), 16);
 	const b = parseInt(hex.slice(5, 7), 16);
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Gelapkan warna ke lightness OKLab tujuan sambil menjaga hue-nya: chroma
+ * ikut menyusut sebanding supaya hasilnya hitam berwarna, bukan neon gelap.
+ * Warna yang sudah lebih gelap dari tujuan dibiarkan apa adanya.
+ */
+function darkenTo(hex: string, targetL: number): string {
+	const lab = hexToOklab(hex.slice(1));
+	if (lab.L <= targetL) return hex;
+	const scale = targetL / lab.L;
+	return `#${oklabToHex(gamutMap({ L: targetL, a: lab.a * scale, b: lab.b * scale }))}`;
 }
 
 /**
@@ -41,8 +54,19 @@ const guitarStrings: PatternModule = {
 		// sisanya bergilir di senar, jadi senar selalu lebih terang dari
 		// lubang yang dilewatinya. Kelima warna selalu terpakai.
 		const sorted = [...colors].sort((a, b) => luminance(a) - luminance(b));
-		const dark = sorted[0];
 		const stringColors = sorted.slice(1);
+		// Lubang suara harus benar-benar gelap di kedua varian. Warna palet
+		// saja tidak cukup: di varian gelap engine mencerminkan semua warna
+		// ke atas latar, jadi warna tergelap pun lebih terang dari latar dan
+		// lubangnya menyala; di varian terang palet pastel warna tergelapnya
+		// masih terang. Jadi hue warna tergelap dipertahankan, tetapi
+		// lightness-nya diturunkan ke bawah latar sekaligus ke hitam
+		// berwarna absolut: pusat paling gelap, tepi lubang dan nut/bridge
+		// sedikit di atasnya supaya gradasi dan barnya tetap terbaca.
+		const bgL = hexToOklab(background.slice(1)).L;
+		const holeCenter = darkenTo(sorted[0], clamp(bgL - 0.1, 0.12, 0.17));
+		const holeEdge = darkenTo(sorted[1], clamp(bgL - 0.045, 0.19, 0.3));
+		const bar = darkenTo(sorted[0], clamp(bgL - 0.065, 0.16, 0.27));
 
 		// Seed: fase, kekuatan, dan laju getar tiap senar, satu senar yang
 		// dipetik paling keras, dan putaran rosette.
@@ -50,7 +74,7 @@ const guitarStrings: PatternModule = {
 		const rosetteTurn = rng() * Math.PI * 2;
 		const voices = Array.from({ length: STRINGS }, (_, i) => ({
 			phase: (rng() * 2 - 1) * 0.7,
-			strength: (0.7 + rng() * 0.5) * (i === featured ? 1.25 : 1),
+			strength: (0.8 + rng() * 0.4) * (i === featured ? 1.25 : 1),
 			rate: 0.85 + rng() * 0.33
 		}));
 
@@ -65,25 +89,28 @@ const guitarStrings: PatternModule = {
 		const nutY = height * 0.09;
 		const bridgeY = height * 0.91;
 		const stringLen = bridgeY - nutY;
-		// Amplitudo penuh menggeser senar 38% jarak antar senar: getarannya
-		// besar tanpa senar tetangga saling menelan.
-		const maxSwing = spacing * 0.38 * amplitude;
+		// Amplitudo penuh menggeser senar 48% jarak antar senar sebelum
+		// faktor gauge dan kekuatan; ayunan tiap senar dibatasi 45% jarak
+		// antar senar di bawah supaya tidak menyeberangi garis tengah
+		// tetangganya. Di default 0,55 senar terlebar berayun sekitar
+		// seperempat jarak antar senar: terbaca bergetar, tidak berantakan.
+		const maxSwing = spacing * 0.48 * amplitude;
 		const baseStroke = clamp(minDim * 0.006, 1.1, 7) * thickness;
 
 		let out = el('rect', { width, height, fill: background });
 
-		// Lubang suara: gradasi radial dari warna kedua tergelap di tepi ke
-		// warna tergelap di tengah, jadi lubangnya terasa dalam, bukan cakram
-		// datar. Rosette cincin putus-putus mengelilinginya seperti gitar akustik.
+		// Lubang suara: gradasi radial dari tepi yang sedikit lebih terang
+		// ke pusat tergelap, jadi lubangnya terasa dalam, bukan cakram datar.
+		// Rosette cincin putus-putus mengelilinginya seperti gitar akustik.
 		out += el(
 			'defs',
 			{},
 			el(
 				'radialGradient',
 				{ id: 'guitar-strings-hole' },
-				el('stop', { offset: 0, 'stop-color': dark }) +
-					el('stop', { offset: 0.72, 'stop-color': dark }) +
-					el('stop', { offset: 1, 'stop-color': sorted[1] })
+				el('stop', { offset: 0, 'stop-color': holeCenter }) +
+					el('stop', { offset: 0.72, 'stop-color': holeCenter }) +
+					el('stop', { offset: 1, 'stop-color': holeEdge })
 			)
 		);
 		out += el('circle', { cx, cy, r: holeR, fill: 'url(#guitar-strings-hole)' });
@@ -129,7 +156,7 @@ const guitarStrings: PatternModule = {
 			width: barW,
 			height: nutH,
 			rx: nutH / 2,
-			fill: dark
+			fill: bar
 		});
 		out += el('rect', {
 			x: cx - barW / 2,
@@ -137,15 +164,19 @@ const guitarStrings: PatternModule = {
 			width: barW,
 			height: bridgeH,
 			rx: bridgeH * 0.28,
-			fill: dark
+			fill: bar
 		});
 
 		// Bentuk getaran senar terpin: sin(pi*t) satu lengkungan di frekuensi
-		// 1, lalu cos((f-1)*pi*t) menambah simpul seiring frekuensi naik,
-		// jadi ujung senar selalu diam di nut dan bridge pada nilai berapa pun.
+		// 1, lalu cos yang dipusatkan di tengah senar menambah simpul seiring
+		// frekuensi naik. Pemusatan itu penting: cos dari ujung membuat
+		// simpulnya jatuh di tengah senar pada frekuensi default, sehingga
+		// simpangan puncaknya hanya sekitar separuh amplitudo dan getarannya
+		// nyaris tak terbaca. Ujung senar selalu diam di nut dan bridge.
 		const steps = 72;
 		const shape = (t: number, voice: (typeof voices)[number]) =>
-			Math.sin(Math.PI * t) * Math.cos((frequency * voice.rate - 1) * Math.PI * t + voice.phase);
+			Math.sin(Math.PI * t) *
+			Math.cos((frequency * voice.rate - 1) * Math.PI * (t - 0.5) + voice.phase);
 		const path = (x0: number, swing: number, voice: (typeof voices)[number]) => {
 			const points: string[] = [];
 			for (let s = 0; s <= steps; s++) {
@@ -162,7 +193,10 @@ const guitarStrings: PatternModule = {
 			// Senar rendah (kiri) tebal dan berayun lebar; senar tinggi
 			// (kanan) tipis dan berayun sempit, seperti gitar sungguhan.
 			const gauge = 1.5 - (i / (STRINGS - 1)) * 0.9;
-			const swing = maxSwing * (1 - (i / (STRINGS - 1)) * 0.55) * voices[i].strength;
+			const swing = Math.min(
+				spacing * 0.45,
+				maxSwing * (1 - (i / (STRINGS - 1)) * 0.55) * voices[i].strength
+			);
 			const stroke = Math.max(0.6, baseStroke * gauge);
 			const color = stringColors[i % stringColors.length];
 			// Gema getaran di kedua sisi, lalu halo sewarna latar supaya senar
@@ -174,7 +208,7 @@ const guitarStrings: PatternModule = {
 					stroke: color,
 					'stroke-width': stroke * 0.8,
 					'stroke-linecap': 'round',
-					'stroke-opacity': 0.16
+					'stroke-opacity': 0.2
 				});
 			}
 			out += el('path', {

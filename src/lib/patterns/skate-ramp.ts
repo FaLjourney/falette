@@ -65,11 +65,22 @@ const skateRamp: PatternModule = {
 		const groundY = clamp(height * 0.5 + wallH * 0.62, height * 0.62, height * 0.88);
 		const topY = groundY - wallH;
 		const centerX = width * (0.5 + centerJitter);
-		const outerHalf = Math.min(
+		const desiredHalf = Math.min(
 			width * lerp(0.38, 0.49, spread),
-			height * lerp(0.62, 1.02, spread),
-			width / 2 - unit * 0.03
+			height * lerp(0.62, 1.02, spread)
 		);
+		// Cap lunak selebar kanvas: di bawah 94% cap lebar persis seperti
+		// sebelumnya (default tak berubah), di atasnya mendekati cap secara
+		// asimtotik — spread ekor atas tetap melebarkan ramp tiap langkah,
+		// tidak mati menabrak cap keras seperti sebelumnya di 0,85–1.
+		const spreadCap = width / 2 - unit * 0.03;
+		const softStart = spreadCap * 0.94;
+		const outerHalf =
+			desiredHalf <= softStart
+				? desiredHalf
+				: softStart +
+					(spreadCap - softStart) *
+						(1 - Math.exp(-(desiredHalf - softStart) / (spreadCap - softStart)));
 		const deckW = clamp(outerHalf * 0.21, unit * 0.055, unit * 0.13);
 		const innerHalf = outerHalf - deckW;
 		const baseThick = clamp(unit * 0.045, 3, wallH * 0.14);
@@ -119,15 +130,20 @@ const skateRamp: PatternModule = {
 		// Langit: matahari berlingkar dan tiga batang awan tipis, semuanya di
 		// belakang ramp sehingga tertutup badan bila bersinggungan.
 		const sunR = unit * 0.07;
+		const ringR = sunR * 1.45;
+		const ringStroke = Math.max(1.5, unit * 0.008);
 		const sunX = centerX + sunSide * outerHalf * 0.58;
-		const sunY = Math.max(sunR + unit * 0.02, topY - unit * sunLift);
+		// Lantai sunY memperhitungkan cincin luar + setengah stroke-nya,
+		// bukan cuma cakram matahari: di lanskap height maks cincinnya
+		// sebelumnya terkliping tepi atas di semua seed.
+		const sunY = Math.max(ringR + ringStroke / 2 + unit * 0.02, topY - unit * sunLift);
 		out += el('circle', {
 			cx: sunX,
 			cy: sunY,
-			r: sunR * 1.45,
+			r: ringR,
 			fill: 'none',
 			stroke: sky,
-			'stroke-width': Math.max(1.5, unit * 0.008),
+			'stroke-width': ringStroke,
 			opacity: 0.55
 		});
 		out += el('circle', { cx: sunX, cy: sunY, r: sunR, fill: sky, opacity: 0.9 });

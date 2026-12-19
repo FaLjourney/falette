@@ -1,9 +1,9 @@
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
-const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 12, step: 1, default: 6 };
-const SIZE: NumberParamDef = { type: 'number', min: 0.25, max: 1.3, step: 0.05, default: 0.9 };
-const THICKNESS: NumberParamDef = { type: 'number', min: 0.2, max: 1, step: 0.05, default: 0.45 };
+const DENSITY: NumberParamDef = { type: 'number', min: 3, max: 12, step: 1, default: 4 };
+const SIZE: NumberParamDef = { type: 'number', min: 0.25, max: 1.3, step: 0.05, default: 0.7 };
+const THICKNESS: NumberParamDef = { type: 'number', min: 0.2, max: 1, step: 0.05, default: 0.4 };
 
 const COLORS = 5;
 const MAX_FLAKES = 340;
@@ -42,8 +42,7 @@ const snowflakes: PatternModule = {
 	name: 'Snowflakes',
 	category: 'geometry',
 	params: { density: DENSITY, size: SIZE, thickness: THICKNESS },
-	// Kepingan lebih sedikit, besar, dan tebal supaya cabang kristalnya terbaca kecil.
-	thumbParams: { density: 4, size: 1.05, thickness: 0.7 },
+	// Tanpa thumbParams: thumbnail memakai default yang sama dengan kanvas.
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const density = Math.round(Number(params.density));
@@ -51,8 +50,10 @@ const snowflakes: PatternModule = {
 		const thickness = Number(params.thickness);
 
 		// Hex-packed grid; the cell grows on extreme aspects so the flake
-		// count (and therefore the element count) stays bounded.
-		let cell = width / density;
+		// count (and therefore the element count) stays bounded. It is also
+		// capped at half the height, so on very wide canvases whole flakes
+		// still fit vertically instead of every centre landing off-canvas.
+		let cell = Math.min(width / density, height / 2);
 		const rowsFor = (c: number) => Math.max(2, Math.ceil(height / (c * 0.87)) + 1);
 		const colsFor = (c: number) => Math.max(3, Math.round(width / c));
 		if (density * rowsFor(cell) > MAX_FLAKES) {
@@ -72,7 +73,8 @@ const snowflakes: PatternModule = {
 				const cy = (row - 0.25) * cell * 0.87 + (rng() - 0.5) * cell * 0.3;
 				const radius = cell * 0.5 * size * (0.72 + rng() * 0.5);
 				const rotation = rng() * 60;
-				const plate = rng() < 0.28;
+				// Rare: frequent plates read as hexagon medallions, not crystals.
+				const plate = rng() < 0.1;
 				const tip = Math.floor(rng() * 3);
 				const core = 0.16 + rng() * 0.14;
 

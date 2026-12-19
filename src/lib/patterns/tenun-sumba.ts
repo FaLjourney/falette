@@ -1,3 +1,4 @@
+import { gamutMap, hexToOklab, oklabToHex, type Oklab } from '../engine/color';
 import { hashSeed } from '../engine/prng';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
@@ -27,6 +28,56 @@ function luminance(hex: string): number {
 function redness(hex: string): number {
 	const [r, g, b] = rgb(hex);
 	return r - (g + b) / 2;
+}
+
+/** Luminansi relatif WCAG dari `#rrggbb`, untuk rasio kontras figur vs lajur. */
+function relativeLuminance(hex: string): number {
+	const channel = (i: number) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function contrastRatio(a: string, b: string): number {
+	const la = relativeLuminance(a);
+	const lb = relativeLuminance(b);
+	return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+const labHex = (lab: Oklab) => `#${oklabToHex(gamutMap(lab))}`;
+
+/** Rasio kontras minimum figur terhadap kedua lajur dasarnya. */
+const FIGURE_CONTRAST = 2;
+
+/**
+ * Jaga figur tetap terbaca di atas kedua lajur: bila kontrasnya kurang,
+ * lightness OKLab figur digeser naik dan kedua lajur digeser turun
+ * bersamaan (hue dan kroma dipertahankan) sampai target tercapai.
+ * Koreksi dibagi dua sisi supaya tak ada warna yang bergerak jauh —
+ * palet pastel dan varian gelap hasil cerminan engine membuat figur
+ * dan lajur nyaris seterang satu sama lain, dan menggeser figur saja
+ * bisa membaliknya jadi siluet hitam. Palet yang sudah cukup kontras
+ * dibiarkan persis apa adanya.
+ */
+function guardFigureContrast(
+	figure: string,
+	indigo: string,
+	red: string
+): { figure: string; indigo: string; red: string } {
+	const minContrast = (f: string, i: string, r: string) =>
+		Math.min(contrastRatio(f, i), contrastRatio(f, r));
+	if (minContrast(figure, indigo, red) >= FIGURE_CONTRAST) return { figure, indigo, red };
+	let f = hexToOklab(figure.slice(1));
+	let i = hexToOklab(indigo.slice(1));
+	let r = hexToOklab(red.slice(1));
+	for (let step = 0; step < 200; step++) {
+		if (f.L < 0.99) f = { ...f, L: Math.min(0.99, f.L + 0.01) };
+		if (i.L > 0.02) i = { ...i, L: Math.max(0.02, i.L - 0.01) };
+		if (r.L > 0.02) r = { ...r, L: Math.max(0.02, r.L - 0.01) };
+		if (minContrast(labHex(f), labHex(i), labHex(r)) >= FIGURE_CONTRAST) break;
+	}
+	return { figure: labHex(f), indigo: labHex(i), red: labHex(r) };
 }
 
 /** Subpath poligon dari titik-titik kotak satuan figur (x -50..50). */
@@ -250,7 +301,8 @@ function deerGroup(roles: Roles, collar: string): string {
 /**
  * Tenun Sumba: lajur horizontal bergantian dasar indigo dan merah — peran
  * warna dipilah dari palet (tergelap jadi indigo, paling merah jadi lajur
- * merah, terterang jadi figur) — dengan deretan kuda dan rusa stilasi
+ * merah, terterang jadi figur) dan kontras figur terhadap kedua lajur
+ * dijaga minimum 2:1 — dengan deretan kuda dan rusa stilasi
  * bergantian baris dan arah hadap, diapit garis tepi dan deret belah
  * ketupat kecil seperti bidang kain ikat.
  */
@@ -271,19 +323,28 @@ const tenunSumba: PatternModule = {
 		// Peran warna dari palet, bukan urutannya: kesan indigo-merah
 		// berfigur terang bertahan di palet apa pun.
 		const sorted = [...colors].sort((a, b) => luminance(a) - luminance(b));
-		const middle = sorted.slice(1, 4);
-		const red = middle.reduce((best, c) => (redness(c) > redness(best) ? c : best), middle[0]);
-		const rest = middle.filter((c) => c !== red);
-		// Warna kembar di palet bisa membuat filter di atas membuang dua
-		// entri; jatuhkan ke urutan terang-gelap bila itu terjadi.
-		const detail = rest.length === 2 ? rest[0] : sorted[1];
-		const accent = rest.length === 2 ? rest[1] : sorted[3];
+		const middle = [1, 2, 3];
+		const reddest = (idx: number[]) =>
+			idx.reduce((best, i) => (redness(sorted[i]) > redness(sorted[best]) ? i : best), idx[0]);
+		let redIdx = reddest(middle);
+		// Calon lajur merah yang nyaris seterang figur biasanya warna
+		// kedua terterang yang kebetulan paling tidak biru, bukan merah
+		// sungguhan; tukar ke calon tengah lain yang cukup kontras
+		// terhadap figur bila ada.
+		if (contrastRatio(sorted[4], sorted[redIdx]) < 1.35) {
+			const adequate = middle.filter(
+				(i) => i !== redIdx && contrastRatio(sorted[4], sorted[i]) >= FIGURE_CONTRAST
+			);
+			if (adequate.length > 0) redIdx = reddest(adequate);
+		}
+		const rest = middle.filter((i) => i !== redIdx);
+		const guarded = guardFigureContrast(sorted[4], sorted[0], sorted[redIdx]);
 		const roles: Roles = {
-			indigo: sorted[0],
-			red,
-			figure: sorted[4],
-			accent,
-			detail
+			indigo: guarded.indigo,
+			red: guarded.red,
+			figure: guarded.figure,
+			accent: sorted[rest[1]],
+			detail: sorted[rest[0]]
 		};
 
 		// Seed: spesies baris pertama, arah hadap awal, geseran deret
@@ -296,14 +357,23 @@ const tenunSumba: PatternModule = {
 		const saddle = swap ? roles.accent : roles.detail;
 
 		const bandH = height / layers;
-		// Kolom mengikuti rasio kanvas dan tinggi lajur supaya figur
-		// berukuran sebanding di ponsel tegak maupun desktop lebar;
-		// density menggesernya lebih rapat atau lebih renggang.
-		const cols = Math.round(clamp((width / (bandH * 1.05)) * (density / 6), 2, 36));
+		// Pengulangan mengikuti rasio kanvas dan tinggi lajur supaya figur
+		// berukuran sebanding di ponsel tegak maupun desktop lebar.
+		// Jangkarnya jumlah kolom bulat pada density bawaan 6; density
+		// menskalakannya secara kontinu, bukan membulatkannya lagi —
+		// di ponsel tegak jangkarnya hanya 2 kolom, jadi pembulatan
+		// membuat separuh rentang density tak mengubah apa pun.
+		const anchorCols = clamp(Math.round(width / (bandH * 1.05)), 2, 36);
+		const cols = (anchorCols * density) / 6;
 		const cellW = width / cols;
 		// Lebar figur dibatasi sel dan tinggi lajur (tanduk rusa paling
 		// tinggi) supaya deret tak saling menimpa atau menyeberang lajur.
-		const figW = Math.min(Math.min(cellW * 0.96, bandH * 1.3) * size, cellW * 1.12, bandH * 1.18);
+		// Batasnya lunak: di atas cap figur tetap membesar seperempat
+		// laju, jadi size tetap bermakna sampai ujung rentangnya alih-alih
+		// mati di cap keras.
+		const rawFigW = Math.min(cellW * 0.96, bandH * 1.3) * size;
+		const capFigW = Math.min(cellW * 1.12, bandH * 1.18);
+		const figW = rawFigW <= capFigW ? rawFigW : capFigW + (rawFigW - capFigW) * 0.25;
 		const s = figW / 100;
 
 		const horse = horseGroup(roles, mane, saddle);
@@ -380,7 +450,7 @@ const tenunSumba: PatternModule = {
 						[4, -3, 2.2],
 						[-12, 2, 2]
 					];
-			for (let col = -1; col <= cols; col++) {
+			for (let col = -1; col <= Math.ceil(cols); col++) {
 				const cx = (col + 0.5) * cellW + shift;
 				uses += el('use', {
 					href: `#${idBase}-${isHorse ? 'kuda' : 'rusa'}`,

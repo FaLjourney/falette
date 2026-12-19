@@ -1,3 +1,4 @@
+import { hexToOklch, oklchToHex, type Oklch } from '../engine/color';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -12,6 +13,40 @@ const THICKNESS: NumberParamDef = {
 };
 
 const COLORS = 5;
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** Jarak sudut hue OKLCH, 0–180. */
+function hueDistance(a: number, b: number): number {
+	const d = Math.abs(a - b) % 360;
+	return Math.min(d, 360 - d);
+}
+
+/**
+ * Urutkan warna palet dari yang hue-nya terdekat ke hue sasaran. Warna
+ * nyaris akromatik (kroma < 0,025) hue-nya tak bermakna, jadi jaraknya
+ * dianggap terjauh, dan warna pudar (kroma < 0,09) kena penalti jarak:
+ * krem palet tidak boleh mengalahkan kuning atau merah jenuh hanya
+ * karena hue kebetulannya sedikit lebih dekat sasaran. Seri dipecah
+ * kroma terbesar, lalu urutan slot palet (sort stabil), jadi
+ * deterministik.
+ */
+function rankByHue(colors: readonly Oklch[], target: number): Oklch[] {
+	const distance = (c: Oklch) =>
+		c.c < 0.025 ? 180 : hueDistance(c.h, target) + Math.max(0, 0.09 - c.c) * 400;
+	return [...colors].sort((a, b) => distance(a) - distance(b) || b.c - a.c);
+}
+
+/**
+ * Cat turunan dari satu warna palet: hue-nya dipertahankan, terang dan
+ * kroma dipasang ke pita peran ukiran (lihat generate). Palet pastel
+ * murni tidak punya pasangan tinta–dasar yang terbaca, jadi seperti
+ * Eclipse terang peran dipasang absolut dari hue palet, bukan diambil
+ * apa adanya; hue dan kroma relatif tetap milik palet pengguna.
+ */
+function paint(src: Oklch, l: number, c: number): string {
+	return `#${oklchToHex({ l, c, h: src.h })}`;
+}
 
 /** Subpath belah ketupat tegak: setengah lebar `rx`, setengah tinggi `ry`. */
 function diamondPath(cx: number, cy: number, rx: number, ry: number): string {
@@ -255,8 +290,18 @@ function motif(
  * Ukiran Toraja (pa'ssura) pada dinding tongkonan: panel-panel persegi
  * berbingkai ganda dengan balok sudut dan deret tumpal di tepi atas,
  * isinya bergilir antara sulur pa'kapu' baka, matahari pa'bare' allo,
- * belah ketupat bersarang, dan pa'pollo gayang. Warna sepenuhnya dari
- * palet pengguna; peran warna diputar oleh seed.
+ * belah ketupat bersarang, dan pa'pollo gayang.
+ *
+ * Warna mengikuti cat ukiran Toraja — hitam, putih kapur, merah, kuning —
+ * sejauh palet pengguna menyediakannya: aksen diambil dari warna palet
+ * yang hue-nya terdekat merah, detail dari yang terdekat kuning, warna
+ * kelima yang hue-nya terjauh dari keduanya jadi bingkai dalam. Palet
+ * tanpa merah/kuning (mis. biru laut) tetap memakai hue paletnya sendiri
+ * dalam struktur peran yang sama. Terang tiap peran dipasang ke pita
+ * tetap menurut polaritas latar, jadi tinta hitam di atas dasar putih
+ * (atau sebaliknya di varian gelap) selalu berkontras tinggi apa pun
+ * palet dan seed-nya; seed hanya memilih skema di antara kandidat
+ * terdekat merah/kuning, tidak pernah memutar peran secara buta.
  */
 const ukiranToraja: PatternModule = {
 	id: 'ukiran-toraja',
@@ -271,9 +316,11 @@ const ukiranToraja: PatternModule = {
 		const density = Math.max(1, Number(params.density));
 		const size = Number(params.size);
 		const thickness = Number(params.thickness);
-		// Sel persegi dibatasi dari luas kanvas supaya panel tidak
-		// meledak jumlahnya pada kanvas sangat tinggi atau lebar.
-		const cell = Math.max(width / density, Math.sqrt((width * height) / 200));
+		// Density menghitung panel menyusuri sisi pendek kanvas, jadi
+		// potret tidak berubah tetapi lanskap tidak lagi jadi tiga panel
+		// raksasa terkliping: 1920×1080 pada density 3 jadi 6×3 panel.
+		// Batas luas menjaga jumlah panel pada aspek ekstrem.
+		const cell = Math.max(Math.min(width, height) / density, Math.sqrt((width * height) / 200));
 		const cols = Math.ceil(width / cell);
 		const rows = Math.ceil(height / cell);
 		const startX = (width - cols * cell) / 2;
@@ -283,17 +330,55 @@ const ukiranToraja: PatternModule = {
 		const t = Math.max(0.75, panel * thickness);
 		const r = panel * 0.31 * size;
 
-		// Seed: rotasi peran warna, ragam motif panel pertama, fase
-		// papan catur dasar panel, dan arah gulungan sulur.
-		const rot = Math.floor(rng() * COLORS);
-		const groundA = colors[rot];
-		const groundB = colors[(rot + 1) % COLORS];
-		const ink = colors[(rot + 2) % COLORS];
-		const accent = colors[(rot + 3) % COLORS];
-		const detail = colors[(rot + 4) % COLORS];
+		// Seed: skema warna, ragam motif panel pertama, fase papan
+		// catur dasar panel, dan arah gulungan sulur.
+		const scheme = Math.floor(rng() * COLORS);
 		const kindOffset = Math.floor(rng() * 4);
 		const phase = rng() < 0.5 ? 0 : 1;
 		const flip = rng() < 0.5 ? 1 : -1;
+
+		// Peran cat Toraja dari hue palet: aksen terdekat merah
+		// (hue OKLCH ≈28), detail terdekat kuning (≈92). Empat skema
+		// seed berkisar di dua kandidat terdekat tiap peran; skema
+		// terakhir memakai kandidat pertama keduanya tetapi tint
+		// dasarnya dari kuning, bukan merah. Pita terang di bawah
+		// sama untuk semua skema, jadi guard kontras tak pernah lepas.
+		const palette = colors.map((hex) => hexToOklch(hex.slice(1)));
+		const reds = rankByHue(palette, 28);
+		const yellows = rankByHue(palette, 92);
+		const accentSrc = scheme === 4 ? reds[0] : reds[scheme % 2];
+		let detailSrc = scheme === 4 ? yellows[0] : yellows[Math.floor(scheme / 2)];
+		if (detailSrc === accentSrc) detailSrc = yellows.find((c) => c !== accentSrc) ?? accentSrc;
+		// Warna kelima: sisa palet yang hue-nya terjauh dari aksen dan
+		// detail, untuk bingkai dalam — jejak palet di luar empat cat.
+		const frameSrc =
+			palette
+				.filter((c) => c !== accentSrc && c !== detailSrc)
+				.sort(
+					(a, b) =>
+						Math.min(hueDistance(b.h, accentSrc.h), hueDistance(b.h, detailSrc.h)) -
+							Math.min(hueDistance(a.h, accentSrc.h), hueDistance(a.h, detailSrc.h)) || b.c - a.c
+				)[0] ?? accentSrc;
+
+		// Pita terang per peran menurut polaritas latar (terang latar
+		// terkunci engine di L≈0,95 / 0,24). Terang: dasar putih kapur
+		// dan tint pucat aksen, tinta hitam; gelap: dasar hitam dan
+		// tint gelap aksen, tinta putih. Kroma lantai kecil menjaga
+		// palet akromatik tetap akromatik.
+		const light = hexToOklch(background.slice(1)).l > 0.5;
+		const tintSrc = scheme === 4 ? detailSrc : accentSrc;
+		const groundA = light
+			? paint(tintSrc, 0.96, Math.min(tintSrc.c, 0.025))
+			: paint(tintSrc, 0.16, Math.min(tintSrc.c, 0.04));
+		const groundB = light
+			? paint(tintSrc, 0.89, clamp(tintSrc.c, 0.015, 0.065))
+			: paint(tintSrc, 0.27, clamp(tintSrc.c, 0.02, 0.09));
+		const ink = light
+			? paint(tintSrc, 0.18, Math.min(tintSrc.c, 0.045))
+			: paint(detailSrc, 0.95, Math.min(detailSrc.c, 0.03));
+		const accent = paint(accentSrc, light ? 0.5 : 0.64, clamp(accentSrc.c * 1.15, 0.02, 0.17));
+		const detail = paint(detailSrc, light ? 0.7 : 0.83, clamp(detailSrc.c * 1.15, 0.02, 0.15));
+		const frame = paint(frameSrc, light ? 0.38 : 0.72, clamp(frameSrc.c * 1.1, 0.02, 0.14));
 
 		let out = el('rect', { width, height, fill: background });
 		for (let row = 0; row < rows; row++) {
@@ -321,7 +406,7 @@ const ukiranToraja: PatternModule = {
 					width: panel - inset * 2,
 					height: panel - inset * 2,
 					fill: 'none',
-					stroke: accent,
+					stroke: frame,
 					'stroke-width': t * 0.55
 				});
 				const block = panel * 0.055;
@@ -333,7 +418,7 @@ const ukiranToraja: PatternModule = {
 							`h${num(block)} v${num(block)} h${num(-block)} Z`;
 					}
 				}
-				out += el('path', { d: corners, fill: detail });
+				out += el('path', { d: corners, fill: frame });
 				// Deret tumpal kecil di antara dua bingkai, tepi atas
 				// dan bawah panel, menghadap ke motif tengah.
 				let frieze = '';
@@ -348,7 +433,9 @@ const ukiranToraja: PatternModule = {
 						`${num(y + panel - inset * 0.35)} L${num(tx)} ` +
 						`${num(y + panel - inset * 0.95)} Z`;
 				}
-				out += el('path', { d: frieze, fill: detail });
+				// Tumpal tanpa garis tepi memakai aksen yang lebih
+				// dalam, bukan detail pucat yang hilang di dasar putih.
+				out += el('path', { d: frieze, fill: accent });
 				const kind = (kindOffset + col + row * 2) % 4;
 				out += motif(kind, cx, cy, r, t, flip, { ground, ink, accent, detail });
 			}

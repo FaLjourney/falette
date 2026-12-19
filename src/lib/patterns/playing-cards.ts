@@ -1,3 +1,4 @@
+import { deltaEOK, gamutMap, hexToOklab, oklabToHex, type Oklab } from '../engine/color';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -16,6 +17,35 @@ function luminance(hex: string): number {
 	const g = parseInt(hex.slice(3, 5), 16);
 	const b = parseInt(hex.slice(5, 7), 16);
 	return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Luminansi relatif WCAG dari `#rrggbb`, untuk rasio kontras lambang vs muka. */
+function relativeLuminance(hex: string): number {
+	const channel = (i: number) => {
+		const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function contrastRatio(a: string, b: string): number {
+	const la = relativeLuminance(a);
+	const lb = relativeLuminance(b);
+	return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+const labHex = (lab: Oklab) => `#${oklabToHex(gamutMap(lab))}`;
+
+/**
+ * Geser lightness OKLab warna menjauhi muka kartu (ke arah gelap, hue dan
+ * kroma dipertahankan) sampai rasio kontrasnya mencapai target. Palet
+ * pastel dan varian gelap hasil cerminan engine membuat warna tergelap pun
+ * nyaris seterang muka, jadi tanpa guard ini lambang tenggelam di muka.
+ */
+function darkenAway(hex: string, face: string, target: number): Oklab {
+	const lab = hexToOklab(hex.slice(1));
+	while (contrastRatio(labHex(lab), face) < target && lab.L > 0.04) lab.L -= 0.01;
+	return lab;
 }
 
 /** Empat suit kartu remi: sekop, hati, keriting, wajik. */
@@ -109,10 +139,12 @@ const PIP_LAYOUTS: readonly (readonly (readonly [number, number])[])[] = [
  * bergantian arah dengan jitter kecil dari seed, jadi geraknya seperti
  * kartu yang baru dibagikan. Sebagian kartu tertutup menampilkan punggung
  * bermotif wajik berwarna palet; kartu terbuka bermuka terang (warna
- * terterang atau latar, mana yang lebih terang) dengan suit sudut kecil
- * dan pip tengah — sekop/keriting memakai warna tergelap, hati/wajik
- * warna tergelap kedua, dan bingkai dalam berputar memakai kelima warna
- * palet bergantian.
+ * terterang atau latar, mana yang lebih terang, lightness diangkat bila
+ * perlu) dengan suit sudut kecil dan pip tengah — sekop/keriting memakai
+ * warna tergelap, hati/wajik warna tergelap kedua, keduanya dijaga
+ * kontrasnya terhadap muka dan dipisahkan satu sama lain supaya kelompok
+ * hitam vs merah tidak runtuh di palet pastel atau varian gelap. Bingkai
+ * dalam berputar memakai kelima warna palet bergantian.
  */
 const playingCards: PatternModule = {
 	id: 'playing-cards',
@@ -133,17 +165,47 @@ const playingCards: PatternModule = {
 		const backOffset = Math.floor(rng() * 4);
 
 		const sorted = [...colors].sort((a, b) => luminance(a) - luminance(b));
-		const ink = sorted[0];
-		const red = sorted[1];
-		const face =
+		// Muka kartu selalu terang seperti kartu asli: warna terterang atau
+		// latar, mana yang lebih terang, lalu lightness-nya diangkat ke
+		// minimum 0.86. Di varian gelap warna palet tercermin jadi nada
+		// tengah semua, jadi tanpa angkatan ini muka ikut keruh dan
+		// lambang tidak punya bidang terang untuk berdiri.
+		const faceSource =
 			luminance(background) > luminance(sorted[COLORS - 1]) ? background : sorted[COLORS - 1];
+		const faceLab = hexToOklab(faceSource.slice(1));
+		if (faceLab.L < 0.86) faceLab.L = 0.86;
+		const face = labHex(faceLab);
+		// Tinta (sekop/keriting) dan merah (hati/wajik) digelapkan menjauhi
+		// muka sampai kontrasnya cukup, lalu dipisahkan satu sama lain:
+		// jarak warna minimum dan tinta selalu lebih gelap, supaya dua
+		// kelompok lambang terbaca sebagai hitam vs merah di palet apa pun,
+		// termasuk palet satu rumpun warna. Pemisahan menggelapkan tinta;
+		// bila merahnya jauh lebih gelap dari kebutuhan, merah diterangkan
+		// lebih dulu supaya tinta tidak hancur jadi hitam pekat.
+		const redLab = darkenAway(sorted[1], face, 3.1);
+		const inkLab = darkenAway(sorted[0], face, 3.1);
+		while (deltaEOK(gamutMap(inkLab), gamutMap(redLab)) < 0.16 || inkLab.L > redLab.L - 0.07) {
+			if (contrastRatio(labHex(redLab), face) > 4.2) redLab.L += 0.01;
+			else if (inkLab.L > 0.2) inkLab.L -= 0.01;
+			else if (contrastRatio(labHex({ ...redLab, L: redLab.L + 0.01 }), face) >= 3.1)
+				redLab.L += 0.01;
+			else if (inkLab.L > 0.04) inkLab.L -= 0.01;
+			else break;
+		}
+		const ink = labHex(inkLab);
+		const red = labHex(redLab);
+		// Bingkai dalam dan punggung kartu memakai guard yang sama dengan
+		// target lebih rendah: aksen pucat tidak hilang di muka terang, dan
+		// wajik warna muka di punggung tetap terlihat di atas isiannya.
+		const frameColors = sorted.map((c) => labHex(darkenAway(c, face, 1.9)));
+		const backColors = sorted.map((c) =>
+			labHex(darkenAway(c === faceSource ? sorted[2] : c, face, 2))
+		);
 
 		// Jarak antar kartu mengikuti sisi terpendek kanvas, jadi kartu
 		// berukuran sama wajar di ponsel tegak maupun desktop lebar;
 		// density mengatur berapa kartu melintasi sisi pendek itu.
 		let pitch = Math.min(width, height) / density;
-		let cardW = pitch * 0.6 * size;
-		let cardH = cardW * 1.4;
 		let cols = Math.max(2, Math.round(width / pitch));
 		let rows = Math.max(1, Math.round(height / (pitch * 0.98)));
 		// Kanvas sangat memanjang: besarkan kartu sampai jumlahnya muat,
@@ -152,14 +214,23 @@ const playingCards: PatternModule = {
 		while (cols * rows > MAX_CARDS) {
 			const grow = Math.max(1.05, Math.sqrt((cols * rows) / MAX_CARDS));
 			pitch *= grow;
-			cardW *= grow;
-			cardH *= grow;
 			cols = Math.max(2, Math.round(width / pitch));
 			rows = Math.max(1, Math.round(height / (pitch * 0.98)));
 		}
 		// Pitch aktual membagi kanvas rata, jadi kisi memenuhi bingkai.
 		const pitchX = width / cols;
 		const pitchY = height / rows;
+		// Size dibatasi supaya kotak pembatas kartu miring tidak jauh
+		// melewati sel kisinya: di size besar tetangga menumpuk menutupi
+		// pip dan indeks sudut kartu di bawahnya. Kelonggaran 10% menjaga
+		// rasa kartu yang baru dibagikan (sudut boleh bersinggungan),
+		// pip tengah dan indeks tetap terbuka.
+		const tiltMax = (angle * 1.2 * Math.PI) / 180;
+		const boundW = 0.6 * Math.cos(tiltMax) + 0.84 * Math.sin(tiltMax);
+		const boundH = 0.84 * Math.cos(tiltMax) + 0.6 * Math.sin(tiltMax);
+		const sizeCap = Math.min((pitchX * 1.1) / (pitch * boundW), (pitchY * 1.1) / (pitch * boundH));
+		const cardW = pitch * 0.6 * Math.min(size, sizeCap);
+		const cardH = cardW * 1.4;
 		const radius = cardW * 0.09;
 		const strokeW = clamp(cardW * 0.035, 1, 3);
 		const frameInset = cardW * 0.07;
@@ -181,7 +252,7 @@ const playingCards: PatternModule = {
 				const transform = `rotate(${num(tilt)} ${num(cx)} ${num(cy)})`;
 				const x = cx - cardW / 2;
 				const y = cy - cardH / 2;
-				const accent = sorted[(index + colorOffset) % COLORS];
+				const accentIndex = (index + colorOffset) % COLORS;
 				const isBack = (index + backOffset) % 4 === 3;
 
 				out += el('rect', {
@@ -199,7 +270,7 @@ const playingCards: PatternModule = {
 					// Punggung kartu: isian warna aksen (bila aksennya warna
 					// muka, pakai warna tengah supaya tidak tenggelam),
 					// bingkai dan wajik bersarang warna muka.
-					const backFill = accent === face ? sorted[2] : accent;
+					const backFill = backColors[accentIndex];
 					out += el('rect', {
 						x,
 						y,
@@ -260,7 +331,7 @@ const playingCards: PatternModule = {
 					height: cardH - frameInset * 2,
 					rx: radius * 0.7,
 					fill: 'none',
-					stroke: accent,
+					stroke: frameColors[accentIndex],
 					'stroke-width': clamp(cardW * 0.03, 1, 2.5),
 					transform
 				});

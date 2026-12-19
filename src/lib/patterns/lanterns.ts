@@ -127,7 +127,11 @@ const lanterns: PatternModule = {
 			for (let attempt = 0; attempt < 20; attempt++) {
 				const cx = lerp(rx * 1.05, Math.max(rx * 1.05, width - rx * 1.05), rng());
 				// Yang jauh lebih tinggi (sudah naik), yang dekat lebih rendah.
-				const cyFrac = 0.14 + 0.54 * (0.68 * depth + 0.32 * rng());
+				// Rentang 0,10–0,84: yang jauh tetap di sekitar seperempat
+				// atas, yang dekat kini mencapai sepertiga bawah. Clamp di
+				// bawah menyisakan 1,7 ry dari pusat, cukup untuk badan,
+				// tutup, dan rumbai (total ±1,55 ry) tanpa terkliping.
+				const cyFrac = 0.1 + 0.74 * (0.68 * depth + 0.32 * rng());
 				const minCy = hanging ? ry + height * 0.08 : ry * 1.05;
 				const cy = clamp(height * cyFrac, minCy, Math.max(minCy, height - ry * 1.7));
 				let score = Infinity;

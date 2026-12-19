@@ -18,8 +18,9 @@ const mushroomCaps: PatternModule = {
 	name: 'Mushroom Caps',
 	category: 'landscape',
 	params: { density: DENSITY, height: HEIGHT, spread: SPREAD },
-	// Lebih jarang, lebih tinggi, tudung lebih lebar supaya terbaca kecil.
-	thumbParams: { density: 5, height: 0.62, spread: 1.15 },
+	// Lebih jarang supaya terbaca kecil; tinggi dan lebar tudung sama dengan
+	// bawaan supaya thumbnail mewakili hasil sebenarnya.
+	thumbParams: { density: 5, height: 0.5, spread: 1 },
 	colorCount: () => COLORS,
 	generate({ width, height, params, rng, background, colors }) {
 		const density = Number(params.density);
@@ -37,20 +38,8 @@ const mushroomCaps: PatternModule = {
 		const spotFill = byLight[4];
 		let out = el('rect', { width, height, fill: background });
 
-		// Batang pohon jauh yang samar memberi kedalaman hutan di belakang.
-		const trunks = 5;
-		for (let i = 0; i < trunks; i++) {
-			const tw = unit * lerp(0.035, 0.07, rng());
-			const tx = ((i + 0.5) / trunks) * width + lerp(-0.4, 0.4, rng()) * (width / trunks);
-			out += el('rect', {
-				x: tx - tw / 2,
-				y: 0,
-				width: tw,
-				height: height * 0.74,
-				fill: byLight[0],
-				'fill-opacity': 0.08
-			});
-		}
+		// Tanpa batang pohon latar: garis vertikalnya terbaca tirai, dan
+		// kedalaman sudah datang dari tiga lapisan gundukan di bawah.
 
 		// Satu jamur: tangkai ramping melengkung, sisi bawah tudung, kubah
 		// tudung, lalu bintik-bintik yang duduk di permukaan kubah itu.
@@ -65,8 +54,9 @@ const mushroomCaps: PatternModule = {
 			const lean = lerp(-1, 1, rng()) * capR * 0.22;
 			const capX = baseX + lean;
 			const capY = baseY - stemH;
-			const capH = capR * lerp(0.78, 0.95, rng());
-			const stemW = clamp(capR * 0.42, unit * 0.014, unit * 0.06);
+			// Kubah rendah dan lebar, bukan kubah tinggi sempit.
+			const capH = capR * lerp(0.52, 0.68, rng());
+			const stemW = clamp(capR * 0.46, unit * 0.016, unit * 0.065);
 			const topW = stemW * 0.68;
 			// Tangkai: melebar di pangkal, menyempit ke bawah tudung.
 			out += el('path', {
@@ -132,7 +122,9 @@ const mushroomCaps: PatternModule = {
 		// di depan, masing-masing tumbuh dari gundukan dasar hutannya sendiri.
 		for (let layer = 0; layer < 3; layer++) {
 			const depth = layer / 2;
-			const groundY = height * lerp(0.68, 1.0, depth);
+			// Lapisan belakang mulai lebih tinggi: tangkai pendek berarti
+			// sebaran vertikal datang dari tanahnya, bukan tangkai pilar.
+			const groundY = height * lerp(0.6, 1.0, depth);
 			// Tudung belakang paling terang di antara warna tudung, depan paling pekat.
 			const capFill = byLight[2 - layer];
 			const opacity = lerp(0.72, 1, depth);
@@ -148,26 +140,37 @@ const mushroomCaps: PatternModule = {
 			d += `L${num(width)} ${num(height)}Z`;
 			out += el('path', { d, fill: capFill, 'fill-opacity': lerp(0.14, 0.22, depth) });
 
-			const count = Math.max(3, Math.round(density * lerp(1.2, 0.75, depth)));
+			const count = Math.max(3, Math.round(density * lerp(1.0, 0.6, depth)));
 			const spacing = width / count;
 			for (let i = 0; i < count; i++) {
-				const baseX = (i + 0.5) * spacing + lerp(-0.32, 0.32, rng()) * spacing;
 				const baseY = groundY + unit * lerp(-0.012, 0.02, rng());
-				const capBase =
-					unit * lerp(0.075, 0.145, depth) * clamp(Math.sqrt(7 / density), 0.62, 1.35);
-				const capR = capBase * spread * lerp(0.78, 1.18, rng());
-				// Tinggi tangkai mengikuti parameter, tapi tudung tak keluar atas.
-				const wanted = height * tall * lerp(0.52, 1, depth) * lerp(0.55, 1, rng());
-				const stemH = Math.max(unit * 0.03, Math.min(wanted, baseY - capR * 0.85 - height * 0.03));
+				const capBase = unit * lerp(0.08, 0.155, depth) * clamp(Math.sqrt(7 / density), 0.62, 1.35);
+				const capR = Math.min(capBase * spread * lerp(0.78, 1.18, rng()), width * 0.26);
+				// Pusat disebar di zona aman lalu di-clamp: tudung (termasuk
+				// condong tangkainya, maks 0,22 capR) tak pernah terkliping tepi.
+				const safe = capR * 1.25 + unit * 0.01;
+				const baseX = clamp(
+					lerp(safe, width - safe, (i + 0.5) / count) + lerp(-0.22, 0.22, rng()) * spacing,
+					safe,
+					width - safe
+				);
+				// Panjang tangkai diikat ke lebar tudungnya sendiri, bukan tinggi
+				// kanvas: parameter height memetakan rasio tangkai:tudung dari
+				// jongkok (0,55×) sampai tinggi (2,1×), bawaan sekitar 1,2×.
+				const ratio = lerp(0.55, 2.1, clamp((tall - 0.2) / 0.7, 0, 1));
+				const wanted = capR * 2 * ratio * lerp(1.15, 0.95, depth) * lerp(0.72, 1.18, rng());
+				const stemH = Math.max(unit * 0.02, Math.min(wanted, baseY - capR * 0.7 - height * 0.03));
 				mushroom(baseX, baseY, stemH, capR, capFill, opacity);
 				// Anak jamur di kaki induknya sesekali, membentuk rumpun.
 				if (rng() < 0.38) {
 					const dir = rng() < 0.5 ? -1 : 1;
+					const babyR = capR * lerp(0.36, 0.5, rng());
+					const babySafe = babyR * 1.25 + unit * 0.01;
 					mushroom(
-						baseX + dir * capR * lerp(0.85, 1.25, rng()),
+						clamp(baseX + dir * capR * lerp(0.85, 1.25, rng()), babySafe, width - babySafe),
 						baseY + unit * 0.008,
 						stemH * lerp(0.28, 0.45, rng()),
-						capR * lerp(0.36, 0.5, rng()),
+						babyR,
 						capFill,
 						opacity
 					);

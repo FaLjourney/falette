@@ -8,6 +8,13 @@ const SPREAD: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, def
 const COLORS = 5;
 const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/**
+ * Cap lunak: di bawah `knee` nilai lewat apa adanya, di atasnya melengkung
+ * mendekati `limit` tanpa pernah menyentuhnya, jadi parameter yang
+ * mendorongnya tetap bergerak walau makin kecil langkahnya.
+ */
+const softCap = (v: number, knee: number, limit: number) =>
+	v <= knee ? v : knee + (limit - knee) * Math.tanh((v - knee) / (limit - knee));
 
 interface Scene {
 	kind: number;
@@ -45,16 +52,34 @@ const airplaneWindows: PatternModule = {
 		const size = Number(params.size);
 		const spread = Number(params.spread);
 
-		// Jendela oval tegak: lebar dari sel kolom, tinggi 1,38× lebarnya,
-		// dibatasi tinggi kanvas supaya di layar lebar tak jadi raksasa.
+		// Jendela oval tegak, tinggi 1,38× lebarnya. Lebar dasar diambil dari
+		// yang lebih sempit antara sel kolom dan tinggi kanvas, lalu `size`
+		// mengalikannya: begitu size selalu menggerakkan jendela, termasuk di
+		// kanvas lebar-pendek yang dulu mentok cap tinggi. Cap lunak menjaga
+		// jendela tak pernah menyentuh tepi selnya (limit 0,92 sel) dan tak
+		// pernah setinggi kanvas (limit lebar 0,64×tinggi, jadi tinggi
+		// jendela selalu di bawah 0,89×tinggi kanvas).
 		const cellW = width / cols;
-		const winW = Math.min(cellW * clamp(0.62 * size, 0.3, 0.88), height * 0.52);
+		const baseW = Math.min(cellW * 0.62, height * 0.52);
+		const winW = softCap(
+			softCap(baseW * size, cellW * 0.8, cellW * 0.92),
+			height * 0.52,
+			height * 0.64
+		);
 		const winH = winW * 1.38;
 		// Deret mengisi tinggi kanvas; spread merenggangkan jarak antar deret
-		// sehingga deretnya berkurang. Jumlah jendela dibatasi agar elemen
-		// tetap jauh di bawah batas pada kanvas ekstrem.
+		// sehingga deretnya berkurang. Jumlah deret di-clamp dari tinggi
+		// jendela: pitch tak boleh di bawah 1,08×tinggi jendela, kalau tidak
+		// pembulatan deret ke atas membuat bingkai terkliping di tepi kanvas
+		// dan bertumpang-tindih antar deret. Jumlah jendela dibatasi agar
+		// elemen tetap jauh di bawah batas pada kanvas ekstrem.
 		const targetPitch = winH * lerp(1.18, 1.85, spread);
-		const rows = clamp(Math.round(height / targetPitch), 1, Math.floor(120 / cols));
+		const maxRows = Math.floor(height / (winH * 1.08) + 1e-9);
+		const rows = clamp(
+			Math.min(Math.round(height / targetPitch), maxRows),
+			1,
+			Math.floor(120 / cols)
+		);
 		const pitchY = height / rows;
 		const stagger = Math.min(cellW * 0.16 * spread, ((cellW - winW) / 2) * 0.9);
 
@@ -87,22 +112,25 @@ const airplaneWindows: PatternModule = {
 
 		let out = el('rect', { width, height, fill: background });
 
-		// Pita cheatline kabin di belakang tiap deret jendela.
+		// Pita cheatline kabin di belakang tiap deret jendela. Tingginya
+		// dibatasi pitch supaya pita antar deret tak bertumpang-tindih
+		// (opasitasnya berlipat) saat deretnya rapat.
+		const bandH = Math.min(winH * 1.16, pitchY);
 		for (let r = 0; r < rows; r++) {
 			const cy = pitchY * (r + 0.5);
 			out += el('rect', {
 				x: 0,
-				y: cy - winH * 0.58,
+				y: cy - bandH / 2,
 				width,
-				height: winH * 1.16,
+				height: bandH,
 				fill: frame,
 				opacity: 0.13
 			});
 			out += el('line', {
 				x1: 0,
-				y1: cy - winH * 0.58,
+				y1: cy - bandH / 2,
 				x2: width,
-				y2: cy - winH * 0.58,
+				y2: cy - bandH / 2,
 				stroke: frame,
 				'stroke-width': Math.max(1, winW * 0.012),
 				opacity: 0.28

@@ -5349,8 +5349,8 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		},
 		thumbParams: {
 			density: 5,
-			height: 0.62,
-			spread: 1.15
+			height: 0.5,
+			spread: 1
 		}
 	},
 	{
@@ -6053,27 +6053,22 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				min: 3,
 				max: 12,
 				step: 1,
-				default: 6
+				default: 4
 			},
 			size: {
 				type: 'number',
 				min: 0.25,
 				max: 1.3,
 				step: 0.05,
-				default: 0.9
+				default: 0.7
 			},
 			thickness: {
 				type: 'number',
 				min: 0.2,
 				max: 1,
 				step: 0.05,
-				default: 0.45
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			density: 4,
-			size: 1.05,
-			thickness: 0.7
 		}
 	},
 	{

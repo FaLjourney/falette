@@ -75,8 +75,14 @@ const southernCross: PatternModule = {
 		const rotated = CRUX.map((star) => rotate(star.x, star.y));
 		const extentX = Math.max(...rotated.map((point) => Math.abs(point.x)));
 		const extentY = Math.max(...rotated.map((point) => Math.abs(point.y)));
-		const spikeMax = unit * 0.0155 * size * (3.1 + 1.5 * softness);
-		const pad = unit * 0.012 + spikeMax * 0.45;
+		// Jangkauan terjauh bintang terterang: duri panjang atau halo
+		// luar, mana yang lebih besar, termasuk jitter ukuran maksimum
+		// 1,06. Pad menampung jangkauan itu penuh ditambah margin kecil,
+		// jadi duri dan halo tidak pernah terpotong tepi kanvas pada
+		// kombinasi parameter dan bentuk kanvas apa pun.
+		const spikeMax =
+			unit * 0.0155 * size * 1.06 * Math.max(3.1 + 1.5 * softness, 2 + 2.6 * softness);
+		const pad = unit * 0.012 + spikeMax;
 		const half = Math.min(
 			unit * lerp(0.23, 0.44, spread),
 			Math.max(0, width / 2 - pad) / extentX,
@@ -104,32 +110,43 @@ const southernCross: PatternModule = {
 
 		let out = el('rect', { width, height, fill: background });
 
-		// Pita Bima Sakti: tiga sapuan tebal bertumpuk yang menanjak
-		// melintasi rasi. Kelembutan melebarkan pita dan menurunkan
-		// kepekatannya; tanpa kelembutan pitanya sempit dan lebih tegas.
+		// Pita Bima Sakti: tujuh sapuan melengkung tipis bertumpuk yang
+		// menanjak melintasi rasi, lebarnya menyusut bertahap dan
+		// sumbunya bergeser sedikit antarlapisan supaya tepinya larut
+		// seperti cahaya, bukan jalan pastel bertangga. Kelembutan
+		// melebarkan pita dan menurunkan kepekatannya; tanpa kelembutan
+		// pitanya sempit dan lebih tegas.
 		const bandCos = Math.cos(bandAngle);
 		const bandSin = Math.sin(bandAngle);
 		const bandCenterX = centerX - bandSin * bandShift;
 		const bandCenterY = centerY + bandCos * bandShift;
 		const reach = Math.hypot(width, height) * 0.62;
-		const bandPath =
-			`M${num(bandCenterX - bandCos * reach)} ${num(bandCenterY - bandSin * reach)} ` +
-			`L${num(bandCenterX + bandCos * reach)} ${num(bandCenterY + bandSin * reach)}`;
-		const bandLayers = [
-			{ width: unit * lerp(0.3, 0.62, softness), opacity: lerp(0.1, 0.045, softness) },
-			{ width: unit * lerp(0.18, 0.38, softness), opacity: lerp(0.12, 0.07, softness) },
-			{ width: unit * lerp(0.08, 0.18, softness), opacity: lerp(0.14, 0.09, softness) }
-		];
-		bandLayers.forEach((layer, i) => {
+		const bandOuter = unit * lerp(0.3, 0.62, softness);
+		const bandInner = unit * lerp(0.08, 0.18, softness);
+		for (let i = 0; i < 7; i++) {
+			const t = i / 6;
+			// Geseran tegak lurus pita dan lengkung sumbunya; keduanya
+			// diturunkan dari nilai seed yang sudah diambil, tanpa
+			// menggeser urutan rng untuk debu dan bintang lapangan.
+			const sway = Math.sin(i * 2.1 + bandShift) * unit * 0.014 * (0.4 + softness);
+			const bend = bandShift * 0.8 + Math.cos(i * 1.7) * unit * 0.01;
+			const px = -bandSin;
+			const py = bandCos;
+			const bandPath =
+				`M${num(bandCenterX - bandCos * reach + px * sway)} ` +
+				`${num(bandCenterY - bandSin * reach + py * sway)} ` +
+				`Q${num(bandCenterX + px * (sway + bend))} ${num(bandCenterY + py * (sway + bend))} ` +
+				`${num(bandCenterX + bandCos * reach + px * sway)} ` +
+				`${num(bandCenterY + bandSin * reach + py * sway)}`;
 			out += el('path', {
 				d: bandPath,
 				fill: 'none',
 				stroke: colors[(colorOffset + i + 1) % COLORS],
-				'stroke-width': layer.width,
+				'stroke-width': bandOuter * Math.pow(bandInner / bandOuter, t),
 				'stroke-linecap': 'round',
-				opacity: layer.opacity
+				opacity: lerp(lerp(0.04, 0.022, softness), lerp(0.075, 0.045, softness), t)
 			});
-		});
+		}
 
 		// Debu bintang yang merapat di sepanjang pita: sebarannya tegak
 		// lurus pita mengikuti kelembutan, makin lembut makin menyebar.
@@ -161,28 +178,48 @@ const southernCross: PatternModule = {
 
 		// Kantung Arang: nebula gelap di sisi Mimosa–Acrux. Digambar
 		// berwarna latar di atas pita dan bintang latar sehingga jadi
-		// bidang kosong yang menelan cahaya di belakangnya; lapisannya
+		// bidang kosong yang menelan cahaya di belakangnya. Bentuknya
+		// gabungan tiga lobus elips yang tumpang tindih dan sedikit
+		// berbeda tiap seed, masing-masing berlapis enam tingkat yang
 		// makin lebar dan tipis ke luar mengikuti kelembutan, jadi
-		// tepinya berbulu, bukan potongan keras.
+		// siluetnya tidak beraturan dan tepinya berbulu — bukan telur
+		// putih bertangga di palet terang. Pengambilan rng di sini
+		// berjumlah tetap dan tidak menggeser unsur lain: bintang
+		// utama sudah ditentukan dan sesudah ini tidak ada rng lagi.
 		const coalsackLocal = rotate(-0.68, 0.48);
 		const coalsackX = centerX + coalsackLocal.x * half;
 		const coalsackY = centerY + coalsackLocal.y * half;
-		const coalsackLayers = [
-			{ scale: 1 + 0.55 * softness, opacity: lerp(0.55, 0.28, softness) },
-			{ scale: 0.82 + 0.3 * softness, opacity: lerp(0.7, 0.5, softness) },
-			{ scale: 0.62 + 0.16 * softness, opacity: lerp(0.85, 0.72, softness) },
-			{ scale: 0.42, opacity: lerp(0.95, 0.88, softness) }
-		];
-		for (const layer of coalsackLayers) {
-			out += el('ellipse', {
-				cx: coalsackX,
-				cy: coalsackY,
-				rx: half * 0.52 * layer.scale,
-				ry: half * 0.36 * layer.scale,
-				fill: background,
-				opacity: layer.opacity,
-				transform: `rotate(${num(((tilt - 0.5) * 180) / Math.PI)} ${num(coalsackX)} ${num(coalsackY)})`
-			});
+		const sackAngle = tilt - 0.5;
+		const sackCos = Math.cos(sackAngle);
+		const sackSin = Math.sin(sackAngle);
+		const lobes = [
+			{ along: -0.3, across: 0.08, rx: 0.34, ry: 0.26 },
+			{ along: 0.02, across: -0.16, rx: 0.4, ry: 0.3 },
+			{ along: 0.32, across: 0.1, rx: 0.3, ry: 0.24 }
+		].map((lobe) => ({
+			along: lobe.along + lerp(-0.05, 0.05, rng()),
+			across: lobe.across + lerp(-0.05, 0.05, rng()),
+			rx: lobe.rx * lerp(0.88, 1.12, rng()),
+			ry: lobe.ry * lerp(0.88, 1.12, rng()),
+			turn: lerp(-0.25, 0.25, rng())
+		}));
+		for (let step = 0; step < 6; step++) {
+			const t = step / 5;
+			const scale = lerp(1 + 0.55 * softness, 0.42, t);
+			const opacity = lerp(lerp(0.3, 0.16, softness), lerp(0.72, 0.58, softness), t);
+			for (const lobe of lobes) {
+				const lx = coalsackX + (lobe.along * sackCos - lobe.across * sackSin) * half;
+				const ly = coalsackY + (lobe.along * sackSin + lobe.across * sackCos) * half;
+				out += el('ellipse', {
+					cx: lx,
+					cy: ly,
+					rx: half * lobe.rx * scale,
+					ry: half * lobe.ry * scale,
+					fill: background,
+					opacity,
+					transform: `rotate(${num(((sackAngle + lobe.turn) * 180) / Math.PI)} ${num(lx)} ${num(ly)})`
+				});
+			}
 		}
 
 		// Garis penghubung sangat samar pada kedua sumbu salib supaya

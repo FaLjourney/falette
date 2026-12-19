@@ -134,10 +134,11 @@ const libraryShelves: PatternModule = {
 				}
 			}
 			if (angle === 0) return inner;
-			// Miring berporos di sudut bawah: ke kanan berporos sudut kiri
-			// bawah, ke kiri berporos sudut kanan bawah, jadi satu sudut
-			// tetap menapak papan rak.
-			const pivotX = angle > 0 ? x + seam / 2 : x + bw - seam / 2;
+			// Miring bertumpu pada sudut bawah searah miringnya: ke kanan
+			// berporos sudut kanan bawah, ke kiri sudut kiri bawah. Sudut
+			// bawah seberangnya terangkat dari papan, jadi tak ada bagian
+			// buku yang menembus papan pada sudut dan lebar berapa pun.
+			const pivotX = angle > 0 ? x + bw - seam / 2 : x + seam / 2;
 			return el('g', { transform: `rotate(${angle} ${pivotX} ${baseline})` }, inner);
 		};
 
@@ -195,13 +196,25 @@ const libraryShelves: PatternModule = {
 					// ujung atasnya, dan segmen sesudahnya dipaksa tegak
 					// supaya ada sandarannya.
 					const bw = avgW * lerp(0.95, 0.7 + rng() * 0.7, spread);
-					const bh = availH * lerp(lerp(0.84, 0.6, spread), lerp(0.88, 0.92, spread), rng());
+					let bh = availH * lerp(lerp(0.84, 0.6, spread), lerp(0.88, 0.92, spread), rng());
 					const leanLeft = rng() < 0.4;
 					const degrees = lerp(4 + rng() * 2, 9 + rng() * 10, spread);
 					const radians = (degrees * Math.PI) / 180;
-					const footprint = bw * Math.cos(radians) + bh * Math.sin(radians);
+					const sin = Math.sin(radians);
+					const cos = Math.cos(radians);
+					// Sudut atas terjauh dari poros tingginya bh·cos + lebar·sin
+					// di atas papan; pangkas bh supaya sudut itu tak menyentuh
+					// papan tingkat di atasnya (buku lebar + miring tajam).
+					bh = Math.min(bh, (availH - (bw - seam) * sin) / cos);
+					const footprint = bw * cos + bh * sin;
 					if (footprint < remaining - avgW * 0.8) {
-						const x = leanLeft ? cursor + footprint - bw : cursor;
+						// Letakkan poros tumpuannya supaya rentang mendatar buku
+						// miring persis selebar footprint mulai dari cursor:
+						// miring kiri ujung atasnya di cursor, miring kanan
+						// sudut bawah terangkatnya di cursor.
+						const x = leanLeft
+							? cursor + bh * sin - seam / 2
+							: cursor + (bw - seam) * cos - bw + seam / 2;
 						out += book(x, baseline, bw, bh, leanLeft ? -degrees : degrees);
 						cursor += footprint;
 						forceUpright = !leanLeft;

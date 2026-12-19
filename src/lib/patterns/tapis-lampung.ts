@@ -1,3 +1,4 @@
+import { gamutMap, hexToOklab, oklabToHex, type Oklab } from '../engine/color';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -19,6 +20,53 @@ function luminance(hex: string): number {
 	return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 
+/** Luminansi relatif WCAG dari `#rrggbb`, untuk rasio kontras motif vs dasar. */
+function relativeLuminance(hex: string): number {
+	const channel = (i: number) => {
+		const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+		return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function contrastRatio(a: string, b: string): number {
+	const la = relativeLuminance(a);
+	const lb = relativeLuminance(b);
+	return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+const labHex = (lab: Oklab) => `#${oklabToHex(gamutMap(lab))}`;
+
+/**
+ * Gelapkan warna dasar kain sampai lightness OKLab-nya di bawah batas,
+ * hue dan kroma dipertahankan. Palet pastel dan varian gelap hasil
+ * cerminan engine membuat warna tergelap pun masih terang (mis. Madu
+ * gelap semua oranye terang), jadi tanpa batas ini dasar tidak pernah
+ * benar-benar gelap dan benang emasnya tenggelam.
+ */
+function darkenGround(hex: string, maxLightness: number): string {
+	const lab = hexToOklab(hex.slice(1));
+	if (lab.L > maxLightness) lab.L = maxLightness;
+	return labHex(lab);
+}
+
+/**
+ * Terangkan warna benang (lightness OKLab naik, hue/kroma dipertahankan)
+ * sampai rasio kontrasnya terhadap kedua dasar mencapai target. Target
+ * bertingkat per peran supaya aksen, benang kedua, dan benang utama tetap
+ * terbedakan satu sama lain, bukan menyatu di satu terang yang sama.
+ */
+function lightenThread(hex: string, grounds: readonly string[], target: number): string {
+	const lab = hexToOklab(hex.slice(1));
+	while (
+		Math.min(...grounds.map((ground) => contrastRatio(labHex(lab), ground))) < target &&
+		lab.L < 0.96
+	) {
+		lab.L += 0.01;
+	}
+	return labHex(lab);
+}
+
 type BandKind = 'kapal' | 'flora' | 'rebung' | 'ketupat';
 const BAND_WEIGHT: Record<BandKind, number> = {
 	kapal: 1.75,
@@ -35,7 +83,11 @@ const BAND_WEIGHT: Record<BandKind, number> = {
  * datang dari garis tepi berjahit putus-putus, bayangan timbul di bawah
  * motif, dan tekstur tenun halus pada dasarnya. Peran warna dipilah dari
  * luminansi palet: yang tergelap jadi dasar kain, yang terterang jadi
- * benang emasnya, jadi kontrasnya bertahan di palet mana pun.
+ * benang emasnya. Dasar digelapkan sampai batas lightness dan benang
+ * diterangkan sampai target kontrasnya terhadap dasar, jadi motif tetap
+ * terbaca di palet mana pun, termasuk varian gelap yang semua warnanya
+ * terang. Di rasio sangat tinggi susunan lajur diulang vertikal (tile)
+ * supaya motif tidak tenggelam di lautan dasar kosong.
  */
 const tapisLampung: PatternModule = {
 	id: 'tapis-lampung',
@@ -52,12 +104,17 @@ const tapisLampung: PatternModule = {
 		const unit = Math.min(width, height);
 
 		// Peran warna dari gelap ke terang: dasar, dasar selang, aksen,
-		// benang kedua, benang utama.
+		// benang kedua, benang utama. Dasar digelapkan sampai batas
+		// lightness kain tapis, lalu tiap benang diterangkan seperlunya
+		// sampai kontrasnya terhadap kedua dasar mencapai target perannya
+		// (aksen 3,1:1, benang kedua 3,7:1, benang utama 4,8:1).
 		const sorted = [...colors].sort((a, b) => luminance(a) - luminance(b));
-		const [ground, groundAlt, accent, threadAlt, thread] = sorted;
-		// Dasar dipastikan gelap walau paletnya pastel: tindih hitam seperlunya.
-		const shade = clamp((luminance(ground) - 0.16) * 0.95, 0.04, 0.52);
-		const shadeAlt = clamp((luminance(groundAlt) - 0.2) * 0.9, 0.02, 0.46);
+		const ground = darkenGround(sorted[0], 0.3);
+		const groundAlt = darkenGround(sorted[1], 0.36);
+		const grounds = [ground, groundAlt];
+		const accent = lightenThread(sorted[2], grounds, 3.1);
+		const threadAlt = lightenThread(sorted[3], grounds, 3.7);
+		const thread = lightenThread(sorted[4], grounds, 4.8);
 
 		// Seed: arah haluan kapal awal, giliran lajur pendamping, fase sulur,
 		// geseran warna pucuk rebung, dan tukar aksen/benang kedua.
@@ -69,9 +126,23 @@ const tapisLampung: PatternModule = {
 		const inkA = swapAccent ? threadAlt : accent;
 		const inkB = swapAccent ? accent : threadAlt;
 
-		// Pengulangan motif melintang mengikuti rasio kanvas, dibatasi supaya
-		// rasio ekstrem memperbesar motif, bukan meledakkan jumlah elemen.
-		const repeats = clamp(Math.round(density * (width / height) * 0.85), 1, 14);
+		// Pengulangan kapal melintang hanya mengikuti rasio kanvas (faktor
+		// density bawaan 3 × 0,85), dibatasi supaya rasio ekstrem
+		// memperbesar motif, bukan meledakkan jumlah elemen. Kapal tidak
+		// ikut density: dulu repeats membulat ke 1 di portrait untuk
+		// density 2–3 lalu melompat jadi 2 kapal kecil di density 4.
+		const repeats = clamp(Math.round((width / height) * 2.55), 1, 14);
+		// Jumlah motif pendamping lepas dari repeats kapal: density langsung
+		// menentukan hitungannya, diskalakan akar rasio aspek (portrait
+		// ponsel = 1) supaya kanvas lebar tidak kekurangan motif. Dulu
+		// pendamping ikut repeats dan kena clamp minimum, jadi density
+		// 2→3 identik di portrait; sekarang tiap langkah density mengubah
+		// hitungan ketiga pendamping di portrait dengan langkah merata.
+		const aspectScale = clamp(Math.sqrt(width / height / 0.46), 1, 3);
+		const flowerCount = clamp(Math.round((density + 1) * aspectScale), 3, 24);
+		const leafCount = flowerCount * 3;
+		const rebungCount = clamp(Math.round((density + 3) * aspectScale), 5, 40);
+		const ketupatCount = clamp(Math.round((density + 2) * aspectScale), 4, 36);
 		const threadW = Math.max(1.2, unit * 0.0075 * thickness);
 		const stitch = `${num(threadW * 2.4)} ${num(threadW * 1.7)}`;
 
@@ -89,6 +160,24 @@ const tapisLampung: PatternModule = {
 			}
 		}
 		const totalWeight = kinds.reduce((sum, kind) => sum + BAND_WEIGHT[kind], 0);
+
+		// Rasio sangat tinggi: susunan lajur diulang vertikal supaya tinggi
+		// satu susunan tetap sekitar 2,2× lebar (seperti portrait ponsel),
+		// bukan satu susunan meregang dengan motif kecil di tengah dasar
+		// kosong. Jumlah tile dibatasi anggaran elemen per susunan supaya
+		// total elemen SVG tetap jauh di bawah 3000 di pengaturan terpadat.
+		const elementsPerTile = kinds.reduce((sum, kind) => {
+			if (kind === 'kapal') return sum + repeats * 42 + 5;
+			if (kind === 'flora') return sum + leafCount + flowerCount * 7 + 7;
+			if (kind === 'rebung') return sum + rebungCount * 3 + 6;
+			return sum + ketupatCount * 4 + 5;
+		}, 0);
+		const tiles = clamp(
+			Math.min(Math.round(height / (width * 2.2)), Math.floor(2600 / elementsPerTile)),
+			1,
+			14
+		);
+		const tileH = height / tiles;
 
 		let out = el('rect', { width, height, fill: background });
 
@@ -360,7 +449,7 @@ const tapisLampung: PatternModule = {
 		const flora = (y: number, bandH: number) => {
 			const cy = y + bandH / 2;
 			const amp = Math.min(bandH * 0.18, unit * 0.07);
-			const flowers = clamp(repeats * 2, 2, 20);
+			const flowers = flowerCount;
 			const waveAt = (x: number) =>
 				cy + Math.sin((x / width) * flowers * Math.PI + vinePhase) * amp;
 			let s = '';
@@ -386,7 +475,6 @@ const tapisLampung: PatternModule = {
 				'stroke-dasharray': stitch,
 				'stroke-linecap': 'round'
 			});
-			const leafCount = clamp(flowers * 3, 6, 54);
 			const leafLen =
 				Math.min(bandH * 0.36, Math.max((width / leafCount) * 1.5, bandH * 0.24)) *
 				(0.8 + thickness * 0.2);
@@ -412,9 +500,9 @@ const tapisLampung: PatternModule = {
 
 		/** Lajur pucuk rebung: segitiga berlapis segaris. */
 		const rebung = (y: number, bandH: number) => {
-			const count = clamp(Math.round((width / Math.max(28, bandH * 0.62)) * (density / 3)), 6, 56);
+			const count = rebungCount;
 			const cellW = width / count;
-			const h = Math.min(bandH * 0.78, cellW * 1.5);
+			const h = Math.min(bandH * 0.82, cellW * 1.9);
 			const baseY = y + (bandH + h) / 2;
 			const tipY = baseY - h;
 			let s = el('path', {
@@ -461,11 +549,11 @@ const tapisLampung: PatternModule = {
 
 		/** Lajur belah ketupat bersarang dengan titik-titik di antaranya. */
 		const ketupat = (y: number, bandH: number) => {
-			const count = clamp(Math.round((width / Math.max(30, bandH * 0.8)) * (density / 3)), 5, 52);
+			const count = ketupatCount;
 			const cellW = width / count;
 			const cy = y + bandH / 2;
-			const hh = Math.min(bandH * 0.4, cellW * 0.62);
-			const hw = Math.min(cellW * 0.42, hh * 1.25);
+			const hh = Math.min(bandH * 0.42, cellW * 0.72);
+			const hw = Math.min(cellW * 0.44, hh * 1.3);
 			let s = '';
 			for (let i = 0; i < count; i++) {
 				const cx = (i + 0.5) * cellW;
@@ -491,63 +579,60 @@ const tapisLampung: PatternModule = {
 			weave += `M0 ${num(y)}h${num(width)}`;
 		}
 
-		let y = 0;
-		for (let band = 0; band < layers; band++) {
-			const kind = kinds[band];
-			const bandH = (BAND_WEIGHT[kind] / totalWeight) * height;
-			const alt = band % 2 === 1;
-			out += el('rect', { x: 0, y, width, height: bandH, fill: alt ? groundAlt : ground });
-			out += el('rect', {
-				x: 0,
-				y,
-				width,
-				height: bandH,
-				fill: '#000000',
-				'fill-opacity': alt ? shadeAlt : shade
-			});
+		for (let tile = 0; tile < tiles; tile++) {
+			let y = tile * tileH;
+			for (let band = 0; band < layers; band++) {
+				const kind = kinds[band];
+				const bandH = (BAND_WEIGHT[kind] / totalWeight) * tileH;
+				const alt = band % 2 === 1;
+				out += el('rect', { x: 0, y, width, height: bandH, fill: alt ? groundAlt : ground });
 
-			if (kind === 'kapal') {
-				const cellW = width / repeats;
-				for (let i = 0; i < repeats; i++) {
-					const dir = i % 2 === 0 ? shipDir : -shipDir;
-					out += ship((i + 0.5) * cellW, y, bandH, cellW, dir);
+				if (kind === 'kapal') {
+					const cellW = width / repeats;
+					for (let i = 0; i < repeats; i++) {
+						// Arah haluan bergantian antar-tile supaya pengulangan
+						// vertikal terbaca sebagai tenunan, bukan salinan persis.
+						const dir = (i + tile) % 2 === 0 ? shipDir : -shipDir;
+						out += ship((i + 0.5) * cellW, y, bandH, cellW, dir);
+					}
+				} else if (kind === 'flora') {
+					out += flora(y, bandH);
+				} else if (kind === 'rebung') {
+					out += rebung(y, bandH);
+				} else {
+					out += ketupat(y, bandH);
 				}
-			} else if (kind === 'flora') {
-				out += flora(y, bandH);
-			} else if (kind === 'rebung') {
-				out += rebung(y, bandH);
-			} else {
-				out += ketupat(y, bandH);
-			}
 
-			// Pembatas lajur: garis benang ganda dengan jahitan di tengahnya.
-			if (band < layers - 1) {
-				const dividerY = y + bandH;
-				const gap = Math.max(2.5, threadW * 2.2);
-				out += el('rect', {
-					x: 0,
-					y: dividerY - gap / 2,
-					width,
-					height: gap,
-					fill: background
-				});
-				for (const dy of [-gap * 0.85, gap * 0.85]) {
+				// Pembatas lajur: garis benang ganda dengan jahitan di tengahnya,
+				// juga di sambungan antar-tile.
+				if (tile * layers + band < tiles * layers - 1) {
+					const dividerY = y + bandH;
+					const gap = Math.max(2.5, threadW * 2.2);
+					out += el('rect', {
+						x: 0,
+						y: dividerY - gap / 2,
+						width,
+						height: gap,
+						fill: background
+					});
+					for (const dy of [-gap * 0.85, gap * 0.85]) {
+						out += el('path', {
+							d: `M0 ${num(dividerY + dy)} L${num(width)} ${num(dividerY + dy)}`,
+							fill: 'none',
+							stroke: thread,
+							'stroke-width': threadW * 1.1
+						});
+					}
 					out += el('path', {
-						d: `M0 ${num(dividerY + dy)} L${num(width)} ${num(dividerY + dy)}`,
+						d: `M0 ${num(dividerY)} L${num(width)} ${num(dividerY)}`,
 						fill: 'none',
-						stroke: thread,
-						'stroke-width': threadW * 1.1
+						stroke: inkA,
+						'stroke-width': threadW,
+						'stroke-dasharray': stitch
 					});
 				}
-				out += el('path', {
-					d: `M0 ${num(dividerY)} L${num(width)} ${num(dividerY)}`,
-					fill: 'none',
-					stroke: inkA,
-					'stroke-width': threadW,
-					'stroke-dasharray': stitch
-				});
+				y += bandH;
 			}
-			y += bandH;
 		}
 
 		// Tekstur tenun di atas dasar tetapi di bawah kesan akhir; opacity
