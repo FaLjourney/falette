@@ -116,8 +116,10 @@
 		const a = document.createElement('a');
 		a.href = url;
 		a.download = downloadName(app.design, variant, size.width, size.height);
+		document.body.append(a);
 		a.click();
-		URL.revokeObjectURL(url);
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 4000);
 	}
 	async function copySeed() {
 		try {

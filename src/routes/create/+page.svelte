@@ -398,9 +398,17 @@
 		const a = document.createElement('a');
 		a.href = url;
 		a.download = name;
+		// Sebagian browser hanya menghormati klik unduhan pada anchor yang
+		// benar-benar ada di dokumen.
+		document.body.append(a);
 		a.click();
-		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 4000);
 	}
+	// Dua unduhan dalam tick yang sama diblokir browser sebagai unduhan
+	// berganda otomatis (varian Keduanya hanya menghasilkan satu berkas).
+	// Beri jeda antar-berkas agar keduanya benar-benar terunduh.
+	const jedaUnduh = () => new Promise((r) => setTimeout(r, 700));
 	async function downloadPng(width: number, height: number, variant: Variant) {
 		processing = true;
 		exportError = false;
@@ -446,16 +454,26 @@
 	}
 	async function downloadSvgAll() {
 		if (customInvalid) return;
-		for (const variant of chosenVariants) await downloadSvg(variant);
+		for (const [i, variant] of chosenVariants.entries()) {
+			if (i > 0) await jedaUnduh();
+			await downloadSvg(variant);
+		}
 	}
 	async function download() {
 		if (processing || tooLarge || customInvalid) return;
 		if (format === 'svg') downloadSvgAll();
-		else for (const variant of chosenVariants) await downloadPng(size.width, size.height, variant);
+		else
+			for (const [i, variant] of chosenVariants.entries()) {
+				if (i > 0) await jedaUnduh();
+				await downloadPng(size.width, size.height, variant);
+			}
 	}
 	async function downloadSmaller(width: number, height: number) {
 		if (customInvalid) return;
-		for (const variant of chosenVariants) await downloadPng(width, height, variant);
+		for (const [i, variant] of chosenVariants.entries()) {
+			if (i > 0) await jedaUnduh();
+			await downloadPng(width, height, variant);
+		}
 	}
 	async function copyText(text: string, kind: string) {
 		try {
