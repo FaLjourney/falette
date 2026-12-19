@@ -8,6 +8,10 @@ All notable changes to Valchora are recorded here. The format follows
 
 ### Changed
 
+- Domain Warp, Pixel Sort, Tie-Dye, and Mosaic now use the shared `noise`
+  engine module instead of hand-rolled value noise, tuned to keep their
+  visual character. Parameters are unchanged, but the image for a given
+  seed changes for these four patterns.
 - Ten patterns (Argyle, Circle Packing, Marbling, Holographic, Overlapping
   Circles, Ribbons, Street Map, Southern Cross, Zellige, Terrazzo) now clip
   shapes exactly at the canvas edge through the `geometry` module instead of

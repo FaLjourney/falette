@@ -1,3 +1,4 @@
+import { createNoise2D, fbm2D } from '../engine/noise';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -9,25 +10,6 @@ const SOFTNESS: NumberParamDef = { type: 'number', min: 0, max: 1, step: 0.05, d
 
 const COLORS = 5;
 const MAX_CELLS = 128;
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
-/** Seeded value-noise lattice, sampled with smoothstep interpolation. */
-function makeNoise(rng: () => number, size: number) {
-	const values = Array.from({ length: size * size }, () => rng() * 2 - 1);
-	return (x: number, y: number) => {
-		const ix = Math.floor(x);
-		const iy = Math.floor(y);
-		const fx = x - ix;
-		const fy = y - iy;
-		const sx = fx * fx * (3 - 2 * fx);
-		const sy = fy * fy * (3 - 2 * fy);
-		const at = (i: number, j: number) =>
-			values[clamp(j, 0, size - 1) * size + clamp(i, 0, size - 1)];
-		const top = at(ix, iy) * (1 - sx) + at(ix + 1, iy) * sx;
-		const bottom = at(ix, iy + 1) * (1 - sx) + at(ix + 1, iy + 1) * sx;
-		return top * (1 - sy) + bottom * sy;
-	};
-}
 
 /** Spiral warna-warni yang tepinya meresap seperti kain celup ikat. */
 const tieDye: PatternModule = {
@@ -46,15 +28,14 @@ const tieDye: PatternModule = {
 		const halfMin = minDim / 2;
 
 		// Seed: pusat spiral, regangan elips, arah putar, putaran awal,
-		// geseran warna, lalu dua lapisan noise untuk resapan tepi.
+		// geseran warna, lalu noise untuk resapan tepi.
 		const cx = width * (0.44 + rng() * 0.12);
 		const cy = height * (0.42 + rng() * 0.16);
 		const stretch = 0.92 + rng() * 0.16;
 		const direction = rng() < 0.5 ? -1 : 1;
 		const rotation = rng();
 		const colorOffset = Math.floor(rng() * COLORS);
-		const noiseCoarse = makeNoise(rng, 20);
-		const noiseFine = makeNoise(rng, 40);
+		const bleedNoise = createNoise2D((rng() * 2 ** 32) >>> 0);
 
 		// Garis latar tipis di tiap batas warna: bagian kain yang tidak
 		// terjangkau celupan. Makin lunak, makin lebar dan makin meresap.
@@ -92,9 +73,12 @@ const tieDye: PatternModule = {
 					// Fase spiral: sektor sudut yang terpuntir makin jauh dari
 					// pusat, digeser noise supaya batasnya meresap tidak rata.
 					// Resapan diredam di dekat pusat agar kincirnya tetap utuh.
-					const noise =
-						0.68 * noiseCoarse((x / minDim) * 2.4, (y / minDim) * 2.4) +
-						0.32 * noiseFine((x / minDim) * 5.5, (y / minDim) * 5.5);
+					// Dua oktaf fbm menggantikan pasangan value-noise lama
+					// (0,68 di frekuensi 2,4 + 0,32 di 5,5): gain 0,47 = 0,32/0,68
+					// dan oktaf kedua di 4,8. Gradient noise sebaran nilainya
+					// lebih sempit (RMS ~0,23 vs ~0,32), jadi faktor 1,41
+					// menyamakan kuat resapan tepinya dengan yang lama.
+					const noise = 1.41 * fbm2D(bleedNoise, (x / minDim) * 2.4, (y / minDim) * 2.4, 2, 0.47);
 					const damp = r / (r + halfMin * 0.1);
 					const phase =
 						density * (direction * (turns + curve * 0.5 * (r / halfMin)) + rotation) +

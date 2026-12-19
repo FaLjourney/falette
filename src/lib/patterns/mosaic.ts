@@ -1,3 +1,4 @@
+import { createNoise2D, fbm2D } from '../engine/noise';
 import { el } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -31,29 +32,22 @@ const mosaic: PatternModule = {
 			cols = Math.ceil(width / tile);
 			rows = Math.ceil(height / tile);
 		}
-		// Seed: medan nilai kasar; warna ubin mengikuti bidangnya, bukan
-		// acak per ubin, supaya mosaiknya berkelompok dan tetap tenang.
-		const spacing = Math.max(1.5, density / 3);
-		const latticeCols = Math.ceil(cols / spacing) + 2;
-		const latticeRows = Math.ceil(rows / spacing) + 2;
-		const lattice: number[] = [];
-		for (let i = 0; i < latticeCols * latticeRows; i++) lattice.push(rng());
+		// Seed: medan kasar; warna ubin mengikuti bidangnya, bukan acak per
+		// ubin, supaya mosaiknya berkelompok dan tetap tenang. Gradient noise
+		// nol di titik kisi dan puncaknya di tengah sel, jadi selnya dibuat
+		// lebih lebar dari kisi nilai lama (frekuensi 0,45) supaya ukuran
+		// kelompok warnanya sama. Amplitudo 0,75 menyamakan sebaran fbm
+		// [-1, 1] dengan medan [0, 1] lama, jadi jitter spread sama kuatnya.
+		const spacing = Math.max(1.5, density / 3) / 0.45;
+		const noise = createNoise2D((rng() * 2 ** 32) >>> 0);
 		const values: number[] = [];
 		let min = Infinity;
 		let max = -Infinity;
 		for (let row = 0; row < rows; row++) {
 			for (let col = 0; col < cols; col++) {
-				const gx = (col + 0.5) / spacing;
-				const gy = (row + 0.5) / spacing;
-				const x0 = Math.floor(gx);
-				const y0 = Math.floor(gy);
-				const fx = gx - x0;
-				const fy = gy - y0;
-				const at = (x: number, y: number) => lattice[y * latticeCols + x];
-				const top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx;
-				const bottom = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx;
+				const field = 0.5 + 0.75 * fbm2D(noise, (col + 0.5) / spacing, (row + 0.5) / spacing, 2);
 				// Spread mengacak tiap ubin menjauhi bidang warnanya.
-				const value = top * (1 - fy) + bottom * fy + (rng() - 0.5) * spread * 0.9;
+				const value = field + (rng() - 0.5) * spread * 0.9;
 				values.push(value);
 				if (value < min) min = value;
 				if (value > max) max = value;

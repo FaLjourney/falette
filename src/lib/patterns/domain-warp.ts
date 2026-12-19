@@ -1,3 +1,4 @@
+import { createNoise2D, fbm2D } from '../engine/noise';
 import { el, num } from '../engine/svg';
 import type { NumberParamDef, PatternModule } from '../engine/types';
 
@@ -7,8 +8,6 @@ const LAYERS: NumberParamDef = { type: 'number', min: 3, max: 18, step: 1, defau
 
 const COLORS = 5;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-const lerp = (a: number, b: number, t: number) => a * (1 - t) + b * t;
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 type Pt = [number, number];
 
@@ -246,42 +245,22 @@ const domainWarp: PatternModule = {
 		const amplitude = Number(params.amplitude);
 		const layers = Math.round(Number(params.layers));
 
-		// Seed: kunci hash kisi dan geseran medan, supaya tiap seed pusaran baru.
-		const seed = Math.floor(rng() * 0x7fffffff);
+		// Seed: kunci tabel noise dan geseran medan, supaya tiap seed pusaran baru.
+		const noise = createNoise2D((rng() * 2 ** 32) >>> 0);
 		const offsetX = rng() * 64;
 		const offsetY = rng() * 64;
 
-		// Value noise: nilai acak deterministik di titik kisi, diinterpolasi halus.
-		const hash = (x: number, y: number) => {
-			let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ seed;
-			h = Math.imul(h ^ (h >>> 13), 1274126177);
-			return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-		};
-		const noise = (x: number, y: number) => {
-			const x0 = Math.floor(x);
-			const y0 = Math.floor(y);
-			const fx = smooth(x - x0);
-			const fy = smooth(y - y0);
-			return lerp(
-				lerp(hash(x0, y0), hash(x0 + 1, y0), fx),
-				lerp(hash(x0, y0 + 1), hash(x0 + 1, y0 + 1), fx),
-				fy
-			);
-		};
+		// fbm2D gradient noise berpusat 0 dengan simpangan baku ~0,20, jadi
+		// remap polos 0,5 + 0,5 * fbm jauh lebih sempit dari value noise lama
+		// ([0,1], simpangan ~0,14 di sekitar 0,5) dan fiturnya lebih kecil
+		// serta lebih curam pada kisi yang sama. Faktor 0,72 menyamakan
+		// simpangan itu sesudah remap ke [0,1] (clamp hanya menyentuh ekor
+		// langka), dan skala koordinat 0,62 menyamakan ukuran fitur dan
+		// kecuramannya, jadi kekuatan bengkokan amplitude, lebar pita, dan
+		// rentang pita (medan - 0,24) / 0,52 di bawah tetap seperti semula.
 		// Tiga oktaf: bentuk besar dari oktaf pertama, rincian dari sisanya.
-		const fbm = (x: number, y: number) => {
-			let sum = 0;
-			let amp = 0.5;
-			let px = x;
-			let py = y;
-			for (let octave = 0; octave < 3; octave++) {
-				sum += amp * noise(px, py);
-				px = px * 2.03 + 17.3;
-				py = py * 2.03 + 9.1;
-				amp *= 0.5;
-			}
-			return sum / 0.875;
-		};
+		const fbm = (x: number, y: number) =>
+			clamp(0.5 + 0.72 * fbm2D(noise, x * 0.62, y * 0.62, 3), 0, 1);
 		// Bengkokan ganda: q menggeser r, r menggeser titik sampel akhir.
 		const field = (x: number, y: number) => {
 			const qx = fbm(x, y) - 0.5;
