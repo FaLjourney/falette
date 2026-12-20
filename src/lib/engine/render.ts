@@ -4,8 +4,9 @@ import { el, num } from './svg';
 import type { NumberParamDef, Params, PatternModule, RenderConfig } from './types';
 import type { EffectModule } from '../effects/types';
 
-// Naik dari 8: snap parameter ke grid + presisi num() mengubah keluaran default 21 pola.
-export const ENGINE_VERSION = 10;
+// Naik dari 10: 29 pola diganti versi geometry/noise dengan skema parameter baru
+// (argyle dan wood-grain tetap versi lama atas keputusan pemilik).
+export const ENGINE_VERSION = 11;
 
 /** Hash parameter that records the engine version a link was made with. */
 export const ENGINE_VERSION_PARAM = 'ev';

@@ -297,7 +297,7 @@ describe('engine Falette', { timeout: 30_000 }, () => {
 			truchet: digest(render(config('truchet'), truchet)),
 			hillsGrain: digest(render(config('hills'), hills, [{ module: grain, strength: 0.5 }]))
 		}).toEqual({
-			version: 10,
+			version: 11,
 			hills: '7e5bd28e/869',
 			arcs: '60a16769/1171',
 			truchet: 'f4cddf35/27578',

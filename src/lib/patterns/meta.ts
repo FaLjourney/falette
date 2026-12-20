@@ -828,30 +828,25 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Fractal',
 		category: 'math',
 		params: {
-			layers: {
+			type: {
+				type: 'choice',
+				options: ['triangle', 'carpet'],
+				default: 'triangle'
+			},
+			count: {
 				type: 'number',
-				min: 2,
+				min: 1,
 				max: 6,
 				step: 1,
-				default: 5
+				default: 2
 			},
-			spread: {
+			depth: {
 				type: 'number',
-				min: 0,
-				max: 0.6,
-				step: 0.05,
-				default: 0.1
-			},
-			size: {
-				type: 'number',
-				min: 0.65,
-				max: 1.3,
-				step: 0.05,
-				default: 1
+				min: 1,
+				max: 6,
+				step: 1,
+				default: 4
 			}
-		},
-		thumbParams: {
-			layers: 4
 		}
 	},
 	{
@@ -859,63 +854,69 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Chevron',
 		category: 'tiles-textiles',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 4,
+				min: 2,
 				max: 16,
 				step: 1,
-				default: 8
+				default: 4
 			},
 			amplitude: {
-				type: 'number',
-				min: 0.25,
-				max: 0.8,
-				step: 0.05,
-				default: 0.55
-			},
-			thickness: {
-				type: 'number',
-				min: 0.06,
-				max: 0.4,
-				step: 0.02,
-				default: 0.18
-			}
-		},
-		thumbParams: {
-			density: 5,
-			amplitude: 0.65,
-			thickness: 0.2
-		}
-	},
-	{
-		id: 'isometric-cubes',
-		name: 'Isometric Cubes',
-		category: 'geometry',
-		params: {
-			density: {
-				type: 'number',
-				min: 4,
-				max: 14,
-				step: 1,
-				default: 8
-			},
-			size: {
-				type: 'number',
-				min: 0.5,
-				max: 1,
-				step: 0.05,
-				default: 0.9
-			},
-			height: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.2
+				default: 0.5
+			},
+			thickness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.75
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			density: 5
+		}
+	},
+	{
+		id: 'isometric-cubes',
+		name: 'Isometric cubes',
+		category: 'geometry',
+		params: {
+			count: {
+				type: 'number',
+				min: 3,
+				max: 20,
+				step: 1,
+				default: 6
+			},
+			gap: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0
+			},
+			density: {
+				type: 'number',
+				min: 0.4,
+				max: 1,
+				step: 0.05,
+				default: 1
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.25
+			}
 		}
 	},
 	{
@@ -987,31 +988,34 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Scales',
 		category: 'tiles-textiles',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 3,
-				max: 12,
+				min: 4,
+				max: 30,
 				step: 1,
-				default: 6
+				default: 8
 			},
-			stretch: {
+			gap: {
 				type: 'number',
-				min: 0.6,
-				max: 1.5,
+				min: 0,
+				max: 1,
 				step: 0.05,
-				default: 1
+				default: 0.25
 			},
 			thickness: {
 				type: 'number',
 				min: 0,
-				max: 0.14,
-				step: 0.01,
-				default: 0.04
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.3
 			}
-		},
-		thumbParams: {
-			density: 4,
-			thickness: 0.05
 		}
 	},
 	{
@@ -1019,32 +1023,27 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Memphis',
 		category: 'geometry',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 4,
-				max: 14,
+				min: 3,
+				max: 12,
 				step: 1,
-				default: 8
+				default: 5
 			},
 			size: {
 				type: 'number',
-				min: 0.4,
-				max: 1.6,
-				step: 0.1,
-				default: 1
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
 			},
 			thickness: {
 				type: 'number',
-				min: 0.4,
-				max: 2,
-				step: 0.1,
-				default: 1
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			}
-		},
-		thumbParams: {
-			density: 5,
-			size: 1.2,
-			thickness: 1.4
 		}
 	},
 	{
@@ -1052,32 +1051,32 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Terrazzo',
 		category: 'tiles-textiles',
 		params: {
+			shape: {
+				type: 'choice',
+				options: ['shards', 'pebbles'],
+				default: 'shards'
+			},
 			density: {
 				type: 'number',
-				min: 3,
-				max: 12,
-				step: 1,
-				default: 7
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
 			},
 			size: {
 				type: 'number',
-				min: 0.3,
-				max: 1.6,
+				min: 0,
+				max: 1,
 				step: 0.05,
-				default: 0.8
+				default: 0.5
 			},
-			stretch: {
+			variation: {
 				type: 'number',
-				min: 1,
-				max: 3,
-				step: 0.1,
-				default: 1.5
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.7
 			}
-		},
-		thumbParams: {
-			density: 5,
-			size: 1.3,
-			stretch: 1.8
 		}
 	},
 	{
@@ -1148,63 +1147,68 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'rose-curves',
-		name: 'Rose Curves',
+		name: 'Rose curves',
 		category: 'math',
 		params: {
-			layers: {
+			count: {
 				type: 'number',
-				min: 1,
-				max: 5,
+				min: 2,
+				max: 12,
 				step: 1,
-				default: 3
-			},
-			frequency: {
-				type: 'number',
-				min: 3,
-				max: 9,
-				step: 2,
 				default: 5
 			},
-			size: {
+			petals: {
 				type: 'number',
-				min: 0.5,
-				max: 1.3,
+				min: 3,
+				max: 12,
+				step: 1,
+				default: 6
+			},
+			depth: {
+				type: 'number',
+				min: 0,
+				max: 1,
 				step: 0.05,
-				default: 0.9
+				default: 0.7
+			},
+			shape: {
+				type: 'choice',
+				options: ['rose', 'star', 'mixed'],
+				default: 'rose'
 			}
 		}
 	},
 	{
 		id: 'circle-packing',
-		name: 'Circle Packing',
+		name: 'Circle packing',
 		category: 'geometry',
 		params: {
-			density: {
-				type: 'number',
-				min: 30,
-				max: 240,
-				step: 10,
-				default: 90
+			style: {
+				type: 'choice',
+				options: ['rings', 'solid', 'soft'],
+				default: 'rings'
 			},
 			size: {
-				type: 'number',
-				min: 0.06,
-				max: 0.28,
-				step: 0.02,
-				default: 0.14
-			},
-			spread: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.45
+				default: 0.5
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.7
+			},
+			gap: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.3
 			}
-		},
-		thumbParams: {
-			density: 50,
-			size: 0.2,
-			spread: 0.4
 		}
 	},
 	{
@@ -1307,35 +1311,35 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'cellular-automata',
-		name: 'Cellular Automata',
+		name: 'Cellular automata',
 		category: 'math',
 		params: {
-			density: {
+			type: {
+				type: 'choice',
+				options: ['rule', 'life'],
+				default: 'rule'
+			},
+			count: {
 				type: 'number',
-				min: 24,
-				max: 64,
-				step: 4,
+				min: 16,
+				max: 120,
+				step: 1,
 				default: 40
 			},
-			size: {
-				type: 'number',
-				min: 0.5,
-				max: 1,
-				step: 0.05,
-				default: 0.9
-			},
-			spread: {
+			density: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.3
+				default: 0.5
+			},
+			gap: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.2
 			}
-		},
-		thumbParams: {
-			density: 26,
-			size: 0.92,
-			spread: 0.45
 		}
 	},
 	{
@@ -1343,19 +1347,24 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Starfield',
 		category: 'sky-weather',
 		params: {
+			type: {
+				type: 'choice',
+				options: ['stars', 'bokeh'],
+				default: 'stars'
+			},
 			density: {
 				type: 'number',
-				min: 2,
-				max: 10,
-				step: 1,
-				default: 5
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			},
 			size: {
 				type: 'number',
-				min: 0.3,
-				max: 2.5,
-				step: 0.1,
-				default: 1
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			},
 			softness: {
 				type: 'number',
@@ -1364,43 +1373,39 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				step: 0.05,
 				default: 0.5
 			}
-		},
-		thumbParams: {
-			density: 5,
-			size: 1.2,
-			softness: 0.5
 		}
 	},
 	{
 		id: 'penrose',
-		name: 'Penrose',
+		name: 'Penrose tiling',
 		category: 'tiles-textiles',
 		params: {
-			layers: {
+			count: {
 				type: 'number',
 				min: 3,
-				max: 6,
+				max: 30,
 				step: 1,
-				default: 4
+				default: 8
 			},
-			angle: {
-				type: 'number',
-				min: -36,
-				max: 36,
-				step: 2,
-				default: 0
-			},
-			thickness: {
+			gap: {
 				type: 'number',
 				min: 0,
-				max: 0.18,
-				step: 0.01,
-				default: 0.03
+				max: 1,
+				step: 0.05,
+				default: 0.25
+			},
+			variation: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.2
+			},
+			style: {
+				type: 'choice',
+				options: ['flow', 'facets'],
+				default: 'flow'
 			}
-		},
-		thumbParams: {
-			layers: 4,
-			thickness: 0.06
 		}
 	},
 	{
@@ -1408,31 +1413,25 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Kaleidoscope',
 		category: 'math',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 4,
-				max: 12,
+				min: 3,
+				max: 16,
 				step: 1,
 				default: 8
 			},
-			size: {
-				type: 'number',
-				min: 0.2,
-				max: 1,
-				step: 0.05,
-				default: 0.55
-			},
-			curve: {
+			density: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			shape: {
+				type: 'choice',
+				options: ['shards', 'petals', 'dots'],
+				default: 'shards'
 			}
-		},
-		thumbParams: {
-			density: 6,
-			size: 0.75
 		}
 	},
 	{
@@ -1503,30 +1502,32 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Herringbone',
 		category: 'tiles-textiles',
 		params: {
-			density: {
+			type: {
+				type: 'choice',
+				options: ['herringbone', 'basket'],
+				default: 'herringbone'
+			},
+			count: {
 				type: 'number',
 				min: 3,
-				max: 12,
+				max: 16,
 				step: 1,
 				default: 6
 			},
-			stretch: {
+			gap: {
 				type: 'number',
-				min: 2,
-				max: 4.5,
-				step: 0.25,
-				default: 3
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.3
 			},
-			angle: {
+			variation: {
 				type: 'number',
-				min: 30,
-				max: 60,
-				step: 1,
-				default: 45
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			density: 4
 		}
 	},
 	{
@@ -1565,19 +1566,19 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Metaballs',
 		category: 'organic',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 5,
+				min: 4,
 				max: 30,
 				step: 1,
-				default: 15
+				default: 12
 			},
 			size: {
 				type: 'number',
-				min: 0.6,
-				max: 1.4,
+				min: 0,
+				max: 1,
 				step: 0.05,
-				default: 1
+				default: 0.5
 			},
 			softness: {
 				type: 'number',
@@ -1585,44 +1586,47 @@ export const PATTERN_META: readonly PatternMeta[] = [
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			layers: {
+				type: 'number',
+				min: 2,
+				max: 5,
+				step: 1,
+				default: 4
 			}
-		},
-		thumbParams: {
-			density: 12,
-			size: 1.1
 		}
 	},
 	{
 		id: 'l-system',
-		name: 'L-System',
+		name: 'L-system',
 		category: 'organic',
 		params: {
-			angle: {
-				type: 'number',
-				min: 12,
-				max: 42,
-				step: 1,
-				default: 24
+			type: {
+				type: 'choice',
+				options: ['mixed', 'tree', 'fern', 'weed'],
+				default: 'mixed'
 			},
 			density: {
 				type: 'number',
-				min: 4,
-				max: 8,
-				step: 1,
-				default: 6
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			},
-			thickness: {
+			depth: {
 				type: 'number',
-				min: 0.3,
-				max: 1.6,
-				step: 0.1,
-				default: 0.8
+				min: 1,
+				max: 5,
+				step: 1,
+				default: 4
+			},
+			spread: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			}
-		},
-		thumbParams: {
-			angle: 28,
-			density: 6,
-			thickness: 1.3
 		}
 	},
 	{
@@ -1630,31 +1634,25 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Stippling',
 		category: 'retro-digital',
 		params: {
+			type: {
+				type: 'choice',
+				options: ['orbs', 'clouds'],
+				default: 'orbs'
+			},
 			density: {
 				type: 'number',
-				min: 10,
-				max: 32,
-				step: 1,
-				default: 18
-			},
-			size: {
-				type: 'number',
-				min: 0.2,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.65
+				default: 0.5
 			},
-			softness: {
+			size: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
 			}
-		},
-		thumbParams: {
-			density: 12,
-			size: 0.9
 		}
 	},
 	{
@@ -1662,30 +1660,34 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Crosshatch',
 		category: 'lines-flow',
 		params: {
-			density: {
-				type: 'number',
-				min: 14,
-				max: 40,
-				step: 1,
-				default: 24
-			},
-			angle: {
-				type: 'number',
-				min: -60,
-				max: 60,
-				step: 5,
-				default: -35
-			},
 			layers: {
 				type: 'number',
 				min: 2,
-				max: 4,
+				max: 5,
 				step: 1,
-				default: 3
+				default: 4
+			},
+			density: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			scale: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			irregularity: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
 			}
-		},
-		thumbParams: {
-			density: 14
 		}
 	},
 	{
@@ -1721,35 +1723,30 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'circuit',
-		name: 'Circuit',
+		name: 'Circuit traces',
 		category: 'retro-digital',
 		params: {
+			count: {
+				type: 'number',
+				min: 8,
+				max: 40,
+				step: 1,
+				default: 18
+			},
 			density: {
 				type: 'number',
-				min: 4,
-				max: 14,
-				step: 1,
-				default: 8
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
 			},
 			thickness: {
 				type: 'number',
-				min: 0.04,
-				max: 0.3,
-				step: 0.02,
-				default: 0.1
-			},
-			size: {
-				type: 'number',
-				min: 0.2,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.55
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			density: 5,
-			thickness: 0.14,
-			size: 0.75
 		}
 	},
 	{
@@ -1757,32 +1754,27 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Ribbons',
 		category: 'lines-flow',
 		params: {
-			layers: {
+			count: {
 				type: 'number',
 				min: 2,
-				max: 7,
+				max: 12,
 				step: 1,
-				default: 4
+				default: 5
 			},
-			curve: {
+			thickness: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
 			},
-			thickness: {
+			twist: {
 				type: 'number',
-				min: 0.1,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.55
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			layers: 3,
-			curve: 0.65,
-			thickness: 0.75
 		}
 	},
 	{
@@ -1790,31 +1782,32 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Synthwave',
 		category: 'retro-digital',
 		params: {
-			density: {
-				type: 'number',
-				min: 4,
-				max: 16,
-				step: 1,
-				default: 9
-			},
 			size: {
 				type: 'number',
-				min: 0.2,
-				max: 0.7,
-				step: 0.05,
-				default: 0.4
-			},
-			height: {
-				type: 'number',
-				min: 0.35,
-				max: 0.65,
+				min: 0,
+				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			count: {
+				type: 'number',
+				min: 0,
+				max: 12,
+				step: 1,
+				default: 7
+			},
+			density: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			type: {
+				type: 'choice',
+				options: ['mountains', 'plain'],
+				default: 'mountains'
 			}
-		},
-		thumbParams: {
-			density: 6,
-			size: 0.52
 		}
 	},
 	{
@@ -1917,63 +1910,51 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Agate',
 		category: 'organic',
 		params: {
-			layers: {
+			bands: {
 				type: 'number',
-				min: 6,
-				max: 20,
+				min: 8,
+				max: 48,
 				step: 1,
-				default: 10
+				default: 22
 			},
-			curve: {
-				type: 'number',
-				min: 0,
-				max: 1,
-				step: 0.05,
-				default: 0.45
-			},
-			focus: {
+			irregularity: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			type: {
+				type: 'choice',
+				options: ['agate', 'geode'],
+				default: 'agate'
 			}
-		},
-		thumbParams: {
-			layers: 7
 		}
 	},
 	{
 		id: 'string-art',
-		name: 'String Art',
+		name: 'String art',
 		category: 'lines-flow',
 		params: {
-			density: {
-				type: 'number',
-				min: 24,
-				max: 120,
-				step: 4,
-				default: 64
+			type: {
+				type: 'choice',
+				options: ['star', 'grid', 'circle'],
+				default: 'star'
 			},
-			curve: {
+			count: {
 				type: 'number',
-				min: 1.5,
-				max: 3.5,
-				step: 0.1,
-				default: 2
-			},
-			layers: {
-				type: 'number',
-				min: 1,
-				max: 4,
+				min: 8,
+				max: 48,
 				step: 1,
-				default: 3
+				default: 24
+			},
+			thickness: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.35
 			}
-		},
-		thumbParams: {
-			density: 40,
-			curve: 2,
-			layers: 3
 		}
 	},
 	{
@@ -2014,32 +1995,27 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Holographic',
 		category: 'gradient',
 		params: {
-			layers: {
+			angle: {
+				type: 'number',
+				min: 0,
+				max: 360,
+				step: 1,
+				default: 135
+			},
+			count: {
 				type: 'number',
 				min: 1,
 				max: 6,
 				step: 1,
 				default: 3
 			},
-			angle: {
-				type: 'number',
-				min: -45,
-				max: 45,
-				step: 5,
-				default: 20
-			},
-			softness: {
+			variation: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.55
+				default: 0.5
 			}
-		},
-		thumbParams: {
-			layers: 2,
-			angle: 25,
-			softness: 0.6
 		}
 	},
 	{
@@ -2145,30 +2121,32 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Tunnel',
 		category: 'lines-flow',
 		params: {
-			layers: {
+			shape: {
+				type: 'choice',
+				options: ['circle', 'square', 'hexagon', 'triangle'],
+				default: 'circle'
+			},
+			count: {
 				type: 'number',
-				min: 4,
-				max: 24,
+				min: 6,
+				max: 40,
 				step: 1,
-				default: 12
+				default: 16
 			},
-			focus: {
+			twist: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.5
+				default: 0.35
 			},
-			curve: {
+			gap: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.45
+				default: 0.3
 			}
-		},
-		thumbParams: {
-			layers: 8
 		}
 	},
 	{
@@ -2176,31 +2154,32 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Camouflage',
 		category: 'organic',
 		params: {
-			density: {
+			layers: {
 				type: 'number',
-				min: 3,
-				max: 14,
+				min: 2,
+				max: 6,
 				step: 1,
-				default: 7
+				default: 5
 			},
-			size: {
-				type: 'number',
-				min: 0.1,
-				max: 0.5,
-				step: 0.05,
-				default: 0.25
-			},
-			curve: {
+			scale: {
 				type: 'number',
 				min: 0,
 				max: 1,
 				step: 0.05,
 				default: 0.5
+			},
+			irregularity: {
+				type: 'number',
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.5
+			},
+			style: {
+				type: 'choice',
+				options: ['woodland', 'digital'],
+				default: 'woodland'
 			}
-		},
-		thumbParams: {
-			density: 4,
-			size: 0.34
 		}
 	},
 	{
@@ -2271,32 +2250,25 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Knit',
 		category: 'tiles-textiles',
 		params: {
-			density: {
+			style: {
+				type: 'choice',
+				options: ['fairisle', 'stripes'],
+				default: 'fairisle'
+			},
+			count: {
 				type: 'number',
 				min: 6,
-				max: 24,
+				max: 32,
 				step: 1,
 				default: 16
 			},
-			thickness: {
+			variation: {
 				type: 'number',
-				min: 0.08,
-				max: 0.32,
-				step: 0.02,
-				default: 0.18
-			},
-			size: {
-				type: 'number',
-				min: 0.55,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.9
+				default: 0.35
 			}
-		},
-		thumbParams: {
-			density: 7,
-			thickness: 0.2,
-			size: 0.9
 		}
 	},
 	{
@@ -2304,30 +2276,27 @@ export const PATTERN_META: readonly PatternMeta[] = [
 		name: 'Twill',
 		category: 'tiles-textiles',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 7,
-				max: 20,
+				min: 10,
+				max: 60,
 				step: 1,
-				default: 14
+				default: 26
 			},
-			thickness: {
+			sheen: {
 				type: 'number',
-				min: 0.55,
+				min: 0,
 				max: 1,
 				step: 0.05,
-				default: 0.9
+				default: 0.6
 			},
-			stretch: {
+			spread: {
 				type: 'number',
-				min: 0.6,
-				max: 1.6,
-				step: 0.1,
-				default: 1
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.4
 			}
-		},
-		thumbParams: {
-			density: 8
 		}
 	},
 	{
@@ -2430,68 +2399,63 @@ export const PATTERN_META: readonly PatternMeta[] = [
 	},
 	{
 		id: 'fantasy-map',
-		name: 'Fantasy Map',
+		name: 'Fantasy map',
 		category: 'landscape',
 		params: {
-			layers: {
+			land: {
 				type: 'number',
-				min: 2,
-				max: 7,
-				step: 1,
-				default: 4
-			},
-			size: {
-				type: 'number',
-				min: 0.35,
-				max: 0.75,
+				min: 0.15,
+				max: 0.6,
 				step: 0.05,
-				default: 0.55
+				default: 0.35
 			},
-			frequency: {
+			scale: {
 				type: 'number',
-				min: 2,
-				max: 9,
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.45
+			},
+			ripples: {
+				type: 'number',
+				min: 0,
+				max: 6,
 				step: 1,
-				default: 5
+				default: 3
 			}
-		},
-		thumbParams: {
-			layers: 5,
-			size: 0.72,
-			frequency: 6
 		}
 	},
 	{
 		id: 'street-map',
-		name: 'Street Map',
+		name: 'Street map',
 		category: 'landscape',
 		params: {
-			density: {
+			count: {
 				type: 'number',
-				min: 4,
-				max: 14,
+				min: 3,
+				max: 16,
 				step: 1,
-				default: 8
+				default: 7
 			},
-			thickness: {
+			variation: {
 				type: 'number',
-				min: 0.08,
-				max: 0.5,
-				step: 0.02,
-				default: 0.2
+				min: 0,
+				max: 1,
+				step: 0.05,
+				default: 0.6
 			},
 			angle: {
 				type: 'number',
-				min: -30,
-				max: 30,
-				step: 1,
-				default: 7
+				min: 0,
+				max: 90,
+				step: 5,
+				default: 20
+			},
+			water: {
+				type: 'choice',
+				options: ['river', 'none'],
+				default: 'river'
 			}
-		},
-		thumbParams: {
-			density: 5,
-			thickness: 0.24,
-			angle: 10
 		}
 	},
 	{
